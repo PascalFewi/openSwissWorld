@@ -1,6 +1,7 @@
 /**
- * Building study, variant C: the literal swissBUILDINGS3D mesh, dressed by the same rules and parts
- * as every other building (study only; the Explorer turns it on with `#buildings=mesh`).
+ * Measured buildings (variant C): the literal swissBUILDINGS3D mesh, dressed by the same rules and
+ * parts as every other building. The Explorer's default (stage 3d; `#buildings=generated` shows
+ * the generated buildings instead).
  *
  * 1. The measured triangles are split by their normals: walls (nearly vertical), roofs (facing
  *    up), undersides (dropped).
@@ -153,7 +154,7 @@ const grounds = new Map<string, LiteralGround>();
 export function setLiteralGround(key: string, ground: LiteralGround): void {
   grounds.set(key, ground);
 }
-/** A grid from world/out-study/<area>/ground.bin ([first, x0, z0, nx, nz] in meshes.json), relative to a placement at `at`. */
+/** A grid from world/out/<area>/ground.bin ([first, x0, z0, nx, nz] in meshes.json), relative to a placement at `at`. */
 export function groundOf(entry: [number, number, number, number, number], data: Float32Array, at: readonly number[]): LiteralGround {
   const [first, x0, z0, nx, nz] = entry;
   const h = data.slice(first, first + nx * nz);
@@ -436,8 +437,8 @@ export function buildLiteral(spec: BuildingSpec, ctx: Parameters<Generator['buil
   const roofs = tris.filter((t) => t.n[1] >= ROOF_NY);
   const roofAt = roofSampler(roofs);
   const strips: Tri[] = [];
-  // Study stages: the exact mesh (1), its texture rules (2, the default), the 3D details on the
-  // exact faces (3, `literalStage: '3d'`). `legacy` is the earlier dressing on wall frames (round
+  // Stages: the exact mesh (1), its texture rules (2, without a stage), the 3D details on the
+  // exact faces (3, `literalStage: '3d'`, what the Explorer shows by default). `legacy` is the earlier dressing on wall frames (round
   // 3: portal, belfry, platform), kept but not shown.
   const asked = ctx.inputs.literalStage;
   const stage = asked === 'legacy' ? 'legacy' : asked === '3d' ? 'detail' : asked === 'exact' ? 'exact' : 'texture';
@@ -482,7 +483,7 @@ export function buildLiteral(spec: BuildingSpec, ctx: Parameters<Generator['buil
     }
   }
 
-  // Terrain along the walls (study export, world/pipeline/literal.py). The ground floor stands on
+  // Terrain along the walls (world/pipeline/literal.py). The ground floor stands on
   // its highest point (a raised ground floor over a plinth), up to FLOOR_LIFT_M; on steeper ground
   // the storeys count from the lowest point and the uphill windows are buried (dropped below).
   const ground = literalGround(ctx.inputs.literal);

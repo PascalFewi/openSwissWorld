@@ -51,35 +51,35 @@ by name (Verzasca 20 m, Albula 15 m, …), else its class (river 12 m, stream 2.
 
 | Area | Buildings | Building types | Buildings by default rule | Trees | Roads | Points | Placements | Unplaced | Build |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Airolo TI | 635 | 40 | 4 % | 10880 | 453 | 118 | 12375 | 277 | 7.9 s |
-| Alpnachstad OW (Pilatus) | 311 | 32 | 1 % | 8319 | 254 | 39 | 9155 | 122 | 5.1 s |
-| Appenzell AI | 1719 | 49 | 1 % | 2353 | 2149 | 247 | 7599 | 1348 | 26.1 s |
-| Basel BS | 2980 | 47 | 2 % | 4047 | 2084 | 1639 | 11549 | 2156 | 45.4 s |
-| Bellinzona TI | 1819 | 52 | 3 % | 4873 | 1194 | 423 | 9045 | 879 | 20.4 s |
-| Bergün/Bravuogn GR | 623 | 40 | 2 % | 7719 | 448 | 191 | 9433 | 236 | 7.6 s |
-| Bern Wankdorf BE | 1053 | 44 | 7 % | 3981 | 1751 | 747 | 8333 | 1164 | 18.8 s |
-| Brig VS | 2303 | 51 | 7 % | 4119 | 1129 | 418 | 8722 | 617 | 15.8 s |
-| Brusio GR (Bernina line) | 391 | 40 | 0 % | 0 | 253 | 70 | 984 | 141 | 6.2 s |
-| Epesses/Cully VD (Lavaux) | 365 | 21 | 0 % | 5395 | 386 | 39 | 6488 | 184 | 6.5 s |
-| Evolène VS | 747 | 34 | 0 % | 11803 | 348 | 29 | 13195 | 176 | 6.5 s |
-| Filisur GR (Landwasser viaduct) | 354 | 34 | 0 % | 10284 | 273 | 71 | 11285 | 199 | 5 s |
-| Genève Cornavin GE | 1901 | 52 | 18 % | 1785 | 4092 | 2888 | 11905 | 2953 | 56.2 s |
-| Guarda GR (Lower Engadin) | 219 | 31 | 0 % | 8581 | 209 | 76 | 9383 | 155 | 4.5 s |
-| Lausanne VD | 2442 | 52 | 14 % | 2987 | 3553 | 2198 | 12469 | 2359 | 49.5 s |
+| Airolo TI | 635 | 40 | 4 % | 10880 | 453 | 118 | 12375 | 277 | 8.6 s |
+| Alpnachstad OW (Pilatus) | 311 | 32 | 1 % | 8319 | 254 | 39 | 9155 | 122 | 4.9 s |
+| Appenzell AI | 1719 | 49 | 1 % | 2353 | 2149 | 247 | 7599 | 1348 | 27.2 s |
+| Basel BS | 2980 | 47 | 2 % | 4047 | 2084 | 1639 | 11549 | 2156 | 49.9 s |
+| Bellinzona TI | 1819 | 52 | 3 % | 4873 | 1194 | 423 | 9045 | 879 | 23.7 s |
+| Bergün/Bravuogn GR | 623 | 40 | 2 % | 7719 | 448 | 191 | 9433 | 236 | 6.2 s |
+| Bern Wankdorf BE | 1053 | 44 | 7 % | 3981 | 1751 | 747 | 8333 | 1164 | 20.4 s |
+| Brig VS | 2303 | 51 | 7 % | 4119 | 1129 | 418 | 8722 | 617 | 17.6 s |
+| Brusio GR (Bernina line) | 391 | 40 | 0 % | 0 | 253 | 70 | 984 | 141 | 7 s |
+| Epesses/Cully VD (Lavaux) | 365 | 21 | 0 % | 5395 | 386 | 39 | 6488 | 184 | 6.1 s |
+| Evolène VS | 747 | 34 | 0 % | 11803 | 348 | 29 | 13195 | 176 | 6.4 s |
+| Filisur GR (Landwasser viaduct) | 354 | 34 | 0 % | 10284 | 273 | 71 | 11285 | 199 | 4.9 s |
+| Genève Cornavin GE | 1901 | 52 | 18 % | 1785 | 4092 | 2888 | 11905 | 2953 | 63.4 s |
+| Guarda GR (Lower Engadin) | 219 | 31 | 0 % | 8581 | 209 | 76 | 9383 | 155 | 3.2 s |
+| Lausanne VD | 2442 | 52 | 14 % | 2987 | 3553 | 2198 | 12469 | 2359 | 52.7 s |
 | Lavertezzo TI (Verzasca) | 360 | 24 | 0 % | 21754 | 106 | 31 | 22348 | 87 | 5 s |
-| Saignelégier JU (Franches-Montagnes) | 789 | 43 | 3 % | 3057 | 459 | 107 | 4664 | 361 | 7.6 s |
-| Saint-Ursanne JU | 396 | 39 | 2 % | 14654 | 296 | 107 | 15737 | 201 | 6.3 s |
-| Trubschachen BE (Emmental) | 468 | 35 | 1 % | 9137 | 387 | 115 | 10360 | 198 | 8.1 s |
-| Twann BE (Lake Biel) | 310 | 31 | 3 % | 9281 | 304 | 81 | 10166 | 225 | 5.2 s |
-| Wassen UR (Gotthard) | 223 | 33 | 0 % | 16667 | 263 | 31 | 17402 | 156 | 5.2 s |
-| Wengen BE (Bernese Oberland) | 826 | 36 | 1 % | 11007 | 290 | 130 | 12484 | 201 | 9.3 s |
-| Winterthur ZH | 2343 | 50 | 2 % | 3813 | 2894 | 2341 | 12595 | 2510 | 39.4 s |
-| Zermatt VS | 1821 | 43 | 7 % | 7528 | 532 | 398 | 10575 | 661 | 10.8 s |
-| Zürich old town ZH | 1355 | 43 | 2 % | 672 | 2249 | 2328 | 7346 | 2093 | 42.5 s |
+| Saignelégier JU (Franches-Montagnes) | 789 | 43 | 3 % | 3057 | 459 | 107 | 4664 | 361 | 8.1 s |
+| Saint-Ursanne JU | 396 | 39 | 2 % | 14654 | 296 | 107 | 15737 | 201 | 6.8 s |
+| Trubschachen BE (Emmental) | 468 | 35 | 1 % | 9137 | 387 | 115 | 10360 | 198 | 8.4 s |
+| Twann BE (Lake Biel) | 310 | 31 | 3 % | 9281 | 304 | 81 | 10166 | 225 | 6.6 s |
+| Wassen UR (Gotthard) | 223 | 33 | 0 % | 16667 | 263 | 31 | 17402 | 156 | 5.6 s |
+| Wengen BE (Bernese Oberland) | 826 | 36 | 1 % | 11007 | 290 | 130 | 12484 | 201 | 9.4 s |
+| Winterthur ZH | 2343 | 50 | 2 % | 3813 | 2894 | 2341 | 12595 | 2510 | 45.7 s |
+| Zermatt VS | 1821 | 43 | 7 % | 7528 | 532 | 398 | 10575 | 661 | 11.1 s |
+| Zürich old town ZH | 1355 | 43 | 2 % | 672 | 2249 | 2328 | 7346 | 2093 | 48.6 s |
 
 ### Airolo TI (`airolo`, region `ticino`)
 
-1600 m square · 12375 placements · 277 unplaced · pipeline 7.9 s + rules 0.4 s · built 2026-12-22 19:19
+1600 m square · 12375 placements · 277 unplaced · pipeline 8.6 s + rules 0.6 s · built 2026-12-28 17:42
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -362,7 +362,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Alpnachstad OW (Pilatus) (`alpnachstad`, region `central`)
 
-1600 m square · 9155 placements · 122 unplaced · pipeline 5.1 s + rules 0.4 s · built 2026-12-22 19:19
+1600 m square · 9155 placements · 122 unplaced · pipeline 4.9 s + rules 0.4 s · built 2026-12-28 17:42
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -603,7 +603,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Appenzell AI (`appenzell`, region `appenzell`)
 
-1600 m square · 7599 placements · 1348 unplaced · pipeline 26.1 s + rules 1 s · built 2026-12-22 19:17
+1600 m square · 7599 placements · 1348 unplaced · pipeline 27.2 s + rules 1 s · built 2026-12-28 17:42
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -1264,7 +1264,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Basel BS (`basel`, region `basel`)
 
-1600 m square · 11549 placements · 2156 unplaced · pipeline 45.4 s + rules 0.8 s · built 2026-12-22 19:22
+1600 m square · 11549 placements · 2156 unplaced · pipeline 49.9 s + rules 0.9 s · built 2026-12-28 17:43
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -1706,7 +1706,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Bellinzona TI (`bellinzona`, region `ticino`)
 
-1600 m square · 9045 placements · 879 unplaced · pipeline 20.4 s + rules 0.7 s · built 2026-12-22 19:19
+1600 m square · 9045 placements · 879 unplaced · pipeline 23.7 s + rules 0.7 s · built 2026-12-28 17:44
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -2139,7 +2139,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Bergün/Bravuogn GR (`bergun`, region `grisons`)
 
-1600 m square · 9433 placements · 236 unplaced · pipeline 7.6 s + rules 0.5 s · built 2026-12-22 19:16
+1600 m square · 9433 placements · 236 unplaced · pipeline 6.2 s + rules 0.5 s · built 2026-12-28 17:44
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -2451,7 +2451,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Bern Wankdorf BE (`bern-wankdorf`, region `bern-city`)
 
-1600 m square · 8333 placements · 1164 unplaced · pipeline 18.8 s + rules 0.8 s · built 2026-12-22 19:23
+1600 m square · 8333 placements · 1164 unplaced · pipeline 20.4 s + rules 0.8 s · built 2026-12-28 17:44
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -2912,7 +2912,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Brig VS (`brig`, region `valais`)
 
-1600 m square · 8722 placements · 617 unplaced · pipeline 15.8 s + rules 0.7 s · built 2026-12-22 19:19
+1600 m square · 8722 placements · 617 unplaced · pipeline 17.6 s + rules 0.7 s · built 2026-12-28 17:44
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -3320,7 +3320,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Brusio GR (Bernina line) (`brusio`, region `grisons`)
 
-1600 m square · 984 placements · 141 unplaced · pipeline 6.2 s + rules 0.3 s · built 2026-12-22 19:18
+1600 m square · 984 placements · 141 unplaced · pipeline 7 s + rules 0.3 s · built 2026-12-28 17:45
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -3547,7 +3547,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Epesses/Cully VD (Lavaux) (`epesses`, region `lavaux`)
 
-1600 m square · 6488 placements · 184 unplaced · pipeline 6.5 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 6488 placements · 184 unplaced · pipeline 6.1 s + rules 0.4 s · built 2026-12-28 17:45
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -3769,7 +3769,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Evolène VS (`evolene`, region `valais`)
 
-1600 m square · 13195 placements · 176 unplaced · pipeline 6.5 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 13195 placements · 176 unplaced · pipeline 6.4 s + rules 0.4 s · built 2026-12-28 17:45
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -4004,7 +4004,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Filisur GR (Landwasser viaduct) (`filisur`, region `grisons`)
 
-1600 m square · 11285 placements · 199 unplaced · pipeline 5 s + rules 0.4 s · built 2026-12-22 19:18
+1600 m square · 11285 placements · 199 unplaced · pipeline 4.9 s + rules 0.5 s · built 2026-12-28 17:45
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -4261,7 +4261,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Genève Cornavin GE (`geneva`, region `geneva`)
 
-1600 m square · 11905 placements · 2953 unplaced · pipeline 56.2 s + rules 1.2 s · built 2026-12-22 19:21
+1600 m square · 11905 placements · 2953 unplaced · pipeline 63.4 s + rules 1.2 s · built 2026-12-28 17:46
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -4846,7 +4846,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Guarda GR (Lower Engadin) (`guarda`, region `engadin`)
 
-1600 m square · 9383 placements · 155 unplaced · pipeline 4.5 s + rules 0.3 s · built 2026-12-22 19:17
+1600 m square · 9383 placements · 155 unplaced · pipeline 3.2 s + rules 0.4 s · built 2026-12-28 17:46
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -5086,7 +5086,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Lausanne VD (`lausanne`, region `lemanic`)
 
-1600 m square · 12469 placements · 2359 unplaced · pipeline 49.5 s + rules 1.1 s · built 2026-12-22 19:21
+1600 m square · 12469 placements · 2359 unplaced · pipeline 52.7 s + rules 1.1 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -5635,7 +5635,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Lavertezzo TI (Verzasca) (`lavertezzo`, region `ticino`)
 
-1600 m square · 22348 placements · 87 unplaced · pipeline 5 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 22348 placements · 87 unplaced · pipeline 5 s + rules 0.4 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -5820,7 +5820,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Saignelégier JU (Franches-Montagnes) (`saignelegier`, region `jura`)
 
-1600 m square · 4664 placements · 361 unplaced · pipeline 7.6 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 4664 placements · 361 unplaced · pipeline 8.1 s + rules 0.4 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -6095,7 +6095,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Saint-Ursanne JU (`st-ursanne`, region `jura`)
 
-1600 m square · 15737 placements · 201 unplaced · pipeline 6.3 s + rules 0.4 s · built 2026-12-22 19:20
+1600 m square · 15737 placements · 201 unplaced · pipeline 6.8 s + rules 0.5 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -6377,7 +6377,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Trubschachen BE (Emmental) (`trubschachen`, region `emmental`)
 
-1600 m square · 10360 placements · 198 unplaced · pipeline 8.1 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 10360 placements · 198 unplaced · pipeline 8.4 s + rules 0.4 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -6634,7 +6634,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Twann BE (Lake Biel) (`twann`, region `lake-biel`)
 
-1600 m square · 10166 placements · 225 unplaced · pipeline 5.2 s + rules 0.4 s · built 2026-12-22 19:20
+1600 m square · 10166 placements · 225 unplaced · pipeline 6.6 s + rules 0.4 s · built 2026-12-28 17:47
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -6887,7 +6887,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Wassen UR (Gotthard) (`wassen`, region `central`)
 
-1600 m square · 17402 placements · 156 unplaced · pipeline 5.2 s + rules 0.4 s · built 2026-12-22 19:18
+1600 m square · 17402 placements · 156 unplaced · pipeline 5.6 s + rules 0.5 s · built 2026-12-28 17:48
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -7114,7 +7114,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Wengen BE (Bernese Oberland) (`wengen`, region `bernese-oberland`)
 
-1600 m square · 12484 placements · 201 unplaced · pipeline 9.3 s + rules 0.4 s · built 2026-12-22 19:17
+1600 m square · 12484 placements · 201 unplaced · pipeline 9.4 s + rules 0.4 s · built 2026-12-28 17:48
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -7353,7 +7353,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Winterthur ZH (`winterthur`, region `plateau-east`)
 
-1600 m square · 12595 placements · 2510 unplaced · pipeline 39.4 s + rules 1.1 s · built 2026-12-22 19:23
+1600 m square · 12595 placements · 2510 unplaced · pipeline 45.7 s + rules 1.1 s · built 2026-12-28 17:48
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -7924,7 +7924,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Zermatt VS (`zermatt`, region `valais`)
 
-1600 m square · 10575 placements · 661 unplaced · pipeline 10.8 s + rules 0.4 s · built 2026-12-22 19:19
+1600 m square · 10575 placements · 661 unplaced · pipeline 11.1 s + rules 0.4 s · built 2026-12-28 17:49
 
 Ground without a polygon: `surfaces/ground/meadow`
 
@@ -8218,7 +8218,7 @@ Ground without a polygon: `surfaces/ground/meadow`
 
 ### Zürich old town ZH (`zurich`, region `zurich-city`)
 
-1000 m square · 7346 placements · 2093 unplaced · pipeline 42.5 s + rules 0.7 s · built 2026-12-22 19:18
+1000 m square · 7346 placements · 2093 unplaced · pipeline 48.6 s + rules 0.6 s · built 2026-12-28 17:49
 
 Ground without a polygon: `surfaces/ground/meadow`
 

@@ -1,6 +1,6 @@
 /**
- * Building study (variant C): open edges of building envelopes, in the swisstopo input mesh
- * (world/out-study/<area>/meshes.*, world/pipeline/literal.py) and in what
+ * Measured buildings (variant C): open edges of building envelopes, in the swisstopo input mesh
+ * (world/out/<area>/meshes.*, world/pipeline/literal.py; links.json from world/place.ts) and in what
  * generators/buildings/literal.ts builds from it (walls, roof, soffit, fascia; parts left out).
  *
  * An edge is open when only one triangle uses it and nothing else lies along it: no other edge (a
@@ -17,9 +17,9 @@
  * inside parapets): `addedM` is what the output opens beyond the input's own open edges.
  *
  *   node scripts/building-gaps.ts <out.json> bergun appenzell zurich
- *   LITERAL_STAGE=exact node scripts/building-gaps.ts …   (study stage: exact | texture | 3d; default texture)
+ *   LITERAL_STAGE=exact node scripts/building-gaps.ts …   (stage: exact | texture | 3d; default 3d, the Explorer's)
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { clearLiteralMeshes, groundOf, groundSampler, setLiteralGround, setLiteralMesh, solidOf, trianglesOf } from '../generators/buildings/literal.ts';
 import type { PlacementsDoc } from '../world/format.ts';
 import { nodeBuilder } from './node-catalogue.ts';
@@ -253,7 +253,7 @@ function onceEach(t: Float32Array): Float32Array {
 
 if (import.meta.main) await main();
 
-/** What the study export linked to a building (as the explorer passes it): a lift's rope, a station's track. */
+/** What world/place.ts linked to a building (links.json, as the explorer passes it): a lift's rope, a station's track. */
 function linksOf(link: { rope?: unknown; rail?: { at?: unknown } } | undefined): Record<string, unknown> {
   return { ...(link?.rope ? { rope: link.rope } : {}), ...(link?.rail?.at ? { railAt: link.rail.at } : {}) };
 }
@@ -264,11 +264,12 @@ const builder = await nodeBuilder();
 const report: Record<string, unknown> = {};
 for (const area of areas) {
   const doc = JSON.parse(readFileSync(`world/out/${area}/placements.json`, 'utf8')) as PlacementsDoc;
-  const meta = JSON.parse(readFileSync(`world/out-study/${area}/meshes.json`, 'utf8')) as { index: Record<string, [number, number]>; ground?: Record<string, [number, number, number, number, number]>; links?: Record<string, { rope?: unknown; rail?: { at?: unknown } }> };
+  const meta = JSON.parse(readFileSync(`world/out/${area}/meshes.json`, 'utf8')) as { index: Record<string, [number, number]>; ground?: Record<string, [number, number, number, number, number]> };
+  const linked = (existsSync(`world/out/${area}/links.json`) ? JSON.parse(readFileSync(`world/out/${area}/links.json`, 'utf8')) : {}) as { links?: Record<string, { rope?: unknown; rail?: { at?: unknown } }> };
   const index = meta.index;
-  const gbin = readFileSync(`world/out-study/${area}/ground.bin`);
+  const gbin = readFileSync(`world/out/${area}/ground.bin`);
   const terrain = new Float32Array(gbin.buffer, gbin.byteOffset, gbin.byteLength / 4);
-  const bin = readFileSync(`world/out-study/${area}/meshes.bin`);
+  const bin = readFileSync(`world/out/${area}/meshes.bin`);
   const data = new Float32Array(bin.buffer, bin.byteOffset, bin.byteLength / 4);
   const total = { buildings: 0, input: { openM: 0, withGaps: 0, byClass: {} as Record<string, number> }, output: { openM: 0, addedM: 0, withGaps: 0, withAdded: 0, cutM: 0, byClass: {} as Record<string, number> }, failed: 0 };
   const worst: Array<{ fid: string; id: string; at: number[]; inputM: number; outputM: number; addedM: number; classes: Record<string, number> }> = [];
@@ -300,7 +301,7 @@ for (const area of areas) {
     if (ground) setLiteralGround(p.fid, ground);
     let built;
     try {
-      built = builder.build(p.id, { seed: p.seed, lod: 0, anchor: p.anchor, inputs: { ...p.inputs, study: 'mesh', literal: p.fid, debugEnvelope: true, ...linksOf(meta.links?.[p.fid]), ...(process.env.LITERAL_STAGE ? { literalStage: process.env.LITERAL_STAGE } : {}) } });
+      built = builder.build(p.id, { seed: p.seed, lod: 0, anchor: p.anchor, inputs: { ...p.inputs, study: 'mesh', literal: p.fid, debugEnvelope: true, ...linksOf(linked.links?.[p.fid]), literalStage: process.env.LITERAL_STAGE ?? '3d' } });
     } catch (err) {
       total.failed++;
       continue;

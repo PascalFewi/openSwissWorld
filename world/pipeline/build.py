@@ -4,7 +4,7 @@ features with their rule inputs. world/place.ts then applies the rules (placemen
     python -m pipeline.build --area bergun          (from world/; see docs/EXPLORER.md)
 
 Cache (downloads, never committed): $OSW_WORLD_CACHE or ~/.cache/osw-world. Output (git-ignored):
-world/out/<area>/.
+world/out/<area>/ (with the measured building meshes, pipeline/literal.py).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 from pyproj import Transformer
 
-from . import aerial, bridges, buildings, landcover, lifts, osm, points, register, terrain, trees, ways
+from . import aerial, bridges, buildings, landcover, lifts, literal, osm, points, register, terrain, trees, ways
 from .area import load_areas
 
 WORLD = Path(__file__).resolve().parents[1]
@@ -132,6 +132,12 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
         "built": time.strftime("%Y-%m-%d %H:%M"),
         "timings": {**timings, "pipeline": round(time.time() - t0, 1)},
     }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+    # The measured building meshes (the Explorer's default buildings, literal.py), in the same frame.
+    n_mesh, n_tri = literal.export(area.id, out_root, cache)
+    step("meshes", f"{n_mesh} buildings, {n_tri} triangles")
+    manifest["meshes"] = {"file": "meshes.json", "data": "meshes.bin", "ground": "ground.bin", "buildings": n_mesh, "triangles": n_tri}
+    manifest["timings"] = {**timings, "pipeline": round(time.time() - t0, 1)}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"[{time.time() - t0:6.1f} s] done: {out}", flush=True)
     return out

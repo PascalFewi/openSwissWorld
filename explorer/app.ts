@@ -2,10 +2,13 @@
  * The openSwissWorld Explorer: fly over an area package built from open data (world/, see
  * docs/EXPLORER.md) with every object made by the catalogue's generators, chosen by the rules.
  *
- * URL state: #area=bergun&cam=x,y,z,yawDeg,pitchDeg (local metres), plus the building study
- * `&buildings=shell|mesh` (study only, see applyBuildingStudy). `window.osw` gives scripts
- * (screenshots) the build state and the camera.
+ * URL state: #area=bergun&cam=x,y,z,yawDeg,pitchDeg (local metres), plus the buildings
+ * `&buildings=generated|shell` (default: the measured meshes, see applyBuildingStudy) and their
+ * stage `&stage=exact|texture` (default: 3d). `window.osw` gives scripts (screenshots) the build
+ * state and the camera.
  */
+// First: the world light hooks into every material created after it (explorer/light/hook.ts).
+import './light/hook.ts';
 import * as THREE from 'three';
 import { loadCatalogue, type Catalogue } from '../core/catalogue.ts';
 import { createMaterialKit, type MaterialKit } from '../core/materials.ts';
@@ -26,16 +29,17 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const DEG = Math.PI / 180;
 const PACKAGES = '/world/out';
-/** Study data next to the packages (world/pipeline/literal.py; git-ignored, never shipped). */
-const STUDY = '/world/out-study';
-let buildingStudy: string | null = null;
-/** Building study stage for `mesh` (literal.ts): exact | texture (default) | 3d. */
-let literalStage: string | null = null;
+/** Buildings: 'mesh' (the default), 'shell', or null for the generated ones (`#buildings=generated`). */
+let buildingStudy: string | null = 'mesh';
+/** Stage of the measured meshes (literal.ts): exact | texture | 3d (the default) | legacy. */
+let literalStage: string | null = '3d';
 
 /**
- * Building study: `#buildings=shell` builds every measured building as its measured shell (B),
- * `#buildings=mesh` as the literal swissBUILDINGS3D mesh dressed by the rules
- * (generators/buildings/literal.ts, C); without it the game's buildings (A).
+ * Buildings: by default every measured building is its literal swissBUILDINGS3D mesh dressed by
+ * the rules (generators/buildings/literal.ts, stage 3d), from the area's meshes.json/meshes.bin/
+ * ground.bin (world/pipeline/literal.py) and links.json (world/place.ts); a building without a
+ * mesh, or an area without meshes, gets the generated building. `#buildings=generated` shows the
+ * generated buildings (A) everywhere, `#buildings=shell` the measured shells (B).
  */
 async function applyBuildingStudy(id: string, doc: PlacementsDoc): Promise<void> {
   clearLiteralMeshes();
@@ -49,17 +53,22 @@ async function applyBuildingStudy(id: string, doc: PlacementsDoc): Promise<void>
   let data = new Float32Array(0);
   let terrain = new Float32Array(0);
   if (study === 'mesh') {
-    const [j, b, g] = await Promise.all([
-      fetch(`${STUDY}/${id}/meshes.json`).then((r) => (r.ok ? r.json() : { index: {} })),
-      fetch(`${STUDY}/${id}/meshes.bin`).then((r) => (r.ok ? r.arrayBuffer() : new ArrayBuffer(0))),
-      fetch(`${STUDY}/${id}/ground.bin`).then((r) => (r.ok ? r.arrayBuffer() : new ArrayBuffer(0))),
+    // The dev server answers a missing file with the page itself: only JSON and data count.
+    const html = (r: Response) => (r.headers.get('content-type') ?? '').includes('text/html');
+    const json = (r: Response) => (r.headers.get('content-type') ?? '').includes('json');
+    const [j, b, g, l] = await Promise.all([
+      fetch(`${PACKAGES}/${id}/meshes.json`).then((r) => (r.ok && json(r) ? r.json() : { index: {} })),
+      fetch(`${PACKAGES}/${id}/meshes.bin`).then((r) => (r.ok && !html(r) ? r.arrayBuffer() : new ArrayBuffer(0))),
+      fetch(`${PACKAGES}/${id}/ground.bin`).then((r) => (r.ok && !html(r) ? r.arrayBuffer() : new ArrayBuffer(0))),
+      fetch(`${PACKAGES}/${id}/links.json`).then((r) => (r.ok && json(r) ? r.json() : {})),
     ]);
-    const meta = j as { index: typeof index; ground?: typeof ground; links?: typeof links; liftEnds?: typeof liftEnds; liftWalls?: typeof liftWalls };
-    index = meta.index;
+    const meta = j as { index: typeof index; ground?: typeof ground };
+    const linked = l as { links?: typeof links; liftEnds?: typeof liftEnds; liftWalls?: typeof liftWalls };
+    index = meta.index ?? {};
     ground = meta.ground ?? {};
-    links = meta.links ?? {};
-    liftEnds = meta.liftEnds ?? {};
-    liftWalls = meta.liftWalls ?? {};
+    links = linked.links ?? {};
+    liftEnds = linked.liftEnds ?? {};
+    liftWalls = linked.liftWalls ?? {};
     data = new Float32Array(b);
     terrain = new Float32Array(g);
   }
@@ -249,8 +258,9 @@ class Explorer {
     await this.listAreas();
     $('loading').hidden = true;
     const p = new URLSearchParams(location.hash.slice(1));
-    buildingStudy = p.get('buildings');
-    literalStage = p.get('stage');
+    const asked = p.get('buildings');
+    buildingStudy = asked === 'generated' ? null : (asked ?? 'mesh');
+    literalStage = p.get('stage') ?? '3d';
     const first = p.get('area') ?? (this.available.has('bergun') ? 'bergun' : [...this.available][0]);
     if (first) await this.load(first, p.get('cam'));
     else $('progress').textContent = 'No area package built yet: see docs/EXPLORER.md';
@@ -350,7 +360,7 @@ class Explorer {
       const d = this.view.camera.getWorldDirection(new THREE.Vector3());
       const yaw = Math.atan2(-d.x, -d.z) / DEG, pitch = Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)) / DEG;
       const cam = [p.x, p.y, p.z, yaw, pitch].map((v) => v.toFixed(1)).join(',');
-      history.replaceState(null, '', `#area=${this.area.manifest.id}&cam=${cam}${buildingStudy ? `&buildings=${buildingStudy}` : ''}${literalStage ? `&stage=${literalStage}` : ''}`);
+      history.replaceState(null, '', `#area=${this.area.manifest.id}&cam=${cam}${buildingStudy === 'mesh' ? '' : `&buildings=${buildingStudy ?? 'generated'}`}${literalStage && literalStage !== '3d' ? `&stage=${literalStage}` : ''}`);
     }, 300);
   }
 
@@ -394,6 +404,7 @@ class Explorer {
       ortho.colorSpace = THREE.SRGBColorSpace;
       ortho.anisotropy = this.view.renderer.capabilities.getMaxAnisotropy();
       const field = new Heightfield(manifest.terrain, raw, manifest.baseM);
+      this.view.setTerrain(field, doc.placements);
       this.controls.limit = manifest.sizeM * 1.2;
       const groundByFid = new Map<string, number>();
       doc.placements.forEach((p, i) => {
@@ -714,8 +725,8 @@ window.osw = {
     app.controls.lookAt(new THREE.Vector3(ex, f.at(ex, ez) + eh, ez), new THREE.Vector3(tx, f.at(tx, tz) + th, tz));
   },
   load: (id: string, cam: string | null = null) => app.load(id, cam),
-  /** Building study for the next load: null (the game's), 'shell' or 'mesh'. */
-  study: (v: string | null) => (buildingStudy = v),
+  /** Buildings for the next load: 'mesh' (the default), 'shell', or null / 'generated' (the generated ones). */
+  study: (v: string | null) => (buildingStudy = v === 'generated' ? null : v),
   stats: () => ({ ...(app.area?.objects.stats ?? {}), frameMs: app.frameMs, triangles: app.view.renderer.info.render.triangles, calls: app.view.renderer.info.render.calls, failures: app.area?.objects.failures.slice(0, 20) }),
   pick: (x: number, y: number) => app.pickAt(x, y),
   select: (i: number) => app.select(i),

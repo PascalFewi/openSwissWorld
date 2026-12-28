@@ -88,6 +88,14 @@ positions; in the showroom they cycle by themselves.
   tunnel portal faces −Z, with GPT's rocky mound round it.
 - Rigi: Arth (canton SZ) vs Vitznau (otherwise), both standard gauge.
 - Narrow-gauge platforms use `rural-halt` (low platform).
+- Lifts ending at a measured station (the Explorer's default buildings, see
+  [buildings](buildings.md#measured-meshes-the-explorers-default)): world/place.ts links the lift
+  to the station (`links.json`: `liftEnds` the rope height the station allows, `liftWalls` the
+  distance from the line's end out to the station's wall). The lift then ends its ropes on the
+  station's rope deck just outside the wall (`stationRopeEnd`, gauge / 2 + `ROPE_DECK_M`), a
+  cable system gets a station tower `STATION_TOWER_M` (18 m) out unless a mapped support stands
+  there, and its carriers run between the first and last support. With the generated buildings
+  the lift keeps its own terminals.
 - The six shared IDs sit flat in `assets/transit/` as published; the rest use subfolders.
 
 ## Gaps and wishes for core

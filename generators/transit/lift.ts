@@ -146,7 +146,7 @@ export const lift: Generator = {
       if (endKinds[k] === 'building' && typeof y === 'number' && Number.isFinite(y)) return y;
       return ground(s) + (endKinds[k] === 'cut' ? pylonHeight : terminalRope);
     };
-    // At a station building whose wall the study export knows (`endWallM`, by end: the distance
+    // At a measured station building whose wall links.json knows (`endWallM`, by end: the distance
     // along the line from its end out to the wall), the ropes end on the station's rope deck or
     // outdoor wheel just outside it, and a cable system's first tower stands STATION_TOWER_M out.
     const walls = Array.isArray(ctx.inputs.endWallM) ? (ctx.inputs.endWallM as unknown[]) : [];

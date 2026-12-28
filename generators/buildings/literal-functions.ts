@@ -1,9 +1,9 @@
 /**
- * Building study, variant C: what a building does, cut into the measured shape (literal.ts).
+ * Measured buildings (variant C): what a building does, cut into the measured shape (literal.ts).
  * General rules, the same everywhere; each reads only the building's own inputs and its measured
  * walls.
  *
- * - Aerialway station (a lift line ends at the building: `rope` from the study export, else `lift`,
+ * - Aerialway station (a lift line ends at the building: `rope` from links.json, world/literal-links.ts, else `lift`,
  *   `liftEnd`, `liftBearingDeg`): the wall the line leaves through gets a portal sized from the
  *   ropes (both ropes and the carriers on them, from the carrier floor to above the ropes, up to
  *   the eave if need be), a hall behind it with the platform, the horizontal bull wheel at rope
@@ -11,7 +11,7 @@
  * - Shop behind a shop POI (`shopFronts`: the points the pipeline moved onto the facade, bakery,
  *   café, pharmacy …): the ground floor bay of the wall it stands on becomes a shop window (the
  *   POI ensemble brings its own sign and awning).
- * - Railway station (`railAt`: the nearest point of a railway, from the study export):
+ * - Railway station (`railAt`: the nearest point of a railway, from links.json):
  *   the longest ground wall facing the track gets a platform canopy along it, on posts, with a
  *   clock above.
  * - Measured tower (churches, town halls: walls standing well above the building's eave on a
@@ -31,8 +31,8 @@ const LIFTS = new Set(['cable_car', 'gondola', 'mixed_lift', 'chair_lift']);
 /**
  * The rope of a lift ending at the station (relative to the building): the line's end point, the
  * plan direction the ropes leave in, the height they arrive at, the rope gauge and the carrier
- * (`hang`: rope to carrier floor, `width` across the line). From the study export (`inputs.rope`,
- * world/pipeline/literal.py: the lift's own end height, kept under the eave); without it, one is
+ * (`hang`: rope to carrier floor, `width` across the line). From links.json (`inputs.rope`,
+ * world/literal-links.ts: the lift's own end height, kept under the eave); without it, one is
  * made from the line's bearing for the wall facing it.
  */
 export interface Rope {
@@ -43,7 +43,7 @@ export interface Rope {
   hang: number;
   width: number;
   kind: string;
-  /** Distance along the line from its end out to the station's wall (study export), if known. */
+  /** Distance along the line from its end out to the station's wall (links.json), if known. */
   wallM?: number;
 }
 

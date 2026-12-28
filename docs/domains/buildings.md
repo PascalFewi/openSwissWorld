@@ -104,6 +104,40 @@ anchor or preview, wall segments and their roles), `roof-model.ts` (roof as a he
 `layout.ts` (openings per wall), `walls.ts`, `roof.ts`, `kit.ts`, `finish.ts` (colours and
 materials), `parts/*` (one function per element), `mesh.ts` / `polygon.ts` (helpers).
 
+## Measured meshes (the Explorer's default)
+
+In the Explorer every measured building is, by default, its literal swissBUILDINGS3D mesh dressed
+by the same rules and parts as the generated buildings (`generators/buildings/literal.ts`,
+`literal-faces.ts`, `literal-functions.ts`). The mesh comes with the area package
+(`world/pipeline/literal.py`: `meshes.bin`, `meshes.json`, `ground.bin`, git-ignored data like the
+rest of `world/out`); what a building serves is linked by `world/place.ts` (`world/literal-links.ts`,
+`links.json`). A building without a mesh (or a mesh the builder cannot use) is built as the
+generated building below; `#buildings=generated` shows the generated buildings everywhere.
+
+- **Walls** are the measured faces, grouped into planes and split where a plane has gaps; each
+  becomes a wall with its own top and bottom line, role (front, party wall …) and the type's
+  facade layout. Walls on a roof or high above the base keep their measured bottom.
+- **Openings** stay below the measured top line and at least `SILL_M` (1 m) above the terrain
+  along the wall; doors, gates and shop fronts stand at ground level (lifted a little, or dropped).
+- **Roofs** are the measured planes in the type's cover; the mesh's own overhang (undersides) is the
+  soffit, otherwise the eave is pushed out by the type's overhang.
+- **Stages** (`inputs.literalStage`): `exact` draws the measured triangles once each; `texture`
+  the exact faces with the openings as flat regions; `3d` (the Explorer's default) cuts the
+  openings into the measured faces (reveals, recessed glass, sills, shutters, flower boxes,
+  balconies where the face carries them; 3D parts within 30 m, flat stand-ins to 60 m) and adds
+  the functions:
+  - aerialway station: an open, dark hall mouth where both rope lanes fit through the wall facing
+    the line (bull wheel, deck, rails, ropes and a waiting carrier inside, a hood under a low
+    eave), else an outdoor rope deck with the wheel on posts; the lift ends its ropes there and a
+    cable system gets a station tower outside (`generators/transit/lift.ts`, `endWallM`);
+  - railway station: a platform canopy on the wall facing the track;
+  - measured tower: belfry openings and a clock, no second kit tower;
+  - shop POIs on a facade: a shop window in that bay; barns and gated types: a large gate.
+- The rules read only the building's own inputs and mesh: nothing depends on a place.
+- **Checks**: `node scripts/building-gaps.ts <out.json> <area> …` measures the open edges the
+  dressing adds beyond the mesh's own (`addedM`, stage 3 by default); `tests/literal.test.ts`,
+  `tests/literal-links.test.ts`.
+
 ## Fitting the real shell
 
 Input: `ctx.anchor = { type: building, footprint, eaveM, ridgeM, roof?, ridgeAngle? }` plus the rule

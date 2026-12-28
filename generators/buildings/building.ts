@@ -174,17 +174,26 @@ export const building: Generator = {
     // footprints. Our own types and irregular plans: the shell-fitting generator below.
     const ref = gptRefOf(entry);
     const spec = readSpec(entry);
-    // Building study (Explorer `#buildings=shell|mesh`, not used by the game): every measured
-    // building as its measured shell (B), or as the literal swissBUILDINGS3D mesh dressed by the
-    // same rules and parts (C, literal.ts).
+    // Measured buildings in the Explorer: the literal swissBUILDINGS3D mesh dressed by the same
+    // rules and parts (`study: 'mesh'`, C, literal.ts; the Explorer's default), or the measured
+    // shell (`study: 'shell'`, B). A building without a mesh is built as without a study (A).
     const study = ctx.inputs.study;
     // In C, the bespoke function models (petrol station, car park, brickworks, bunker: pumps,
     // canopies, ramps that the measured mesh does not have) keep GPT's fitted model when it fits
     // (stage 3 of the study only: stages 1 and 2 show every measured building as measured).
     const bespoke = study === 'mesh' && ctx.inputs.literalStage === 'legacy' && !!ref && STUDY_KEEPS_MODEL.has(ref.spec.id) && ctx.anchor?.type === 'building' && !!fitGpt(ref.spec, ctx.anchor, ctx.inputs, {});
-    if ((study === 'shell' || study === 'mesh') && ctx.anchor?.type === 'building' && !bespoke) {
-      const mesh = study === 'mesh' ? literalMesh(ctx.inputs.literal) : undefined;
-      if (mesh) return buildLiteral(spec, ctx, ref, mesh);
+    const mesh = study === 'mesh' && ctx.anchor?.type === 'building' && !bespoke ? literalMesh(ctx.inputs.literal) : undefined;
+    if (mesh) {
+      try {
+        return buildLiteral(spec, ctx, ref, mesh);
+      } catch (e) {
+        // A mesh the literal builder cannot use: the generated building instead.
+        const kept = building.build(entry, { ...ctx, inputs: { ...ctx.inputs, study: undefined, literal: undefined } });
+        kept.object.userData.literalError = (e as Error).message;
+        return kept;
+      }
+    }
+    if (study === 'shell' && ctx.anchor?.type === 'building') {
       const kept = buildBuilding(spec, ctx, ref);
       kept.object.userData.fit = { method: 'shell', reason: 'study', measured: true };
       return kept;

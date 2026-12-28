@@ -21,7 +21,9 @@ bundled into the offline viewer:
 
 - download cache: `~/.cache/osw-world` (outside the repository, override with `OSW_WORLD_CACHE`);
 - area packages: `world/out/<area>/` (git-ignored, served by the dev server only; `vite build`
-  builds `index.html` only).
+  builds `index.html` only). This includes the measured building meshes (`meshes.bin`,
+  `meshes.json`, `ground.bin`, `links.json`): swissBUILDINGS3D triangles, never committed, never
+  in a Pages build or a container image.
 
 Sources and licences, shown in the Explorer's footer and listed in every `manifest.json`:
 
@@ -60,6 +62,13 @@ cd ..
 node world/place.ts bergun        # apply the rules (or: all)
 node world/report.ts --write      # update docs/REGIONS.md
 ```
+
+`pipeline.build` ends with the area's measured building meshes (`world/pipeline/literal.py`:
+`meshes.bin`, `meshes.json`, `ground.bin`); `world/place.ts` then links what each measured
+building serves (`world/literal-links.ts`: the rope of a lift ending at a station, a station's
+track; `links.json`) and prints how many buildings have a mesh and how many are built generated.
+`python -m pipeline.literal bergun` (from world/) writes the meshes alone; place the area again
+afterwards.
 
 `pipeline.build` options: `--cache DIR`, `--pbf FILE`, `--out DIR` (default `world/out`),
 `--ortho PX` (aerial texture size, default 4096). Reading the OSM extract is one pass for all
@@ -102,6 +111,21 @@ top of the aerial image, see below) and a detail factor for the level-of-detail 
 footer shows frame time, triangles, draw calls, objects and the attribution. The URL keeps the area and the
 camera (`#area=bergun&cam=x,y,z,yaw,pitch`), so a view can be shared and reloaded.
 
+**Buildings.** By default every measured building is its literal swissBUILDINGS3D mesh, dressed
+by the rules at stage 3 (`generators/buildings/literal.ts`, see
+[buildings](domains/buildings.md#measured-meshes-the-explorers-default)). A building without a mesh,
+or an area built without meshes, gets the generated building. URL flags, for comparison:
+
+| Flag | Buildings |
+| --- | --- |
+| (none) | measured meshes, stage 3: openings cut into the measured faces, functions (station mouths, belfries, canopies, gates) |
+| `&stage=texture` | measured meshes, stage 2: the exact faces with the type's textures, openings flat |
+| `&stage=exact` | measured meshes, stage 1: the measured triangles as they are |
+| `&buildings=generated` | the generated buildings (catalogue models fitted to the footprints) everywhere |
+| `&buildings=shell` | the measured shells (footprint, eave, ridge) everywhere |
+
+Lifts ending at a measured station end their ropes on its rope deck (stage 3 only).
+
 ### How the scene is made
 
 - **Terrain**: swissALTI3D at 2 m, as 8×8 chunks with skirts, the SWISSIMAGE aerial draped on it.
@@ -138,7 +162,7 @@ camera (`#area=bergun&cam=x,y,z,yaw,pitch`), so a view can be shared and reloade
     (instanced, world-anchored, only where the photo is green and not on paved ways; tufts take
     the photo's colour), procedural dots on the terrain beyond, fading to their mean colour.
 - **Objects**: every placement is built through the registry with its seed, LOD, anchor and inputs.
-  - Unique objects (buildings on their measured shells, roads, rail, rivers, lakes, hedges) are
+  - Unique objects (buildings on their measured meshes or shells, roads, rail, rivers, lakes, hedges) are
     built once per LOD when first needed, nearest first, within a time budget per frame.
   - Lines are built flat by the generators and draped: every vertex is lifted to the height of the
     nearest point of its line (the road's own profile), so cross-sections stay level.
@@ -442,6 +466,9 @@ tx, tz, targetAboveGround)`, `osw.camera('x,y,z,yaw,pitch')`, `osw.pick(px, py)`
 | `landcover.png` | ground feature index + 1 per pixel (RGB 24 bit, 0 = background) |
 | `features.json` | what the pipeline measured (`format: "osw-features"`) |
 | `placements.json` | what the rules decided (`format: "osw-placements"`) |
+| `meshes.bin`, `meshes.json` | the measured swissBUILDINGS3D triangles (float32 x y z in the local frame) and their index by building fid (`format: "osw-literal-meshes"`) |
+| `ground.bin` | the terrain around each measured building on a 1 m grid (float32; `meshes.json` `ground`: fid → first value, x0, z0, nx, nz) |
+| `links.json` | what each measured building serves (`format: "osw-literal-links"`: `links` rope / rail, `liftEnds`, `liftWalls`; `stats`: buildings with and without a mesh), by world/place.ts |
 
 Local frame: x = east − E₀, z = −(north − N₀) (south), y = height − `baseM`, in metres.
 
@@ -503,8 +530,9 @@ and on load).
 | Path | What |
 | --- | --- |
 | `world/areas.json` | the sample areas |
-| `world/pipeline/` | Python: `build.py` (CLI), `fetch.py` (HTTP cache, STAC), `terrain.py`, `aerial.py`, `tiles3d.py` (swissBUILDINGS3D / Vegetation 3D tiles), `osm.py`, `register.py` (GWR), `buildings.py`, `ways.py`, `rivers.py` (water areas, river levels and widths), `landcover.py`, `trees.py`, `points.py`; `world/tests/` (unittest) |
+| `world/pipeline/` | Python: `build.py` (CLI), `fetch.py` (HTTP cache, STAC), `terrain.py`, `aerial.py`, `tiles3d.py` (swissBUILDINGS3D / Vegetation 3D tiles), `osm.py`, `register.py` (GWR), `buildings.py`, `ways.py`, `rivers.py` (water areas, river levels and widths), `landcover.py`, `trees.py`, `points.py`, `literal.py` (measured building meshes); `world/tests/` (unittest) |
 | `world/format.ts` | feature and placement types, `placeFeatures`, `checkPlacements`, `summarise` |
 | `world/place.ts`, `world/report.ts` | rules step and report |
+| `world/literal-links.ts` | measured buildings' links (lift ropes, station tracks), written by place.ts |
 | `explorer/` | `app.ts` (page, loading, inspect, help), `scene.ts` (renderer, sky, light), `terrain.ts`, `objects.ts` (LOD, cache, instancing, merging), `controls.ts` (map, fly, street), `motion.ts` (damping helpers) |
 | `tests/world.test.ts`, `tests/explorer-motion.test.ts` | placement format and rule application; frame-rate independent motion |

@@ -66,6 +66,13 @@ test('literal mesh: the study switch keeps the game path unchanged without it', 
   assert.equal((shell.object.userData.fit as { method: string }).method, 'shell');
 });
 
+test('literal mesh: a building without a measured mesh is the generated building (A), not the shell', () => {
+  const plain = builder.build('assets/buildings/public/village-inn', { seed: 1, lod: 0, anchor, inputs: {} });
+  const none = builder.build('assets/buildings/public/village-inn', { seed: 1, lod: 0, anchor, inputs: { study: 'mesh', literal: 'test:no-such-mesh', literalStage: '3d' } });
+  assert.deepEqual(none.object.userData.fit, plain.object.userData.fit);
+  assert.equal(trianglesOfObject(none.object).keys.length, trianglesOfObject(plain.object).keys.length);
+});
+
 /** All triangles of a built object, world positions, each as a sorted key of its corners (mm). */
 function trianglesOfObject(o: THREE.Object3D): { keys: string[]; area: number } {
   const keys: string[] = [];
