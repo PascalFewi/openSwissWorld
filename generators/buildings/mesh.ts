@@ -238,6 +238,28 @@ export class Collector {
     return new Float32Array(all);
   }
 
+  /**
+   * Every triangle collected so far, turned to face the other way, in one material: the inside of
+   * a shell. Seen from inside, or through a side the shell leaves open, its walls then still stand
+   * between the eye and whatever is attached to their outside.
+   */
+  inside(m: THREE.Material): Collector {
+    const c = new Collector();
+    const t = c.target(m);
+    for (const b of this.buffers.values()) {
+      for (let i = 0; i + 8 < b.pos.length; i += 9) {
+        for (const k of [0, 2, 1]) {
+          t.pos.push(b.pos[i + 3 * k]!, b.pos[i + 3 * k + 1]!, b.pos[i + 3 * k + 2]!);
+          t.nor.push(-b.nor[i + 3 * k]!, -b.nor[i + 3 * k + 1]!, -b.nor[i + 3 * k + 2]!);
+          const j = (i / 9) * 6 + 2 * k;
+          t.uv.push(b.uv[j]!, b.uv[j + 1]!);
+        }
+        c.triangles++;
+      }
+    }
+    return c;
+  }
+
   /** Moves everything collected into the batch, one geometry per material. */
   flush(batch: MeshBatch): void {
     for (const [m, b] of this.buffers) {

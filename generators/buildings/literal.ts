@@ -118,6 +118,14 @@ const BELFRY_RECESS_M = 0.3;
 export const NEAR_M = 30;
 export const NEAR_PARTS = 'osw-near';
 export const MID_PARTS = 'osw-mid';
+/**
+ * The shell's inside: every drawn face of the measured shell once more, facing in, wherever parts
+ * are attached to its outside (stage 3). The measured walls are one-sided and a mesh leaves party
+ * walls open, so from inside a building, or through such an open side, the walls were culled and
+ * the sills, hoods, reveals and rods on their outside floated in the air. No shadows of its own
+ * (it lies on the shell, which casts them).
+ */
+export const LINING = 'osw-lining';
 /** Stage 3: a hole is cut only where the facade's own triangles cover all of it and a jamb of
  *  JAMB_M all round (coverage() forgives seams up to 0.1 m; a hole over such a seam, or one
  *  ending on the facade's edge, would open the face next to it). */
@@ -976,6 +984,7 @@ function buildFaces(f: FacesInput): Built {
   // balconies, canopy) are separate objects whose own edges are not holes in the building.
   const debug = ctx.inputs.debugEnvelope === true;
   const shellTris = debug && (detail || portal) ? out.positions() : null;
+  const lining = detail || portal || canopy || (fnOn && st) ? out.inside(mats.wall) : null;
   const seal = new Collector();
   const nearOut = new Collector(), midOut = new Collector();
   const env: PartEnv = { out, mats, lod: ctx.lod, rng: rng(seedFor(ctx.seed, 'shape')), seal: debug ? seal : undefined };
@@ -1032,6 +1041,14 @@ function buildFaces(f: FacesInput): Built {
     child.name = name;
     child.visible = shown;
     child.userData.nearM = NEAR_M;
+    object.add(child);
+  }
+  if (lining?.triangles) {
+    const b = new MeshBatch();
+    lining.flush(b);
+    const child = b.build(`${spec.id}${LINING}`, false);
+    child.name = LINING;
+    child.traverse((m) => (m.userData.castShadow = false));
     object.add(child);
   }
   // The carrier waiting in the hall: the lift system's own catalogue part (near levels of detail).

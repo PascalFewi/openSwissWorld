@@ -522,7 +522,8 @@ export class Objects {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.receiveShadow = true;
-      m.castShadow = item.policy.shadow && lod <= 2;
+      // A part may opt out (a building's inside lining lies on the shell, which casts the shadow).
+      m.castShadow = item.policy.shadow && lod <= 2 && m.userData.castShadow !== false;
       if (drapeGround && !(m as THREE.InstancedMesh).isInstancedMesh) {
         const swap = (mat: THREE.Material) => (GROUND_SHEET.test(String(mat.userData?.oswBase ?? '')) ? drapeGround : mat);
         m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);

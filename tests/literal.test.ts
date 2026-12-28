@@ -174,7 +174,7 @@ function flatBox(t: number[], X: number, Z: number, B: number, E: number): void 
   face(t, [[-X, E, -Z], [X, E, -Z], [X, E, Z], [-X, E, Z]], [0, 1, 0]);
 }
 
-type Opening = { kind: string; x: number; y: number; z: number; u: number; w: number; h: number; wall: number };
+type Opening = { kind: string; x: number; y: number; z: number; u: number; w: number; h: number; wall: number; cut?: boolean };
 
 test('literal mesh, stage 2: storeys come from the measured main eave, not the lowest eave', () => {
   // A 12 m flat-roofed block; the footprint data says eave 4.5 m (a low annex) and 6 floors.
@@ -283,6 +283,34 @@ test('literal mesh, stage 3: windows are holes with reveals and recessed glass; 
   assert.ok(added.addedM < 0.05, `added ${added.addedM.toFixed(2)} m`);
   // Near only: at LOD 1 the same building is step 2.
   assert.equal((build('3d', 1).userData.fit as Partial<Fit3>).openings3d, undefined);
+});
+
+test('literal mesh, stage 3: seen from behind its wall (inside, or through an open party side), no part floats', () => {
+  // The gable house with its north wall missing, as a mesh leaves a party wall open.
+  const all = gableHouse(), open: number[] = [];
+  for (let i = 0; i < all.length; i += 9) if (![2, 5, 8].every((k) => Math.abs(all[i + k]! + 4.5) < 1e-6)) open.push(...all.slice(i, i + 9));
+  setLiteralMesh('test:open-side', new Float32Array(open));
+  const o = builder.build('assets/buildings/public/village-inn', { seed: 1, lod: 0, anchor, inputs: { study: 'mesh', literalStage: '3d', literal: 'test:open-side', frontBearingDeg: 180 } }).object;
+  o.updateMatrixWorld(true);
+  const south = (o.userData.literalOpenings as Opening[]).filter((q) => q.cut && Math.abs(q.z - 4.5) < 0.05);
+  assert.ok(south.length >= 3, `${south.length} cut openings on the south face`);
+  // From outside the open north side, through the house, at what is attached to the south wall's
+  // outside around each opening (sill, hood, surrounds): the wall must stop every ray first. The
+  // raycaster sees what the renderer draws: one-sided faces only from their front.
+  const ray = new THREE.Raycaster();
+  for (const q of south) {
+    for (const [dx, y] of [[0, q.y - 0.06], [0, q.y + q.h + 0.08], [-(q.w / 2 + 0.12), q.y + q.h / 2], [q.w / 2 + 0.12, q.y + q.h / 2]] as const) {
+      const from = new THREE.Vector3(q.x + dx, y, -10), to = new THREE.Vector3(q.x + dx, y, 4.5 + 0.1);
+      ray.set(from, to.clone().sub(from).normalize());
+      ray.far = from.distanceTo(to);
+      const hit = ray.intersectObject(o, true)[0];
+      assert.ok(hit && hit.point.z <= 4.5 + 1e-3, `opening at x ${q.x}, aiming ${dx.toFixed(2)}, ${y.toFixed(2)}: first seen ${hit ? `at z ${hit.point.z.toFixed(3)} (${hit.object.parent?.name})` : 'nothing'}`);
+    }
+  }
+  // The lining casts no shadow of its own.
+  const lining = o.getObjectByName('osw-lining');
+  assert.ok(lining);
+  lining.traverse((m) => assert.ok(!(m as THREE.Mesh).isMesh || (m.userData.castShadow === false && !(m as THREE.Mesh).castShadow)));
 });
 
 test('literal mesh, stage 3: no hole where another face meets the facade; the window stays flat', () => {
