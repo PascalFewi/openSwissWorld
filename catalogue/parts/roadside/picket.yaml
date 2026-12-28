@@ -1,0 +1,9 @@
+name: Picket
+kind: roadside-part
+priority: P1
+role: picket
+note: Board with a pointed top; broad face across the line (towards the road).
+pieces:
+  - { shape: box, size: [0.053, 1.2, 0.103], at: [0, 0, 0], material: materials/timber/planks, colour: "#c2986d", variation: 0.12 }
+  - { shape: cylinder, size: [0, 0.096, 0.09], at: [0, 1.2, 0], segments: 4, material: materials/timber/planks, colour: "#c2986d", maxLod: 1 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Picket fence }

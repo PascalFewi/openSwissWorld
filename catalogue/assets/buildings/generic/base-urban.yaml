@@ -1,0 +1,28 @@
+name: Town house base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Old-town and 19th-century town houses: tall storeys, stone casings, short eaves."
+palette:
+  facade: palettes/architecture/town
+storeyM: 3.08
+front: eave
+roof:
+  overhangM:
+    - 0.25
+    - 0.4
+openings:
+  window:
+    part: parts/building/window-town
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.6
+  bayM: 2.4
+ornament:
+  - part: parts/building/string-course
+  - part: parts/building/cornice
+kit:
+  - part: parts/building/chimney
+    count:
+      - 1
+      - 2
+  - part: parts/building/gutter

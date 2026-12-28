@@ -1,0 +1,22 @@
+name: Farm track grade 2 (gravel)
+kind: road-profile
+priority: P1
+group: farm-track
+widthM: 3.1
+lanes: 1
+surface: surfaces/road/gravel
+surfaceTint: "#b7aa94"
+gradePct: 2
+trackGrade: 2
+tracks: { gaugeM: 1.54, widthM: 0.85, colour: "#cabcaa", material: materials/road/gravel }
+verge: { widthM: 1.0, surface: surfaces/ground/meadow }
+junction: { markingClearM: 3.2 }
+applies: { "osm.highway": track, "osm.tracktype": grade2 }
+note: "Even crushed stone with compacted wheel lines."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Grade 2 · Gravel" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 14 }
+  scenery:
+    - { item: plot }
+    - { item: edges }
+    - { item: trees, count: 155, minDistM: 16 }

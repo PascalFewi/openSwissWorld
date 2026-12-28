@@ -1,0 +1,11 @@
+name: Bollard
+kind: prop-fixture
+priority: P2
+form: bollard
+applies: { osm: barrier=bollard }
+heightM: [0.8, 1.0]
+variants:
+  - { name: steel with band, weight: 3, style: steel }
+  - { name: stone, weight: 2, style: stone, heightM: [0.6, 0.8] }
+  - { name: timber, weight: 1, style: timber }
+origin: { source: openswissworld, version: "0.1" }

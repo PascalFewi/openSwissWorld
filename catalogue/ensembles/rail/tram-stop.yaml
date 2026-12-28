@@ -1,0 +1,21 @@
+name: Tram stop in a street
+kind: rail-ensemble
+priority: P2
+anchor: line
+note: >-
+  Anchored on the tram stop platform way. A low island with a glazed shelter, a ticket machine,
+  a lamp and a name board; the street track and a stopped tram are showroom only.
+applies: { osm: "railway=platform or public_transport=platform with tram=yes" }
+along:
+  - { id: assets/transit/station/platform-tram }
+slots:
+  - { asset: assets/transit/station/tram-shelter, at: { along: 0.5, offset: 0.2 }, yaw: 180, lift: 0.3 }
+  - { asset: assets/transit/station/ticket-machine, at: { along: 0.34, offset: 0.5 }, yaw: 180, lift: 0.3 }
+  - { asset: assets/transit/station/station-name-board, at: { along: 0.68, offset: 0.6 }, yaw: 180, lift: 0.3, scale: 0.8 }
+  - { asset: assets/props/waste-bin, at: { along: 0.62, offset: 0.7 }, lift: 0.3 }
+preview:
+  along:
+    - { id: profiles/rail/street-tram, offset: -2.75 }
+  vehicles:
+    - { vehicle: assets/transit/tram/generic-modern-tram, offset: -2.75, startM: 36, stopped: true }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: street, note: "Street track scene as a tram stop composition" }

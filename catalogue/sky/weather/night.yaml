@@ -1,0 +1,12 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Night
+kind: sky-weather
+priority: P3
+note: "Stars and moon; lit windows and lamps"
+hour: 23
+cloud: 4
+haze: 25
+valley: 8
+nightLights: true
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Night, note: Same values in chapter 10 }

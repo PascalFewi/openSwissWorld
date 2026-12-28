@@ -1,0 +1,11 @@
+name: Mountain transporter
+kind: road-vehicle
+priority: P3
+note: Low four-wheel-drive farm transporter for steep meadows, cab at the front, flat bed.
+form: transporter
+lengthM: 4.4
+widthM: 1.8
+wheelRadiusM: 0.42
+colours: ["#b8382c", "#d0a22a", "#4f7a3a", "#d6d4cc"]
+trim: "#2e3030"
+origin: { source: openswissworld, version: "0.1" }

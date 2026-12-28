@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-component",
+  "title": "A cross-section component beside the carriageway: strips from the edge outwards (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "strips"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-component"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "strips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "kerb, sidewalk, gutter… (profiles override widths by name)"
+          },
+          "widthM": {
+            "type": "number"
+          },
+          "topM": {
+            "type": "number",
+            "description": "Height of the top above the road surface"
+          },
+          "endTopM": {
+            "type": "number",
+            "description": "Slope: height at the outer end"
+          },
+          "depthM": {
+            "type": "number",
+            "description": "Ditch depth"
+          },
+          "form": {
+            "enum": [
+              "flat",
+              "block",
+              "ditch",
+              "slope"
+            ]
+          },
+          "surface": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          },
+          "joints": {
+            "type": "object",
+            "properties": {
+              "everyM": {
+                "type": "number"
+              },
+              "colour": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "everyM"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "widthM"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "markings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "marking": {
+            "type": "string"
+          },
+          "atM": {
+            "type": "number",
+            "description": "Offset from the component's inner edge"
+          }
+        },
+        "required": [
+          "marking",
+          "atM"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

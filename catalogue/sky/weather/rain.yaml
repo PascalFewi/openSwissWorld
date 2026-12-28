@@ -1,0 +1,13 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Rain
+kind: sky-weather
+priority: P3
+note: "Steady rain: wet, darker and glossier surfaces"
+hour: 15
+cloud: 96
+haze: 66
+valley: 48
+wetness: 0.48
+precipitation: { type: rain, particles: 1300, sizeM: 0.29, opacity: 0.51, fallMps: 13, driftMps: 0.58 }
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Rain, note: Same values in chapter 10 }

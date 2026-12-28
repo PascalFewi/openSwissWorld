@@ -1,0 +1,16 @@
+name: Radio tower · concrete
+kind: tower-mast
+priority: P2
+note: Tall concrete telecom tower with an equipment floor, a gallery and a banded antenna spike.
+shaft: concrete
+heightM: 75
+baseRadiusM: 4
+topRadiusM: 2.6
+colour: "#c9c7c0"
+platforms:
+  - { heightM: 52, radiusM: 7, thicknessM: 5 }
+  - { heightM: 60, radiusM: 5.5, thicknessM: 1.5 }
+spike: { heightM: 30, radiusM: 0.9, bands: true }
+antennas: { levels: [70], panelM: 2, dishes: 3 }
+cabinet: false
+origin: { source: openswissworld, version: "0.1" }

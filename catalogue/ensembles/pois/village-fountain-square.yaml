@@ -1,0 +1,20 @@
+name: Village fountain square
+kind: ensemble
+priority: P2
+anchor: point
+note: "A named fountain in a village square: stone trough, lanterns, benches, flower troughs, a lime tree."
+applies: { osm: "amenity=fountain + name=*", urban: village }
+ground: surfaces/ground/urban-square
+groundScale: 1
+slots:
+  - { asset: assets/props/fountain-trough-stone, at: { x: 0, z: 0 } }
+  - { asset: assets/props/street-lamp-old-town, at: { x: -5, z: -3 } }
+  - { asset: assets/props/street-lamp-old-town, at: { x: 5.5, z: 3 } }
+  - { asset: assets/props/bench-park, at: { x: -4, z: 3 }, yaw: 160 }
+  - { asset: assets/props/bench-park, at: { x: 0.5, z: 4.5 }, yaw: 180 }
+  - { asset: assets/props/flower-box, at: { x: 3, z: -2.2 } }
+  - { asset: assets/props/flower-box, at: { x: -2.8, z: -2.2 } }
+  - { asset: assets/props/waste-bin, at: { x: -6, z: 2 } }
+  - { asset: assets/props/bike-rack, at: { x: 6, z: -4 } }
+  - { asset: assets/vegetation/tree/lime, at: { x: 7, z: 5 } }
+origin: { source: openswissworld, version: "0.1" }

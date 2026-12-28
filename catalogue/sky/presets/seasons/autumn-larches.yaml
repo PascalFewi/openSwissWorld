@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Season comparison: Autumn larches).
+name: Autumn larches
+kind: sky-preset
+priority: P3
+group: Season comparison
+note: Golden larches and brown broadleaf trees
+season: sky/seasons/autumn
+weather: sky/weather/clear
+hour: 15
+snowlineM: 2450
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Autumn larches }

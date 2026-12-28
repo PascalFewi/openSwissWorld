@@ -1,0 +1,13 @@
+name: Petrol-station forecourt roof
+kind: building-part
+priority: P2
+element: canopy
+style: forecourt
+widthM: 14
+depthM: 9
+heightM: 4.8
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: petrol
+  note: model.ts#island

@@ -1,0 +1,32 @@
+name: Generic heritage tram
+kind: rail-vehicle
+priority: P2
+service: tram
+gaugeMm: 1000
+note: A two-axle tram with timber-framed windows, cream upper panels and a bow collector.
+body: { widthM: 2.22, heightM: 3.37, floorM: 0.7 }
+nose: { shape: classic, lengthM: 0.6, exponent: 0.29 }
+windows: { y: 2.3, heightM: 1.0, band: false, pitchM: 1.125, style: classic }
+doors: { widthM: 1.0, bottomM: 0.45, topM: 2.7, perSide: 1, single: end }
+bogie: { part: parts/rail/truck-two-axle, insetM: 4.7 }
+collector: { part: parts/rail/bow-collector, wireHeightM: 5.6 }
+formation:
+  - { type: cab, lengthM: 9.4, collector: true, bogies: centre, roofEquipment: false }
+livery:
+  body: "#24695d"
+  cab: "#24695d"
+  doors: "#765037"
+  accent: "#f6e6be"
+  roofTray: "#70695c"
+  shoulder: "#70695c"
+  bands:
+    - { y: 2.305, heightM: 1.287, colour: accent }
+    - { y: 1.513, heightM: 0.137, colour: accent }
+    - { y: 1.032, heightM: 0.268, colour: accent }
+liveryChoices:
+  - { body: "#24695d", cab: "#24695d", accent: "#f6e6be" }
+  - { body: "#325780", cab: "#325780", accent: "#eff2eb" }
+  - { body: "#863848", cab: "#863848", accent: "#e5d6bb" }
+  - { body: "#bc392c", cab: "#bc392c", accent: "#f6f0e3" }
+motion: { speedKmh: 20 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: vintage }

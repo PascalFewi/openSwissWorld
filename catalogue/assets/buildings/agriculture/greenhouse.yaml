@@ -1,0 +1,54 @@
+name: Greenhouse · Twin-span greenhouse
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P2
+region:
+  - all
+regionLabel: Market gardens
+era: modern
+use:
+  - greenhouse
+palette:
+  facade: palettes/architecture/glass
+  accent: palettes/architecture/cool
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+  glass: palettes/architecture/glass
+referenceColours:
+  facade: "#abc9c2"
+  accent: "#597266"
+  timber: "#836846"
+walls:
+  material: null
+  colour: glass
+  upper: false
+  gable: false
+  glazed:
+    mullionM: 1.6
+  plinth:
+    heightM: 0.4
+groundStoreyM: 2.5
+roof:
+  shape: twin
+  cover: null
+  colours:
+    - "#b1c9c2"
+  overhangM: 0.05
+  spans: 2
+openings:
+  bayM: 1.8
+  door:
+    part: parts/building/door-shop
+  shutter: false
+preview:
+  width: 10.8
+  depth: 19.2
+  floors: 1
+  riseM: 1.76
+  eaveM: 2.54
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: greenhouse
+  note: "form: Twin-span greenhouse"

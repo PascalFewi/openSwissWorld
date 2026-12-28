@@ -1,0 +1,23 @@
+name: Pass parapet
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: wall, osm.wall: parapet }
+note: Low rubble parapet with coping stones along the valley side of pass roads.
+heightM: 0.83
+courses:
+  count: 3
+  heightM: 0.243
+  lengthM: [0.32, 0.86]
+  depthM: 0.5
+  material: materials/stone/masonry
+  colour: "#a7a39a"
+  variation: 0.15
+  maxLod: 1
+posts:
+  - { part: parts/roadside/coping-block, spacingM: 1, heightM: 0.705, maxLod: 1 }
+rails:
+  - { part: parts/roadside/coping-stone, heightM: 0.705, minLod: 2 }
+  - { part: parts/roadside/parapet-body, heightM: 0, minLod: 2 }
+far: { colour: "#b0a898", heightM: 0.83 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Pass parapet }

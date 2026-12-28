@@ -1,0 +1,21 @@
+name: Meeting zone
+kind: road-profile
+priority: P2
+group: local-street
+widthM: 6.2
+lanes: 0
+surface: surfaces/road/stone-setts
+surfaceTint: "#b3aa9b"
+gradePct: 0
+speedKmh: 20
+applies: { "osm.highway": living_street }
+note: "Living street (Begegnungszone): flush paving, no kerbs, no lane markings."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Meeting zone" }
+preview:
+  focusAtM: 110
+  scenery:
+    - { item: plot }
+    - { item: houses, everyM: 13, setbackM: 1.21, widthM: 10.7, heightM: 9 }
+    - { item: gutter }
+    - { item: planters, treeM: 3.9 }
+    - { item: trees, count: 155, offsetM: 13 }

@@ -1,0 +1,19 @@
+name: Architecture · town
+kind: palette
+priority: P1
+role: town
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#c78169"
+  - "#edce90"
+  - "#aabbb1"
+  - "#e7dfcd"
+  - "#d4a99a"
+  - "#b2bdc5"
+  - "#e8b38b"
+  - "#ead9b0"
+  - "#b7baa5"
+  - "#d3b49a"
+  - "#eacabe"
+  - "#cabcad"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#town }

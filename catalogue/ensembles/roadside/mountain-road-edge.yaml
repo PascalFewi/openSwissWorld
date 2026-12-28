@@ -1,0 +1,13 @@
+name: Mountain-road edge
+kind: roadside-edge
+priority: P1
+anchor: line
+applies: { osm.highway: [primary, secondary, tertiary, unclassified], elevationM: ">= 1000", slopeDeg: ">= 15" }
+note: Steel guard rail on the valley side, reflector posts on both sides; snow poles above 1200 m.
+sample: { widthM: 6, elevationM: 1400 }
+lines:
+  - { asset: assets/roadside/steel-guard-rail, side: right, offsetM: 0.4 }
+repeat:
+  - { asset: assets/roadside/reflector-post, side: left, everyM: 50, offsetM: 0.5 }
+  - { asset: assets/roadside/snow-pole, side: left, everyM: 25, offsetM: 0.4, when: { elevationM: { min: 1200 } } }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Steel guard rail, note: "composition; not a GPT entry" }

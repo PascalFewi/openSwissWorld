@@ -1,0 +1,17 @@
+name: Road bridge with guard rails
+kind: road-ensemble
+priority: P1
+anchor: line
+side: both
+road: profiles/road/main-road
+structures:
+  - { asset: assets/structures/concrete-beam-bridge, from: 0.35, to: 0.65 }
+  - { asset: assets/roadside/steel-guard-rail, from: 0.15, to: 0.35, offsetM: 4.4, side: left }
+  - { asset: assets/roadside/steel-guard-rail, from: 0.15, to: 0.35, offsetM: 4.4, side: right }
+  - { asset: assets/roadside/steel-guard-rail, from: 0.65, to: 0.85, offsetM: 4.4, side: left }
+  - { asset: assets/roadside/steel-guard-rail, from: 0.65, to: 0.85, offsetM: 4.4, side: right }
+scatter:
+  - { asset: assets/roadside/reflector-post, band: [4.6, 4.62], per100m: 2, yaw: along, variants: 1 }
+applies: { "osm.bridge": "yes", "osm.highway": [primary, secondary, tertiary] }
+note: The approaches carry guard rails; the deck carries the bridge's own railing. The profile runs through, so the road surface is continuous.
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Concrete beam" }

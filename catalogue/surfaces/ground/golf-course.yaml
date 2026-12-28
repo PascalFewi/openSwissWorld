@@ -1,0 +1,19 @@
+# Ground class ported from GPT chapter 01 (Recreation: Golf course).
+name: Golf course
+kind: ground-cover
+priority: P3
+group: Recreation
+material: materials/ground/grass
+colour: "#8eac51"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Recreation · golf course"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+mowing: { spacingM: 6, widthM: 3, shade: 0.86, offsetM: 0.5 }  # GPT: 3 m passes in the field colour × 0.86
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.25, 0.5] } }
+detail:
+  - { type: markings, layout: golf }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Golf course }

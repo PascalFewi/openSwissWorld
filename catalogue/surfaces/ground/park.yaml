@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Cultivation: Park).
+name: Park
+kind: ground-cover
+priority: P2
+group: Cultivation
+material: materials/ground/grass
+colour: "#8ca353"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Cultivation · park. Trees and benches come from ensembles/ground/park."
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, chance: 0.46, area: { x: [-0.5, 0.2] } }
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.2, 0.5] } }
+  benches: { x: -0.45, spacingM: 11 }
+detail:
+  - type: stripes
+    spacingM: 3
+    widthM: 3
+    heightM: 0.031
+    colour: "#c4b494"
+    material: materials/road/gravel
+    area: { x: [-0.3, -0.2] }
+    note: Gravel path
+origin: { source: gpt-chapter-01, version: "1.0", entry: Park }

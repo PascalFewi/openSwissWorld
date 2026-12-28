@@ -1,0 +1,11 @@
+name: Tram track in a lawn
+kind: rail-profile
+priority: P3
+gaugeMm: 1000
+electrified: true
+usage: tram
+note: Green track - the rails set into a lawn strip, where a tram line runs in a park or median.
+rail: { grooved: true, heightM: 0.18, headWidthM: 0.07 }
+embedding: { surface: grass, widthM: 3.2 }
+overhead: { style: trolley, mast: parts/rail/tram-pole, spacingM: 35, wireHeightM: 5.6, mastOffsetM: 2.4 }
+origin: { source: openswissworld, version: "1.0" }

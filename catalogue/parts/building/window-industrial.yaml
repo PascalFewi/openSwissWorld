@@ -1,0 +1,20 @@
+name: Industrial clerestory window
+kind: building-part
+priority: P2
+element: window
+style: industrial
+widthM: 2.4
+heightM: 1.4
+sillM: 2.8
+recessM:
+  - 0.1
+  - 0.15
+mullionM: 0.8
+surround: none
+sill: none
+frame: metal
+trim: materials/trims/generic/window-4
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: metalhall

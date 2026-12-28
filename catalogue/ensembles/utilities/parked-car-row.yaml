@@ -1,0 +1,12 @@
+name: Parked cars along a street
+kind: ensemble
+priority: P3
+anchor: line
+side: left
+note: Parallel parking on the left side of a street line, one car every 5.5 m or more.
+applies: { "osm.highway": "residential, living_street (rules/life-vehicles.yaml)" }
+bands:
+  - { from: 0.3, to: 2.4, surface: surfaces/ground/parking }
+scatter:
+  - { asset: assets/vehicles/car-parked, band: [1.35, 1.35], per100m: 10, spacing: 5.6, variants: 8, yaw: across, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,7 @@
+name: T-bar hanger
+kind: rail-part
+shape: carrier
+priority: P2
+style: t-bar
+hangerM: 2.71
+origin: { source: gpt-chapter-09a, version: "1.0", entry: drag }

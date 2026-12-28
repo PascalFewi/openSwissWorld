@@ -1,0 +1,16 @@
+name: MOB panoramic express
+extends: assets/transit/rail-vehicle/family/panoramic-express
+priority: P2
+operator: MOB
+region: [lemanic, bernese-oberland]
+routes: "Montreux – Zweisimmen panoramic services"
+livery:
+  body: "#173459"
+  cab: "#173459"
+  doors: "#d7b270"
+  accent: "#d7b270"
+  bands:
+    - { y: 1.51, heightM: 0.125, colour: accent }
+    - { y: 1.072, heightM: 0.129, colour: accent }
+  cabBands: [{ from: 0.28, to: 0.36, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch19, note: "GPT label: MOB · GoldenPass" }

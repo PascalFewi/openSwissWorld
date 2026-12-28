@@ -1,0 +1,29 @@
+name: Mountain hut · Pass hospice
+kind: building
+extends: assets/buildings/public/mountain-hut
+priority: P2
+region:
+  - alpine
+regionLabel: Switzerland
+era: mixed
+use:
+  - hotel
+  - public
+referenceColours:
+  facade: "#a99e8c"
+  accent: "#a64531"
+  timber: "#785031"
+walls:
+  gable: false
+roof:
+  shape: hip
+preview:
+  width: 17
+  depth: 10
+  floors: 3
+  eaveM: 9.3
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: refuge
+  note: "form: Pass hospice"

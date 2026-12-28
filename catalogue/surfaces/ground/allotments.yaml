@@ -1,0 +1,31 @@
+# Ground class ported from GPT chapter 01 (Cultivation: Allotments).
+name: Allotments
+kind: ground-cover
+priority: P2
+group: Cultivation
+material: materials/ground/grass
+colour: "#859648"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Cultivation · allotments"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.25, 0.5] } }
+detail:
+  - type: lattice
+    spacingM: [4, 5]
+    yaw: 0
+    area: { x: [-0.5, 0.2] }
+    note: "Allotment beds, some with a shed"
+    parts:
+      - { shape: box, size: [2.8, 0.17, 4], y: 0.082, colour: "#70513d" }
+      - shape: rock
+        size: [0.31, 0.27, 0.29]
+        y: 0.31
+        colours: ["#4c7437", "#4c7437", "#ce7048"]
+        repeat: { count: [4, 5], stepM: [0.63, 0.71] }
+      - { shape: box, size: [2.53, 2.44, 3], y: 1.22, colour: "#755238", chance: 0.25 }
+      - { shape: box, size: [2.88, 0.22, 3.44], y: 2.53, colour: "#41494c", chance: 0.25 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Allotments }

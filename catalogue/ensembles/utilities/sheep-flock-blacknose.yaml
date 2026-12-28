@@ -1,0 +1,11 @@
+name: Black-nosed sheep flock
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/alpine-meadow
+previewScale: 1.4
+applies: { landcover: "alpine meadow and pasture in the Valais from 1,800 m (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/animals/sheep-valais-blacknose, count: 14, spacing: 2, variants: 6, maxLod: 2 }
+  - { asset: assets/nature/stones, per100m2: 1 }
+origin: { source: openswissworld, version: "0.1" }

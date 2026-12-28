@@ -1,0 +1,8 @@
+name: Plastered garden-wall body
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.24, 0], [0.24, 0.95], [-0.24, 0.95], [-0.24, 0]]
+material: materials/wall/plaster
+colour: "#e0c6ab"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Garden wall }

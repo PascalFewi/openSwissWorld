@@ -1,0 +1,8 @@
+name: Platform clock
+kind: rail-fixture
+fixture: clock
+priority: P2
+note: A plain double-sided round dial on a bracket (no operator design).
+radiusM: 0.52
+heightM: 3.12
+origin: { source: gpt-chapter-09a, version: "1.0", entry: platform, note: "clock of the platform scene" }

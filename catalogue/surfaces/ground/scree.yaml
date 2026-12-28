@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Forest and rock: Scree).
+name: Scree
+kind: ground-cover
+priority: P1
+group: Forest and rock
+material: materials/road/gravel
+colour: "#aaa394"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+preview: { slope: 0.32 }
+note: Loose angular debris
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 136
+    sizeM: [0.033, 0.643]
+    sizePower: 2
+    note: Loose angular debris
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Scree }

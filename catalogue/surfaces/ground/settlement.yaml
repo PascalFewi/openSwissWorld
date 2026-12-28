@@ -1,0 +1,17 @@
+# Coarse built-up land: what the urban land cover means in the data.
+name: Settlement ground
+kind: ground-cover
+priority: P1
+group: Built ground
+material: materials/road/asphalt
+colour: "#a19e92"
+scale: 1
+repeatM: 2
+aerialWeight: 0.06
+note: "Built ground · settlement. The urban land-cover polygon spans a whole village or quarter: roofs, streets, yards and lawns alike. No paving pattern: cobbles and pavers come only from mapped squares and courtyards; a fine grain follows the aerial image (grass where it is green, asphalt where it is grey)."
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.2, 0.5] } }
+detail: []
+origin: { source: openswissworld, version: "1.0", note: "Replaces urban-square and courtyard for the coarse urban land cover (whose cobbles drew bricks over lawns and roofs)" }

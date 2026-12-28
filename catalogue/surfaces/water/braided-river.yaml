@@ -1,0 +1,15 @@
+name: Braided river
+kind: water-surface
+priority: P1
+group: rivers
+form: flowing
+widthM: 55
+waves: 0.51
+flowMps: 1.4
+colour: "#39989a"
+bedColour: "#b6ad9c"
+shallowColour: "#6fb8b4"
+depthM: 6
+clarity: 0.6
+note: Multiple channels through gravel bars. The bars, banks and boulders are ensembles/water/braided-river.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Braided river }

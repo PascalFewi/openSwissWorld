@@ -1,0 +1,17 @@
+name: Other cyclist (road)
+kind: figure
+priority: P3
+note: Another road cyclist in a generic kit, pedalling; also the base for multiplayer ghosts.
+activities: { cycle: 1 }
+bike: assets/rider/bike/road-bike
+body: { heightM: 1.76, heightSpreadM: 0.1, build: 1, skin: ["#e3b48f", "#c9956f", "#a87454", "#7a5238", "#f0c9a8"], hair: ["#4a3426", "#2a211c", "#7a5a3a", "#b8a07a", "#8a8682"] }
+kit:
+  top: ["#3f6e8c", "#c0533f", "#3c6b4f", "#d8b43c", "#e8e6e0", "#2b2d33"]
+  accent: ["#ece9e1", "#2b2d33"]
+  bottom: "#22252b"
+  socks: ["#ecebe6", "#2b2c2e"]
+  shoes: ["#2b2c2e", "#ecebe6"]
+  gloves: "#2b2c2e"
+  helmet: { style: road, colour: ["#ecebe6", "#2b2c2e", "#c0533f", "#3f6e8c"] }
+ride: { cadenceRpm: 85, speedKmh: 27 }
+origin: { source: openswissworld, version: "0.1" }

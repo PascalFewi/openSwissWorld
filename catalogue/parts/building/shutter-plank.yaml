@@ -1,0 +1,9 @@
+name: Plank shutters
+kind: building-part
+priority: P2
+element: shutter
+style: plank
+note: "Plain boards: huts, stables, granaries."
+origin:
+  source: openswissworld
+  version: "0.1"

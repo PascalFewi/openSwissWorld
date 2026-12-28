@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tree",
+  "title": "A tree species (or stand-in): size, crown shape and colours. Built by generators/vegetation/plant.ts",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["heightM", "spread", "base", "colour", "crown"],
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "crown": {
+      "type": "object",
+      "description": "Crown parameters; unset values come from the shape's defaults",
+      "required": ["shape"],
+      "properties": {
+        "shape": {
+          "enum": ["conical", "rounded", "oval", "spreading", "columnar", "weeping", "clustered", "bush", "mound", "palm", "bare", "snag"],
+          "description": "conical: whorls of tiers (spruce, fir, larch); rounded/oval/spreading/columnar/weeping: leaf masses (broadleaf); clustered: flat tufts high up (pines); bush/mound: shrubs; palm: fan palm; bare: dead tree; snag: broken trunk"
+        },
+        "tiers": { "type": "integer", "minimum": 3, "maximum": 30, "description": "Conical: whorls at the nearest level" },
+        "droop": { "type": "number", "minimum": -1, "maximum": 1, "description": "Conical: branch tips hang (+) or turn up (−), relative to the whorl radius" },
+        "profile": { "type": "number", "minimum": 0.1, "maximum": 3, "description": "Conical: whorl radius (1 − f)^profile; small values give a columnar fir top" },
+        "open": { "type": "number", "minimum": 0, "maximum": 1, "description": "Conical: 0 dense … 1 open (larch)" },
+        "puffs": { "type": "integer", "minimum": 3, "maximum": 40, "description": "Leaf masses (palm: fronds) at the nearest level" },
+        "puffSize": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "Leaf mass radius relative to the crown diameter" },
+        "flatten": { "type": "number", "minimum": 0.2, "maximum": 3, "description": "Vertical squash of a leaf mass" },
+        "lumpiness": { "type": "number", "minimum": 0, "maximum": 0.6 },
+        "trunkShare": { "type": "number", "minimum": 0, "maximum": 1, "description": "Visible trunk height relative to the plant height" },
+        "trunkRadius": { "type": "number", "minimum": 0.002, "maximum": 0.1, "description": "Trunk radius at the foot relative to the height" },
+        "stems": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Stems from the ground instead of one trunk" },
+        "weep": { "type": "number", "minimum": 0, "maximum": 1, "description": "Hanging curtains of foliage (willow, birch)" },
+        "lean": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "Trunk lean relative to the height (direction by seed)" },
+        "branches": { "type": "integer", "minimum": 0, "maximum": 12, "description": "Main branches of bare trees, stubs of snags" }
+      },
+      "additionalProperties": false
+    },
+    "cards": {
+      "type": "object",
+      "description": "Near and middle levels as GPT drew them (generators/vegetation/cards.ts): alpha-masked leaf and needle cards. Unset values are GPT's defaults. Without it, plant.ts builds solid crowns at every level",
+      "properties": {
+        "form": { "enum": ["whorls", "columns", "palm", "masses"], "description": "whorls: cones with needle sprays (spruce, fir, larch); columns: stacked puffs (cypress, thuja); palm: fronds; masses: limbs ending in leaf puffs (broadleaf, pines with tufts, shrubs, dead trees)" },
+        "profile": { "type": "number", "minimum": 0.1, "maximum": 3, "description": "whorls: radius (1 − f)^profile (0.77; fir 0.52)" },
+        "lift": { "type": "number", "minimum": -1, "maximum": 1, "description": "whorls: spray tip height relative to the whorl radius (−0.28)" },
+        "outline": { "enum": ["taper", "spindle"], "description": "columns: narrowing to the top (thuja) or a spindle (cypress)" },
+        "trunk": { "type": "number", "minimum": 0, "maximum": 1, "description": "masses: visible trunk relative to the height (0.74)" },
+        "trunkRadius": { "type": "number", "minimum": 0.002, "maximum": 0.1, "description": "masses: trunk radius relative to the height (0.021)" },
+        "limbs": { "type": "integer", "minimum": 1, "maximum": 40, "description": "masses: limbs, each with a leaf puff (21)" },
+        "limbRadius": { "type": "number", "minimum": 0.001, "maximum": 0.05, "description": "masses: limb radius relative to the height (0.012)" },
+        "sag": { "type": "number", "minimum": 0, "maximum": 0.3, "description": "masses: sag of the limb elbow relative to the height (0.037)" },
+        "envelope": { "type": "number", "minimum": 0, "maximum": 3, "description": "masses: crown outline exponent (0.65); 0 keeps all limbs at full reach" },
+        "puff": { "type": "number", "minimum": 0.02, "maximum": 1, "description": "masses: puff radius relative to the crown diameter (0.207)" },
+        "puffHeight": { "type": "number", "minimum": 0.02, "maximum": 1, "description": "masses: puff height relative to the crown height (0.221)" },
+        "hang": { "type": "number", "minimum": 0, "maximum": 1, "description": "masses: hanging spray length relative to the height (willow, birch); 0 none" },
+        "hangVary": { "type": "number", "minimum": 0, "maximum": 1, "description": "masses: seeded extra hanging length" },
+        "bare": { "type": "boolean", "description": "masses: limbs without leaves (dead tree, snag)" },
+        "twigs": { "type": "boolean", "description": "masses: twigs at the ends of bare limbs (true)" }
+      },
+      "required": ["form"],
+      "additionalProperties": false
+    },
+    "seasons": {
+      "type": "object",
+      "description": "Seasonal looks (GPT plants.js) for the `season` input (summer, autumn, late-autumn, winter, spring or a sky/seasons ID)",
+      "properties": {
+        "autumn": { "type": "string", "pattern": "^(#[0-9a-fA-F]{6}|none)$", "description": "Autumn foliage colour (replaces the colour), or none" },
+        "winter": { "enum": ["bare", "snow", "keep"], "description": "bare: leafless in winter and late autumn; snow: evergreen, frosted (38 % #e1edef); keep: unchanged" },
+        "winterColour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Winter colour of needle sprays (larch)" },
+        "spring": { "type": "string", "pattern": "^(#[0-9a-fA-F]{6}|none)$", "description": "Spring tint (fresh leaves, blossom), or none" },
+        "springMix": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the spring tint (0.22; cherry blossom 0.82)" }
+      },
+      "additionalProperties": false
+    },
+    "accent": {
+      "type": "object",
+      "description": "Fruit, berries or blossom on the crown, nearest level only",
+      "required": ["colour"],
+      "properties": {
+        "colour": { "$ref": "#/$defs/hex" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 80 },
+        "sizeM": { "type": "number", "exclusiveMinimum": 0 },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "tree" },
+    "latin": { "type": "string", "description": "Botanical name; matches osm.species in rules" },
+    "leaf": { "enum": ["conifer", "broadleaf", "none"], "description": "As the data's `leaf` input; none for deadwood" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0, "description": "Typical mature height. A measured heightM input replaces it (0.25–2.5 ×)" },
+    "spread": { "type": "number", "exclusiveMinimum": 0, "description": "Crown diameter relative to the height (GPT catalogue)" },
+    "base": { "type": "number", "minimum": 0, "maximum": 0.95, "description": "Crown start relative to the height (GPT catalogue)" },
+    "colour": { "type": "string", "description": "Crown colour (hex or palette ID); deadwood: the weathered wood" },
+    "bark": { "$ref": "#/$defs/hex" },
+    "wood": { "$ref": "#/$defs/hex", "description": "Deadwood: pale broken or cut wood" },
+    "measuredWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much the measured crown colour (crownColour input, from the aerial photo) comes through" },
+    "minLod": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Never built nearer than this level (distant-canopy stand-ins)" },
+    "crown": { "$ref": "#/$defs/crown" },
+    "accent": { "$ref": "#/$defs/accent" },
+    "cards": { "$ref": "#/$defs/cards" },
+    "seasons": { "$ref": "#/$defs/seasons" },
+    "habitat": { "type": "array", "items": { "type": "string" }, "description": "Where it grows (documentation for rules and ensembles)" }
+  },
+  "unevaluatedProperties": false
+}

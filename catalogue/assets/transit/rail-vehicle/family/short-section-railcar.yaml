@@ -1,0 +1,15 @@
+name: Short-section low-floor railcar (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: short-section-railcar
+nose: { shape: blunt, lengthM: 1.83, exponent: 0.51, centrePost: true }
+formation:
+  - { type: cab, lengthM: 7, collector: true }
+  - { type: coach, lengthM: 7 }
+  - { type: coach, lengthM: 7 }
+  - { type: coach, lengthM: 7 }
+  - { type: cab, lengthM: 7 }
+livery:
+  cabBands: [{ from: 0.16, to: 0.28, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: tango, note: "visual family 'tango' on a railway" }

@@ -1,0 +1,17 @@
+name: Pylon · sub-transmission (50–150 kV)
+kind: power-support
+priority: P2
+note: Smaller regional lattice pylon with two short arm levels.
+structure: lattice
+heightM: 28
+baseHalfWidthM: 2.4
+waist: { heightM: 17, halfWidthM: 0.9 }
+topHalfWidthM: 0.6
+memberM: 0.1
+arms:
+  - { heightM: 19, phases: [-6, -3.2, 3.2, 6], depthM: 1.8 }
+  - { heightM: 23.5, phases: [-3.6, 3.6], depthM: 1.6 }
+peaks: [{ x: 0, heightM: 28 }]
+insulator: { style: suspension, lengthM: 1.8 }
+colour: ["#8d9597", "#7e8a85"]
+origin: { source: openswissworld, version: "0.1" }

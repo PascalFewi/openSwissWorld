@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-furniture",
+  "title": "Furniture to sit at, play on and keep in a garden (generators/props/furniture.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "bench",
+            "log-bench",
+            "picnic-table",
+            "fire-pit",
+            "garden-set",
+            "parasol",
+            "trampoline",
+            "swing",
+            "slide",
+            "seesaw",
+            "sandpit",
+            "laundry-line",
+            "gnome",
+            "flower-box"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "lengthM": {
+          "$ref": "#/$defs/span",
+          "description": "Length along X in metres"
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Width in metres"
+        },
+        "depthM": {
+          "$ref": "#/$defs/span",
+          "description": "Depth of the seat in metres"
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Overall height in metres"
+        },
+        "seatHeightM": {
+          "$ref": "#/$defs/span",
+          "description": "Seat height in metres"
+        },
+        "radiusM": {
+          "$ref": "#/$defs/span",
+          "description": "Radius in metres (fire pit, parasol, trampoline)"
+        },
+        "logRadiusM": {
+          "$ref": "#/$defs/span",
+          "description": "Radius of the half log (log bench)"
+        },
+        "slats": {
+          "$ref": "#/$defs/count",
+          "description": "Seat slats"
+        },
+        "backSlats": {
+          "$ref": "#/$defs/count",
+          "description": "Backrest boards"
+        },
+        "seats": {
+          "$ref": "#/$defs/count",
+          "description": "Seats (garden set, swing)"
+        },
+        "legs": {
+          "enum": [
+            "timber",
+            "steel",
+            "cast",
+            "stump",
+            "stone"
+          ],
+          "description": "Leg construction"
+        },
+        "backrest": {
+          "type": "boolean",
+          "description": "Has a backrest"
+        },
+        "armrests": {
+          "type": "boolean",
+          "description": "Has armrests"
+        },
+        "style": {
+          "type": "string",
+          "description": "Form-specific style: stone-ring/steel-bowl, plastic/metal/timber, line/rotary, timber/stone"
+        },
+        "grate": {
+          "type": "boolean",
+          "description": "Fire pit: grill grate on posts"
+        },
+        "round": {
+          "type": "boolean",
+          "description": "Garden set: round table"
+        },
+        "net": {
+          "type": "boolean",
+          "description": "Trampoline: safety net"
+        },
+        "palette": {
+          "$ref": "#/$defs/count",
+          "description": "Laundry: offset into the laundry colours"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "prop-furniture"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

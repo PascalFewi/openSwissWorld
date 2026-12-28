@@ -1,0 +1,13 @@
+name: Alpine rose
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+latin: Rhododendron ferrugineum
+heightM: 0.85
+spread: 1.62
+base: 0.04
+colour: "#426f38"
+crown: { shape: mound, puffs: 10 }
+accent: { colour: "#e44a74", count: 30, sizeM: 0.02, note: "blossom in June–July" }
+habitat: [subalpine, larch-arolla forest floor]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Alpine rose }

@@ -1,0 +1,9 @@
+name: Noise-screen top board
+kind: roadside-part
+priority: P3
+role: rail
+note: One 0.27 m pale green timber board; three close the screen at the top (GPT's study).
+section: [[0.056, 0], [0.056, 0.268], [-0.056, 0.268], [-0.056, 0]]
+material: materials/timber/planks
+colour: "#9daea5"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Noise screen, note: "top boards of the study; was glass" }

@@ -1,0 +1,25 @@
+name: Aerial tramway
+kind: lift
+system: aerial-tramway
+priority: P2
+note: Two large counter-running cabins on twin track ropes over lattice towers; cabins shuttle between the terminals.
+pylon: parts/rail/lift-pylon-lattice
+carrier: parts/rail/lift-cabin-aerial
+terminal: parts/rail/lift-terminal
+ropeGaugeM: 7.1
+pylonHeightM: 18
+pylonSpacingM: 400
+terminalRopeM: 6
+sagRatio: 0.04
+speedMs: 8
+gradePct: 26
+liveryChoices:
+  - { body: "#bc392c", trim: "#f6f0e3" }
+  - { body: "#24695d", trim: "#f6e6be" }
+  - { body: "#325780", trim: "#eff2eb" }
+  - { body: "#da8c22", trim: "#273b44" }
+  - { body: "#863848", trim: "#e5d6bb" }
+  - { body: "#568596", trim: "#eee9db" }
+preview: { lengthM: 220, riseM: 60 }
+applies: { osm: "aerialway=cable_car" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: aerial }

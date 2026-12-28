@@ -1,0 +1,9 @@
+name: Picket screen
+kind: roadside-part
+priority: P1
+role: rail
+note: Far stand-in for a row of pickets.
+section: [[0.026, 0], [0.026, 1.2], [-0.026, 1.2], [-0.026, 0]]
+material: materials/timber/planks
+colour: "#c2986d"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Picket fence }

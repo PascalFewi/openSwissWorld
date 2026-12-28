@@ -1,0 +1,7 @@
+name: Power pole · with transformer
+extends: assets/utilities/power-pole-wood
+kind: power-support
+priority: P3
+note: Timber pole carrying a small transformer, as at remote farms.
+transformer: { heightM: 5.5 }
+origin: { source: openswissworld, version: "0.1" }

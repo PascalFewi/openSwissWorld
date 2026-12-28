@@ -1,0 +1,13 @@
+name: Shopfront · pharmacy
+extends: assets/props/shopfront/generic
+priority: P3
+shop: pharmacy
+applies: { osm: "amenity=pharmacy, shop=chemist" }
+pictogram: cross
+awning: false
+blade: true
+colours: { sign: "#f1f0ea", ink: "#3a8a4f", accent: "#3a8a4f", blade: "#f1f0ea", bladeInk: "#3a8a4f" }
+variants:
+  - { name: white with green cross }
+  - { name: green with white cross, colours: { sign: "#3a8a4f", ink: "#f4f2ea", blade: "#3a8a4f", bladeInk: "#f4f2ea" } }
+origin: { source: openswissworld, version: "0.1" }

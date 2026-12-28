@@ -1,0 +1,9 @@
+name: Station name board
+kind: rail-fixture
+fixture: name-board
+priority: P2
+note: Blank blue board with a white field; the station name is runtime text from the data.
+widthM: 3.2
+heightM: 2.6
+colour: "#1d4f91"
+origin: { source: openswissworld, version: "1.0" }

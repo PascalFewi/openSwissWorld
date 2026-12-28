@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gravel-bar",
+  "title": "A low gravel bank in a river, with cobbles; length along x, origin at the water level (generators/water/gravel-bar.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "range": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "[min, max], picked by seed" }
+  },
+  "properties": {
+    "kind": { "const": "gravel-bar" },
+    "lengthM": { "$ref": "#/$defs/range" },
+    "widthM": { "$ref": "#/$defs/range" },
+    "heightM": { "$ref": "#/$defs/range" },
+    "sinkM": { "type": "number", "description": "How far the middle of the mound lies below the water" },
+    "colour": { "type": "string", "description": "Hex or palette ID" }
+  },
+  "unevaluatedProperties": false
+}

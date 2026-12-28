@@ -1,0 +1,8 @@
+name: Two-axle truck (heritage tram)
+extends: parts/rail/bogie-passenger
+priority: P3
+style: tram
+gaugeMm: 1000
+wheelRadiusM: 0.4
+wheelbaseM: 3.0
+origin: { source: gpt-chapter-09a, version: "1.0", entry: vintage }

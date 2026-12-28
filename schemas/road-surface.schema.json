@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-surface",
+  "title": "A road surface: library material plus the shading parameters of the road shader (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "material"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-surface"
+    },
+    "material": {
+      "type": "string",
+      "description": "Library material ID"
+    },
+    "colour": {
+      "type": "string",
+      "description": "Hex or palette ID"
+    },
+    "scale": {
+      "type": "number",
+      "description": "Multiplies the material's repeat size"
+    },
+    "roughness": {
+      "type": "number"
+    },
+    "aerialWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much the aerial photo may modulate the colour"
+    },
+    "group": {
+      "enum": [
+        "asphalt",
+        "concrete",
+        "unbound",
+        "grass",
+        "paving",
+        "wood",
+        "rock"
+      ]
+    },
+    "paved": {
+      "type": "boolean"
+    },
+    "variation": {
+      "type": "object"
+    },
+    "edge": {
+      "type": "object",
+      "description": "Blend into neighbours: blendM, dust…"
+    },
+    "params": {
+      "type": "object"
+    },
+    "shading": {
+      "type": "object",
+      "description": "Overlays the game shader draws; the showroom draws them as geometry",
+      "properties": {
+        "wear": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Darkening in the wheel paths"
+        },
+        "age": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dust": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Dust and grit along the edges"
+        },
+        "wheelPaths": {
+          "type": "object",
+          "properties": {
+            "offsetsM": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "widthM": {
+              "type": "number"
+            },
+            "colour": {
+              "type": "string"
+            },
+            "material": {
+              "type": "string"
+            },
+            "liftM": {
+              "type": "number"
+            },
+            "scale": {
+              "type": "number",
+              "description": "Texture repeat multiplier of the strip material"
+            }
+          },
+          "required": [
+            "offsetsM",
+            "widthM"
+          ],
+          "additionalProperties": false
+        },
+        "centreStrip": {
+          "type": "object",
+          "properties": {
+            "widthM": {
+              "type": "number"
+            },
+            "colour": {
+              "type": "string"
+            },
+            "material": {
+              "type": "string"
+            },
+            "scale": {
+              "type": "number",
+              "description": "Texture repeat multiplier of the strip material"
+            }
+          },
+          "required": [
+            "widthM"
+          ],
+          "additionalProperties": false
+        },
+        "patches": {
+          "type": "object",
+          "properties": {
+            "per100m2": {
+              "type": "number"
+            },
+            "sizeM": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "colour": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "per100m2",
+            "sizeM",
+            "colour"
+          ],
+          "additionalProperties": false
+        },
+        "cracks": {
+          "type": "object",
+          "properties": {
+            "per100m2": {
+              "type": "number"
+            },
+            "segmentM": {
+              "type": "number"
+            },
+            "segments": {
+              "type": "integer"
+            },
+            "colour": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "per100m2"
+          ],
+          "additionalProperties": false
+        },
+        "chips": {
+          "type": "object",
+          "properties": {
+            "per100m2": {
+              "type": "number"
+            },
+            "sizeM": {
+              "type": "number"
+            },
+            "colour": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "per100m2",
+            "sizeM",
+            "colour"
+          ],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "setts",
+                "cobbles",
+                "flagstones",
+                "pavers",
+                "slabs",
+                "boards"
+              ]
+            },
+            "rowM": {
+              "type": "number"
+            },
+            "unitM": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "jointM": {
+              "type": "number"
+            },
+            "jointColour": {
+              "type": "string"
+            },
+            "bond": {
+              "enum": [
+                "random",
+                "stretcher",
+                "none"
+              ]
+            },
+            "colour": {
+              "type": "string",
+              "description": "Colour of the individual stones (hex)"
+            },
+            "material": {
+              "type": "string",
+              "description": "Library material of the stones"
+            },
+            "variation": {
+              "type": "number",
+              "description": "Brightness variation between stones (GPT tint amount)"
+            }
+          },
+          "required": [
+            "type",
+            "rowM"
+          ],
+          "additionalProperties": false
+        },
+        "rails": {
+          "type": "object",
+          "properties": {
+            "colour": {
+              "type": "string"
+            },
+            "heightM": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

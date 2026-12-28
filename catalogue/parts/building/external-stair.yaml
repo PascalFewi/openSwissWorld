@@ -1,0 +1,12 @@
+name: External stair
+kind: building-part
+priority: P2
+element: external-stair
+widthM: 1.1
+material: stone
+railing: metal
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: wine
+  note: "kit: stairs"

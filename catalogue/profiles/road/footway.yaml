@@ -1,0 +1,19 @@
+name: Footway
+kind: road-profile
+priority: P1
+group: walking-cycling
+widthM: 1.8
+lanes: 0
+surface: surfaces/road/fine-gravel
+surfaceTint: "#b7aa94"
+gradePct: 1
+verge: { widthM: 0.5, surface: surfaces/ground/meadow }
+applies: { "osm.highway": footway }
+note: "Separate walking path."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Footway" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 14 }
+  scenery:
+    - { item: plot }
+    - { item: edges }
+    - { item: trees, count: 155 }

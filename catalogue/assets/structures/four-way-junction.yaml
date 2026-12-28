@@ -1,0 +1,14 @@
+name: Four-way junction
+kind: road-junction
+priority: P1
+road: profiles/road/village-road
+surface: surfaces/road/worn-asphalt
+arms:
+  - { angleDeg: 0, road: profiles/road/main-road }
+  - { angleDeg: 90, giveWay: true, crossing: true }
+  - { angleDeg: 180, road: profiles/road/main-road }
+  - { angleDeg: 270, giveWay: true }
+armLengthM: 40
+giveWay: assets/road/marking/give-way
+crossing: assets/road/marking/yellow-crossing
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Four-way junction", note: "GPT: plain cross of two 7 m roads; arms here use profiles so markings stop at the junction clearance" }

@@ -1,0 +1,12 @@
+name: Street lamp (standard)
+kind: prop-lamp
+priority: P1
+form: standard
+note: Grey tapered mast with a curved arm; main roads and villages on the Plateau.
+applies: { osm: highway=street_lamp }
+heightM: [6.5, 8.0]
+armM: [1.0, 1.6]
+variants:
+  - { name: grey, weight: 3, colours: { pole: "#8f989a", head: "#6d7577" } }
+  - { name: dark green, weight: 1, colours: { pole: "#45584f", head: "#3d4a44" } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,10 @@
+name: Gondola cabin
+kind: rail-part
+shape: carrier
+priority: P2
+style: gondola
+lengthM: 2.32
+widthM: 1.95
+heightM: 2.39
+hangerM: 2.29
+origin: { source: gpt-chapter-09a, version: "1.0", entry: gondola }

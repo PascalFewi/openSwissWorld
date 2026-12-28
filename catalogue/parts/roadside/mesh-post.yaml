@@ -1,0 +1,7 @@
+name: Mesh fence post
+kind: roadside-part
+priority: P1
+role: post
+pieces:
+  - { shape: cylinder, size: [0.09, 1.72], at: [0, 0, 0], colour: "#859599", metalness: 0.25, roughness: 0.6 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Chain mesh }

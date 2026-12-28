@@ -1,0 +1,10 @@
+name: Power line · medium voltage (timber poles)
+kind: power-line
+priority: P1
+applies: { "osm.power": minor_line }
+support: assets/utilities/power-pole-wood
+spanM: 60
+sagRatio: 0.022
+wire: { colour: "#5a6062", radiusM: 0.012 }
+previewScale: 1.5
+origin: { source: openswissworld, version: "0.1" }

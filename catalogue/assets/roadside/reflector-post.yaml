@@ -1,0 +1,10 @@
+name: Reflector post
+kind: roadside-object
+priority: P1
+anchor: point
+note: White delineator post with a black band and a reflector facing the traffic (−Z).
+pieces:
+  - { shape: box, size: [0.12, 1.0, 0.12], at: [0, 0, 0], colour: "#f8f6e9", roughness: 0.6 }
+  - { shape: box, size: [0.15, 0.24, 0.15], at: [0, 0.67, 0], colour: "#26313a", maxLod: 2 }
+  - { shape: box, size: [0.07, 0.15, 0.02], at: [0, 0.715, -0.08], colour: "#f4f4f4", emissive: "#4a4a4a", maxLod: 1 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Reflector posts }

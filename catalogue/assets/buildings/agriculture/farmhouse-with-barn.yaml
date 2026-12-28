@@ -1,0 +1,77 @@
+name: Farmhouse with attached barn
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P1
+region:
+  - plateau-east
+  - plateau-west
+  - all
+regionLabel: Swiss Plateau
+era: traditional
+use:
+  - farmhouse
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e6d8bd"
+  accent: "#45604b"
+  timber: "#785236"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+  upper: false
+  gable:
+    material: materials/timber/planks
+    colour: timber
+  plinth:
+    heightM: 0.45
+front: eave
+barn:
+  share: 0.5
+  material: materials/timber/planks
+  colour: timber
+  gate: parts/building/door-barn-sliding
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/flower-box
+    chance: 0.6
+  - part: parts/building/gutter
+  - part: parts/building/woodpile
+    chance: 0.4
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.88
+    - 1.2
+openings:
+  bayM: 3
+  window:
+    part: parts/building/window-sash
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 1
+  door:
+    part: parts/building/door-house
+  pattern: single
+  gableWindows: true
+preview:
+  width: 21
+  depth: 11
+  floors: 2
+  riseM: 3.85
+  eaveM: 5.68
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: farmstead

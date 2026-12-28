@@ -1,0 +1,25 @@
+name: Lavaux vineyards
+kind: biome
+priority: P2
+note: Steep terraced vineyards on dry stone walls above Lake Geneva, stone wine villages
+applies: { region: [lavaux, lemanic], elevationM: { min: 370, max: 900 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 3000
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/south, roofs: palettes/master/roofs, stone: palettes/master/stone }
+zones:
+  - name: Vineyard terraces
+    elevationM: { min: 370, max: 650 }
+    cover:
+      - { surface: surfaces/ground/vineyard, share: 0.85 }
+      - { surface: surfaces/ground/courtyard, share: 0.05 }
+      - { surface: surfaces/ground/garden, share: 0.05 }
+    landcover: { meadow: surfaces/ground/vineyard, field: surfaces/ground/vineyard }
+    trees: [assets/vegetation/tree/walnut, assets/vegetation/tree/cherry]
+  - name: Upper slopes
+    elevationM: { min: 600, max: 900 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.5 }
+      - { surface: surfaces/ground/forest-floor-broadleaf, share: 0.4 }
+    ensembles: [ensembles/ground/meadow-flowering]
+    trees: [assets/vegetation/tree/beech, assets/vegetation/tree/oak]
+origin: { source: openswissworld, version: "1.0", note: "From GPT chapter 01 vineyard study" }

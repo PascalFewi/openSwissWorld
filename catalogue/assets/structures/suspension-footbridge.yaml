@@ -1,0 +1,13 @@
+name: Suspension footbridge
+kind: bridge
+priority: P2
+form: suspension
+heightM: 8
+maxSpanM: 300
+deck: { widthM: 2.2, thicknessM: 0.25, surface: surfaces/road/boardwalk, material: materials/timber/planks, colour: "#805537" }
+railing: { form: steel, heightM: 1.1, colour: "#313d42" }
+cables: { towerHeightM: 5.6, towerInsetM: 4, colour: "#313d42" }
+abutments: { material: materials/stone/masonry, colour: "#ada899" }
+applies: { "osm.highway": [footway, path], "osm.bridge": "yes" }
+previewScale: 0.5
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Suspension footbridge" }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "water-quay",
+  "title": "A masonry quay edge or a breakwater. Line anchor = water edge with land on the left; showroom: along +x, water towards +z. y = 0 is the water level (generators/water/structures.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "finish": {
+      "type": "object",
+      "properties": {
+        "material": { "type": "string", "description": "Library material ID" },
+        "colour": { "type": "string", "description": "Hex or palette ID" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "water-quay" },
+    "form": { "enum": ["quay", "breakwater"] },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0, "description": "Length without a mapped line" },
+    "widthM": { "type": "number", "exclusiveMinimum": 0, "description": "breakwater: width of the core" },
+    "topM": { "type": "number", "description": "Top above the water" },
+    "footM": { "type": "number", "description": "quay: foot of the wall (negative: below the water)" },
+    "thicknessM": { "type": "number", "exclusiveMinimum": 0 },
+    "railing": { "type": "boolean", "description": "quay: railing along the edge" },
+    "bollardSpacingM": { "type": "number", "exclusiveMinimum": 0 },
+    "wall": { "$ref": "#/$defs/finish" },
+    "coping": { "$ref": "#/$defs/finish" },
+    "rail": { "$ref": "#/$defs/finish" },
+    "armour": { "$ref": "#/$defs/finish" },
+    "applies": { "type": "object", "description": "Mapped features this is for (documentation)" }
+  },
+  "unevaluatedProperties": false
+}

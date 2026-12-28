@@ -1,0 +1,14 @@
+name: Concrete wheel strips
+kind: road-surface
+priority: P2
+group: concrete
+paved: true
+material: materials/ground/grass
+scale: 1.93
+colour: "#879c51"
+shading:
+  wheelPaths: { offsetsM: [-0.87, 0.87], widthM: 0.64, colour: "#ada899", material: materials/wall/plaster, liftM: 0.01 }
+note: Two concrete strips in grass (farm and alp access); the base material is the grass between them.
+preview: { widthM: 3.3 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Concrete wheel strips" }

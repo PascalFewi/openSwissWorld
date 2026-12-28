@@ -1,0 +1,89 @@
+domain: road-surface
+note: >
+  Surface of a road or path → road surface. Mapped surface tags win, then the track grade, then
+  swissTLM3D paving, then the aerial-photo guess, then the class default. GPT 05A's assign()
+  passed osm surface through and otherwise used the profile's default; 05B's README: "use mapped
+  surfaces where present and the parent road class default elsewhere". The pipeline may use the
+  profile's own `surface` instead of the class rules near the end of this table; both agree.
+input:
+  osm.surface: OSM surface
+  osm.smoothness: OSM smoothness (wear of asphalt)
+  osm.tracktype: OSM track grade1–grade5
+  osm.highway: OSM highway class (class defaults)
+  tlm.belagsart: swissTLM3D paving (Hart, Natur)
+  surfaceGuess: paved / gravel from the aerial photo when nothing is mapped
+  urban: Settlement density class (old-town paving)
+rules:
+  - when: { "osm.surface": [asphalt, chipseal], "osm.smoothness": [bad, very_bad, horrible, very_horrible] }
+    then: surfaces/road/cracked-asphalt
+  - when: { "osm.surface": [asphalt, chipseal], "osm.smoothness": intermediate }
+    then: surfaces/road/patched-asphalt
+  - when: { "osm.surface": [asphalt, chipseal], "osm.smoothness": [excellent, good] }
+    then: surfaces/road/new-asphalt
+  - when: { "osm.surface": [asphalt, chipseal], "osm.highway": [motorway, motorway_link, trunk, primary, secondary] }
+    then: surfaces/road/new-asphalt
+  - when: { "osm.surface": [asphalt, chipseal, paved] }
+    then: surfaces/road/worn-asphalt
+  - when: { "osm.surface": "concrete:lanes" }
+    then: surfaces/road/concrete-wheel-strips
+  - when: { "osm.surface": [concrete, "concrete:plates"] }
+    then: surfaces/road/concrete-slabs
+  - when: { "osm.surface": [sett, unhewn_cobblestone, cobblestone] }
+    then: surfaces/road/stone-setts
+  - when: { "osm.surface": [pebblestone] }
+    then: surfaces/road/river-cobbles
+  - when: { "osm.surface": paving_stones, urban: town-centre }
+    then: surfaces/road/natural-flagstones
+  - when: { "osm.surface": [paving_stones, grass_paver] }
+    then: surfaces/road/interlocking-pavers
+  - when: { "osm.surface": [gravel, unpaved], "osm.tracktype": [grade3, grade4] }
+    then: surfaces/road/grass-centre-strip
+  - when: { "osm.surface": [gravel, unpaved] }
+    then: surfaces/road/gravel
+  - when: { "osm.surface": fine_gravel }
+    then: surfaces/road/fine-gravel
+  - when: { "osm.surface": compacted }
+    then: surfaces/road/compacted-dirt
+  - when: { "osm.surface": [dirt, earth, ground, mud, sand] }
+    then: surfaces/road/dirt
+  - when: { "osm.surface": grass }
+    then: surfaces/road/grass-track
+  - when: { "osm.surface": [wood, woodchips] }
+    then: surfaces/road/boardwalk
+  - when: { "osm.surface": [rock, stone] }
+    then: surfaces/road/exposed-rock
+  - when: { "osm.tracktype": grade1 }
+    then: surfaces/road/worn-asphalt
+  - when: { "osm.tracktype": grade2 }
+    then: surfaces/road/gravel
+  - when: { "osm.tracktype": grade3 }
+    then: surfaces/road/compacted-dirt
+  - when: { "osm.tracktype": grade4 }
+    then: surfaces/road/dirt
+  - when: { "osm.tracktype": grade5 }
+    then: surfaces/road/grass-track
+  - when: { "tlm.belagsart": Natur }
+    then: surfaces/road/gravel
+  - when: { "tlm.belagsart": Hart, "osm.highway": [motorway, trunk, primary, secondary] }
+    then: surfaces/road/new-asphalt
+  - when: { "tlm.belagsart": Hart }
+    then: surfaces/road/worn-asphalt
+  - when: { surfaceGuess: gravel }
+    then: surfaces/road/gravel
+  - when: { surfaceGuess: paved }
+    then: surfaces/road/worn-asphalt
+  - when: { "osm.highway": [motorway, motorway_link, trunk, primary, secondary] }
+    then: surfaces/road/new-asphalt
+  - when: { "osm.highway": [pedestrian, living_street] }
+    then: surfaces/road/stone-setts
+  - when: { "osm.highway": steps }
+    then: surfaces/road/concrete-slabs
+    note: Mapped steps are drawn as a grey path (profiles/road/steps-path)
+  - when: { "osm.highway": track }
+    then: surfaces/road/gravel
+  - when: { "osm.highway": [path, bridleway] }
+    then: surfaces/road/compacted-dirt
+  - when: { "osm.highway": footway }
+    then: surfaces/road/fine-gravel
+  - then: surfaces/road/worn-asphalt
+    note: Default

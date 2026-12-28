@@ -1,0 +1,14 @@
+name: Shallows
+kind: water-surface
+priority: P1
+group: shallows
+form: still
+widthM: 12
+waves: 0.3
+flowMps: 0
+colour: "#4f9a94"
+bedColour: "#8fa48a"
+shallowColour: "#5aa8a2"
+depthM: 4
+note: Shallow water along a shore, as a band in shore ensembles (flat tint there) or as its own animated patch. GPT drew shallows inside the water shader only.
+origin: { source: openswissworld, note: "colours from the shallow-water tint in GPT chapter 03 surface.js" }

@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Weather: Fair weather).
+name: Fair weather
+kind: sky-preset
+priority: P3
+group: Weather
+note: High cirrus in summer
+season: sky/seasons/summer
+weather: sky/weather/cirrus
+hour: 15
+snowlineM: 3000
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Fair weather }

@@ -1,0 +1,9 @@
+name: Power line · sub-transmission
+kind: power-line
+priority: P2
+support: assets/utilities/pylon-subtransmission
+spanM: 220
+sagRatio: 0.028
+wire: { colour: "#5a6062", radiusM: 0.02 }
+previewScale: 5
+origin: { source: openswissworld, version: "0.1" }

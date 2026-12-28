@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rockfall-barrier",
+  "title": "Rockfall protection along a line: net fence or earth dam (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "form",
+    "heightM"
+  ],
+  "properties": {
+    "kind": {
+      "const": "rockfall-barrier"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "form": {
+      "enum": [
+        "net",
+        "dam"
+      ]
+    },
+    "heightM": {
+      "type": "number"
+    },
+    "postEveryM": {
+      "type": "number"
+    },
+    "meshM": {
+      "type": "number"
+    },
+    "colour": {
+      "type": "string"
+    },
+    "baseWidthM": {
+      "type": "number"
+    },
+    "crestWidthM": {
+      "type": "number"
+    },
+    "surface": {
+      "type": "string"
+    },
+    "face": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        }
+      },
+      "additionalProperties": false
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right"
+      ],
+      "description": "Side the slope (and the rocks) come from"
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rail-vehicle",
+  "title": "A train, tram, rack or funicular car: a formation of cars with a body section, nose shape, windows, doors, running gear and a livery of colour roles",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["gaugeMm", "formation"],
+  "$defs": {
+    "colour": { "type": "string", "description": "Hex colour, a livery role (body, cab, doors, accent, roof) or a neutral name (black, dark, ink, white, silver, steel, glass, skirt, navy, roof)" },
+    "nose": {
+      "type": "object",
+      "properties": {
+        "shape": { "enum": ["blunt", "rounded", "tram", "classic", "loco", "streamlined", "ice", "swept-high-speed", "swept-driving-trailer", "swept-regional"] },
+        "lengthM": { "type": "number", "minimum": 0.3 },
+        "exponent": { "type": "number", "description": "Plan-view roundness (low: flat front; high: pointed)" },
+        "veeM": { "type": "number", "description": "V-shaped dip of the lower windscreen edge" },
+        "centrePost": { "type": "boolean", "description": "Dark post between the two windscreen halves" }
+      },
+      "additionalProperties": false
+    },
+    "livery": {
+      "type": "object",
+      "properties": {
+        "body": { "type": "string" },
+        "cab": { "type": "string", "description": "Driving ends and locomotive bodies" },
+        "doors": { "type": "string" },
+        "accent": { "type": "string" },
+        "roof": { "type": "string" },
+        "roofTray": { "$ref": "#/$defs/colour" },
+        "shoulder": { "$ref": "#/$defs/colour" },
+        "skirt": { "type": "string" },
+        "roofCable": { "type": "string" },
+        "bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["y", "heightM", "colour"],
+            "properties": {
+              "y": { "type": "number", "description": "Centre height above the top of rail" },
+              "heightM": { "type": "number" },
+              "colour": { "$ref": "#/$defs/colour" },
+              "on": { "enum": ["passenger", "loco", "all"] },
+              "repeatM": { "type": "number", "description": "Repeated patches (dots, slanted stripes)" },
+              "widthM": { "type": "number" },
+              "slantDeg": { "type": "number" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "cabBands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to", "colour"],
+            "properties": {
+              "from": { "type": "number", "minimum": 0, "maximum": 1 },
+              "to": { "type": "number", "minimum": 0, "maximum": 1 },
+              "colour": { "$ref": "#/$defs/colour" },
+              "sideFrom": { "type": "number", "minimum": 0, "maximum": 1 },
+              "sideTo": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "rail-vehicle" },
+    "service": { "enum": ["regional", "intercity", "high-speed", "freight", "mountain", "rack", "tram", "funicular", "heritage", "metro"], "description": "Metadata; tram also selects tram defaults" },
+    "family": { "type": "string", "description": "Metadata: the shape family this design belongs to" },
+    "operator": { "type": "string", "description": "Metadata only, for rules/transit-fleet.yaml; never shown in artwork" },
+    "region": { "type": "array", "items": { "type": "string" }, "description": "Metadata: where it runs" },
+    "routes": { "type": "string", "description": "Metadata: lines it serves (free text)" },
+    "gaugeMm": { "type": "number", "minimum": 500, "maximum": 1700 },
+    "rack": { "type": "boolean" },
+    "gradePct": { "type": "number", "description": "Design gradient (funicular compartments are level at it)" },
+    "body": {
+      "type": "object",
+      "properties": {
+        "widthM": { "type": "number" },
+        "heightM": { "type": "number", "description": "Roof line above the top of rail" },
+        "floorM": { "type": "number", "description": "Bottom of the body shell above the top of rail" }
+      },
+      "additionalProperties": false
+    },
+    "nose": { "$ref": "#/$defs/nose" },
+    "windows": {
+      "type": "object",
+      "properties": {
+        "y": { "type": "number" },
+        "heightM": { "type": "number" },
+        "band": { "type": "boolean", "description": "Continuous dark band behind the windows" },
+        "pitchM": { "type": "number" },
+        "style": { "enum": ["modern", "classic"] }
+      },
+      "additionalProperties": false
+    },
+    "doors": {
+      "type": "object",
+      "properties": {
+        "widthM": { "type": "number" },
+        "bottomM": { "type": "number" },
+        "topM": { "type": "number" },
+        "perSide": { "enum": ["auto", 1, 2] },
+        "insetM": { "type": "number", "description": "Door centre from the car end, with two doors per side" },
+        "single": { "enum": ["end", "centre", "quarter"], "description": "Where a single door sits" }
+      },
+      "additionalProperties": false
+    },
+    "bogie": {
+      "type": "object",
+      "properties": {
+        "part": { "type": "string" },
+        "insetM": { "type": "number" },
+        "articulated": { "type": "boolean", "description": "Sections share bogies: one per section, two under the last" },
+        "wheelRadiusM": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "collector": {
+      "type": "object",
+      "properties": {
+        "part": { "type": "string" },
+        "wireHeightM": { "type": "number", "description": "Contact wire above the top of rail" }
+      },
+      "additionalProperties": false
+    },
+    "gapM": { "type": "number" },
+    "formation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "lengthM"],
+        "properties": {
+          "type": { "enum": ["cab", "coach", "loco", "motor-module", "wagon-box", "wagon-tank", "wagon-open", "funicular"] },
+          "lengthM": { "type": "number", "minimum": 2 },
+          "heightM": { "type": "number" },
+          "deck": { "type": "boolean" },
+          "panorama": { "type": "boolean" },
+          "collector": { "type": "boolean" },
+          "roofEquipment": { "type": "boolean" },
+          "bogies": { "enum": ["both", "front", "centre", "none"] },
+          "nose": { "$ref": "#/$defs/nose" },
+          "livery": { "$ref": "#/$defs/livery" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "livery": { "$ref": "#/$defs/livery" },
+    "liveryChoices": { "type": "array", "items": { "$ref": "#/$defs/livery" }, "description": "Generic types: one is picked by the seed" },
+    "motion": {
+      "type": "object",
+      "properties": { "speedKmh": { "type": "number", "minimum": 0 } },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

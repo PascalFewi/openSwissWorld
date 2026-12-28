@@ -1,0 +1,12 @@
+name: Snag
+kind: tree
+priority: P3
+leaf: none
+heightM: 7.0
+spread: 0.4
+base: 0.26
+colour: "#928372"
+wood: "#ca995d"
+crown: { shape: snag, branches: 6 }
+cards: { form: masses, bare: true, twigs: false, trunk: 1, limbs: 5, limbRadius: 0.02 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Snag }

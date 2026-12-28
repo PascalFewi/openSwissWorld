@@ -1,0 +1,11 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Alpenglow
+kind: sky-weather
+priority: P3
+note: Low warm evening light on the peaks
+hour: 18.8
+cloud: 22
+haze: 30
+valley: 23
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Alpenglow, note: Same values in chapter 10 }

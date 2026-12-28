@@ -1,0 +1,11 @@
+name: Short-dash centre line
+kind: road-marking
+priority: P1
+marking: line
+placement: centre
+colour: "#eeebdf"
+widthM: 0.109
+dashM: 2
+gapM: 6
+note: Broken centre line of narrow tertiary roads.
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Tertiary road", note: "line(0, .109, white, 2, 6)" }

@@ -1,0 +1,34 @@
+# Ground class ported from GPT chapter 01 (Slope studies: Shady slope).
+name: Shady slope
+kind: ground-cover
+priority: P1
+group: Slope studies
+material: materials/ground/grass
+colour: "#799251"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+preview: { slope: 0.85 }
+note: "Slope studies · shady slope. Lush, north facing grass; chosen by rules/ground.yaml from aspect and slope."
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 120
+    heightM: [0.06, 0.28]
+    note: Grass tufts
+    parts:
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: 21.8 }
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 0.933]
+    sizePower: 2
+    note: "Stones and boulders, mostly small"
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Shady slope }

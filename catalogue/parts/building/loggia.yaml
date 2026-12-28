@@ -1,0 +1,15 @@
+name: Loggia
+kind: building-part
+priority: P1
+element: arcade
+style: loggia
+bayM: 2.6
+pierM: 0.4
+depthM: 0.3
+material: plaster
+balustrade: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: ticino
+  note: "kit: loggia"

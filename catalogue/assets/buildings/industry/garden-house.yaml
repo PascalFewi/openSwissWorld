@@ -1,0 +1,61 @@
+name: Garden shed · Garden house
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - shed
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/green
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#966d46"
+  accent: "#475d4a"
+  timber: "#80583a"
+walls:
+  material: materials/timber/planks
+  colour: timber
+  plinth: false
+groundStoreyM: 2.36
+front: gable
+kit: []
+roof:
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 0.3
+    - 0.45
+openings:
+  bayM: 2
+  window:
+    part: parts/building/window-chalet
+    widthM: 0.6
+    heightM: 0.7
+  door:
+    part: parts/building/door-house
+    steps: 0
+    widthM: 0.9
+    heightM: 1.95
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.6
+preview:
+  width: 4.1
+  depth: 3.44
+  floors: 1
+  riseM: 1.03
+  eaveM: 2.36
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: garden
+  note: "form: Garden house"

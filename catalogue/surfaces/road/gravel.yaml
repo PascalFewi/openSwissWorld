@@ -1,0 +1,16 @@
+name: Gravel
+kind: road-surface
+priority: P1
+group: unbound
+paved: false
+material: materials/road/gravel
+scale: 1.45
+colour: "#ada18d"
+roughness: 0.92
+aerialWeight: 0.5
+shading:
+  dust: 0.4
+  chips: { per100m2: 830, sizeM: 0.059, colour: "#ada899" }
+preview: { widthM: 3.3 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Gravel" }

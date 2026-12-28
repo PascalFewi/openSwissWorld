@@ -1,0 +1,15 @@
+name: Fountain with timber trough
+kind: prop-fountain
+priority: P1
+form: trough
+note: "The mountain and farm fountain: a timber trough with a timber post (Brunnenstock) and a pipe."
+applies: { osm: "amenity=fountain, amenity=drinking_water, man_made=water_well", urban: "alpine, rural" }
+lengthM: [2.2, 3.2]
+widthM: [0.6, 0.8]
+heightM: [0.6, 0.75]
+colours: { timber: palettes/architecture/aged }
+variants:
+  - { name: plain post, weight: 3 }
+  - { name: post with a little roof, weight: 1, postRoof: true }
+  - { name: long trough, weight: 1, lengthM: [3.4, 4.0] }
+origin: { source: openswissworld, version: "0.1" }

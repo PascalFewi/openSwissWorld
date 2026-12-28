@@ -1,0 +1,15 @@
+name: BLS regional EMU
+extends: assets/transit/rail-vehicle/family/low-floor-emu
+priority: P2
+operator: BLS
+region: [bern-city, bernese-oberland, plateau-west]
+routes: "S-Bahn Bern, Simmental, Emmental"
+livery:
+  body: "#b6bec3"
+  cab: "#b4d433"
+  doors: "#173459"
+  accent: "#b4d433"
+  cabBands:
+    - { from: 0.36, to: 0.42, colour: black }
+    - { from: 0.82, to: 1, colour: body }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch06, note: "GPT label: BLS · MIKA" }

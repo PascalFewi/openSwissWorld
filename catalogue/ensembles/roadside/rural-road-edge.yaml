@@ -1,0 +1,10 @@
+name: Rural-road edge
+kind: roadside-edge
+priority: P1
+anchor: line
+applies: { osm.highway: [primary, secondary, tertiary, unclassified], urban: [rural, alpine] }
+note: Reflector posts on both sides every 50 m, as on Swiss roads outside built-up areas.
+sample: { widthM: 6 }
+repeat:
+  - { asset: assets/roadside/reflector-post, side: both, everyM: 50, offsetM: 0.5 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Reflector posts, note: "composition; not a GPT entry" }

@@ -1,0 +1,15 @@
+name: Garden wall
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: wall }
+note: Plastered wall with coping and pillars every 3 m, along village gardens.
+heightM: 1.15
+posts:
+  - { part: parts/roadside/garden-wall-pillar, spacingM: 3 }
+  - { part: parts/roadside/coping-block, spacingM: 1, heightM: 0.95, maxLod: 1 }
+rails:
+  - { part: parts/roadside/plastered-wall-body, heightM: 0 }
+  - { part: parts/roadside/coping-stone, heightM: 0.95, minLod: 2, maxLod: 2 }
+far: { colour: "#dcc4aa", heightM: 1.05 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Garden wall }

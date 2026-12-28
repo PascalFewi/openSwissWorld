@@ -1,0 +1,10 @@
+name: Chickens in a farmyard
+kind: ensemble
+priority: P3
+anchor: point
+ground: surfaces/ground/courtyard
+groundScale: 0.6
+applies: { "osm.landuse": farmyard }
+scatter:
+  - { asset: assets/animals/chicken, count: 9, band: [0.5, 6], spacing: 0.8, variants: 5, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

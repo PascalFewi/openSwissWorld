@@ -1,0 +1,178 @@
+"""Bridge decks: measured from the surface model, clearance over the ways below, approach ramps."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from shapely.geometry import box
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pipeline import bridges  # noqa: E402
+from pipeline.terrain import Grid  # noqa: E402
+from pipeline.ways import kind_of  # noqa: E402
+
+GROUND = 100.0
+CLIP = box(0, 0, 200, 200)
+
+
+def flat() -> Grid:
+    return Grid(0.0, 200.0, 2.0, np.full((101, 101), GROUND, np.float32))
+
+
+class Stub:
+    """A surface model: `fn(e, n)` heights everywhere."""
+
+    def __init__(self, fn):
+        self.fn = fn
+
+    def sampler(self, bounds):
+        return self.fn
+
+
+# A rail bridge west to east over a residential street running north to south.
+RAIL = {"id": 1, "tags": {"railway": "narrow_gauge", "bridge": "yes", "layer": "1"}, "line": [[80.0, 100.0], [120.0, 100.0]]}
+STREET = {"id": 2, "tags": {"highway": "residential"}, "line": [[100.0, 60.0], [100.0, 140.0]]}
+APPROACH = {"id": 3, "tags": {"railway": "narrow_gauge"}, "line": [[20.0, 100.0], [80.0, 100.0]]}
+
+
+def decks(surface) -> tuple[bridges.Decks, Counter]:
+    stats = Counter()
+    return bridges.Decks([RAIL, STREET, APPROACH], kind_of, flat(), CLIP, surface, stats), stats
+
+
+def deck_at(d: bridges.Decks, x: float) -> float:
+    return float(d.height(1, np.array([[x, 100.0]]))[0])
+
+
+class Decks(unittest.TestCase):
+    def test_measured_deck(self):
+        # The surface model shows the deck 6 m up between the abutments (ground elsewhere).
+        d, stats = decks(Stub(lambda e, n: np.where((np.abs(n - 100) < 3) & (e > 82) & (e < 118), GROUND + 6, GROUND)))
+        self.assertEqual(stats["bridges:measured"], 1)
+        self.assertAlmostEqual(deck_at(d, 100), GROUND + 6, delta=0.05)
+        self.assertEqual(stats["bridges:raisedForClearance"], 0)
+
+    def test_tree_crowns_fall_back_and_keep_clearance(self):
+        rng = np.random.default_rng(1)
+        d, stats = decks(Stub(lambda e, n: GROUND + rng.uniform(0, 15, len(e))))
+        self.assertEqual(stats["bridges:straight"], 1)
+        self.assertEqual(stats["bridges:raisedForClearance"], 1)
+        # Over the street: at least the road clearance; away from it at most the rail grade.
+        top = deck_at(d, 100)
+        self.assertGreaterEqual(top, GROUND + bridges.CLEARANCE_M["road"] - 1e-6)
+        self.assertLessEqual(top - deck_at(d, 90), 10 * bridges.GRADE["rail"] + 1e-6)
+
+    def test_no_surface_model(self):
+        d, stats = decks(None)
+        self.assertEqual(stats["bridges:straight"], 1)
+        self.assertGreaterEqual(deck_at(d, 100), GROUND + bridges.CLEARANCE_M["road"] - 1e-6)
+
+    def test_approach_ramps_to_the_deck_end(self):
+        d, _ = decks(None)
+        pts = np.column_stack([np.linspace(20, 80, 31), np.full(31, 100.0)])
+        h = d.ramp(pts, np.full(31, GROUND), bridges.GRADE["rail"])
+        end = deck_at(d, 80)
+        self.assertGreater(end, GROUND + 1)
+        self.assertAlmostEqual(h[-1], end, places=6)
+        self.assertLessEqual(np.max(np.abs(np.diff(h) / 2.0)), bridges.GRADE["rail"] + 1e-6)
+
+    def test_shared_node_is_not_a_crossing(self):
+        # The approach meets the bridge at its end: no clearance needed there.
+        d, stats = decks(Stub(lambda e, n: np.where((np.abs(n - 100) < 3) & (e > 82) & (e < 118), GROUND + 6, GROUND)))
+        self.assertEqual(len(d.profiles), 1)
+        self.assertEqual(stats["bridges:raisedForClearance"], 0)
+
+
+class Stacked(unittest.TestCase):
+    def test_bridge_ways_continuing_each_other_are_measured(self):
+        # A viaduct mapped as two ways meeting 10 m above the ground: the joint is no abutment.
+        west = {"id": 11, "tags": {"highway": "secondary", "bridge": "yes"}, "line": [[30.0, 100.0], [100.0, 100.0]]}
+        east = {"id": 12, "tags": {"highway": "secondary", "bridge": "yes"}, "line": [[100.0, 100.0], [170.0, 100.0]]}
+        surface = Stub(lambda e, n: np.where(np.abs(n - 100) < 4, GROUND + np.clip(np.minimum(e - 30, 170 - e) / 4, 0, 10), GROUND))
+        stats = Counter()
+        d = bridges.Decks([west, east], kind_of, flat(), CLIP, surface, stats)
+        self.assertEqual(stats["bridges:measured"], 2)
+        self.assertAlmostEqual(float(d.height(11, np.array([[100.0, 100.0]]))[0]), GROUND + 10, delta=0.3)
+
+    def test_a_deck_under_a_higher_one_is_not_read_from_it(self):
+        # The rail bridge (layer 1, 6 m up) passes under a motorway bridge (layer 2, 15 m up): over
+        # the motorway's width the surface model shows the motorway.
+        motorway = {"id": 21, "tags": {"highway": "motorway", "bridge": "yes", "layer": "2"}, "line": [[100.0, 20.0], [100.0, 180.0]]}
+
+        def surface(e, n):
+            h = np.where((np.abs(n - 100) < 3) & (e > 82) & (e < 118), GROUND + 6, GROUND)
+            return np.where((np.abs(e - 100) < 6) & (n > 30) & (n < 170), GROUND + 15, h)
+
+        stats = Counter()
+        d = bridges.Decks([RAIL, motorway], kind_of, flat(), CLIP, Stub(surface), stats)
+        self.assertAlmostEqual(deck_at(d, 100), GROUND + 6, delta=0.3)
+        self.assertGreater(float(d.height(21, np.array([[100.0, 100.0]]))[0]) - deck_at(d, 100), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+def street_bridge(outline: bool):
+    """A town bridge mapped as a carriageway, a tram track and two pavements (west to east), and a
+    footbridge crossing at right angles nearby; a separate bridge 15 m to the north."""
+    road = {"id": 10, "tags": {"highway": "tertiary", "bridge": "yes", "layer": "1"}, "line": [[60.0, 100.0], [140.0, 100.0]]}
+    tram = {"id": 11, "tags": {"railway": "tram", "bridge": "yes", "layer": "1"}, "line": [[60.0, 103.5], [140.0, 103.5]]}
+    north = {"id": 12, "tags": {"highway": "footway", "footway": "sidewalk", "bridge": "yes", "layer": "1"}, "line": [[60.0, 107.0], [140.0, 107.0]]}
+    south = {"id": 13, "tags": {"highway": "footway", "footway": "sidewalk", "bridge": "yes", "layer": "1"}, "line": [[57.0, 95.5], [143.0, 95.5]]}
+    other = {"id": 14, "tags": {"highway": "residential", "bridge": "yes", "layer": "1"}, "line": [[60.0, 122.0], [140.0, 122.0]]}
+    cross = {"id": 15, "tags": {"highway": "footway", "bridge": "yes", "layer": "1"}, "line": [[30.0, 60.0], [30.0, 140.0]]}
+    lines = [road, tram, north, south, other, cross]
+    outlines = [(99, box(58, 93, 142, 109), {"man_made": "bridge", "bridge:structure": "beam", "name": "Brücke"})] if outline else []
+    # The surface model shows the ways at slightly different heights (measuring scatter).
+    # A deck 6 m up in the middle, down to about 3 m at the abutments.
+    surface = Stub(lambda e, n: np.where((n > 92) & (n < 125), GROUND + (6 + 0.6 * (n > 102)) * np.clip((44 - np.abs(e - 100)) / 8, 0, 1), GROUND))
+    stats = Counter()
+    return bridges.Decks(lines, kind_of, flat(), CLIP, surface, stats, outlines=outlines), stats
+
+
+class OneBridge(unittest.TestCase):
+    def test_ways_side_by_side_are_one_bridge(self):
+        for outline in (False, True):
+            d, _ = street_bridge(outline)
+            groups = {tuple(sorted(g["members"])) for g in d.groups}
+            self.assertIn((10, 11, 12, 13), groups, outline)
+            self.assertIn((14,), groups)
+            self.assertIn((15,), groups)
+
+    def test_structure_lies_under_every_way(self):
+        d, _ = street_bridge(True)
+        g = next(g for g in d.groups if len(g["members"]) == 4)
+        axis = g["axis"]
+        i = int(np.argmin(np.abs(axis[:, 0] - 100.0)))
+        ways = [float(d.height(m, np.array([[100.0, y]]))[0]) for m, y in ((10, 100.0), (11, 103.5), (12, 107.0), (13, 95.5))]
+        self.assertLessEqual(float(g["heights"][i]), min(ways) + 1e-6)
+        self.assertGreater(float(g["heights"][i]), min(ways) - 0.2)
+        # The ways keep their own decks (levelling them bent their profiles).
+        self.assertGreater(max(ways) - min(ways), 0.3)
+
+    def test_one_axis_with_both_extents(self):
+        d, _ = street_bridge(True)
+        g = next(g for g in d.groups if len(g["members"]) == 4)
+        self.assertEqual(g["id"], 99)
+        self.assertEqual(g["tags"]["highway"], "tertiary")  # the main way, not the tram or a pavement
+        self.assertEqual(g["tags"]["bridge:structure"], "beam")
+        # Axis on the carriageway (y = 100), extended over the south pavement (x 55 to 145).
+        self.assertAlmostEqual(float(g["axis"][0][0]), 57.0, delta=0.6)
+        self.assertAlmostEqual(float(g["axis"][-1][0]), 143.0, delta=0.6)
+        # Deck from the south pavement's edge to the north pavement's edge (axis runs east: left = north).
+        self.assertGreater(g["leftM"], 7.0)
+        self.assertGreater(g["rightM"], 4.5)
+        self.assertLess(g["leftM"] + g["rightM"], 18.0)
+
+    def test_two_outlines_stay_two_bridges(self):
+        a = {"id": 20, "tags": {"highway": "tertiary", "bridge": "yes"}, "line": [[60.0, 100.0], [140.0, 100.0]]}
+        b = {"id": 21, "tags": {"railway": "rail", "bridge": "yes"}, "line": [[60.0, 105.0], [140.0, 105.0]]}
+        outlines = [(1, box(58, 96, 142, 102.6), {}), (2, box(58, 102.8, 142, 108), {})]
+        d = bridges.Decks([a, b], kind_of, flat(), CLIP, None, Counter(), outlines=outlines)
+        self.assertEqual(len(d.groups), 2)

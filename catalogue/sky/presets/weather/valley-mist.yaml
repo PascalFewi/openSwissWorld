@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Weather: Valley mist).
+name: Valley mist
+kind: sky-preset
+priority: P3
+group: Weather
+note: Autumn morning with fog in the valley
+season: sky/seasons/autumn
+weather: sky/weather/valley-fog
+hour: 9
+snowlineM: 2450
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Valley mist }

@@ -1,0 +1,53 @@
+name: Estate high-rise
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P2
+region:
+  - all
+regionLabel: Swiss cities
+era: 1950-1980
+use:
+  - apartment
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#cecac1"
+  accent: "#496675"
+  timber: "#6f5346"
+storeyM: 2.8
+kit:
+  - part: parts/building/balcony-concrete
+    floors:
+      - 1
+      - 3
+      - 5
+      - 7
+      - 9
+      - 11
+    share: 0.45
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  overhangM: 0.08
+openings:
+  bayM: 2.9
+  pattern: grid
+  shutter:
+    part: parts/building/shutter-roller
+    chance: 0.6
+preview:
+  width: 17.4
+  depth: 14
+  floors: 12
+  riseM: 0
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: tower

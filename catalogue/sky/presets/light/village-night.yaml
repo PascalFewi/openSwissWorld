@@ -1,0 +1,16 @@
+# Light study ported from GPT chapter 10 (Light studies: Village night).
+name: Village night
+kind: sky-preset
+priority: P3
+group: Light studies
+note: "Summer night at 23:00 with stars, lit windows and lamps"
+season: sky/seasons/summer
+weather: sky/weather/night
+hour: 23
+snowlineM: 3000
+sampleElevationM: 1250
+clearance: cleared
+nightLights: true
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Village night }

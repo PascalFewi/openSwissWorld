@@ -1,0 +1,11 @@
+name: Log corner ends
+kind: building-part
+priority: P2
+element: log-corners
+courseM: 0.5
+projectionM: 0.22
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts
+  note: has('corners')

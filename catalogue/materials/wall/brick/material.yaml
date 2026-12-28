@@ -1,0 +1,11 @@
+name: Red brick (running bond)
+kind: material
+priority: P2
+repeatMetres: 1.5
+colour: "#a4543a"
+usage: [wall]
+uv: "Courses run horizontally along U"
+roughnessMean: 0.818
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "Synthesized by tools/materials/brick.ts (Node, pngjs; tileable)"
+origin: { source: openswissworld, version: "0.1" }

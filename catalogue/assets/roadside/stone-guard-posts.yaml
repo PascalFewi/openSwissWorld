@@ -1,0 +1,11 @@
+name: Stone guard posts
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: bollard, osm.material: stone }
+note: Row of granite guard stones along old pass and mountain roads.
+heightM: 0.89
+posts:
+  - { part: parts/roadside/guard-stone, spacingM: 2.4, marginM: 0.3 }
+far: { mode: none }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Stone guard posts }

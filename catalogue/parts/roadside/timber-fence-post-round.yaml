@@ -1,0 +1,8 @@
+name: Round timber post
+kind: roadside-part
+priority: P1
+role: post
+note: Peeled round post of barbed-wire and pasture fences.
+pieces:
+  - { shape: cylinder, size: [0.11, 1.25, 0.13], at: [0, 0, 0], segments: 7, material: materials/timber/planks, colour: "#7d6450", variation: 0.15 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Barbed wire }

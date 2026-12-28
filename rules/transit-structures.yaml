@@ -1,0 +1,35 @@
+# Civil structures for railway ways that carry bridge=* or tunnel=* (the pipeline looks up only
+# those ways). First match wins; the default is the plain girder bridge.
+domain: transit-structures
+input:
+  osm.bridge: OSM bridge=* (yes, viaduct)
+  osm.bridge:structure: OSM bridge:structure=* (arch, truss, beam, girder)
+  osm.bridge:material: OSM bridge:material=* (stone, steel, concrete)
+  osm.tunnel: OSM tunnel=* (yes, avalanche_protector)
+  tlm.kunstbaute: swissTLM3D structure class (Bruecke, Tunnel, Galerie)
+  turnDeg: Total change of direction along the tunnel way in degrees (geometry)
+  gaugeMm: First value of OSM gauge=* in millimetres
+rules:
+  - when: { osm.tunnel: avalanche_protector }
+    then: assets/transit/structure/protective-gallery
+  - when: { tlm.kunstbaute: Galerie }
+    then: assets/transit/structure/protective-gallery
+  - when: { osm.tunnel: ["yes"], turnDeg: { min: 300 } }
+    then: assets/transit/structure/spiral-tunnel
+    note: A tunnel that turns through almost a full circle
+  - when: { osm.tunnel: ["yes"] }
+    then: assets/transit/structure/rail-tunnel-portal
+  - when: { tlm.kunstbaute: Tunnel }
+    then: assets/transit/structure/rail-tunnel-portal
+  - when: { osm.bridge:structure: truss }
+    then: assets/transit/structure/steel-truss-bridge
+  - when: { osm.bridge:structure: arch, osm.bridge:material: [stone, masonry, brick] }
+    then: assets/transit/structure/stone-arch-viaduct
+  - when: { osm.bridge:structure: arch, gaugeMm: { max: 1100 } }
+    then: assets/transit/structure/stone-arch-viaduct
+    note: Arch bridges on metre-gauge mountain lines are almost all masonry
+  - when: { osm.bridge: viaduct, osm.bridge:material: [stone, masonry] }
+    then: assets/transit/structure/stone-arch-viaduct
+  - when: { osm.bridge: viaduct, gaugeMm: { max: 1100 } }
+    then: assets/transit/structure/stone-arch-viaduct
+  - then: assets/transit/structure/girder-bridge

@@ -1,0 +1,19 @@
+name: Architecture · lime
+kind: palette
+priority: P1
+role: lime
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#eee5cd"
+  - "#d2c3ae"
+  - "#e5cb97"
+  - "#d6d9c9"
+  - "#c4c6bb"
+  - "#e9d7c6"
+  - "#dcb797"
+  - "#f5ecd9"
+  - "#e2c3ae"
+  - "#c0b2a0"
+  - "#d9cdb0"
+  - "#c2c8ca"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#lime }

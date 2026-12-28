@@ -1,0 +1,22 @@
+name: Old-town frontage
+kind: ensemble
+priority: P1
+anchor: point
+note: "A row of attached old-town houses on a cobbled lane: narrow row houses, an arcade house and a house with an oriel (Erker), with street lamps and flower boxes. In the world the houses are mapped shells with shared walls (attached: true); the rules pick old-town types and the generator keeps party walls blank. The props stand on the lane side."
+applies: { osm: "highway=pedestrian / living_street in urban=town-centre" }
+sample: { showroom: true }
+ground: surfaces/ground/urban-square
+groundScale: 1
+slots:
+  - { asset: assets/buildings/oldtown/old-town-row-house, at: { x: -16, z: -6 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/oldtown/bay-window-house, at: { x: -8.3, z: -6.5 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/oldtown/old-town-row-house, at: { x: -0.6, z: -6 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/oldtown/arcade-house, at: { x: 8.6, z: -7.5 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/oldtown/old-town-row-house, at: { x: 17.8, z: -6 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/props/street-lamp-old-town, at: { x: -12, z: 0.5 } }
+  - { asset: assets/props/street-lamp-old-town, at: { x: 4, z: 0.5 } }
+  - { asset: assets/props/bistro-set, at: { x: -4, z: 1 } }
+  - { asset: assets/props/parasol, at: { x: -4, z: 1.2 } }
+  - { asset: assets/props/bollard, at: { x: 13, z: 1.5 } }
+  - { asset: assets/props/bike-rack, at: { x: 15.5, z: 1.5 } }
+origin: { source: openswissworld, version: "0.1" }

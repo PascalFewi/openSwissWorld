@@ -1,0 +1,57 @@
+name: Field hay barn
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P1
+region:
+  - all
+regionLabel: Alpine valleys
+era: traditional
+use:
+  - barn
+  - shed
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a39782"
+  accent: "#675343"
+  timber: "#684832"
+walls:
+  material: materials/timber/planks
+  colour: timber
+  upper: false
+  gable: false
+  plinth:
+    heightM: 0.4
+groundStoreyM: 3
+roof:
+  shape: gable
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 0.63
+    - 0.85
+openings:
+  bayM: 2.85
+  door:
+    part: parts/building/door-barn
+    widthM: 2
+    heightM: 2.2
+  ground: none
+  blankShare: 1
+preview:
+  width: 5.7
+  depth: 6.9
+  floors: 1
+  riseM: 1.83
+  eaveM: 3.19
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: hay

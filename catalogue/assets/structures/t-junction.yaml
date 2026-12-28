@@ -1,0 +1,9 @@
+name: T-junction
+kind: road-junction
+priority: P1
+extends: assets/structures/four-way-junction
+arms:
+  - { angleDeg: 0, road: profiles/road/main-road }
+  - { angleDeg: 90, giveWay: true }
+  - { angleDeg: 180, road: profiles/road/main-road }
+origin: { source: openswissworld, note: "TYPES §5 junction surfaces: the side junction of GPT 05A's village road as a type" }

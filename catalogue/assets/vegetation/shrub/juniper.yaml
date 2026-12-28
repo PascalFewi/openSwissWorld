@@ -1,0 +1,14 @@
+name: Juniper
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+latin: Juniperus communis subsp. nana
+heightM: 1.2
+spread: 1.7
+base: 0.04
+colour: "#36694d"
+seasons: { winter: snow, spring: none }
+leaf: conifer
+crown: { shape: mound, puffs: 10, flatten: 0.7, lumpiness: 0.28 }
+habitat: [dry alpine pastures, scree]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Juniper }

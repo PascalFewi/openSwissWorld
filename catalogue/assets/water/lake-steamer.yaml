@@ -1,0 +1,11 @@
+name: Lake paddle steamer
+kind: boat
+priority: P3
+form: paddle-steamer
+lengthM: 31
+beamM: 6.4
+hullHeightM: 1.54
+colours: { hull: "#f1eddb", superstructure: "#f6f2dc", windows: "#294354", roof: "#ae6639", funnel: "#edaa38", accent: "#a6482c", trim: "#344450" }
+note: Paddle boxes, funnel and two decks. Generic livery, no names. Real steamers are about twice as long; GPT's proportions are kept.
+preview: { gptScene: { widthM: 130, waves: 0.65, flowMps: 0, colour: "#245f7d" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Lake steamer }

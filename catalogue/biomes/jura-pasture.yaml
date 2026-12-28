@@ -1,0 +1,24 @@
+name: Jura wooded pasture
+kind: biome
+priority: P2
+note: Open limestone pastures dotted with lone spruces and beech woods, dry stone walls
+applies: { region: [jura], elevationM: { min: 600, max: 1700 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 3000
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/lime, roofs: palettes/master/roofs }
+zones:
+  - name: Valley farmland
+    elevationM: { min: 600, max: 1000 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.5 }
+      - { surface: surfaces/ground/pasture, share: 0.3 }
+    ensembles: [ensembles/ground/meadow-flowering]
+  - name: Wooded pasture
+    elevationM: { min: 900, max: 1700 }
+    cover:
+      - { surface: surfaces/ground/pasture, share: 0.6 }
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.3 }
+      - { surface: surfaces/ground/rock, share: 0.05 }
+    ensembles: [ensembles/ground/pasture-grazed, ensembles/alpine/rock-outcrop]
+    trees: [assets/vegetation/tree/norway-spruce, assets/vegetation/tree/beech, assets/vegetation/tree/sycamore-maple]
+origin: { source: openswissworld, version: "1.0" }

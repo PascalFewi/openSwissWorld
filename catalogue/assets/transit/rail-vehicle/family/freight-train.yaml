@@ -1,0 +1,22 @@
+name: Freight train (family)
+kind: rail-vehicle
+abstract: true
+family: freight-train
+service: freight
+priority: P2
+gaugeMm: 1435
+note: Electric locomotive with a sliding-wall wagon, a tank wagon and an open mineral wagon.
+body: { widthM: 2.92, heightM: 3.84, floorM: 0.63 }
+nose: { shape: classic, lengthM: 1.47, exponent: 0.29 }
+bogie: { part: parts/rail/bogie-freight, insetM: 2.52 }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.3 }
+formation:
+  - { type: loco, lengthM: 14, heightM: 4.23, collector: true }
+  - { type: wagon-box, lengthM: 14 }
+  - { type: wagon-tank, lengthM: 14 }
+  - { type: wagon-open, lengthM: 14 }
+livery:
+  bands: [{ y: 1.79, heightM: 0.193, colour: silver, on: loco }]
+  cabBands: [{ from: 0.28, to: 0.36, colour: silver }]
+motion: { speedKmh: 60 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: freight, note: "visual family 'freight' (wagons from chapter 09A freight())" }

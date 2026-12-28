@@ -1,0 +1,11 @@
+name: Small sailboat
+kind: boat
+priority: P3
+form: sailboat
+lengthM: 5.6
+beamM: 1.86
+hullHeightM: 0.59
+colours: { hull: "#264365", superstructure: "#f6f2dc", windows: "#354857" }
+note: Small cabin sailboat with a furled sail, moored. GPT showed it in rows along a timber pier (ensembles/water/moored-boats).
+preview: { water: surfaces/water/small-lake, gptScene: { widthM: 49, waves: 0.23, flowMps: 0, colour: "#22677b" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Moored boats }

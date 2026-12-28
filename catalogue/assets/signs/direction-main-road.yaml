@@ -1,0 +1,10 @@
+name: Direction sign, main road
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.information: guidepost, osm.highway: [primary, trunk] }
+note: Direction sign; the showroom shows GPT's fictional destinations, real destinations come from the data at runtime.
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [1.65, 0.55], at: [0, 2.2], face: { design: direction, background: blue, foreground: white, text: { input: destinations.0.name, placeholder: [Seedorf, Tannwil, Bachtal] } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Main road }

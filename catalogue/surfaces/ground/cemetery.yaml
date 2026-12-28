@@ -1,0 +1,25 @@
+# Ground class ported from GPT chapter 01 (Cultivation: Cemetery).
+name: Cemetery
+kind: ground-cover
+priority: P2
+group: Cultivation
+material: materials/ground/grass
+colour: "#839557"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Cultivation · cemetery"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.25, 0.5] } }
+detail:
+  - type: lattice
+    spacingM: [4, 5]
+    yaw: 0
+    area: { x: [-0.5, 0.2] }
+    note: Grave plots with headstones
+    parts:
+      - { shape: box, size: [1.1, 0.17, 2.2], y: 0.082, colour: "#70513d" }
+      - { shape: box, size: [0.79, 1.15, 0.18], y: 0.58, z: -1, colour: "#948e80" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Cemetery }

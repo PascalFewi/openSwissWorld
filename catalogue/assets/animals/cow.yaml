@@ -1,0 +1,38 @@
+name: Cow (mixed herd)
+kind: animal
+priority: P1
+species: cow
+note: >-
+  The default cow: coat picked by seed from the three common Swiss colours. The breed types
+  below extend it with one coat each, for regional herds (see rules/life-animals.yaml).
+variation: 0.06
+size: { lengthM: 1.85, withersM: 1.4, widthM: 0.62, depthM: 0.78 }
+neck: { lengthM: 0.45, thicknessM: 0.19, angleDeg: 12 }
+head: { lengthM: 0.52, widthM: 0.24, depthM: 0.26, dropDeg: 72 }
+legs: { thicknessM: 0.075, hoofM: 0.07 }
+tail: { lengthM: 0.85, thicknessM: 0.025, angleDeg: 8, tuft: true }
+ears: { lengthM: 0.17, angleDeg: -8 }
+horns: { type: short, lengthM: 0.2, radiusM: 0.028, colour: "#d6ccb6" }
+udder: true
+bell: { chance: 0.6, colour: ["#a98a4c", "#b69a5b", "#8f7a50"], strap: ["#3a2a22", "#2b2b2e", "#5a2a26"], sizeM: 0.17 }
+coats:
+  - name: Brown Swiss
+    base: ["#7a6352", "#86705e", "#6f5c4d"]
+    muzzle: "#2f2a28"
+    tuft: "#3a302b"
+    hooves: "#2e2a27"
+  - name: Black and white
+    base: "#202022"
+    patches: { colour: "#efece4", amount: 0.45, scaleM: 0.6 }
+    muzzle: "#2a2626"
+    tuft: "#efece4"
+  - name: Red and white
+    base: ["#97502f", "#a65d37", "#8a4a2e"]
+    patches: { colour: "#efe8dc", amount: 0.38, scaleM: 0.55 }
+    head: "#efe8dc"
+    legs: "#e9e2d5"
+    muzzle: "#d9b8a6"
+    hooves: "#6a5a4c"
+poses: { grazing: 0.55, standing: 0.25, lying: 0.2 }
+idle: { periodS: 3.6, headDeg: 5, lookDeg: 14, tailDeg: 20 }
+origin: { source: openswissworld, version: "0.1" }

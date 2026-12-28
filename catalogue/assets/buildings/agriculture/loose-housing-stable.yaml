@@ -1,0 +1,58 @@
+name: Open cattle stable
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P2
+region:
+  - all
+regionLabel: Swiss Plateau
+era: modern
+use:
+  - stable
+  - barn
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a9a598"
+  accent: "#58695c"
+  timber: "#93683f"
+walls:
+  material: materials/timber/planks
+  colour: timber
+  upper: false
+  gable: false
+  open:
+    sides:
+      - eaves
+    postM: 0.22
+    spacingM: 4.2
+    colour: timber
+    parapetM: 1.2
+roof:
+  shape: gable
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 1.07
+    - 1.45
+openings:
+  bayM: 2.92
+  gate:
+    part: parts/building/door-barn-sliding
+  shutter: false
+preview:
+  width: 17.5
+  depth: 26
+  floors: 1
+  riseM: 2.76
+  eaveM: 4.47
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: loose

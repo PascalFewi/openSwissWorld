@@ -1,0 +1,59 @@
+name: Church tower · Pointed spire
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - church
+  - chapel
+palette:
+  facade: palettes/architecture/sacred
+  accent: palettes/architecture/mineral
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e9e0cb"
+  accent: "#897459"
+  timber: "#785031"
+groundStoreyM: 15
+front: longest
+ornament:
+  - part: parts/building/quoins
+kit:
+  - part: parts/building/clock
+    on: all
+roof:
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#515968"
+    - "#5c6370"
+    - "#4a4f57"
+  overhangM:
+    - 0.41
+    - 0.55
+  shape: tower
+  top: spire
+  cross: true
+openings:
+  bayM: 5.5
+  pattern: tower
+  window:
+    part: parts/building/window-arched
+  door:
+    part: parts/building/door-arched
+  shutter: false
+preview:
+  width: 5.5
+  depth: 5.5
+  floors: 1
+  riseM: 7
+  eaveM: 15
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: "form: Pointed spire"

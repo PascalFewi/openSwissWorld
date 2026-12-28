@@ -1,0 +1,9 @@
+name: Farm mailbox at the road
+kind: prop-fixture
+priority: P3
+form: post-box
+note: Where a farm track meets the road. Placed by rule at farm entrances.
+variants:
+  - { name: timber box with roof, weight: 3, style: farm, colours: { body: ["#4f6c58", "#7a4135", "#5b6f80"] } }
+  - { name: old milk churn, weight: 1, style: churn }
+origin: { source: openswissworld, version: "0.1" }

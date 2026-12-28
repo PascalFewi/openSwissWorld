@@ -1,0 +1,14 @@
+name: Beech
+kind: tree
+priority: P1
+extends: assets/vegetation/tree/base-broadleaf
+latin: Fagus sylvatica
+heightM: 20.0
+spread: 0.76
+base: 0.21
+colour: "#5c933f"
+seasons: { autumn: "#b76427" }
+bark: "#8a867c"
+crown: { shape: oval, puffs: 20 }
+habitat: [plateau, Jura, montane up to about 1300 m]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Beech }

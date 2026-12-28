@@ -1,0 +1,9 @@
+name: Woodpile against the wall
+kind: building-part
+priority: P2
+element: woodpile
+heightM: 1.6
+depthM: 0.5
+origin:
+  source: openswissworld
+  version: "0.1"

@@ -1,0 +1,12 @@
+name: Cherry
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-fruit
+latin: Prunus avium
+heightM: 6.0
+spread: 0.99
+base: 0.29
+colour: "#5e883a"
+seasons: { autumn: "#c89d42", spring: "#fdd9dd", springMix: 0.82 }
+accent: { colour: "#bc362b", count: 30, sizeM: 0.054, note: cherries }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Cherry }

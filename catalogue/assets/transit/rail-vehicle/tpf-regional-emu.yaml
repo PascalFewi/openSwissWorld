@@ -1,0 +1,17 @@
+name: TPF regional EMU
+extends: assets/transit/rail-vehicle/family/regional-emu
+priority: P2
+operator: TPF
+region: [plateau-west]
+routes: "Fribourg regional standard gauge"
+livery:
+  body: "#f3f4ef"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#d52431"
+  bands: [{ y: 1.037, heightM: 0.114, colour: "#b9412f", repeatM: 0.5, widthM: 0.114 }]
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: coach, lengthM: 16 }
+  - { type: cab, lengthM: 16 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch27, note: "GPT label: TPF · Fribourg" }

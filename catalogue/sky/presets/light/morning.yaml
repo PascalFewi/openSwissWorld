@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Light studies: Morning).
+name: Morning
+kind: sky-preset
+priority: P2
+group: Light studies
+note: "Summer morning at 08:00 with cumulus"
+season: sky/seasons/summer
+weather: sky/weather/cumulus
+hour: 8
+snowlineM: 3000
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Morning }

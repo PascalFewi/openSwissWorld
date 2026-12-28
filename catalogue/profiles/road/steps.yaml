@@ -1,0 +1,23 @@
+name: Steps
+kind: road-profile
+priority: P2
+group: trail
+widthM: 2.1
+lanes: 0
+surface: surfaces/road/natural-flagstones
+surfaceTint: "#bbb7ac"
+gradePct: 35
+steps: { treadM: 0.4, riseM: 0.175, flight: 8, landingTreads: 2, handrail: true }
+preview:
+  geometry: steps
+  lengthM: 32
+  riderAtM: 2
+  riderPitch: 0.12
+  focusAtM: 16
+  frameM: 16
+  liftM: 5.72
+  scenery:
+    - { item: step-slopes, dropM: -5.6, topM: 11.2 }
+applies: { "osm.highway": steps }
+note: "Stone treads, landings every eight risers, handrails."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Steps" }

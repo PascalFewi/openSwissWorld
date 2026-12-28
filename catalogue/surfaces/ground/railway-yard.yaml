@@ -1,0 +1,29 @@
+# Ground class ported from GPT chapter 01 (Built ground: Railway yard).
+name: Railway yard
+kind: ground-cover
+priority: P2
+group: Built ground
+material: materials/road/gravel
+colour: "#82796c"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+reliefM: 0.05
+note: "Built ground · railway yard"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: lattice
+    spacingM: [5, 0.69]
+    yaw: 0
+    note: Sleepers
+    parts:
+      - { shape: box, size: [2.56, 0.152, 0.21], y: 0.08, colour: "#755238" }
+  - type: stripes
+    spacingM: 5
+    widthM: 0.094
+    heightM: 0.19
+    y: 0.13
+    offsetsM: [-0.75, 0.75]
+    colour: "#41494c"
+    note: Rails
+origin: { source: gpt-chapter-01, version: "1.0", entry: Railway yard }

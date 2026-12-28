@@ -1,0 +1,26 @@
+# Ground class ported from GPT chapter 01 (Crops: Potatoes).
+name: Potatoes
+kind: ground-cover
+priority: P2
+group: Crops
+material: materials/ground/grass
+colour: "#897348"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Crops · potatoes"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: stripes
+    spacingM: 0.92
+    widthM: 0.556
+    heightM: 0.118
+    colour: "#70513d"
+    note: Soil ridges
+  - type: lattice
+    spacingM: [0.92, 0.365]
+    heightM: [0.332, 0.433]
+    note: Plants on the ridges
+    parts:
+      - { shape: rock, size: [0.313, 0.211, 0.243], y: 0.298, colour: "#4c7437" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Potatoes }

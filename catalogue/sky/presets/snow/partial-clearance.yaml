@@ -1,0 +1,22 @@
+# Light study ported from GPT chapter 10 (Snow and ice: Partial clearance).
+name: Partial clearance
+kind: sky-preset
+priority: P3
+group: Snow and ice
+note: "Falling snow, 39 % left between the wheel tracks"
+season: sky/seasons/winter
+weather: sky/weather/snowfall
+hour: 14
+snowlineM: 800
+sampleElevationM: 1250
+clearance: partial
+farTerrain: sky/far-terrain/alpine-ridges
+response:
+  snowCover: 1
+  snowRampM: 150
+  wetDarken: 0
+  wetGloss: 0
+  upFacing: [0.03, 0.45]
+  trackOffsetsM: [0.79, 2.31]
+  keepBetweenTracks: 0.39
+origin: { source: gpt-chapter-10, version: "1.0", entry: Partial clearance }

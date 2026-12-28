@@ -1,0 +1,56 @@
+name: Villa 1880–1930
+kind: building
+extends: assets/buildings/generic/base
+priority: P2
+region:
+  - all
+regionLabel: Swiss cities
+era: 1850-1930
+use:
+  - house
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#f6e3bf"
+  accent: "#446455"
+  timber: "#72472d"
+ornament:
+  - part: parts/building/quoins
+  - part: parts/building/string-course
+kit:
+  - part: parts/building/chimney
+    count: 2
+  - part: parts/building/canopy-door
+    posts: true
+  - part: parts/building/gutter
+roof:
+  shape: hip
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.55
+    - 0.75
+openings:
+  bayM: 3.08
+  window:
+    part: parts/building/window-town
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.8
+preview:
+  width: 12.3
+  depth: 10.4
+  floors: 2
+  riseM: 3.8
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: villa

@@ -1,0 +1,45 @@
+name: Parking garage
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - garage
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#bcb9ae"
+  accent: "#4c6a71"
+  timber: "#80583a"
+storeyM: 3
+groundStoreyM: 3
+walls:
+  decks:
+    parapetM: 1
+    colour: light
+kit: []
+roof:
+  cover: materials/wall/plaster
+  colours:
+    - "#9c9a94"
+  overhangM: 0
+  shape: flat
+openings:
+  bayM: 4.33
+preview:
+  width: 26
+  depth: 16
+  floors: 4
+  riseM: 0
+  eaveM: 12
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: parking

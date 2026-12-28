@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "building",
+  "title": "A building type. The game builds it on the measured shell (anchor: building); `preview` holds showroom dimensions only. See docs/domains/buildings.md",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["region", "era", "use"],
+  "$defs": {
+    "span": {
+      "oneOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }],
+      "description": "A fixed value or a [min, max] range picked per object seed"
+    },
+    "role": { "enum": ["facade", "accent", "timber", "stone", "frame", "metal", "dark", "light", "roof", "glass"] },
+    "material": { "type": ["string", "null"], "description": "Library material ID; null = plain colour" },
+    "layer": {
+      "type": "object",
+      "properties": {
+        "material": { "$ref": "#/$defs/material" },
+        "colour": { "$ref": "#/$defs/role" },
+        "fromFloor": { "type": "integer", "minimum": 0, "description": "Upper layer: first storey (0 = ground floor) with this material" }
+      },
+      "additionalProperties": false
+    },
+    "ref": {
+      "type": "object",
+      "required": ["part"],
+      "description": "A part reference: the part ID, placement fields, and any part field to override",
+      "properties": {
+        "part": { "type": "string" },
+        "on": { "enum": ["front", "back", "sides", "gables", "eaves", "all", "both", "front-back"], "description": "Which walls (or roof sides) get it" },
+        "floors": { "type": "array", "items": { "type": "integer" }, "description": "Storeys (0 = ground; negative counts from the top)" },
+        "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Probability per building (seeded)" },
+        "count": { "$ref": "#/$defs/span" },
+        "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the wall length (balconies)" },
+        "previewOnly": { "type": "boolean", "description": "Stands outside the footprint: showroom only, never on a measured shell" },
+        "fromFloor": { "type": "integer" }
+      }
+    }
+  },
+  "properties": {
+    "kind": { "const": "building" },
+    "region": { "type": "array", "items": { "type": "string" }, "description": "Region slugs (docs/DATA-INPUTS.md) where the type belongs; documentation for rules/buildings.yaml" },
+    "regionLabel": { "type": "string", "description": "Region as GPT labelled it" },
+    "era": { "enum": ["traditional", "pre-1850", "1850-1930", "1930-1970", "1950-1980", "1970-2000", "after-2000", "modern", "mixed"] },
+    "use": { "type": "array", "items": { "type": "string" }, "description": "Simplified GWR uses (docs/DATA-INPUTS.md)" },
+    "palette": {
+      "type": "object",
+      "description": "Colour role → palette ID. A slot is picked per role from the object seed, independent of geometry",
+      "propertyNames": { "$ref": "#/$defs/role" },
+      "additionalProperties": { "type": "string" }
+    },
+    "referenceColours": {
+      "type": "object",
+      "description": "GPT's reference scheme (slot 01): fallback when a palette is missing",
+      "propertyNames": { "$ref": "#/$defs/role" },
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+    },
+    "walls": {
+      "type": "object",
+      "properties": {
+        "material": { "$ref": "#/$defs/material" },
+        "colour": { "$ref": "#/$defs/role" },
+        "upper": { "anyOf": [{ "$ref": "#/$defs/layer" }, { "const": false }], "description": "false = none (drop an inherited layer)" },
+        "gable": { "anyOf": [{ "$ref": "#/$defs/layer" }, { "const": false }], "description": "false = none (drop an inherited layer)" },
+        "plinth": {
+          "oneOf": [
+            { "const": false },
+            {
+              "type": "object",
+              "properties": { "material": { "$ref": "#/$defs/material" }, "colour": { "$ref": "#/$defs/role" }, "heightM": { "type": "number" }, "projectionM": { "type": "number" } },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "glazed": {
+          "oneOf": [
+            { "const": false },
+            { "type": "object", "properties": { "mullionM": { "type": "number" }, "spandrel": { "type": "boolean" }, "frame": { "$ref": "#/$defs/role" } }, "additionalProperties": false }
+          ]
+        },
+        "open": {
+          "oneOf": [
+            { "const": false },
+            {
+              "type": "object",
+              "properties": {
+                "sides": { "type": "array", "items": { "enum": ["all", "front", "back", "sides", "gables", "eaves"] } },
+                "postM": { "type": "number" },
+                "spacingM": { "type": "number" },
+                "colour": { "$ref": "#/$defs/role" },
+                "parapetM": { "type": "number" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "decks": {
+          "oneOf": [{ "const": false }, { "type": "object", "properties": { "parapetM": { "type": "number" }, "colour": { "$ref": "#/$defs/role" } }, "additionalProperties": false }]
+        },
+        "raised": {
+          "oneOf": [{ "const": false }, { "type": "object", "properties": { "heightM": { "type": "number" }, "stones": { "type": "boolean" } }, "additionalProperties": false }]
+        }
+      },
+      "additionalProperties": false
+    },
+    "storeyM": { "type": "number", "minimum": 2, "description": "Storey height; scaled to fit the measured eave" },
+    "groundStoreyM": { "type": "number", "minimum": 2 },
+    "front": { "enum": ["gable", "eave", "longest"], "description": "Which wall is the street front on a measured shell when the data has no street side" },
+    "roof": {
+      "type": "object",
+      "properties": {
+        "shape": { "enum": ["flat", "gable", "hip", "half-hip", "mansard", "shed", "sawtooth", "twin", "barrel", "tower", "none"], "description": "Showroom shape and the fallback when the data has no roof type; a measured roof type always wins (except tower tops on compact towers)" },
+        "cover": { "$ref": "#/$defs/material" },
+        "colours": { "type": "array", "items": { "type": "string" }, "description": "Kind colours of the cover, picked per seed" },
+        "measuredWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much the measured roof colour counts" },
+        "overhangM": { "$ref": "#/$defs/span" },
+        "thicknessM": { "type": "number" },
+        "fascia": { "$ref": "#/$defs/role" },
+        "soffit": { "$ref": "#/$defs/role" },
+        "parapetM": { "type": "number" },
+        "spans": { "type": "integer", "minimum": 1 },
+        "top": { "enum": ["spire", "onion", "saddle", "campanile", "pyramid", "flat", "helm"], "description": "Top of tower-shaped buildings (shape: tower)" },
+        "cross": { "type": "boolean", "description": "Cross on the tower top" }
+      },
+      "additionalProperties": false
+    },
+    "openings": {
+      "type": "object",
+      "properties": {
+        "window": { "$ref": "#/$defs/ref" },
+        "shutter": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "const": false }], "description": "false = no shutters" },
+        "door": { "$ref": "#/$defs/ref" },
+        "gate": { "anyOf": [{ "$ref": "#/$defs/ref" }, { "const": false }], "description": "false = no gate" },
+        "shop": { "$ref": "#/$defs/ref" },
+        "ground": { "enum": ["windows", "shop", "arcade", "garage", "none"] },
+        "pattern": { "enum": ["single", "paired", "ribbon", "grid", "tower", "sparse"] },
+        "bayM": { "type": "number", "minimum": 1 },
+        "gableWindows": { "type": "boolean" },
+        "fake": { "type": "boolean", "description": "Painted-on openings only (no recesses at any distance)" },
+        "blankShare": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "barn": {
+      "type": "object",
+      "description": "Barn section under the same roof, at one end of the ridge",
+      "properties": { "share": { "type": "number" }, "material": { "$ref": "#/$defs/material" }, "colour": { "$ref": "#/$defs/role" }, "gate": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "ornament": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+    "kit": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+    "gpt": {
+      "type": "object",
+      "description": "Showroom model from GPT chapter 08 (generators/buildings/gpt): the GPT record to start from when origin.entry does not name one (our own types), its form, and fields of the record to change (width, depth, floors, bays, rise, eave, eaveHeight, wall, roof, cover, colors, kit, palette)",
+      "properties": {
+        "entry": { "type": "string", "description": "GPT type id" },
+        "form": { "type": "string", "description": "GPT form name" },
+        "set": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "description": "Showroom envelope only; the game uses the measured shell",
+      "properties": {
+        "width": { "type": "number" },
+        "depth": { "type": "number" },
+        "floors": { "type": "integer", "minimum": 1 },
+        "riseM": { "type": "number" },
+        "eaveM": { "type": "number" },
+        "ridge": { "enum": ["across", "along"], "description": "across: gable to the front; along: eaves to the front" },
+        "footprint": { "enum": ["rect", "circle", "l"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

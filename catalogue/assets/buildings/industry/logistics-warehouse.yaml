@@ -1,0 +1,52 @@
+name: Logistics warehouse
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - industrial
+  - commercial
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#bcc1bf"
+  accent: "#3f6768"
+  timber: "#80583a"
+groundStoreyM: 9.1
+front: longest
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.38
+    - 0.52
+  shape: flat
+  parapetM: 0.6
+openings:
+  bayM: 5.33
+  ground: garage
+  gate: false
+  window:
+    part: parts/building/window-ribbon
+    sillM: 6.5
+    heightM: 1
+preview:
+  width: 32
+  depth: 19
+  floors: 1
+  riseM: 0
+  eaveM: 9.1
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: logistics

@@ -1,0 +1,13 @@
+name: Alder
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-broadleaf
+latin: Alnus glutinosa
+heightM: 15.0
+spread: 0.59
+base: 0.21
+colour: "#508048"
+seasons: { autumn: "#c8902c" }
+crown: { shape: oval, flatten: 1.1 }
+habitat: [riverside, wetland]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Alder }

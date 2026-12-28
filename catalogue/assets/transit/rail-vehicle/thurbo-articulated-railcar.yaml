@@ -1,0 +1,16 @@
+name: Thurbo articulated railcar
+extends: assets/transit/rail-vehicle/family/articulated-railcar
+priority: P2
+operator: THURBO
+region: [plateau-east, toggenburg, appenzell]
+routes: "Regional lines of eastern Switzerland"
+livery:
+  body: "#f3f4ef"
+  cab: "#f3f4ef"
+  doors: "#ffc92b"
+  accent: "#b6bec3"
+formation:
+  - { type: cab, lengthM: 16, collector: true, livery: { doors: "#804585" } }
+  - { type: motor-module, lengthM: 3.1 }
+  - { type: cab, lengthM: 16 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch08, note: "GPT label: Thurbo · GTW" }

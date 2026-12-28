@@ -1,0 +1,13 @@
+name: Cast concrete retaining wall
+kind: retaining-wall
+priority: P1
+form: concrete
+heightM: 2.5
+thicknessM: 1
+panelM: 4
+material: materials/wall/plaster
+colour: "#ada899"
+coping: { heightM: 0.15, material: materials/wall/plaster, colour: "#bbb7ac" }
+side: left
+applies: { "osm.barrier": retaining_wall }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Cast concrete" }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-vehicle",
+  "title": "A generic road or farm vehicle without brands or liveries, or a seeded pick of such types",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "road-vehicle" },
+    "pick": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Build one of these vehicle IDs, chosen by seed" },
+    "form": { "enum": ["car", "van", "bus", "tractor", "transporter", "trailer", "loader-wagon", "mower"] },
+    "lengthM": { "type": "number" },
+    "widthM": { "type": "number" },
+    "heightM": { "type": "number" },
+    "clearanceM": { "type": "number" },
+    "deckM": { "type": "number" },
+    "wheelbaseM": { "type": "number" },
+    "wheelRadiusM": { "type": "number" },
+    "rearWheelM": { "type": "number" },
+    "frontWheelM": { "type": "number" },
+    "tyreM": { "type": "number" },
+    "extraAxlesM": { "type": "array", "items": { "type": "number" }, "description": "z of extra axles" },
+    "axles": { "enum": ["single", "tandem"] },
+    "cutterM": { "type": "number" },
+    "profile": { "type": "object", "properties": { "hood": { "type": "number" }, "screen": { "type": "number" }, "roof": { "type": "number" }, "rear": { "type": "number" }, "belt": { "type": "number", "description": "Belt line as a share of the height" } }, "additionalProperties": false, "description": "Side profile as shares of the length" },
+    "sideGlass": { "enum": ["full", "cab", "band"] },
+    "colours": { "$ref": "#/$defs/colour", "description": "Body colour, picked by seed" },
+    "band": { "$ref": "#/$defs/colour", "description": "A plain lower band (buses), no text or logos" },
+    "glass": { "$ref": "#/$defs/colour" },
+    "trim": { "$ref": "#/$defs/colour" },
+    "hubs": { "$ref": "#/$defs/colour" }
+  },
+  "unevaluatedProperties": false
+}

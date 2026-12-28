@@ -1,0 +1,13 @@
+# A ski piste in summer: a wide cleared grass strip through forest, with piste markers.
+name: Ski piste in summer
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/ski-piste-summer
+applies: { note: "No piste data in docs/DATA-INPUTS.md yet; OSM piste:type would be the input" }
+scatter:
+  - { asset: assets/vegetation/tree/norway-spruce, band: [0, 2], per100m2: 1.5, scale: [0.7, 1.1], spacing: 3, note: Forest edge }
+  - { asset: assets/roadside/snow-pole, band: [1, 2], per100m2: 0.3, spacing: 15, note: Piste markers }
+  - { asset: assets/nature/stones, per100m2: 0.5 }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, per100m2: 3, maxLod: 1 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Summer ski piste }

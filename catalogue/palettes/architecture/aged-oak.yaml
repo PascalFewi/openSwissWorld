@@ -1,0 +1,19 @@
+name: Architecture · agedOak
+kind: palette
+priority: P1
+role: agedOak
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#60412b"
+  - "#583a2a"
+  - "#734832"
+  - "#503b33"
+  - "#654638"
+  - "#483329"
+  - "#705141"
+  - "#63483b"
+  - "#784f38"
+  - "#4d3732"
+  - "#6a4832"
+  - "#533d2a"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#agedOak }

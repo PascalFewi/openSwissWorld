@@ -1,0 +1,8 @@
+name: Master palette · metal
+kind: palette
+priority: P1
+role: metal
+named:
+  iron: "#40494b"
+  steel: "#858e90"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#metal }

@@ -1,0 +1,12 @@
+name: Steel truss bridge
+kind: bridge
+priority: P1
+form: truss
+heightM: 8
+maxSpanM: 80
+deck: { widthM: 7, thicknessM: 0.52, surface: surfaces/road/worn-asphalt, material: materials/wall/plaster, colour: "#595e64" }
+railing: { form: steel, heightM: 1.1, colour: "#313d42" }
+truss: { heightM: 3.5, panelM: 4, colour: "#38706b" }
+abutments: { material: materials/stone/masonry, colour: "#ada899" }
+previewScale: 0.5
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Steel truss" }

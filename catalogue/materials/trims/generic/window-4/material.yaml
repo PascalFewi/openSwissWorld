@@ -1,0 +1,12 @@
+name: Four-pane window
+kind: trim
+priority: P1
+family: generic
+element: window
+repeatMetres: null
+widthM: 1.0
+heightM: 1.4
+roughnessMean: 0.34
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: window-4, note: "texture layer 11 in the GPT library" }

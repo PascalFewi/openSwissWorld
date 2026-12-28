@@ -1,0 +1,19 @@
+name: Ticino village core
+kind: ensemble
+priority: P2
+anchor: point
+note: "A Ticino nucleo: stone rustici and plastered village houses round a small piazza with the campanile, a fountain and a chestnut tree."
+applies: { osm: "place=square or village centre in region=ticino" }
+sample: { showroom: true }
+ground: surfaces/ground/courtyard
+groundScale: 1.5
+slots:
+  - { asset: assets/buildings/public/ticino-campanile, at: { x: 9, z: -12 }, when: { showroom: true } }
+  - { asset: assets/buildings/ticino/ticino-village-house, at: { x: -7, z: -11 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/ticino/rustico, at: { x: -13, z: 6 }, yaw: -90, when: { showroom: true } }
+  - { asset: assets/buildings/ticino/rustico, at: { x: 12, z: 8 }, yaw: 90, when: { showroom: true } }
+  - { asset: assets/props/fountain-trough-stone, at: { x: 0, z: 0 } }
+  - { asset: assets/vegetation/tree/sweet-chestnut, at: { x: 2, z: 10 } }
+  - { asset: assets/props/bench, at: { x: 2, z: 6.5 }, yaw: 180 }
+  - { asset: assets/props/wayside-shrine, at: { x: -6, z: 2 }, yaw: 90 }
+origin: { source: openswissworld, version: "0.1" }

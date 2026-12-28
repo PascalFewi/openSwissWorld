@@ -1,0 +1,13 @@
+name: RBS suburban EMU
+extends: assets/transit/rail-vehicle/family/suburban-emu
+priority: P2
+operator: RBS
+region: [bern-city, plateau-west]
+routes: "Bern – Worb, Bern – Solothurn"
+livery:
+  body: "#f66c19"
+  cab: "#f66c19"
+  doors: "#242e36"
+  accent: "#f3f4ef"
+  bands: [{ y: 1.51, heightM: 0.091, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch20, note: "GPT label: RBS · Worb" }

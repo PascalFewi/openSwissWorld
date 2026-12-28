@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Light studies: First light).
+name: First light
+kind: sky-preset
+priority: P3
+group: Light studies
+note: "Spring sunrise at 05:45"
+season: sky/seasons/spring
+weather: sky/weather/clear
+hour: 5.75
+snowlineM: 1900
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: First light }

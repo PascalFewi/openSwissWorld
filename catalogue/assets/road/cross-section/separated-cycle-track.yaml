@@ -1,0 +1,8 @@
+name: Separated cycle track
+kind: road-component
+priority: P2
+strips:
+  - { name: kerb, widthM: 0.25, topM: 0.145, form: block, material: materials/stone/masonry, colour: "#898981" }
+  - { name: track, widthM: 1.7, topM: 0.055, material: materials/road/asphalt, colour: "#975646" }
+applies: { "osm.cycleway": track }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Separated cycle track" }

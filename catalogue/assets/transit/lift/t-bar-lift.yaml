@@ -1,0 +1,27 @@
+name: T-bar lift
+kind: lift
+system: t-bar
+priority: P2
+note: Hanging drag bars with spring housings on a low cable above an inclined track.
+pylon: parts/rail/lift-pylon-t-bar
+carrier: parts/rail/lift-t-bar-hanger
+terminal: parts/rail/lift-terminal-open
+ropeGaugeM: 2.9
+pylonHeightM: 5
+pylonSpacingM: 45
+terminalRopeM: 4
+sagRatio: 0.01
+carrierSpacingM: 15
+maxCarriers: 40
+speedMs: 3
+gradePct: 13
+liveryChoices:
+  - { body: "#da8c22", trim: "#273b44" }
+  - { body: "#bc392c", trim: "#f6f0e3" }
+  - { body: "#325780", trim: "#eff2eb" }
+  - { body: "#24695d", trim: "#f6e6be" }
+  - { body: "#863848", trim: "#e5d6bb" }
+  - { body: "#568596", trim: "#eee9db" }
+preview: { lengthM: 120, riseM: 16 }
+applies: { osm: "aerialway=t-bar|j-bar|platter|drag_lift" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: drag }

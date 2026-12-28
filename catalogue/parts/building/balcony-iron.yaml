@@ -1,0 +1,13 @@
+name: Iron balcony
+kind: building-part
+priority: P1
+element: balcony
+style: iron
+depthM: 0.86
+railM: 1
+flowers: false
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#deck
+  note: kind 'iron'

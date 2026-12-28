@@ -1,0 +1,52 @@
+name: Cemetery chapel
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - chapel
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#c5bbaa"
+  accent: "#59635f"
+  timber: "#785031"
+groundStoreyM: 5.5
+front: gable
+kit: []
+roof:
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#515968"
+    - "#5c6370"
+    - "#4a4f57"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3.5
+  window:
+    part: parts/building/window-arched
+    widthM: 0.9
+    heightM: 2.2
+    sillM: 1.8
+  door:
+    part: parts/building/door-arched
+  shutter: false
+preview:
+  width: 8
+  depth: 12
+  floors: 1
+  riseM: 3.9
+  eaveM: 5.5
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: cemetery

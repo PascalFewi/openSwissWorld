@@ -1,0 +1,11 @@
+name: Narrow gauge track (metre gauge)
+kind: rail-profile
+priority: P1
+gaugeMm: 1000
+electrified: false
+usage: main
+note: Metre gauge with dark timber sleepers on a narrower formation, as on mountain branch lines.
+rail: { heightM: 0.15, headWidthM: 0.065 }
+sleepers: { type: timber, spacingM: 0.66, lengthM: 1.8, widthM: 0.24, heightM: 0.15 }
+ballast: { topWidthM: 2.5, shoulderM: 0.5, depthM: 0.3, colour: "#90877d" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: narrow }

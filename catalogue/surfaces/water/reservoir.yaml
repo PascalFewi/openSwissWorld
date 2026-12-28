@@ -1,0 +1,15 @@
+name: Reservoir
+kind: water-surface
+priority: P3
+group: storage
+form: still
+widthM: 53
+waves: 0.41
+flowMps: 0
+colour: "#286978"
+bedColour: "#987652"
+depthM: 6
+drawdownM: 2.9
+clarity: 0.2
+note: Storage lake (Stausee). The water stands drawdownM below the mapped outline; the exposed banks are ensembles/water/reservoir-banks.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Reservoir }

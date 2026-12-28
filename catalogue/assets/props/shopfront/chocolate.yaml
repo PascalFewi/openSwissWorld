@@ -1,0 +1,13 @@
+name: Shopfront · chocolate shop
+extends: assets/props/shopfront/generic
+priority: P2
+shop: chocolate
+applies: { osm: "shop=chocolate, shop=confectionery" }
+pictogram: chocolate
+blade: true
+bladeStyle: wrought
+colours: { sign: "#4a3026", ink: "#e9d9b8", accent: "#b79a55", awning: "#5a3a2c", blade: "#e9d9b8", bladeInk: "#4a3026" }
+variants:
+  - { name: dark brown }
+  - { name: cream awning, colours: { awning: "#e9d9b8" } }
+origin: { source: openswissworld, version: "0.1" }

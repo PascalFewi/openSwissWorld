@@ -1,0 +1,20 @@
+name: Round-arched window
+kind: building-part
+priority: P1
+element: window
+style: arched
+arch: true
+widthM: 1
+heightM: 1.9
+sillM: 1
+recessM:
+  - 0.22
+  - 0.3
+surround: casing
+casing: stone
+sill: stone
+trim: materials/trims/generic/window-6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#arch

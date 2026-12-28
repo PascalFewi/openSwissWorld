@@ -1,0 +1,10 @@
+name: Tram stop shelter
+kind: rail-fixture
+fixture: shelter
+priority: P2
+note: Short glazed shelter on a tram stop island.
+lengthM: 6
+depthM: 1.6
+heightM: 2.6
+colour: "#5d6668"
+origin: { source: openswissworld, version: "1.0", note: "Shorter variant of the GPT chapter 09A platform shelter" }

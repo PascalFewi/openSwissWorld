@@ -1,0 +1,19 @@
+name: House door
+kind: building-part
+priority: P1
+element: door
+style: house
+widthM: 1.1
+heightM: 2.2
+recessM:
+  - 0.14
+  - 0.2
+frame: light
+leaf: timber
+steps: 1
+trim: materials/trims/generic/door-pair
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#pane
+  note: style 'door'

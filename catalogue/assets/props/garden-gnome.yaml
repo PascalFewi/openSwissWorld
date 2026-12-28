@@ -1,0 +1,10 @@
+name: Garden gnome
+kind: prop-furniture
+priority: P3
+form: gnome
+heightM: [0.3, 0.5]
+variants:
+  - { name: "red hat, blue coat", colours: { hat: "#c33f31", coat: "#3f6aa0" } }
+  - { name: "red hat, green coat", colours: { hat: "#c33f31", coat: "#4f7a4a" } }
+  - { name: "blue hat, red coat", colours: { hat: "#3f5e8c", coat: "#a8443a" } }
+origin: { source: openswissworld, version: "0.1" }

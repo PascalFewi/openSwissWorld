@@ -1,0 +1,14 @@
+name: Compacted dirt
+kind: road-surface
+priority: P1
+group: unbound
+paved: false
+material: materials/road/gravel
+colour: "#a48762"
+scale: 0.16
+roughness: 0.95
+aerialWeight: 0.6
+shading: { dust: 0.3 }
+preview: { widthM: 3.3 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Compacted dirt", note: "GPT layer 71: gravel at a 0.26 m repeat" }

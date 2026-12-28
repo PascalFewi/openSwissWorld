@@ -1,0 +1,20 @@
+name: Generic funicular car
+kind: rail-vehicle
+priority: P3
+service: funicular
+gaugeMm: 1000
+gradePct: 40
+note: Stepped passenger compartments whose floors stay level on the slope; built in the track frame.
+body: { widthM: 2.62, heightM: 3.68, floorM: 0.63 }
+bogie: { part: parts/rail/bogie-metre-gauge, insetM: 2.2 }
+formation:
+  - { type: funicular, lengthM: 11.8 }
+livery: { body: "#bc392c", cab: "#bc392c", doors: "#f6f0e3", accent: "#f6f0e3" }
+liveryChoices:
+  - { body: "#bc392c", accent: "#f6f0e3" }
+  - { body: "#325780", accent: "#eff2eb" }
+  - { body: "#da8c22", accent: "#273b44" }
+  - { body: "#568596", accent: "#eee9db" }
+motion: { speedKmh: 15 }
+preview: { gradePct: 40 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: funicular }

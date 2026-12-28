@@ -1,0 +1,17 @@
+name: Long low-floor tram with flat front (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/tram/family/low-floor-tram
+family: link-tram
+nose: { shape: tram, lengthM: 1.24, exponent: 0.42 }
+formation:
+  - { type: cab, lengthM: 6.3 }
+  - { type: coach, lengthM: 5.65, collector: true }
+  - { type: coach, lengthM: 5.65 }
+  - { type: coach, lengthM: 5.65 }
+  - { type: coach, lengthM: 5.65 }
+  - { type: coach, lengthM: 5.65 }
+  - { type: cab, lengthM: 6.3 }
+livery:
+  cabBands: [{ from: 0.16, to: 0.28, colour: black, sideTo: 0.53 }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: link, note: "visual family 'link'" }

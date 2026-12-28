@@ -1,0 +1,11 @@
+name: Thuja hedge
+kind: hedge
+priority: P2
+style: clipped
+latin: Thuja occidentalis
+heightM: 2.0
+widthM: 0.9
+colour: "#3b663b"
+lumpiness: 0.05
+preview: { lengthM: 10 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Thuja hedge }

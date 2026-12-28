@@ -1,0 +1,15 @@
+name: Shopfront · café
+extends: assets/props/shopfront/generic
+priority: P2
+shop: cafe
+applies: { osm: amenity=cafe }
+pictogram: cup
+menuBoard: true
+colours: { sign: "#2f4a3f", ink: "#f1ead6", accent: "#c98a3a", awning: "#2f4a3f", awning2: "#efe8d6" }
+outdoor:
+  - { asset: assets/props/bistro-set, x: -0.8, z: -1.6 }
+  - { asset: assets/props/bistro-set, x: 1.0, z: -1.7, yaw: 30 }
+variants:
+  - { name: "green, striped awning" }
+  - { name: plain cream awning, colours: { awning: "#e9e1cc", awning2: "#e9e1cc" } }
+origin: { source: openswissworld, version: "0.1" }

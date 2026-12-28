@@ -1,0 +1,15 @@
+name: Avalanche rack
+kind: barrier
+priority: P3
+anchor: line
+applies: { osm.man_made: snow_net }
+note: Steel snow bridge in the release zone of an avalanche slope; uphill is to the left (+x).
+heightM: 3.4
+posts:
+  - { part: parts/roadside/avalanche-rack-frame, spacingM: 3 }
+rails:
+  - { part: parts/roadside/avalanche-rack-beam, heightsM: [0.38, 0.67, 0.96, 1.25, 1.54, 1.83, 2.12, 2.41, 2.7, 2.99, 3.28], offsetM: 0.11, offsetPerM: -0.18, maxLod: 1 }
+  - { part: parts/roadside/avalanche-rack-beam, heightsM: [0.38, 0.96, 1.54, 2.12, 2.7, 3.28], offsetM: 0.11, offsetPerM: -0.18, minLod: 2 }
+far: { colour: "#4a5459", heightM: 3.3, opacity: 0.7 }
+preview: { slope: true }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Avalanche rack }

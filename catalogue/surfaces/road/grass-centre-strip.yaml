@@ -1,0 +1,15 @@
+name: Grass centre strip
+kind: road-surface
+priority: P1
+group: unbound
+paved: false
+material: materials/road/gravel
+scale: 1.45
+colour: "#94795a"
+aerialWeight: 0.5
+shading:
+  wheelPaths: { offsetsM: [-0.87, 0.87], widthM: 0.48, colour: "#b19b74", material: materials/road/gravel, scale: 0.33 }
+  centreStrip: { widthM: 0.89, colour: "#879c51", material: materials/ground/grass, scale: 1.93 }
+preview: { widthM: 3.3 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Grass centre strip" }

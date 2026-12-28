@@ -1,0 +1,13 @@
+name: Elder
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+latin: Sambucus nigra
+heightM: 3.0
+spread: 1.33
+base: 0.07
+colour: "#678e3d"
+crown: { shape: bush, stems: 6 }
+accent: { colour: "#f5edca", count: 30, sizeM: 0.072, note: flower umbels }
+habitat: [farmyards, forest edges, hedges]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Elder }

@@ -1,0 +1,10 @@
+name: Chamois on scree
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/scree
+applies: { landcover: "rock and scree from 1,600 m (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/nature/boulder, per100m2: 0.5, scale: [0.6, 1.8], spacing: 3 }
+  - { asset: assets/animals/chamois, count: 3, spacing: 8, variants: 3, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

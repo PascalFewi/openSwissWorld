@@ -1,0 +1,12 @@
+name: Norway spruce
+kind: tree
+priority: P1
+extends: assets/vegetation/tree/base-conifer
+latin: Picea abies
+heightM: 23.0
+spread: 0.37
+base: 0.1
+colour: "#265740"
+crown: { tiers: 14, droop: 0.28, profile: 0.77 }
+habitat: [montane, subalpine, plateau forest]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Norway spruce }

@@ -1,0 +1,9 @@
+name: Parapet body
+kind: roadside-part
+priority: P1
+role: rail
+note: Far stand-in for the stone courses of a pass parapet, up to the coping.
+section: [[0.25, 0], [0.25, 0.72], [-0.25, 0.72], [-0.25, 0]]
+material: materials/stone/masonry
+colour: "#a7a39a"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Pass parapet }

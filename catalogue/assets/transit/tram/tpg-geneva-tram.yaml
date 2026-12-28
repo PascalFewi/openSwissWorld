@@ -1,0 +1,15 @@
+name: TPG Geneva tram
+extends: assets/transit/tram/family/six-section-tram
+priority: P2
+operator: TPG
+region: [geneva]
+routes: "Geneva city and cross-border tram"
+livery:
+  body: "#f3f4ef"
+  cab: "#f66c19"
+  doors: "#f66c19"
+  accent: "#f66c19"
+  bands:
+    - { y: 1.022, heightM: 0.125, colour: accent }
+    - { y: 2.886, heightM: 0.167, colour: accent }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch38, note: "GPT label: Genève · TPG" }

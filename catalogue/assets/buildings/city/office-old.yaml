@@ -1,0 +1,48 @@
+name: Office building 1900–1960
+kind: building
+extends: assets/buildings/generic/base-urban
+priority: P2
+region:
+  - all
+era: 1850-1930
+use:
+  - office
+palette:
+  facade: palettes/architecture/civic
+storeyM: 3.4
+groundStoreyM: 4.2
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  parapetM: 0.6
+  overhangM:
+    - 0.2
+    - 0.3
+openings:
+  pattern: grid
+  shutter: false
+  door:
+    part: parts/building/door-arched
+ornament:
+  - part: parts/building/rustication
+  - part: parts/building/string-course
+  - part: parts/building/cornice
+kit:
+  - part: parts/building/canopy-door
+gpt:
+  entry: city-block
+  set: { id: office-old, width: 22, depth: 14, floors: 5, bays: 7, roof: flat, cover: gravel, colors: ["#d9d0bd", "#4b4f4c", "#6d5443"], kit: [urban, classic, rustication, canopy] }
+preview:
+  width: 22
+  depth: 14
+  floors: 5
+  riseM: 0
+  ridge: along
+note: Stone-clad or plastered office and bank buildings of the early 20th century.
+origin:
+  source: openswissworld
+  version: "0.1"
+  note: Not in GPT chapter 08; see docs/TYPES.md §8

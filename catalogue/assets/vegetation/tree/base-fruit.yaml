@@ -1,0 +1,8 @@
+name: Standard fruit tree (base)
+kind: tree
+abstract: true
+extends: assets/vegetation/tree/base-broadleaf
+bark: "#5f4a3a"
+crown: { shape: spreading, puffs: 16, puffSize: 0.24, trunkShare: 0.4, trunkRadius: 0.03 }
+habitat: [orchard, farmyard, garden]
+note: High-stem orchard trees (Hochstamm) as on Swiss farms.

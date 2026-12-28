@@ -1,0 +1,8 @@
+name: Master palette · water
+kind: palette
+priority: P1
+role: water
+named:
+  lake: "#568d99"
+  stream: "#73a4ab"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#water }

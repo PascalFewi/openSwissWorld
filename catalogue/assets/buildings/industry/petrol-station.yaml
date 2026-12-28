@@ -1,0 +1,49 @@
+name: Petrol station
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - commercial
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e8e5d7"
+  accent: "#20716d"
+  timber: "#80583a"
+groundStoreyM: 3.6
+kit:
+  - part: parts/building/canopy-forecourt
+    previewOnly: true
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.38
+    - 0.52
+openings:
+  bayM: 6.33
+  ground: shop
+  shop:
+    part: parts/building/shop-window
+  shutter: false
+preview:
+  width: 11
+  depth: 7
+  floors: 1
+  riseM: 0
+  eaveM: 3.6
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: petrol

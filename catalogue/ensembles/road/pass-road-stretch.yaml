@@ -1,0 +1,17 @@
+name: Pass road stretch with parapet and snow poles
+kind: road-ensemble
+priority: P1
+anchor: line
+side: both
+road: profiles/road/pass-road
+structures:
+  - { asset: assets/structures/stone-parapet, from: 0.05, to: 0.95, offsetM: 4.2, side: right, note: valley side }
+  - { asset: assets/structures/dry-stone-wall, from: 0.2, to: 0.7, offsetM: 5.5, side: left, note: "uphill retaining wall, earth on the left" }
+bands:
+  - { from: 4.9, to: 16, surface: surfaces/ground/alpine-meadow }
+scatter:
+  - { asset: assets/roadside/snow-pole, band: [3.9, 4.0], per100m: 4, yaw: along, variants: 1 }
+  - { asset: assets/nature/boulder, band: [7, 15], per100m: 3, scale: [0.4, 1.2], maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [5, 9], per100m: 10, maxLod: 1 }
+applies: { "osm.highway": [primary, secondary, tertiary], elevationM: ">= 1200" }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Pass road", note: "stone parapets wall(k*3.58), posts every 9 m" }

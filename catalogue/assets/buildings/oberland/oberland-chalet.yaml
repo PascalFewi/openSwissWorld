@@ -1,0 +1,67 @@
+name: Oberland chalet
+kind: building
+extends: assets/buildings/generic/base-timber
+priority: P1
+region:
+  - bernese-oberland
+  - simmental
+  - saanenland
+  - central
+regionLabel: Bernese Oberland
+era: traditional
+use:
+  - house
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#eee1c8"
+  accent: "#375e4a"
+  timber: "#925630"
+walls:
+  plinth:
+    heightM: 0.9
+ornament:
+  - part: parts/building/carved-frieze
+  - part: parts/building/painted-band
+    colour: light
+  - part: parts/building/log-corners
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/balcony-carved
+    floors:
+      - 1
+    share: 0.85
+  - part: parts/building/snow-guard
+  - part: parts/building/flower-box
+    chance: 0.6
+  - part: parts/building/woodpile
+    chance: 0.35
+roof:
+  shape: gable
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 1.1
+    - 1.4
+openings:
+  bayM: 2.56
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.6
+preview:
+  width: 12.8
+  depth: 9.5
+  floors: 2
+  riseM: 3.1
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: oberland

@@ -1,0 +1,15 @@
+name: Limmattal light-rail tram
+extends: assets/transit/tram/family/link-tram
+priority: P2
+operator: AVA
+region: [zurich-city, plateau-east]
+routes: "Limmattalbahn Zürich Altstetten – Killwangen"
+livery:
+  body: "#b6bec3"
+  cab: "#f3f4ef"
+  doors: "#1553a2"
+  accent: "#1553a2"
+  bands:
+    - { y: 1.022, heightM: 0.125, colour: accent }
+    - { y: 2.886, heightM: 0.167, colour: accent }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch34, note: "GPT label: Limmattal · AVA" }

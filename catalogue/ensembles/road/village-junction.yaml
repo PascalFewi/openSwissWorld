@@ -1,0 +1,12 @@
+name: Village junction
+kind: road-ensemble
+priority: P1
+anchor: point
+road: assets/structures/t-junction
+slots:
+  - { asset: assets/signs/village-entry, at: { x: 30, z: 5.2 } }
+  - { asset: assets/props/street-lamp, at: { x: -6.5, z: -6.5 } }
+  - { asset: assets/props/street-lamp, at: { x: 12, z: 6.5 } }
+  - { asset: assets/props/fountain-trough, at: { x: -9, z: 9 }, yaw: 90 }
+applies: { "osm.highway": [primary, secondary, tertiary, unclassified], urban: village }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Village road", note: "the unmarked side junction of the village showroom, as a composition" }

@@ -1,0 +1,13 @@
+name: Stone setts
+kind: road-surface
+priority: P2
+group: paving
+paved: true
+material: materials/road/cobbles
+scale: 1.11
+colour: "#746e65"
+roughness: 0.74
+shading:
+  pattern: { type: setts, rowM: 0.18, unitM: [0.24, 0.32], jointM: 0.012, jointColour: "#4a4640", bond: random, colour: "#ada899", material: materials/wall/plaster, variation: 0.45 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Stone setts" }

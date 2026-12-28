@@ -1,0 +1,8 @@
+name: Level crossing without barriers
+extends: assets/transit/level-crossing
+priority: P2
+note: Crosses and flashing lamps only, as on farm tracks and quiet roads.
+barriers: false
+roadWidthM: 4.5
+applies: { osm: "railway=level_crossing, crossing:barrier=no" }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 09A crossing" }

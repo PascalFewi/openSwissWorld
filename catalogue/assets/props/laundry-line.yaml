@@ -1,0 +1,10 @@
+name: Laundry line
+kind: prop-furniture
+priority: P3
+form: laundry-line
+note: Behind houses and farms, placed by rule. Laundry is drawn only near (LOD 0).
+variants:
+  - { name: line between posts, weight: 2, style: line, lengthM: [4, 6] }
+  - { name: rotary dryer, weight: 2, style: rotary }
+  - { name: "line, other laundry", weight: 1, style: line, lengthM: [3, 4], palette: 3 }
+origin: { source: openswissworld, version: "0.1" }

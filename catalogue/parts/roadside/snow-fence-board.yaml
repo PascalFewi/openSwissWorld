@@ -1,0 +1,8 @@
+name: Snow-fence board
+kind: roadside-part
+priority: P3
+role: rail
+section: [[0.03, 0], [0.03, 0.19], [-0.03, 0.19], [-0.03, 0]]
+material: materials/timber/planks
+colour: "#885a36"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Snow fence }

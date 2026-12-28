@@ -1,0 +1,15 @@
+name: JB rack railcar pair
+extends: assets/transit/rail-vehicle/family/classic-railcar
+priority: P3
+operator: JB
+region: [bernese-oberland]
+routes: "Kleine Scheidegg – Jungfraujoch"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#842331"
+  accent: "#f9c627"
+service: rack
+rack: true
+bogie: { part: parts/rail/bogie-rack }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch17, note: "GPT label: JB · Jungfrau" }

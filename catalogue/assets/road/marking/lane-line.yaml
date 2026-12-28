@@ -1,0 +1,11 @@
+name: Lane line
+kind: road-marking
+priority: P2
+marking: line
+placement: lane
+colour: "#eeebdf"
+widthM: 0.15
+dashM: 6
+gapM: 12
+note: Between lanes of one direction (motorways, multi-lane roads); GPT used 4 m dashes, 7 m gaps.
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Motorway", note: "line(k*4.92, .145, white, 4, 7)" }

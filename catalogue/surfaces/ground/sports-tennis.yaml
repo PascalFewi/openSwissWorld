@@ -1,0 +1,16 @@
+# Ground class ported from GPT chapter 01 (Recreation: Tennis).
+name: Tennis
+kind: ground-cover
+priority: P3
+group: Recreation
+material: materials/ground/grass
+colour: "#bc6744"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+reliefM: 0
+note: "Recreation · tennis"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - { type: markings, layout: tennis }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Tennis }

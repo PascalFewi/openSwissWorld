@@ -1,0 +1,22 @@
+name: Dry stone wall
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: wall, osm.wall: dry_stone }
+note: Field and terrace boundary of unmortared stones, narrowing towards the top.
+heightM: 1.2
+courses:
+  count: 5
+  heightM: 0.243
+  lengthM: [0.32, 0.86]
+  depthM: 0.6
+  topDepthM: 0.42
+  jitterM: 0.04
+  material: materials/stone/masonry
+  colour: "#a7a39a"
+  variation: 0.2
+  maxLod: 1
+rails:
+  - { part: parts/roadside/rubble-wall-body, heightM: 0, minLod: 2 }
+far: { colour: "#9c968b", heightM: 1.2 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Dry stone wall }

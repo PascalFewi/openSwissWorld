@@ -1,0 +1,15 @@
+name: Steps (mapped)
+kind: road-profile
+priority: P2
+group: trail
+widthM: 1.8
+lanes: 0
+surface: surfaces/road/concrete-slabs
+surfaceTint: "#a4a39e"
+gradePct: 35
+applies: { "osm.highway": steps }
+note: >-
+  Mapped steps in the world: a flat grey path on the ground. Treads drawn along a mapped line over
+  the terrain model did not meet the ground or the ways at their ends, so the world shows only
+  where the steps run; the showroom keeps the full flight (profiles/road/steps).
+origin: { source: openswissworld, version: "1.0", entry: "Steps (mapped)" }

@@ -1,0 +1,9 @@
+name: Boulder
+kind: rock
+priority: P1
+form: boulder
+sizeM: 1.6
+heightRatio: 0.62
+colour: "#787771"
+moss: 0.25
+origin: { source: gpt-chapter-04, version: "1.0", entry: Boulders, note: "GPT showed a field of 45; one boulder here, scattered by ensembles" }

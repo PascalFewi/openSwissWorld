@@ -1,0 +1,12 @@
+name: Tram track on its own formation
+kind: rail-profile
+priority: P2
+gaugeMm: 1000
+electrified: true
+usage: tram
+note: Suburban and interurban tram lines on a ballasted formation beside the road, with side poles.
+rail: { heightM: 0.15, headWidthM: 0.065 }
+sleepers: { type: concrete, spacingM: 0.7, lengthM: 2.0, widthM: 0.24, heightM: 0.16 }
+ballast: { topWidthM: 2.6, shoulderM: 0.4, depthM: 0.28, colour: "#8e877e" }
+overhead: { style: trolley, mast: parts/rail/tram-pole, spacingM: 35, wireHeightM: 5.6, mastOffsetM: 2.1 }
+origin: { source: openswissworld, version: "1.0", note: "Between GPT chapter 09A narrow and street track" }

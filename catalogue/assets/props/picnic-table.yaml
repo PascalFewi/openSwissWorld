@@ -1,0 +1,12 @@
+name: Picnic table
+kind: prop-furniture
+priority: P2
+form: picnic-table
+note: Table with fixed benches on A-frame legs, at picnic spots and fire places.
+applies: { osm: leisure=picnic_table }
+lengthM: [1.8, 2.3]
+colours: { timber: palettes/architecture/timber }
+variants:
+  - { name: natural, weight: 2 }
+  - { name: weathered grey, weight: 1, colours: { timber: palettes/architecture/aged } }
+origin: { source: openswissworld, version: "0.1" }

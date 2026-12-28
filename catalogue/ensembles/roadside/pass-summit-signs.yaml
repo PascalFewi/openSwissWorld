@@ -1,0 +1,11 @@
+name: Pass summit signs
+kind: ensemble
+priority: P2
+anchor: point
+applies: { osm.mountain_pass: "yes" }
+note: Pass name and altitude by the road, with a hiking signpost at the start of the summit trails.
+slots:
+  - { asset: assets/signs/pass-summit, at: { x: -5, z: 0 } }
+  - { asset: assets/signs/hiking-fingerpost, at: { x: -8, z: 6 }, yaw: 20 }
+  - { asset: assets/signs/trail-marker-mountain, at: { x: -10, z: 9 } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Pass summit, note: "composition; not a GPT entry" }

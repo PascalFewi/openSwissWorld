@@ -1,0 +1,9 @@
+name: Quay paving
+kind: surface
+priority: P2
+group: shore
+material: materials/road/cobbles
+colour: "#c1b7a3"
+reliefM: 0.01
+note: Stone paving behind quay walls and on canal banks.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Stone quay, note: "coping colour" }

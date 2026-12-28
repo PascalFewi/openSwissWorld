@@ -1,0 +1,27 @@
+name: Sports complex · Ice rink
+kind: building
+extends: assets/buildings/public/sports-hall
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - public
+referenceColours:
+  facade: "#b9c5c5"
+  accent: "#377272"
+  timber: "#785031"
+roof:
+  shape: barrel
+  spans: 1
+preview:
+  width: 64
+  depth: 38
+  eaveM: 7.6
+  riseM: 5
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: sports
+  note: "form: Ice rink"

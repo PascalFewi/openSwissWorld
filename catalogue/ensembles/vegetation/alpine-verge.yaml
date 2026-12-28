@@ -1,0 +1,17 @@
+# Verge of a pass road or alpine track above the tree line: short tufts, alpine flowers,
+# stones and boulders, alpine rose and juniper further out.
+name: Alpine verge
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+sample: { elevationM: 2100 }
+ground: surfaces/ground/alpine-meadow
+scatter:
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [0.2, 3], per100m: 60, scale: [0.5, 0.9], maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [0.5, 4], per100m: 25, maxLod: 1 }
+  - { asset: assets/nature/stones, band: [0.2, 3], per100m: 12, scale: [0.5, 1.2], maxLod: 2 }
+  - { asset: assets/nature/boulder, band: [2, 8], per100m: 2, scale: [0.4, 1.2], maxLod: 2 }
+  - { asset: assets/vegetation/shrub/alpine-rose, band: [3, 8], per100m: 5, scale: [0.6, 1.1], maxLod: 2 }
+  - { asset: assets/vegetation/shrub/juniper, band: [3, 8], per100m: 3, scale: [0.6, 1.0], maxLod: 2 }
+origin: { source: openswissworld, version: "1.0", note: "From the GPT studies Alpine flowers, Stones, Boulders, Alpine rose, Juniper" }

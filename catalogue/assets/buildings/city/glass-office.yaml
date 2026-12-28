@@ -1,0 +1,45 @@
+name: Glass office building
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P2
+region:
+  - all
+regionLabel: Swiss cities
+era: 1970-2000
+use:
+  - office
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#98a5a4"
+  accent: "#394952"
+  timber: "#654932"
+storeyM: 3.5
+walls:
+  glazed:
+    mullionM: 1.5
+    spandrel: true
+    frame: metal
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  overhangM: 0.1
+openings:
+  bayM: 2.56
+  shutter: false
+preview:
+  width: 23
+  depth: 14
+  floors: 6
+  riseM: 0
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: office

@@ -1,0 +1,12 @@
+name: Parcel lockers
+kind: prop-fixture
+priority: P2
+form: post-box
+style: parcel
+note: A bank of parcel lockers with a small screen, at stations and shops. No operator mark.
+applies: { osm: amenity=parcel_locker }
+widthM: [1.4, 2.2]
+variants:
+  - { name: grey, colours: { body: "#d0ccc1", door: "#8f9aa1" } }
+  - { name: yellow doors, colours: { body: "#cfcac0", door: "#d3ad48" } }
+origin: { source: openswissworld, version: "0.1" }

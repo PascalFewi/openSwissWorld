@@ -1,0 +1,9 @@
+name: Playground seesaw
+kind: prop-furniture
+priority: P3
+form: seesaw
+lengthM: [2.8, 3.4]
+variants:
+  - { name: blue, colours: { plank: "#3f6a8a" } }
+  - { name: timber, colours: { plank: "#8a6448" } }
+origin: { source: openswissworld, version: "0.1" }

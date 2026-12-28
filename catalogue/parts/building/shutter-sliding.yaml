@@ -1,0 +1,9 @@
+name: Sliding shutter
+kind: building-part
+priority: P2
+element: shutter
+style: sliding
+trim: materials/trims/generic/shutter-louvred
+origin:
+  source: openswissworld
+  version: "0.1"

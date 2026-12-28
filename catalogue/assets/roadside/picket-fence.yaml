@@ -1,0 +1,15 @@
+name: Picket fence
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: fence, osm.fence_type: [pales, picket] }
+heightM: 1.25
+posts:
+  # Posts sit 3 cm back so the pickets clear them (no shared planes: z-fighting).
+  - { part: parts/roadside/timber-post, spacingM: 2, offsetM: 0.03, scaleY: 0.98 }
+  - { part: parts/roadside/picket, spacingM: 0.15, offsetM: -0.088, maxLod: 1 }
+rails:
+  - { part: parts/roadside/timber-rail, heightsM: [0.35, 0.96], offsetM: 0 }
+  - { part: parts/roadside/picket-screen, heightM: 0, offsetM: -0.088, minLod: 2 }
+far: { colour: "#c2986d", heightM: 1.2 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Picket fence }

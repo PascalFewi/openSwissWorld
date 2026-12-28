@@ -1,0 +1,14 @@
+name: Shopfront · post office
+extends: assets/props/shopfront/generic
+priority: P3
+shop: post
+note: A generic envelope; no operator colours or marks.
+applies: { osm: amenity=post_office }
+pictogram: envelope
+awning: false
+colours: { sign: "#e9e3d1", ink: "#2f4f6b", accent: "#2f4f6b" }
+outdoor:
+  - { asset: assets/props/letter-box, x: 1.7, z: -0.4 }
+variants:
+  - { name: cream }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,12 @@
+name: Stone arch viaduct
+kind: rail-structure
+structure: stone-arch-viaduct
+priority: P1
+gaugeMm: 1000
+note: Masonry arches on tapered piers with stone surrounds, parapets and a railing; spans fitted to the bridge way.
+spanM: 11
+heightM: 13.5
+deckWidthM: 4.07
+stone: "#b8ad98"
+preview: { lengthM: 44, track: profiles/rail/narrow-gauge-electrified }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: viaduct }

@@ -1,0 +1,19 @@
+name: Playground
+kind: ensemble
+priority: P3
+anchor: point
+note: "A village or neighbourhood playground: swing, slide, seesaw, sandpit, benches for the parents and a bin."
+applies: { osm: leisure=playground }
+ground: surfaces/ground/sand
+groundScale: 0.7
+slots:
+  - { asset: assets/props/playground-swing, at: { x: -4, z: 3 } }
+  - { asset: assets/props/playground-slide, at: { x: 4, z: 2 }, yaw: 90 }
+  - { asset: assets/props/playground-seesaw, at: { x: 0, z: -2 } }
+  - { asset: assets/props/playground-sandpit, at: { x: -3, z: -3 } }
+  - { asset: assets/props/bench-park, at: { x: 7, z: -3 }, yaw: -90 }
+  - { asset: assets/props/bench-park, at: { x: 1, z: 6.5 }, yaw: 180 }
+  - { asset: assets/props/waste-bin, at: { x: 7.2, z: -0.8 } }
+scatter:
+  - { asset: assets/vegetation/tree/generic-broadleaf, band: [9, 13], count: 2, spacing: 8 }
+origin: { source: openswissworld, version: "0.1" }

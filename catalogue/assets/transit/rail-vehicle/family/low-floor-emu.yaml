@@ -1,0 +1,9 @@
+name: Low-floor EMU with rounded front (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/regional-emu
+family: low-floor-emu
+nose: { shape: rounded, lengthM: 2.32, exponent: 0.72, centrePost: false }
+livery:
+  cabBands: [{ from: 0.36, to: 0.42, colour: black }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: mika, note: "visual family 'mika'" }

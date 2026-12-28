@@ -1,0 +1,51 @@
+name: Sports complex · Sports hall
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - public
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#b9c5c5"
+  accent: "#377272"
+  timber: "#785031"
+groundStoreyM: 7.6
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.41
+    - 0.55
+  shape: barrel
+  spans: 1
+openings:
+  bayM: 3.63
+  window:
+    part: parts/building/window-industrial
+    widthM: 3.2
+  door:
+    part: parts/building/door-shop
+  gate: false
+preview:
+  width: 29
+  depth: 19
+  floors: 1
+  riseM: 2.8
+  eaveM: 7.6
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: sports
+  note: "form: Sports hall"

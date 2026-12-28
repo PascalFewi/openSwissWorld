@@ -1,0 +1,15 @@
+name: VBG Glattal tram
+extends: assets/transit/tram/family/low-floor-tram-five
+priority: P2
+operator: VBG
+region: [zurich-city, plateau-east]
+routes: "Glattalbahn, airport corridor"
+livery:
+  body: "#f3f4ef"
+  cab: "#f3f4ef"
+  doors: "#f3f4ef"
+  accent: "#1553a2"
+  bands:
+    - { y: 1.022, heightM: 0.125, colour: accent }
+    - { y: 2.886, heightM: 0.167, colour: accent }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch33, note: "GPT label: Glattal · VBG" }

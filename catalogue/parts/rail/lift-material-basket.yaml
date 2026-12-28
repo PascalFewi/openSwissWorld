@@ -1,0 +1,8 @@
+name: Material ropeway basket
+kind: rail-part
+shape: carrier
+priority: P2
+style: basket
+hangerM: 2.29
+note: Slatted timber cargo basket on a steel frame.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: material }

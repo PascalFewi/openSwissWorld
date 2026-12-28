@@ -1,0 +1,9 @@
+name: Bee house (Bienenhaus)
+kind: farm-item
+priority: P3
+form: beehive
+style: house
+note: A timber shed whose front is a row of coloured hive entrances; a Swiss classic.
+widthM: [2.6, 4.0]
+colours: { timber: palettes/architecture/timber }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,11 @@
+name: Garden trampoline
+kind: prop-furniture
+priority: P3
+form: trampoline
+note: Placed by rule in suburban gardens.
+radiusM: [1.5, 1.8]
+variants:
+  - { name: with net, weight: 3, net: true, colours: { pad: "#3d6b4e" } }
+  - { name: "with net, blue", weight: 2, net: true, colours: { pad: "#3f5e7c" } }
+  - { name: open, weight: 1, net: false, colours: { pad: "#3d6b4e" } }
+origin: { source: openswissworld, version: "0.1" }

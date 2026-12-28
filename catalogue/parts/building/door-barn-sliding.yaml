@@ -1,0 +1,13 @@
+name: Sliding barn door
+kind: building-part
+priority: P1
+element: door
+style: sliding
+widthM: 2.8
+heightM: 2.8
+leaf: timber
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#gate
+  note: "slide: planked leaf on a rail"

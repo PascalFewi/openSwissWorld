@@ -1,0 +1,60 @@
+name: Village inn
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - hotel
+  - commercial
+palette:
+  facade: palettes/architecture/town
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e6cfaf"
+  accent: "#80372e"
+  timber: "#785031"
+front: eave
+storeyM: 2.95
+ornament:
+  - part: parts/building/painted-band
+  - part: parts/building/quoins
+kit:
+  - part: parts/building/chimney
+    count: 2
+  - part: parts/building/canopy-door
+  - part: parts/building/flower-box
+    chance: 0.7
+  - part: parts/building/gutter
+roof:
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3
+  window:
+    part: parts/building/window-sash
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 1
+preview:
+  width: 15
+  depth: 11
+  floors: 3
+  riseM: 3.7
+  eaveM: 8.85
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: inn

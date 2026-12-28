@@ -1,0 +1,11 @@
+name: Showroom water scene
+kind: water-study
+priority: P3
+water: surfaces/water/lake
+widthM: 40
+note: >-
+  Showroom only (never placed by rules): GPT chapter 03's road scene (build() in main.js) around
+  a water type or a shore / river ensemble: road with verges and delineators, a narrow bank down
+  to the water, the far bank with trees, GPT's Rider and Raised views. Water types use it through
+  `preview.scene`, ensembles through `preview.slots` with `follow: true` and their own `inputs`.
+origin: { source: gpt-chapter-03, version: "1.0", entry: "build() scene setting" }

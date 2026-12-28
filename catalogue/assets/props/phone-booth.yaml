@@ -1,0 +1,7 @@
+name: Phone booth
+kind: prop-structure
+priority: P3
+form: phone-booth
+note: Mostly gone; a few remain at stations and village squares. Generic handset symbol, no operator mark.
+applies: { osm: amenity=telephone }
+origin: { source: openswissworld, version: "0.1" }

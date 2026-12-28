@@ -1,0 +1,8 @@
+name: Manure heap
+kind: farm-item
+priority: P3
+form: manure-heap
+note: Concrete slab with low walls next to the stable; kept compact and dark, never garish.
+widthM: [4, 6]
+depthM: [3, 5]
+origin: { source: openswissworld, version: "0.1" }

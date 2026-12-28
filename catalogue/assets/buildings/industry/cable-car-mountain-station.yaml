@@ -1,0 +1,28 @@
+name: Cable car station · Mountain station
+kind: building
+extends: assets/buildings/industry/cable-car-valley-station
+priority: P2
+region:
+  - alpine
+regionLabel: Switzerland
+era: mixed
+use:
+  - station
+palette:
+  facade: palettes/architecture/stone
+referenceColours:
+  facade: "#bbb8aa"
+  accent: "#99442e"
+  timber: "#80583a"
+walls:
+  material: materials/stone/masonry
+  colour: facade
+roof:
+  shape: flat
+  parapetM: 0.5
+  overhangM: 0.2
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: lift
+  note: "form: Mountain station"

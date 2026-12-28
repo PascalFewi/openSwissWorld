@@ -1,0 +1,12 @@
+name: Rigi rack railcar pair (blue)
+extends: assets/transit/rail-vehicle/rigi-vitznau-rack-train
+priority: P3
+operator: RIGI
+region: [central]
+routes: "Arth-Goldau – Rigi Kulm"
+livery:
+  body: "#1553a2"
+  cab: "#1553a2"
+  doors: "#1553a2"
+  accent: "#ffe8bd"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch23, note: "GPT label: Rigi · Arth" }

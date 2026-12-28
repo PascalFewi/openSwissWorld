@@ -1,0 +1,10 @@
+name: Gravel bar
+kind: gravel-bar
+priority: P1
+lengthM: [11, 21]
+widthM: [2.5, 6.2]
+heightM: [0.8, 1.25]
+sinkM: 0.38
+colour: "#bdaf99"
+note: A low gravel bank between the channels of a braided river, with cobbles on top.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Braided river }

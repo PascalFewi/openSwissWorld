@@ -1,0 +1,13 @@
+name: Bramble
+kind: shrub
+priority: P3
+extends: assets/vegetation/shrub/base-shrub
+latin: Rubus fruticosus
+heightM: 1.1
+spread: 1.99
+base: 0.04
+colour: "#4b7839"
+crown: { shape: mound, puffs: 12, lumpiness: 0.3 }
+accent: { colour: "#662449", count: 30, sizeM: 0.026, note: blackberries }
+habitat: [forest edges, clear-cuts, verges]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Bramble }

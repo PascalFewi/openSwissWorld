@@ -1,0 +1,10 @@
+name: Generic bush
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+heightM: 1.8
+spread: 1.43
+base: 0.04
+colour: "#4e833c"
+note: Fallback shrub.
+origin: { source: gpt-chapter-04, version: "1.0", entry: Generic bush }

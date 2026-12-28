@@ -1,0 +1,10 @@
+name: Swing shutters with painted flames
+kind: building-part
+priority: P1
+element: shutter
+style: chevron
+trim: materials/trims/generic/shutter-louvred
+note: Diagonal painted stripes as on Engadin and Valais shutters.
+origin:
+  source: openswissworld
+  version: "0.1"

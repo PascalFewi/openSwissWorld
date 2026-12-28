@@ -1,0 +1,15 @@
+name: Wide river
+kind: water-surface
+priority: P1
+group: rivers
+form: flowing
+widthM: 38
+waves: 0.42
+flowMps: 1.1
+colour: "#287575"
+bedColour: "#9a9a86"
+depthM: 6
+note: Long current lines and gravel margins. Centre line in the direction of flow; the mapped width wins.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Wide river }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { farBank: gravel, bars: 2 } }

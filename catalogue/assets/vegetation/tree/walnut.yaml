@@ -1,0 +1,14 @@
+name: Walnut
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-broadleaf
+latin: Juglans regia
+heightM: 13.0
+spread: 1.03
+base: 0.28
+colour: "#779c48"
+seasons: { autumn: "#c89d42" }
+bark: "#8a8378"
+crown: { shape: spreading }
+habitat: [farmyards, villages, lowland]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Walnut }

@@ -1,0 +1,11 @@
+name: Rack railway (standard gauge, ladder rack)
+extends: profiles/rail/rack-railway
+priority: P2
+gaugeMm: 1435
+electrified: true
+note: Standard-gauge mountain line with a ladder-type centre rack and a light overhead line.
+sleepers: { type: steel, spacingM: 0.6, lengthM: 2.5, widthM: 0.26, heightM: 0.14 }
+ballast: { topWidthM: 3.0, shoulderM: 0.5, depthM: 0.3, colour: "#8d857b" }
+rack: { system: riggenbach }
+overhead: { style: catenary, mast: parts/rail/catenary-mast, spacingM: 40, wireHeightM: 5.0, mastOffsetM: 2.4, systemHeightM: 0.8 }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 09A rack for 1435 mm rack lines" }

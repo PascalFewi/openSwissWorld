@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-ensemble",
+  "title": "A road composition: a profile or junction on the anchor, structures on parts of it, plus ensemble bands, scatter and slots",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "anchor"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-ensemble"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "anchor": {
+      "enum": [
+        "point",
+        "line",
+        "area",
+        "path"
+      ]
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right",
+        "both"
+      ]
+    },
+    "sample": {
+      "type": "object"
+    },
+    "ground": {
+      "type": "string"
+    },
+    "groundScale": {
+      "type": "number"
+    },
+    "road": {
+      "type": "string",
+      "description": "Profile or junction ID built on the anchor"
+    },
+    "structures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "from": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Point structures: fraction along the anchor"
+          },
+          "offsetM": {
+            "type": "number"
+          },
+          "side": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "reverse": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bands": {
+      "$ref": "ensemble#/properties/bands"
+    },
+    "scatter": {
+      "$ref": "ensemble#/properties/scatter"
+    },
+    "slots": {
+      "$ref": "ensemble#/properties/slots"
+    }
+  },
+  "unevaluatedProperties": false
+}

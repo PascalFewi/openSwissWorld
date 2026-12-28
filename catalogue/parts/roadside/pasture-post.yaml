@@ -1,0 +1,11 @@
+name: Pasture fence post
+kind: roadside-part
+priority: P1
+role: post
+note: Thin white tread-in post with insulators at the three wire heights.
+pieces:
+  - { shape: cylinder, size: [0.046, 1.2], at: [0, 0, 0], segments: 6, colour: "#f8f6e9", roughness: 0.6 }
+  - { shape: box, size: [0.095, 0.073, 0.065], at: [-0.061, 0.3235, 0], colour: "#26313a", maxLod: 1 }
+  - { shape: box, size: [0.095, 0.073, 0.065], at: [-0.061, 0.6435, 0], colour: "#26313a", maxLod: 1 }
+  - { shape: box, size: [0.095, 0.073, 0.065], at: [-0.061, 0.9835, 0], colour: "#26313a", maxLod: 1 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Electric pasture fence }

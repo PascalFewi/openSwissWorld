@@ -1,0 +1,12 @@
+name: Grazed pasture with cattle
+kind: ensemble
+priority: P1
+anchor: area
+ground: surfaces/ground/pasture
+applies: { landcover: "pasture below 1,800 m (rules/ground.yaml: surfaces/ground/pasture)" }
+scatter:
+  - { asset: assets/animals/cow, count: 3, band: [5, 60], spacing: 6, maxLod: 2 }
+  - { asset: assets/agriculture/cattle-trough, count: 1, band: [2, 6], maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, per100m2: 3, maxLod: 1, note: Ungrazed tufts }
+  - { asset: assets/nature/stones, per100m2: 0.3 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Grazed pasture }

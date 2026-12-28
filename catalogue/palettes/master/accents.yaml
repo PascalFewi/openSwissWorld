@@ -1,0 +1,13 @@
+name: Master palette · accents
+kind: palette
+priority: P1
+role: accents
+named:
+  ox: "#843e34"
+  green: "#355143"
+  blue: "#506a79"
+  poppy: "#d64732"
+  bib: "#232c40"
+  glass: "#344653"
+  gold: "#e7b548"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#accents }

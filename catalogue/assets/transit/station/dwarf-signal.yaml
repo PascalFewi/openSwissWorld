@@ -1,0 +1,8 @@
+name: Dwarf shunting signal
+kind: rail-fixture
+fixture: signal
+priority: P3
+style: dwarf
+lamps: 3
+applies: { osm: "railway=signal, railway:signal:minor=*" }
+origin: { source: openswissworld, version: "1.0" }

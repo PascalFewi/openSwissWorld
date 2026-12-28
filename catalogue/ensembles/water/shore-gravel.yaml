@@ -1,0 +1,25 @@
+name: Gravel shore
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: gravel }
+applies: { shore: gravel }
+note: Pebble gradient along the waterline. The line is the waterline, land on the left (positive offsets), water on the right.
+bands:
+  - { from: 0, to: 5, surface: surfaces/water/shore-pebbles, blendM: 1.0 }
+  - { from: 5, to: 25, surface: inherit }
+scatter:
+  - { asset: assets/nature/stones, band: [-1.5, 3], per100m: 30, scale: [0.6, 1.2], maxLod: 1 }
+  - { asset: assets/nature/boulder, band: [0, 6], per100m: 6, scale: [0.4, 1.4] }
+  - { asset: assets/vegetation/shrub/generic-bush, band: [5, 10], per100m: 3 }
+  - { asset: assets/vegetation/tree/willow, band: [6, 15], per100m: 2, spacing: 8, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Gravel shore }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 3 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 3
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/lake, widthM: 43, shoreRocks: 0.24, look: { colour: "#347e89", waves: 0.51 } } }

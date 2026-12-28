@@ -1,0 +1,251 @@
+# Vegetation: which tree, shrub, hedge or woodland composition a mapped feature gets.
+#
+# Replaces GPT chapter 04 `src/assign.mjs`, which picked catalogue indices at random from
+# regional lists. Rules here are deterministic: a decision never depends on the seed (the seed
+# only varies the shape). Where GPT mixed species at random, the mix now lives in the forest
+# ensembles (several scatter rows), and single trees get the dominant species of their place.
+#
+# Three kinds of features ask this table, told apart by what they carry:
+#   lines  — hedges and tree rows: `osm.barrier` / `osm.natural`;
+#   areas  — forests, orchards, heath: they have `areaM2`; `then` names the area composition,
+#            the edge composition along its boundary and the far stand-in;
+#   points — single trees (vegetation height model, OSM natural=tree): everything else.
+# The pipeline sets `leaf` from `osm.leaf_type` when that is mapped.
+domain: vegetation
+input:
+  leaf: conifer / broadleaf, from the forest mix rate and crown colour (or osm.leaf_type)
+  heightM: Height from the swisstopo vegetation height model (areas — the mean canopy height)
+  elevationM: Height above sea level
+  region: Region slug from the municipality (engadin, valais, ticino, …)
+  urban: town-centre, village, suburb, rural, alpine (from building density)
+  inForest: Inside a TLM forest polygon
+  forestMixPct: NFI broadleaf share 0–100
+  landcover: Ground class around the tree, or of the area (forest, orchard, garden, wetland, …)
+  areaM2: Area of a polygon feature (absent for points and lines)
+  osm.species: OSM species (botanical name) where mapped
+  osm.genus: OSM genus where mapped
+  osm.leaf_type: OSM needleleaved / broadleaved where mapped
+  osm.natural: OSM natural=* (tree, tree_row, wood, heath, scrub)
+  osm.landuse: OSM landuse=* (forest, orchard)
+  osm.barrier: OSM barrier=hedge
+  osm.denotation: OSM denotation=avenue, natural_monument, …
+rules:
+  # --- Hedges (lines) ---------------------------------------------------------------------
+  - when: { osm.barrier: hedge, osm.leaf_type: needleleaved }
+    then: assets/vegetation/hedge/thuja
+  - when: { osm.barrier: hedge, urban: [town-centre, suburb, village], region: [ticino, lemanic, lavaux, geneva] }
+    then: assets/vegetation/hedge/laurel
+    note: Cherry laurel garden hedges of the mild south and west
+  - when: { osm.barrier: hedge, urban: [suburb] }
+    then: assets/vegetation/hedge/thuja
+    note: The typical suburban garden hedge
+  - when: { osm.barrier: hedge, urban: [town-centre, village] }
+    then: assets/vegetation/hedge/beech
+  - when: { osm.barrier: hedge }
+    then: assets/vegetation/hedge/mixed-field
+
+  # --- Tree rows (lines) ------------------------------------------------------------------
+  - when: { osm.natural: tree_row, osm.denotation: avenue }
+    then: ensembles/vegetation/avenue
+  - when: { osm.natural: tree_row, urban: [town-centre, suburb, village] }
+    then: ensembles/vegetation/avenue
+  - when: { osm.natural: tree_row }
+    then: ensembles/vegetation/poplar-row
+
+  # --- Areas ------------------------------------------------------------------------------
+  - when: { areaM2: { exists: true }, landcover: orchard }
+    then: { area: ensembles/vegetation/orchard }
+  - when: { areaM2: { exists: true }, osm.landuse: orchard }
+    then: { area: ensembles/vegetation/orchard }
+  - when: { areaM2: { exists: true }, landcover: forest, heightM: { max: 1.5 } }
+    then: { area: ensembles/forest/clear-cut, edge: ensembles/forest/edge }
+    note: Almost no canopy inside a forest polygon — cut or storm damage
+  - when: { areaM2: { exists: true }, landcover: forest, heightM: { max: 6 } }
+    then: { area: ensembles/forest/young-forest, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, landcover: forest, region: [engadin, val-muestair, valais], elevationM: { min: 1700 } }
+    then: { area: ensembles/forest/interior-larch-arolla, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, landcover: forest, forestMixPct: { max: 25 } }
+    then: { area: ensembles/forest/interior-conifer, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, landcover: forest, forestMixPct: { min: 60 } }
+    then: { area: ensembles/forest/interior-broadleaf, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, landcover: forest }
+    then: { area: ensembles/forest/interior, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, osm.landuse: forest }
+    then: { area: ensembles/forest/interior, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, osm.natural: wood }
+    then: { area: ensembles/forest/interior, edge: ensembles/forest/edge, far: ensembles/forest/distant-canopy }
+  - when: { areaM2: { exists: true }, osm.natural: [heath, scrub], elevationM: { min: 1500 } }
+    then: { area: ensembles/vegetation/alpine-shrubs }
+
+  # --- Single trees: mapped species ---------------------------------------------------------
+  - when: { osm.species: [Picea abies] }
+    then: assets/vegetation/tree/norway-spruce
+  - when: { osm.species: [Abies alba] }
+    then: assets/vegetation/tree/silver-fir
+  - when: { osm.species: [Larix decidua] }
+    then: assets/vegetation/tree/european-larch
+  - when: { osm.species: [Pinus cembra] }
+    then: assets/vegetation/tree/swiss-stone-pine
+  - when: { osm.species: [Pinus sylvestris] }
+    then: assets/vegetation/tree/scots-pine
+  - when: { osm.species: [Pinus mugo, Pinus uncinata, Pinus mugo subsp. uncinata] }
+    then: assets/vegetation/tree/mountain-pine-upright
+  - when: { osm.species: [Picea pungens] }
+    then: assets/vegetation/tree/blue-spruce
+  - when: { osm.species: [Thuja occidentalis, Thuja plicata] }
+    then: assets/vegetation/tree/thuja
+  - when: { osm.species: [Cupressus sempervirens] }
+    then: assets/vegetation/tree/cypress
+  - when: { osm.species: [Fagus sylvatica] }
+    then: assets/vegetation/tree/beech
+  - when: { osm.species: [Quercus robur, Quercus petraea, Quercus pubescens] }
+    then: assets/vegetation/tree/oak
+  - when: { osm.species: [Acer pseudoplatanus] }
+    then: assets/vegetation/tree/sycamore-maple
+  - when: { osm.species: [Fraxinus excelsior] }
+    then: assets/vegetation/tree/ash
+  - when: { osm.species: [Tilia cordata, Tilia platyphyllos, Tilia × europaea, Tilia x europaea] }
+    then: assets/vegetation/tree/lime
+  - when: { osm.species: [Betula pendula, Betula pubescens] }
+    then: assets/vegetation/tree/birch
+  - when: { osm.species: [Populus nigra, Populus nigra Italica, Populus tremula, Populus alba] }
+    then: assets/vegetation/tree/poplar
+  - when: { osm.species: [Salix alba, Salix babylonica, Salix fragilis] }
+    then: assets/vegetation/tree/willow
+  - when: { osm.species: [Alnus glutinosa, Alnus incana] }
+    then: assets/vegetation/tree/alder
+  - when: { osm.species: [Castanea sativa] }
+    then: assets/vegetation/tree/sweet-chestnut
+  - when: { osm.species: [Juglans regia] }
+    then: assets/vegetation/tree/walnut
+  - when: { osm.species: [Malus domestica, Malus sylvestris] }
+    then: assets/vegetation/tree/apple
+  - when: { osm.species: [Pyrus communis] }
+    then: assets/vegetation/tree/pear
+  - when: { osm.species: [Prunus avium, Prunus cerasus] }
+    then: assets/vegetation/tree/cherry
+  - when: { osm.species: [Platanus × hispanica, Platanus x hispanica, Platanus × acerifolia, Platanus x acerifolia, Platanus orientalis] }
+    then: assets/vegetation/tree/plane
+  - when: { osm.species: [Trachycarpus fortunei] }
+    then: assets/vegetation/tree/palm
+
+  # --- Single trees: mapped genus -----------------------------------------------------------
+  - when: { osm.genus: Picea }
+    then: assets/vegetation/tree/norway-spruce
+  - when: { osm.genus: Abies }
+    then: assets/vegetation/tree/silver-fir
+  - when: { osm.genus: Larix }
+    then: assets/vegetation/tree/european-larch
+  - when: { osm.genus: Pinus, elevationM: { min: 1800 } }
+    then: assets/vegetation/tree/mountain-pine-upright
+  - when: { osm.genus: Pinus }
+    then: assets/vegetation/tree/scots-pine
+  - when: { osm.genus: [Thuja, Chamaecyparis] }
+    then: assets/vegetation/tree/thuja
+  - when: { osm.genus: Cupressus }
+    then: assets/vegetation/tree/cypress
+  - when: { osm.genus: Fagus }
+    then: assets/vegetation/tree/beech
+  - when: { osm.genus: Quercus }
+    then: assets/vegetation/tree/oak
+  - when: { osm.genus: Acer }
+    then: assets/vegetation/tree/sycamore-maple
+  - when: { osm.genus: Fraxinus }
+    then: assets/vegetation/tree/ash
+  - when: { osm.genus: Tilia }
+    then: assets/vegetation/tree/lime
+  - when: { osm.genus: Betula }
+    then: assets/vegetation/tree/birch
+  - when: { osm.genus: Populus }
+    then: assets/vegetation/tree/poplar
+  - when: { osm.genus: Salix }
+    then: assets/vegetation/tree/willow
+  - when: { osm.genus: Alnus }
+    then: assets/vegetation/tree/alder
+  - when: { osm.genus: Castanea }
+    then: assets/vegetation/tree/sweet-chestnut
+  - when: { osm.genus: Juglans }
+    then: assets/vegetation/tree/walnut
+  - when: { osm.genus: Malus }
+    then: assets/vegetation/tree/apple
+  - when: { osm.genus: Pyrus }
+    then: assets/vegetation/tree/pear
+  - when: { osm.genus: Prunus }
+    then: assets/vegetation/tree/cherry
+  - when: { osm.genus: Platanus }
+    then: assets/vegetation/tree/plane
+  - when: { osm.genus: [Trachycarpus, Chamaerops] }
+    then: assets/vegetation/tree/palm
+  - when: { osm.genus: Corylus }
+    then: assets/vegetation/shrub/hazel
+  - when: { osm.genus: Sambucus }
+    then: assets/vegetation/shrub/elder
+
+  # --- Single conifers by place ------------------------------------------------------------
+  - when: { leaf: conifer, region: [engadin, val-muestair], elevationM: { min: 1900 }, heightM: { max: 14 } }
+    then: assets/vegetation/tree/swiss-stone-pine
+    note: Arolla pines near the tree line of the Engadin, shorter than the larches
+  - when: { leaf: conifer, region: [engadin, val-muestair, valais], elevationM: { min: 1600 } }
+    then: assets/vegetation/tree/european-larch
+    note: Larch meadows and larch-arolla forest of the inner Alps
+  - when: { leaf: conifer, elevationM: { min: 1800 }, heightM: { max: 5 } }
+    then: assets/vegetation/tree/mountain-pine-upright
+  - when: { leaf: conifer, elevationM: { min: 1900 } }
+    then: assets/vegetation/tree/swiss-stone-pine
+  - when: { leaf: conifer, inForest: false, landcover: cemetery }
+    then: assets/vegetation/tree/thuja
+  - when: { leaf: conifer, inForest: false, region: [ticino], elevationM: { max: 600 }, landcover: [garden, park, cemetery] }
+    then: assets/vegetation/tree/cypress
+  - when: { leaf: conifer, inForest: false, landcover: [garden], heightM: { max: 12 } }
+    then: assets/vegetation/tree/blue-spruce
+  - when: { leaf: conifer, region: [valais], elevationM: { max: 1200 } }
+    then: assets/vegetation/tree/scots-pine
+    note: Dry pine forest of the Rhône valley (Pfynwald)
+  - when: { leaf: conifer, inForest: true, elevationM: { min: 500, max: 1300 }, forestMixPct: { min: 25, max: 70 } }
+    then: assets/vegetation/tree/silver-fir
+    note: Mixed beech-fir forest of the montane belt
+  - when: { leaf: conifer, elevationM: { exists: true } }
+    then: assets/vegetation/tree/norway-spruce
+  - when: { leaf: conifer }
+    then: assets/vegetation/tree/generic-conifer
+
+  # --- Single broadleaf trees by place -----------------------------------------------------
+  - when: { leaf: broadleaf, landcover: orchard, region: [basel, jura] }
+    then: assets/vegetation/tree/cherry
+    note: Cherry orchards of the Basel country and the Jura foot
+  - when: { leaf: broadleaf, landcover: orchard }
+    then: assets/vegetation/tree/apple
+  - when: { leaf: broadleaf, region: [ticino], elevationM: { max: 1000 }, inForest: true }
+    then: assets/vegetation/tree/sweet-chestnut
+  - when: { leaf: broadleaf, region: [ticino, lemanic, lavaux, geneva], inForest: false, landcover: [garden], heightM: { max: 9 } }
+    then: assets/vegetation/tree/palm
+    note: Garden palms of the lakes; a guess from size, place and garden
+  - when: { leaf: broadleaf, region: [ticino, lemanic, lavaux, geneva], inForest: false, urban: [town-centre] }
+    then: assets/vegetation/tree/plane
+  - when: { leaf: broadleaf, inForest: false, urban: [town-centre, village] }
+    then: assets/vegetation/tree/lime
+    note: Village, square and church trees
+  - when: { leaf: broadleaf, landcover: wetland }
+    then: assets/vegetation/tree/alder
+  - when: { leaf: broadleaf, region: [engadin, val-muestair, valais, grisons], elevationM: { min: 1500 } }
+    then: assets/vegetation/tree/birch
+  - when: { leaf: broadleaf, elevationM: { min: 1300 } }
+    then: assets/vegetation/tree/sycamore-maple
+    note: Mountain maples on alpine pastures
+  - when: { leaf: broadleaf, inForest: false, elevationM: { max: 800 }, heightM: { min: 15 } }
+    then: assets/vegetation/tree/oak
+    note: Large field trees of the Plateau
+  - when: { leaf: broadleaf, inForest: true, elevationM: { max: 1300 } }
+    then: assets/vegetation/tree/beech
+  - when: { leaf: broadleaf }
+    then: assets/vegetation/tree/generic-broadleaf
+
+  # --- Leaf type unknown ----------------------------------------------------------------------
+  - when: { osm.leaf_type: needleleaved }
+    then: assets/vegetation/tree/generic-conifer
+  - when: { inForest: true, forestMixPct: { max: 30 }, elevationM: { exists: true } }
+    then: assets/vegetation/tree/norway-spruce
+    note: Unknown tree in a conifer-dominated forest
+  - when: { inForest: true, forestMixPct: { max: 30 } }
+    then: assets/vegetation/tree/generic-conifer
+  - then: assets/vegetation/tree/generic-broadleaf

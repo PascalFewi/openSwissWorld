@@ -1,0 +1,34 @@
+name: Sports complex · Swimming pool
+kind: building
+extends: assets/buildings/public/sports-hall
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - public
+palette:
+  facade: palettes/architecture/modern
+referenceColours:
+  facade: "#b9c5c5"
+  accent: "#377272"
+  timber: "#785031"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+storeyM: 3.8
+groundStoreyM: 3.8
+roof:
+  shape: shed
+openings:
+  window:
+    part: parts/building/window-ribbon
+    heightM: 2.6
+    sillM: 1.2
+  pattern: ribbon
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: sports
+  note: "form: Swimming pool"

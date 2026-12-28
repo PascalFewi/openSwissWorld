@@ -1,0 +1,13 @@
+name: Lime
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-broadleaf
+latin: Tilia platyphyllos
+heightM: 19.0
+spread: 0.73
+base: 0.16
+colour: "#79a23d"
+seasons: { autumn: "#c89d42" }
+crown: { shape: oval, puffs: 20 }
+habitat: [village squares, churchyards, avenues]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Lime }

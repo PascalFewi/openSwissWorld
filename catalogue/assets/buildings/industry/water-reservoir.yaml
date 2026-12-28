@@ -1,0 +1,48 @@
+name: Water reservoir
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - other
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a5a193"
+  accent: "#536662"
+  timber: "#80583a"
+walls:
+  material: materials/stone/masonry
+  colour: facade
+groundStoreyM: 3.15
+roof:
+  cover: materials/ground/grass
+  colours:
+    - "#7a8e54"
+  overhangM: 0.3
+  shape: flat
+openings:
+  bayM: 12
+  blankShare: 1
+  gate: false
+  door:
+    part: parts/building/door-house
+    leaf: metal
+    steps: 0
+preview:
+  width: 12
+  depth: 10
+  floors: 1
+  riseM: 0
+  eaveM: 3.15
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: reservoir

@@ -1,0 +1,22 @@
+name: Marmot
+kind: animal
+priority: P3
+species: marmot
+note: Alpine marmot above the tree line; often sits up as a sentinel.
+variation: 0.1
+size: { lengthM: 0.46, withersM: 0.2, widthM: 0.2, depthM: 0.18 }
+neck: { lengthM: 0.05, thicknessM: 0.06, angleDeg: 10 }
+head: { lengthM: 0.11, widthM: 0.09, depthM: 0.08, dropDeg: 25 }
+legs: { thicknessM: 0.024, hoofM: 0.01 }
+tail: { lengthM: 0.16, thicknessM: 0.03, angleDeg: 100 }
+ears: { lengthM: 0.025, angleDeg: 40 }
+horns: { type: none }
+coats:
+  - name: Marmot
+    base: ["#8a6c4c", "#7d6147", "#94785a"]
+    muzzle: "#5a4636"
+    hooves: "#2c2420"
+    belly: "#a38b6c"
+poses: { standing: 0.4, upright: 0.4, lying: 0.2 }
+idle: { periodS: 2.2, headDeg: 4, lookDeg: 25, tailDeg: 6 }
+origin: { source: openswissworld, version: "0.1" }

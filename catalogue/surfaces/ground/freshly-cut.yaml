@@ -1,0 +1,23 @@
+# Ground class ported from GPT chapter 01 (Grassland: Freshly cut).
+name: Freshly cut
+kind: ground-cover
+priority: P3
+group: Grassland
+material: materials/ground/grass
+colour: "#bdba6a"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: Hay windrows on striped stubble
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+mowing: { spacingM: 6, widthM: 3, shade: 0.86, offsetM: 0.5 }  # GPT: 3 m passes in the field colour × 0.86
+detail:
+  - type: lattice
+    spacingM: [4, 0.65]
+    yaw: 0
+    heightM: [0.19, 0.32]
+    wobble: { amplitudeM: 0.09, wavelengthM: 6.28 }
+    note: Hay windrows
+    parts:
+      - { shape: rock, size: [0.42, 0.25, 0.63], y: 0.082, colour: "#d2b56b" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Freshly cut }

@@ -1,0 +1,12 @@
+name: Steel guard rail
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: guard_rail }
+heightM: 0.75
+posts:
+  - { part: parts/roadside/sigma-post, spacingM: 2, marginM: 0.3 }
+rails:
+  - { part: parts/roadside/w-beam, heightM: 0.6, offsetM: -0.17 }
+far: { colour: "#bdc5c8", heightM: 0.75 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Steel guard rail }

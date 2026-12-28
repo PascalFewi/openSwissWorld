@@ -1,0 +1,9 @@
+name: Stop line
+kind: road-marking
+priority: P2
+marking: transverse
+placement: across
+colour: "#eeebdf"
+widthM: 0.48
+note: Lettering is left out (no text on the road beyond generic words).
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Stop line" }

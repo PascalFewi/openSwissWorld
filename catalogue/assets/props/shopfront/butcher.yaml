@@ -1,0 +1,11 @@
+name: Shopfront · butcher
+extends: assets/props/shopfront/generic
+priority: P2
+shop: butcher
+applies: { osm: shop=butcher }
+pictogram: cleaver
+colours: { sign: "#7a2f2a", ink: "#f4f2ea", accent: "#c98a3a", awning: "#9a3a32", awning2: "#efe8d6" }
+variants:
+  - { name: red and white awning }
+  - { name: plain awning, colours: { awning2: "#9a3a32" } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,11 @@
+name: Beech hedge
+kind: hedge
+priority: P2
+style: clipped
+latin: Fagus sylvatica
+heightM: 1.7
+widthM: 0.8
+colour: "#699538"
+lumpiness: 0.05
+preview: { lengthM: 10 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Beech hedge }

@@ -1,0 +1,10 @@
+name: Cycle route sign
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.information: guidepost, osm.bicycle: "yes" }
+note: Red cycle route sign with the route number from the data (generic number otherwise).
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [1.65, 0.55], at: [0, 2.18], face: { design: cycle-route, value: { input: route.ref, placeholder: "24" } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Cycle route }

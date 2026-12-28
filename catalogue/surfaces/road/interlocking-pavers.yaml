@@ -1,0 +1,13 @@
+name: Interlocking pavers
+kind: road-surface
+priority: P3
+group: paving
+paved: true
+material: materials/road/cobbles
+scale: 1.11
+colour: "#706863"
+roughness: 0.78
+shading:
+  pattern: { type: pavers, rowM: 0.17, unitM: [0.34, 0.34], jointM: 0.01, jointColour: "#6a5246", bond: stretcher, colour: "#b17b63", material: materials/wall/plaster, variation: 0.45 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Interlocking pavers" }

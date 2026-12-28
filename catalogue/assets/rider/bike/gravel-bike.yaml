@@ -1,0 +1,15 @@
+name: Gravel bike
+kind: bike
+priority: P2
+note: 700 × 42 mm tyres, flared drop bars, slacker head angle.
+style: gravel
+wheel: { diameterM: 0.7, tyreM: 0.042, rimDepthM: 0.025, spokes: 24 }
+frame: { stackM: 0.59, reachM: 0.385, headAngleDeg: 71, seatAngleDeg: 73.5, headTubeM: 0.165, seatTubeM: 0.5, chainstayM: 0.425, bbDropM: 0.072, rakeM: 0.05, tubeM: 0.036, topTube: sloping }
+fork: rigid
+bar: { type: drop, widthM: 0.44, stemM: 0.09, riseM: 0, flareM: 0.06 }
+saddleHeightM: 0.73
+colours:
+  frame: ["#6b6a4a", "#7a5a43", "#46606b", "#3a3c3e", "#8a8a82"]
+  tyre: ["#242526", "#8a6c4a"]
+showroom: { cadenceRpm: 80, speedKmh: 24 }
+origin: { source: openswissworld, version: "0.1" }

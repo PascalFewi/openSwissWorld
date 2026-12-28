@@ -1,0 +1,8 @@
+name: Tram bogie
+extends: parts/rail/bogie-passenger
+priority: P2
+style: tram
+gaugeMm: 1000
+wheelRadiusM: 0.315
+wheelbaseM: 1.07
+origin: { source: gpt-chapter-09b, version: "2.1", entry: bogie loop in model.ts, note: "street running gear" }

@@ -1,0 +1,102 @@
+# Shops, amenities and tourist points → POI ensembles.
+# Applied to every OSM point first; when the result is assets/props/none, rules/props.yaml decides.
+# Shops on a building get a point on the wall with the heading pointing out to the street (the
+# pipeline, world/pipeline/points.py onto_facade, moves a shop node mapped inside its building onto
+# that building's free wall nearest a way).
+domain: pois
+input:
+  osm.shop: OSM shop of the point
+  osm.amenity: OSM amenity of the point
+  osm.tourism: OSM tourism of the point (viewpoint, picnic_site)
+  osm.leisure: OSM leisure of the point (playground)
+  osm.aerialway: OSM aerialway of the point (station)
+  lift: The OSM aerialway=* of the ropeway whose end is nearest a station point (within 60 m; world/pipeline/lifts.py)
+  osm.craft: OSM craft of the point (cheese_maker)
+  osm.cuisine: OSM cuisine of a restaurant (pizza)
+  osm.self_service: OSM self_service of a farm shop (yes = honesty stall)
+  osm.mountain_pass: OSM mountain_pass=yes on the summit node of a pass road
+  osm.building: OSM building of a place of worship (chapel)
+  osm.fee: OSM fee of a car park
+  osm.name: OSM name (only whether it exists; the text is drawn at runtime)
+  urban: Settlement class from building density (town-centre, village, suburb, rural, alpine)
+rules:
+  # ── Notable places ──
+  - when: { osm.mountain_pass: "yes" }
+    then: ensembles/pois/pass-summit
+  - when: { osm.tourism: viewpoint }
+    then: ensembles/pois/viewpoint
+  - when: { osm.tourism: picnic_site }
+    then: ensembles/pois/picnic-spot
+  # A forecourt only at cable car, gondola and chairlift stations; drag-lift stations get none.
+  - when: { osm.aerialway: station, lift: [cable_car, gondola, mixed_lift, chair_lift] }
+    then: ensembles/pois/cable-car-forecourt
+  - when: { osm.aerialway: station }
+    then: assets/props/none
+  - when: { osm.craft: cheese_maker }
+    then: ensembles/pois/cheese-dairy-front
+  - when: { osm.shop: dairy }
+    then: ensembles/pois/cheese-dairy-front
+  - when: { osm.amenity: place_of_worship, osm.building: chapel }
+    then: ensembles/pois/chapel-bench-lime
+  - when: { osm.amenity: fountain, osm.name: { exists: true }, urban: village }
+    then: ensembles/pois/village-fountain-square
+    note: Named village fountains become a small square
+
+  # ── Food and drink ──
+  - when: { osm.shop: farm, osm.self_service: "yes" }
+    then: ensembles/pois/honesty-stall
+  - when: { osm.shop: farm }
+    then: ensembles/pois/shop-farm
+  - when: { osm.shop: bakery }
+    then: ensembles/pois/shop-bakery
+  - when: { osm.shop: butcher }
+    then: ensembles/pois/shop-butcher
+  - when: { osm.shop: cheese }
+    then: ensembles/pois/shop-cheese
+  - when: { osm.shop: [chocolate, confectionery] }
+    then: ensembles/pois/shop-chocolate
+  - when: { osm.shop: [convenience, supermarket, greengrocer, general] }
+    then: ensembles/pois/shop-grocery
+  - when: { osm.shop: [kiosk, newsagent] }
+    then: ensembles/pois/shop-kiosk
+  - when: { osm.amenity: cafe }
+    then: ensembles/pois/shop-cafe
+  - when: { osm.amenity: restaurant, osm.cuisine: pizza }
+    then: ensembles/pois/shop-pizzeria
+  - when: { osm.amenity: restaurant }
+    then: ensembles/pois/shop-restaurant
+  - when: { osm.amenity: [bar, pub] }
+    then: ensembles/pois/shop-bar
+
+  # ── Services ──
+  - when: { osm.shop: bicycle }
+    then: ensembles/pois/shop-bike
+  - when: { osm.amenity: pharmacy }
+    then: ensembles/pois/shop-pharmacy
+  - when: { osm.shop: chemist }
+    then: ensembles/pois/shop-pharmacy
+  - when: { osm.amenity: bank }
+    then: ensembles/pois/shop-bank
+  - when: { osm.amenity: post_office }
+    then: ensembles/pois/shop-post-office
+  - when: { osm.shop: [hairdresser, beauty] }
+    then: ensembles/pois/shop-hairdresser
+  - when: { osm.shop: [clothes, shoes, fashion, boutique] }
+    then: ensembles/pois/shop-clothing
+  - when: { osm.shop: [gift, souvenir] }
+    then: ensembles/pois/shop-souvenir
+
+  # ── Public places ──
+  - when: { osm.amenity: school }
+    then: ensembles/street/school-forecourt
+  - when: { osm.leisure: playground }
+    then: ensembles/street/playground
+  - when: { osm.amenity: parking, osm.fee: "yes" }
+    then: ensembles/street/parking-meter
+
+  # ── Any other shop ──
+  - when: { osm.shop: { exists: true } }
+    then: ensembles/pois/shop-generic
+
+  - then: assets/props/none
+    note: Not a POI; rules/props.yaml decides

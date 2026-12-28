@@ -1,0 +1,23 @@
+name: Bridleway
+kind: road-profile
+priority: P3
+group: trail
+widthM: 2.35
+lanes: 0
+surface: surfaces/road/dirt
+surfaceTint: "#927050"
+surfaceScale: 1.45
+gradePct: 3
+edgeWiggleM: 0.12
+verge: { widthM: 0.8, surface: surfaces/ground/meadow }
+roadside:
+  - { asset: assets/roadside/timber-rail-fence, continuous: true, offsetM: 1.0, maxLod: 2 }
+applies: { "osm.highway": bridleway }
+note: "Soft earth, worn centre and timber fencing."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Bridleway" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 8 }
+  scenery:
+    - { item: plot }
+    - { item: edges, rockEvery: 4, rockM: 0.5 }
+    - { item: trees, count: 155 }

@@ -1,0 +1,12 @@
+name: GGB rack panorama railcar pair
+extends: assets/transit/rail-vehicle/family/rack-panorama
+priority: P3
+operator: GGB
+region: [valais]
+routes: "Zermatt – Gornergrat"
+livery:
+  body: "#f66c19"
+  cab: "#f66c19"
+  doors: "#242e36"
+  accent: "#f66c19"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch25, note: "GPT label: Gornergrat · Polaris" }

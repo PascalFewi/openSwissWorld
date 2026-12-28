@@ -1,0 +1,13 @@
+name: Electric pasture fence
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: fence, osm.fence_type: electric }
+note: Temporary pasture fence of white tread-in posts and white tape; everywhere on Swiss alps.
+heightM: 1.05
+posts:
+  - { part: parts/roadside/pasture-post, spacingM: 2 }
+rails:
+  - { part: parts/roadside/electric-tape, heightsM: [0.36, 0.68, 1.02], offsetM: -0.083, maxLod: 1 }
+far: { mode: none }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Electric pasture fence }

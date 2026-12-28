@@ -1,0 +1,14 @@
+name: Willow
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-broadleaf
+latin: Salix alba
+heightM: 12.0
+spread: 1.13
+base: 0.18
+colour: "#88a755"
+crown: { shape: weeping, weep: 0.8, trunkShare: 0.5, trunkRadius: 0.03 }
+cards: { hang: 0.25, hangVary: 0.22 }
+seasons: { autumn: "#c89d42" }
+habitat: [riverside, lake shores]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Willow }

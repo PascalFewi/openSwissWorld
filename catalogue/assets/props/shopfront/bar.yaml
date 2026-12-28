@@ -1,0 +1,14 @@
+name: Shopfront · bar
+extends: assets/props/shopfront/generic
+priority: P2
+shop: bar
+applies: { osm: "amenity=bar, amenity=pub" }
+pictogram: glass
+widthM: [2.4, 3.2]
+colours: { sign: "#2b2d33", ink: "#d9b65c", accent: "#d9b65c", awning: "#2b2d33" }
+outdoor:
+  - { asset: assets/props/bistro-set, x: 0.6, z: -1.4 }
+variants:
+  - { name: black }
+  - { name: dark red, colours: { sign: "#5a2a2a", awning: "#5a2a2a" } }
+origin: { source: openswissworld, version: "0.1" }

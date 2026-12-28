@@ -1,0 +1,48 @@
+name: School · Modern school
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - school
+palette:
+  facade: palettes/architecture/civic
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#efdcb8"
+  accent: "#41675b"
+  timber: "#785031"
+storeyM: 3.5
+roof:
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3.43
+  pattern: ribbon
+  window:
+    part: parts/building/window-ribbon
+  shutter: false
+preview:
+  width: 24
+  depth: 12
+  floors: 3
+  riseM: 0
+  eaveM: 10.5
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: school
+  note: "form: Modern school"

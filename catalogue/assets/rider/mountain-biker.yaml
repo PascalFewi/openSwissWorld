@@ -1,0 +1,15 @@
+name: Mountain biker
+kind: rider
+priority: P2
+bike: assets/rider/bike/mountain-bike
+body: { heightM: 1.76, build: 1.05, skin: ["#e3b48f", "#c9956f", "#a87454", "#7a5238", "#f0c9a8"], hair: ["#4a3426", "#2a211c", "#7a5a3a", "#b8a07a", "#8a8682"] }
+kit:
+  top: ["#3d5a45", "#c06a2c", "#5a6d7d", "#2d2f33"]
+  bottom: ["#3d3f3a", "#2d2f33"]
+  socks: "#2b2c2e"
+  shoes: "#2b2c2e"
+  gloves: "#2b2c2e"
+  sleeves: long
+  helmet: { style: mtb, colour: ["#2b2c2e", "#c06a2c", "#d8d6cf"] }
+ride: { cadenceRpm: 76, speedKmh: 18, reach: 0.92 }
+origin: { source: openswissworld, version: "0.1" }

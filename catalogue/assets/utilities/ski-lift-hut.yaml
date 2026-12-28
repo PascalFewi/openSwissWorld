@@ -1,0 +1,15 @@
+name: Ski-lift hut
+kind: utility-building
+priority: P3
+note: Small timber operator hut at a lift station, with a wide front window and a metal roof.
+footprint: { widthM: 3.0, depthM: 2.5 }
+heightM: 2.4
+plinthM: 0.3
+walls: { material: materials/timber/planks, colour: ["#7b5b44", "#6c5040"] }
+roof: { form: gable, material: materials/metal/standing-seam, colour: "#5d6466", pitchDeg: 25, overhangM: 0.4 }
+windows:
+  - { face: front, widthM: 1.8, heightM: 0.9, sillM: 1.0 }
+  - { face: left, widthM: 0.8, heightM: 0.8, sillM: 1.1 }
+doors:
+  - { face: right, widthM: 0.9, heightM: 1.95, colour: "#5a4535" }
+origin: { source: openswissworld, version: "0.1" }

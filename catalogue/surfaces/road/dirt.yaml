@@ -1,0 +1,14 @@
+name: Dirt (earth)
+kind: road-surface
+priority: P1
+group: unbound
+paved: false
+material: materials/road/gravel
+colour: "#8a6a4c"
+scale: 0.2
+roughness: 0.97
+aerialWeight: 0.6
+note: Soft earth of grade-4 tracks, mountain trails and bridleways (GPT 05A surface "dirt"); TYPES §5 "Compacted / dirt".
+preview: { widthM: 2.7 }
+previewScale: 0.4
+origin: { source: openswissworld, note: "Added for TYPES §5; colour from GPT 05A soil #70513d and trail #927050" }

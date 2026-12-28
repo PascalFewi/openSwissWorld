@@ -1,0 +1,15 @@
+name: CJ regional railcar pair
+extends: assets/transit/rail-vehicle/family/classic-railcar
+priority: P2
+operator: CJ
+region: [jura]
+routes: "Franches-Montagnes lines"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#b6bec3"
+  accent: "#f3f4ef"
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: cab, lengthM: 16 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch26, note: "GPT label: CJ · Jura" }

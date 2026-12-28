@@ -1,0 +1,13 @@
+name: Timber guard rail
+kind: barrier
+priority: P2
+anchor: line
+applies: { osm.barrier: guard_rail, osm.material: wood }
+note: Timber-faced guard rail of scenic mountain and pass roads.
+heightM: 0.75
+posts:
+  - { part: parts/roadside/sigma-post, spacingM: 2, marginM: 0.3 }
+rails:
+  - { part: parts/roadside/timber-guard-rail-beam, heightM: 0.58, offsetM: -0.16 }
+far: { colour: "#7a5a3e", heightM: 0.72 }
+origin: { source: openswissworld, version: "1.0", note: "TYPES.md §6 guard rails; not designed by GPT" }

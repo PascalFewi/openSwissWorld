@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retaining-wall",
+  "title": "A retaining wall or parapet along a line (GPT 05B, 05A)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "form",
+    "heightM"
+  ],
+  "properties": {
+    "kind": {
+      "const": "retaining-wall"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "form": {
+      "enum": [
+        "dry-stone",
+        "concrete",
+        "gabion",
+        "parapet"
+      ]
+    },
+    "heightM": {
+      "type": "number"
+    },
+    "thicknessM": {
+      "type": "number"
+    },
+    "batterPct": {
+      "type": "number",
+      "description": "Face lean back, percent of the height"
+    },
+    "material": {
+      "type": "string"
+    },
+    "colour": {
+      "type": "string"
+    },
+    "courseM": {
+      "type": "number",
+      "description": "Dry stone course height"
+    },
+    "stoneM": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Stone length range"
+    },
+    "panelM": {
+      "type": "number",
+      "description": "Concrete panel length"
+    },
+    "basketM": {
+      "type": "number",
+      "description": "Gabion basket size"
+    },
+    "coping": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "heightM": {
+          "type": "number"
+        },
+        "widthM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right"
+      ],
+      "description": "Side of the line the retained earth is on"
+    }
+  },
+  "unevaluatedProperties": false
+}

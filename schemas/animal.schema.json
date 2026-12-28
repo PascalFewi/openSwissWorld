@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "animal",
+  "title": "A parametric low-poly quadruped (cow, goat, sheep, horse, marmot, ibex, chamois)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" },
+    "coat": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Breed or colour name, for people" },
+        "base": { "$ref": "#/$defs/colour" },
+        "patches": {
+          "type": "object",
+          "properties": {
+            "colour": { "$ref": "#/$defs/colour" },
+            "amount": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the body in the patch colour" },
+            "scaleM": { "type": "number", "exclusiveMinimum": 0, "description": "Typical patch size" }
+          },
+          "additionalProperties": false
+        },
+        "head": { "$ref": "#/$defs/colour" },
+        "legs": { "$ref": "#/$defs/colour", "description": "Lower legs" },
+        "belly": { "$ref": "#/$defs/colour" },
+        "muzzle": { "$ref": "#/$defs/colour" },
+        "hooves": { "$ref": "#/$defs/colour" },
+        "tuft": { "$ref": "#/$defs/colour" },
+        "mane": { "$ref": "#/$defs/colour" },
+        "udder": { "$ref": "#/$defs/colour" }
+      },
+      "required": ["base"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "animal" },
+    "species": { "type": "string", "description": "cow, goat, sheep, horse, marmot, ibex, chamois…" },
+    "variation": { "type": "number", "minimum": 0, "maximum": 0.3, "description": "Seeded size spread (share)" },
+    "size": {
+      "type": "object",
+      "properties": {
+        "lengthM": { "type": "number", "description": "Body length, chest to rump" },
+        "withersM": { "type": "number", "description": "Height at the withers" },
+        "widthM": { "type": "number" },
+        "depthM": { "type": "number", "description": "Barrel depth" }
+      },
+      "additionalProperties": false
+    },
+    "neck": { "type": "object", "properties": { "lengthM": { "type": "number" }, "thicknessM": { "type": "number" }, "angleDeg": { "type": "number", "description": "Neck angle above horizontal when standing" } }, "additionalProperties": false },
+    "head": { "type": "object", "properties": { "lengthM": { "type": "number" }, "widthM": { "type": "number" }, "depthM": { "type": "number" }, "dropDeg": { "type": "number", "description": "Head angle below the neck" } }, "additionalProperties": false },
+    "legs": { "type": "object", "properties": { "thicknessM": { "type": "number" }, "hoofM": { "type": "number" } }, "additionalProperties": false },
+    "tail": { "type": "object", "properties": { "lengthM": { "type": "number" }, "thicknessM": { "type": "number" }, "angleDeg": { "type": "number", "description": "0 hanging, 90 straight back, 160 up" }, "tuft": { "type": "boolean" } }, "additionalProperties": false },
+    "ears": { "type": "object", "properties": { "lengthM": { "type": "number" }, "angleDeg": { "type": "number", "description": "Above (+) or below (−) horizontal" } }, "additionalProperties": false },
+    "horns": { "type": "object", "properties": { "type": { "enum": ["none", "short", "curved-back", "ridged", "hook", "spiral"] }, "lengthM": { "type": "number" }, "radiusM": { "type": "number" }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "beard": { "type": "boolean" },
+    "mane": { "type": "boolean" },
+    "udder": { "type": "boolean" },
+    "bell": { "type": "object", "properties": { "chance": { "type": "number", "minimum": 0, "maximum": 1 }, "colour": { "$ref": "#/$defs/colour" }, "strap": { "$ref": "#/$defs/colour" }, "sizeM": { "type": "number" } }, "additionalProperties": false },
+    "coats": { "type": "array", "items": { "$ref": "#/$defs/coat" }, "minItems": 1, "description": "One is picked by seed" },
+    "poses": { "type": "object", "properties": { "grazing": { "type": "number" }, "standing": { "type": "number" }, "lying": { "type": "number" }, "upright": { "type": "number" } }, "additionalProperties": false, "description": "Weights of the seeded pose" },
+    "idle": { "type": "object", "properties": { "periodS": { "type": "number" }, "headDeg": { "type": "number" }, "lookDeg": { "type": "number" }, "tailDeg": { "type": "number" } }, "additionalProperties": false, "description": "Idle animation at level 0" }
+  },
+  "required": ["coats"],
+  "unevaluatedProperties": false
+}

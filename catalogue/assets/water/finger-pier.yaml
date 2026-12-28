@@ -1,0 +1,6 @@
+extends: assets/water/jetty
+name: Finger pier
+lengthM: 8
+widthM: 1.32
+note: Short pier between boat berths in a harbour.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Harbour }

@@ -1,0 +1,12 @@
+name: BVB Basel tram
+extends: assets/transit/tram/family/low-floor-tram
+priority: P2
+operator: BVB
+region: [basel]
+routes: "Basel city network"
+livery:
+  body: "#107448"
+  cab: "#107448"
+  doors: "#242e36"
+  accent: "#107448"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch35, note: "GPT label: Basel · BVB" }

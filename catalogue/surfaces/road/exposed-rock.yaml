@@ -1,0 +1,14 @@
+name: Exposed rock
+kind: road-surface
+priority: P2
+group: rock
+paved: false
+material: materials/ground/rock
+colour: "#938b7c"
+roughness: 0.9
+aerialWeight: 0.6
+shading:
+  chips: { per100m2: 1250, sizeM: 0.24, colour: "#948e80" }
+preview: { widthM: 2.2 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Exposed rock" }

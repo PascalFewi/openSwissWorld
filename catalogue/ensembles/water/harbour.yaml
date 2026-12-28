@@ -1,0 +1,46 @@
+name: Small harbour
+kind: ensemble
+priority: P3
+anchor: line
+side: left
+applies: { "osm.leisure": marina, "osm.harbour": "yes" }
+note: >-
+  Breakwater and finger piers (GPT scene 20): a quay along the shore, a jetty and a slip from the
+  shore, a breakwater 26 m out with finger piers towards the land, sailboats in the berths.
+  Line = the shore (waterline), land on the left; laid out for about 80 m of shore.
+bands:
+  - { from: 0, to: 6, surface: surfaces/water/quay-paving, lift: 0.66 }
+slots:
+  - { asset: assets/water/quay-edge, at: { along: 0.0625, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.1875, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.3125, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.4375, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.5625, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.6875, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.8125, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.9375, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/harbour-breakwater, at: { along: 0.5, offset: -26 }, yaw: along }
+  - { asset: assets/water/finger-pier, at: { alongM: 24, offset: -24.6 }, yaw: 180 }
+  - { asset: assets/water/finger-pier, at: { alongM: 32, offset: -24.6 }, yaw: 180 }
+  - { asset: assets/water/finger-pier, at: { alongM: 40, offset: -24.6 }, yaw: 180 }
+  - { asset: assets/water/finger-pier, at: { alongM: 48, offset: -24.6 }, yaw: 180 }
+  - { asset: assets/water/finger-pier, at: { alongM: 56, offset: -24.6 }, yaw: 180 }
+  - { asset: assets/water/jetty, at: { alongM: 12, offset: 0 }, yaw: along }
+  - { asset: assets/water/boat-slip, at: { alongM: 68, offset: 0 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 26.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 29.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 34.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 42.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 45.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 50.6, offset: -20.6 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 53.6, offset: -20.6 }, yaw: along }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Harbour }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 1 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 1
+  childInputs: { railing: false }  # GPT's marina quay had no railing
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/lake, widthM: 60, start: 1, hard: true, look: { colour: "#286775", waves: 0.18 } } }

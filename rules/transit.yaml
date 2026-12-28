@@ -1,0 +1,59 @@
+# Track profiles for railway ways. First match wins; the last rule is the default.
+# Gauge compatibility: every rule that picks a gauge-specific profile tests gaugeMm in the
+# matching range (narrow ≤ 1100, standard 1400–1450, 800 mm lines ≤ 850); tests/transit.test.ts
+# checks each profile's gaugeMm against its rule.
+domain: transit
+input:
+  osm.railway: OSM railway=* of the way (rail, narrow_gauge, light_rail, tram, funicular, …)
+  gaugeMm: First value of OSM gauge=* in millimetres (1435, 1000, 800); the pipeline fills it from railway=narrow_gauge (1000) when missing
+  osm.electrified: OSM electrified=* (contact_line, rail, no)
+  osm.rack: OSM rack=* (riggenbach, abt, strub, locher, yes, no)
+  osm.usage: OSM usage=* (main, branch, industrial, tourism)
+  osm.service: OSM service=* (siding, yard, spur, crossover)
+  osm.embedded: OSM embedded=* on tram tracks (yes, no, partial)
+  osm.surface: OSM surface=* on tram tracks (grass for green track)
+  region: Region slug from the municipality
+rules:
+  - when: { osm.railway: funicular }
+    then: profiles/rail/funicular
+    note: Funicular track with a haulage rope
+
+  - when: { osm.railway: tram, osm.surface: grass }
+    then: profiles/rail/tram-grass
+  - when: { osm.railway: tram, osm.embedded: ["no"] }
+    then: profiles/rail/tram-reserved
+    note: Tram on its own ballasted formation
+  - when: { osm.railway: tram }
+    then: profiles/rail/street-tram
+    note: Grooved rails in the street (shared ID used by the roads domain)
+
+  - when: { osm.rack: locher, gaugeMm: { max: 850 } }
+    then: profiles/rail/rack-railway-locher
+  - when: { osm.rack: { exists: true, not: ["no"] }, gaugeMm: { max: 850 } }
+    then: profiles/rail/rack-railway-800
+  - when: { osm.rack: { exists: true, not: ["no"] }, gaugeMm: { min: 1400, max: 1450 } }
+    then: profiles/rail/rack-railway-standard-gauge
+  - when: { osm.rack: { exists: true, not: ["no"] }, gaugeMm: { min: 851, max: 1100 }, osm.electrified: [contact_line, "yes"] }
+    then: profiles/rail/rack-railway-electrified
+  - when: { osm.rack: { exists: true, not: ["no"] }, gaugeMm: { min: 851, max: 1100 } }
+    then: profiles/rail/rack-railway
+
+  - when: { osm.railway: [rail, narrow_gauge, light_rail], gaugeMm: { max: 1100 }, osm.electrified: [contact_line, "yes"] }
+    then: profiles/rail/narrow-gauge-electrified
+  - when: { osm.railway: [rail, narrow_gauge, light_rail], gaugeMm: { max: 1100 }, osm.electrified: { exists: false }, region: [grisons, engadin, val-muestair, bernese-oberland, valais] }
+    then: profiles/rail/narrow-gauge-electrified
+    note: Mountain metre-gauge networks are electrified throughout; tags are often missing
+  - when: { osm.railway: [rail, narrow_gauge, light_rail], gaugeMm: { max: 1100 } }
+    then: profiles/rail/narrow-gauge
+
+  - when: { osm.railway: [rail, light_rail], gaugeMm: { min: 1400, max: 1450 }, osm.service: [siding, yard, spur] }
+    then: profiles/rail/standard-gauge-siding
+  - when: { osm.railway: [rail, light_rail], gaugeMm: { min: 1400, max: 1450 }, osm.electrified: [contact_line, "yes"] }
+    then: profiles/rail/standard-gauge-electrified
+  - when: { osm.railway: [rail, light_rail], gaugeMm: { min: 1400, max: 1450 }, osm.electrified: { exists: false }, osm.usage: [main, branch] }
+    then: profiles/rail/standard-gauge-electrified
+    note: Swiss main and branch lines are electrified almost everywhere
+  - when: { osm.railway: [rail, light_rail], gaugeMm: { min: 1400, max: 1450 } }
+    then: profiles/rail/standard-gauge
+
+  - then: profiles/rail/standard-gauge

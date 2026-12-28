@@ -1,0 +1,17 @@
+name: Viewpoint
+kind: ensemble
+priority: P2
+anchor: point
+note: "A lay-by with a view: rustic benches facing the view (heading), a telescope, an information board and a bin."
+applies: { osm: tourism=viewpoint }
+ground: surfaces/ground/gravel
+groundScale: 1
+slots:
+  - { asset: assets/props/bench-view, at: { x: -1.6, z: 0 }, yaw: 180 }
+  - { asset: assets/props/bench-view, at: { x: 1.6, z: 0 }, yaw: 180 }
+  - { asset: assets/props/viewpoint-telescope, at: { x: 0, z: -1.6 } }
+  - { asset: assets/props/information-board, at: { x: 4, z: 0.5 }, yaw: 160 }
+  - { asset: assets/props/waste-bin, at: { x: -3.6, z: 0.8 } }
+scatter:
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [4, 9], count: 6, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

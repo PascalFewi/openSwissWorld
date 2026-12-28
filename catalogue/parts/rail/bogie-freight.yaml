@@ -1,0 +1,8 @@
+name: Freight bogie
+extends: parts/rail/bogie-passenger
+priority: P2
+style: freight
+wheelRadiusM: 0.46
+wheelbaseM: 1.8
+colour: "#3a3d3c"
+origin: { source: gpt-chapter-09a, version: "1.0", entry: freight }

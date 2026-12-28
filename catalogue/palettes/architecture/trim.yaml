@@ -1,0 +1,19 @@
+name: Architecture · trim
+kind: palette
+priority: P1
+role: trim
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#435b5e"
+  - "#495461"
+  - "#76503c"
+  - "#3c505b"
+  - "#6b756d"
+  - "#703d34"
+  - "#506657"
+  - "#696059"
+  - "#3c4447"
+  - "#545e72"
+  - "#724732"
+  - "#48656e"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#trim }

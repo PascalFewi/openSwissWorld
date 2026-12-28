@@ -1,0 +1,19 @@
+name: Hiking fingerpost
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.information: guidepost, osm.hiking: "yes" }
+note: >-
+  Yellow hiking signpost with three fingers printed on both sides. Destinations and walking
+  times come from the data at runtime (destinations.N.name / .time); placeholders otherwise.
+  The third finger carries the white-red-white tip of a mountain trail. Seen from the front
+  (−Z) the viewer's right is −x, so right-pointing fingers sit at negative x.
+mount: { posts: 1, diameterM: 0.082, heightM: 2.65 }
+panels:
+  - { shape: arrow-right, size: [1.08, 0.218], at: [-0.58, 2.5, -0.013], depthM: 0.025, face: { design: hiking-finger, text: { input: destinations.0.name, placeholder: [Alp, Seealp, Hütte] }, time: { input: destinations.0.time, placeholder: "" } } }
+  - { shape: arrow-left, size: [1.08, 0.218], at: [0.58, 2.5, -0.013], yawDeg: 180, depthM: 0.025, face: { design: hiking-finger, direction: left, text: { input: destinations.0.name, placeholder: [Alp, Seealp, Hütte] }, time: { input: destinations.0.time, placeholder: "" } }, maxLod: 2 }
+  - { shape: arrow-left, size: [1.08, 0.218], at: [0.58, 2.255, -0.013], depthM: 0.025, face: { design: hiking-finger, direction: left, text: { input: destinations.1.name, placeholder: [See, Dorf, Bahnhof] }, time: { input: destinations.1.time, placeholder: "" } } }
+  - { shape: arrow-right, size: [1.08, 0.218], at: [-0.58, 2.255, -0.013], yawDeg: 180, depthM: 0.025, face: { design: hiking-finger, text: { input: destinations.1.name, placeholder: [See, Dorf, Bahnhof] }, time: { input: destinations.1.time, placeholder: "" } }, maxLod: 2 }
+  - { shape: arrow-right, size: [1.08, 0.218], at: [-0.58, 2.01, -0.013], depthM: 0.025, face: { design: hiking-finger, tip: mountain, text: { input: destinations.2.name, placeholder: [Pass, Gipfel, Grat] }, time: { input: destinations.2.time, placeholder: "" } } }
+  - { shape: arrow-left, size: [1.08, 0.218], at: [0.58, 2.01, -0.013], yawDeg: 180, depthM: 0.025, face: { design: hiking-finger, direction: left, tip: mountain, text: { input: destinations.2.name, placeholder: [Pass, Gipfel, Grat] }, time: { input: destinations.2.time, placeholder: "" } }, maxLod: 2 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Hiking fingerposts }

@@ -1,0 +1,16 @@
+name: Gondola line through forest
+kind: rail-ensemble
+priority: P2
+anchor: line
+previewScale: 2
+sample: { riseM: 30 }
+side: both
+note: A gondola lift with its cleared corridor of alpine meadow and forest beyond.
+applies: { osm: "aerialway=gondola" }
+along: [assets/transit/lift/gondola]
+bands:
+  - { from: 0, to: 12, surface: surfaces/ground/alpine-meadow }
+scatter:
+  - { asset: assets/vegetation/tree/norway-spruce, band: [12, 30], per100m: 10, spacing: 4, scale: [0.8, 1.2] }
+  - { asset: assets/vegetation/tree/european-larch, band: [12, 30], per100m: 4, spacing: 4, scale: [0.8, 1.2] }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: gondola, note: "The GPT gondola scene as a composition" }

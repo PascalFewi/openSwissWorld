@@ -1,0 +1,14 @@
+name: New asphalt
+kind: road-surface
+priority: P1
+group: asphalt
+paved: true
+material: materials/road/asphalt
+scale: 1.93
+colour: "#363c44"
+roughness: 0.78
+aerialWeight: 0.2
+shading: { wear: 0.1, age: 0.05, dust: 0.15 }
+edge: { blendM: 0.15 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "New asphalt" }

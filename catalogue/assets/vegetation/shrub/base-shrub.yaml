@@ -1,0 +1,9 @@
+name: Shrub (base)
+kind: shrub
+abstract: true
+leaf: broadleaf
+bark: "#6b5440"
+measuredWeight: 0.25
+crown: { shape: bush }
+cards: { form: masses, trunk: 0.28 }
+seasons: { spring: "#a2c94f" }

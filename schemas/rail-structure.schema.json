@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rail-structure",
+  "title": "A rail civil structure fitted to the mapped bridge, tunnel or gallery way",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["structure"],
+  "properties": {
+    "kind": { "const": "rail-structure" },
+    "structure": { "enum": ["stone-arch-viaduct", "steel-truss-bridge", "girder-bridge", "tunnel-portal", "spiral-tunnel", "protective-gallery"] },
+    "gaugeMm": { "type": "number", "description": "Metadata: the gauge the design was drawn for" },
+    "stone": { "type": "string", "description": "Masonry tint" },
+    "colour": { "type": "string", "description": "Steelwork colour" },
+    "spanM": { "type": "number", "description": "Viaduct arch span, pier to pier" },
+    "heightM": { "type": "number", "description": "Default deck height above the valley floor (inputs.deckHeightM wins); portal or gallery height" },
+    "deckWidthM": { "type": "number" },
+    "panelM": { "type": "number" },
+    "depthM": { "type": "number", "description": "Truss depth" },
+    "widthM": { "type": "number" },
+    "bayM": { "type": "number" },
+    "boreRadiusM": { "type": "number" },
+    "springingM": { "type": "number" },
+    "turnRadiusM": { "type": "number" },
+    "riseM": { "type": "number" }
+  },
+  "unevaluatedProperties": false
+}

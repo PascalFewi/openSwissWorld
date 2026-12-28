@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "avalanche-gallery",
+  "title": "An avalanche gallery along a line: mountain wall, valley pillars, roof with earth cover (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "hood"
+  ],
+  "properties": {
+    "kind": {
+      "const": "avalanche-gallery"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "mountainSide": {
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "hood": {
+      "type": "object",
+      "description": "The covered section",
+      "properties": {
+        "lengthM": {
+          "type": "number",
+          "description": "Portal hood length into the mountain"
+        },
+        "clearWidthM": {
+          "type": "number",
+          "description": "Free width between walls"
+        },
+        "clearHeightM": {
+          "type": "number",
+          "description": "Free height"
+        },
+        "wallM": {
+          "type": "number",
+          "description": "Wall thickness"
+        },
+        "roofM": {
+          "type": "number",
+          "description": "Roof slab thickness"
+        },
+        "segmentM": {
+          "type": "number",
+          "description": "Arch ring and pillar spacing"
+        },
+        "arch": {
+          "type": "boolean"
+        },
+        "material": {
+          "type": "string"
+        },
+        "colour": {
+          "type": "string"
+        },
+        "pillars": {
+          "type": "object",
+          "properties": {
+            "material": {
+              "type": "string",
+              "description": "Library material ID"
+            },
+            "colour": {
+              "type": "string",
+              "description": "Hex or palette ID"
+            },
+            "alongM": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "lights": {
+          "type": "object",
+          "properties": {
+            "everyM": {
+              "type": "number"
+            },
+            "colour": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "cover": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            },
+            "depthM": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "floor": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "track": {
+          "type": "object",
+          "properties": {
+            "gaugeM": {
+              "type": "number"
+            },
+            "sleeperM": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

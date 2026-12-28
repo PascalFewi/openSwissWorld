@@ -1,0 +1,9 @@
+name: Priority road
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.traffic_sign: [priority_road, "CH:3.03"] }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: diamond, size: [0.83, 0.83], at: [0, 2.18], face: { design: priority-road } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Priority road }

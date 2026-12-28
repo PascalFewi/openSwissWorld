@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deadwood",
+  "title": "Lying deadwood: a log or a stump. Built by generators/vegetation/deadwood.ts",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["form", "diameterM"],
+  "properties": {
+    "kind": { "const": "deadwood" },
+    "form": { "enum": ["log", "stump"] },
+    "diameterM": { "type": "number", "exclusiveMinimum": 0 },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0, "description": "Log length" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0, "description": "Stump height" },
+    "bark": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "wood": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Cut face" }
+  },
+  "unevaluatedProperties": false
+}

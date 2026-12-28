@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wind-turbine",
+  "title": "A wind turbine with a turning rotor",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "wind-turbine" },
+    "hubHeightM": { "type": "number" },
+    "rotorDiameterM": { "type": "number" },
+    "blades": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "chordM": { "type": "number" },
+    "baseRadiusM": { "type": "number" },
+    "topRadiusM": { "type": "number" },
+    "nacelleM": { "type": "number" },
+    "rpm": { "type": "number", "minimum": 0, "description": "Rotor speed for update(seconds)" },
+    "colour": { "$ref": "#/$defs/colour" }
+  },
+  "unevaluatedProperties": false
+}

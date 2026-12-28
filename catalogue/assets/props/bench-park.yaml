@@ -1,0 +1,17 @@
+name: Park bench
+kind: prop-furniture
+priority: P1
+form: bench
+note: Painted slats on cast or steel side frames; towns, lake promenades, station squares.
+applies: { osm: amenity=bench, urban: "town-centre, suburb" }
+lengthM: [1.8, 2.2]
+slats: 4
+backSlats: 3
+legs: cast
+backrest: true
+colours: { frame: "#34403b" }
+variants:
+  - { name: green slats, weight: 2, colours: { timber: "#4f6b55" } }
+  - { name: natural slats on steel, weight: 2, legs: steel, colours: { timber: palettes/architecture/honey, frame: "#5d6669" } }
+  - { name: ox-red slats, weight: 1, armrests: true, colours: { timber: "#7a4135" } }
+origin: { source: openswissworld, version: "0.1" }

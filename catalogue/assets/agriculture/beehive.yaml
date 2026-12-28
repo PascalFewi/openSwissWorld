@@ -1,0 +1,11 @@
+name: Beehives on a stand
+kind: farm-item
+priority: P3
+form: beehive
+style: stand
+note: Coloured hive boxes on a timber stand, at orchard and forest edges.
+hives: [2, 5]
+variants:
+  - { name: mixed colours, mix: 0 }
+  - { name: "mixed colours, other order", mix: 2 }
+origin: { source: openswissworld, version: "0.1" }

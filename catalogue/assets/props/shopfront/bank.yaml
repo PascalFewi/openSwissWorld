@@ -1,0 +1,12 @@
+name: Shopfront · bank
+extends: assets/props/shopfront/generic
+priority: P3
+shop: bank
+applies: { osm: amenity=bank }
+pictogram: coins
+awning: false
+colours: { sign: "#2f4f6b", ink: "#f4f2ea", accent: "#b79a55" }
+variants:
+  - { name: navy }
+  - { name: stone grey, colours: { sign: "#5d6366" } }
+origin: { source: openswissworld, version: "0.1" }

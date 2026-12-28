@@ -1,0 +1,10 @@
+name: Rockfall dam
+kind: rockfall-barrier
+priority: P2
+form: dam
+heightM: 3.2
+baseWidthM: 4.1
+crestWidthM: 0.6
+surface: surfaces/ground/meadow
+side: left
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Rockfall dam" }

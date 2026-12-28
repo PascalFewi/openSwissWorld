@@ -1,0 +1,11 @@
+name: Parking bays (white, blue zone, yellow)
+kind: road-marking
+priority: P3
+marking: bays
+placement: side
+colour: "#eeebdf"
+colours: ["#eeebdf", "#3a7fd0", "#f2bd2c"]
+widthM: 0.1
+bayM: 6
+depthM: 2
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Parking colours" }

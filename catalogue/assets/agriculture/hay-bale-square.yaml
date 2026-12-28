@@ -1,0 +1,11 @@
+name: Small square bales
+kind: farm-item
+priority: P2
+form: square-bale
+size: small
+note: Small bales, single or in a little cross-laid stack; hobby farms, horse paddocks.
+variants:
+  - { name: single, weight: 1, layers: 1, perLayer: 1 }
+  - { name: small stack, weight: 2, layers: [2, 3], perLayer: 2 }
+  - { name: row of three, weight: 1, layers: 1, perLayer: 3 }
+origin: { source: openswissworld, version: "0.1" }

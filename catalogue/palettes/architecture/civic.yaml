@@ -1,0 +1,19 @@
+name: Architecture · civic
+kind: palette
+priority: P1
+role: civic
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#e7c085"
+  - "#d6977e"
+  - "#c6d1bf"
+  - "#eee6d4"
+  - "#c2cbd0"
+  - "#e7ae92"
+  - "#c6b599"
+  - "#efdaa4"
+  - "#b9b6a7"
+  - "#dbb5a6"
+  - "#d9dcca"
+  - "#e5c8a0"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#civic }

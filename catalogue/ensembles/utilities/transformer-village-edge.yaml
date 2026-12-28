@@ -1,0 +1,15 @@
+name: Transformer kiosk at the village edge
+kind: ensemble
+priority: P2
+anchor: point
+ground: surfaces/ground/meadow
+groundScale: 1
+note: The utility corner at the end of a village street; the medium-voltage line ends at a pole by the kiosk.
+applies: { "osm.power": "transformer, substation (rules/life.yaml)" }
+slots:
+  - { asset: assets/utilities/transformer-kiosk, at: { x: 0, z: 0 } }
+  - { asset: assets/utilities/power-pole-wood, at: { x: -4, z: 1.5 } }
+  - { asset: assets/utilities/recycling-station, at: { x: 9, z: 1 } }
+  - { asset: assets/vegetation/hedge/mixed-field, at: { x: 0, z: 4 } }
+  - { asset: assets/props/bench, at: { x: -3, z: -3.5 }, yaw: 180 }
+origin: { source: openswissworld, version: "0.1" }

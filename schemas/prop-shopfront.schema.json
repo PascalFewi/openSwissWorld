@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-shopfront",
+  "title": "A shopfront on a real wall: sign, awning, goods outside (generators/props/shopfront.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "shop": {
+          "type": "string",
+          "description": "What kind of shop (documentation; the rules decide)"
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Width of the shopfront in metres"
+        },
+        "signYM": {
+          "$ref": "#/$defs/span",
+          "description": "Height of the fascia sign centre"
+        },
+        "signHeightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height of the fascia board"
+        },
+        "pictogram": {
+          "type": "string",
+          "description": "Generic pictogram (generators/props/pictograms.ts)"
+        },
+        "awning": {
+          "type": "boolean",
+          "description": "Has an awning"
+        },
+        "awningDepthM": {
+          "$ref": "#/$defs/span",
+          "description": "Awning reach"
+        },
+        "awningDropM": {
+          "$ref": "#/$defs/span",
+          "description": "Awning drop from wall to front"
+        },
+        "blade": {
+          "type": "boolean",
+          "description": "Hanging blade sign"
+        },
+        "bladeStyle": {
+          "enum": [
+            "plain",
+            "wrought"
+          ],
+          "description": "Blade sign bracket"
+        },
+        "menuBoard": {
+          "type": "boolean",
+          "description": "A-frame menu board"
+        },
+        "display": {
+          "type": "boolean",
+          "description": "Goods on a sloping display table"
+        },
+        "window": {
+          "type": "boolean",
+          "description": "Shop window frame on the wall"
+        },
+        "mix": {
+          "$ref": "#/$defs/count",
+          "description": "Offset into the goods colours"
+        },
+        "outdoor": {
+          "type": "array",
+          "description": "Other assets in front of the shop, in shop coordinates (z < 0 is the street)",
+          "items": {
+            "type": "object",
+            "required": [
+              "asset"
+            ],
+            "properties": {
+              "asset": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              },
+              "yaw": {
+                "type": "number",
+                "description": "Degrees"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "prop-shopfront"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

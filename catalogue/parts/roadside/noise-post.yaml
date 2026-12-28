@@ -1,0 +1,7 @@
+name: Noise-screen post
+kind: roadside-part
+priority: P3
+role: post
+pieces:
+  - { shape: box, size: [0.17, 3.45, 0.17], at: [0, 0, 0], colour: "#26313a", metalness: 0.25 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Noise screen }

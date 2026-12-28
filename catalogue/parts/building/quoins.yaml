@@ -1,0 +1,13 @@
+name: Corner stones
+kind: building-part
+priority: P1
+element: quoins
+blockM: 0.42
+longM: 0.45
+shortM: 0.28
+colour: stone
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts
+  note: "has('quoin'): alternating corner blocks"

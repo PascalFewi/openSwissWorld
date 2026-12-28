@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conveyor",
+  "title": "A skiers' conveyor belt (magic carpet) lying on the ground along a mapped line, under an optional gallery",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "conveyor" },
+    "beltWidthM": { "type": "number", "exclusiveMinimum": 0, "description": "Width of the rubber belt" },
+    "frameWidthM": { "type": "number", "exclusiveMinimum": 0, "description": "Width of the steel frame around it" },
+    "deckM": { "type": "number", "minimum": 0, "description": "Belt surface over the ground" },
+    "plateM": { "type": "number", "minimum": 0, "description": "Length of the boarding plates at both ends" },
+    "frameColour": { "type": "string" },
+    "beltColour": { "type": "string" },
+    "boxColour": { "type": "string", "description": "Control box at the bottom" },
+    "gallery": { "type": "boolean", "description": "Arched polycarbonate gallery over the belt" },
+    "galleryWidthM": { "type": "number", "exclusiveMinimum": 0 },
+    "galleryHeightM": { "type": "number", "exclusiveMinimum": 0 },
+    "ribSpacingM": { "type": "number", "exclusiveMinimum": 0.5 },
+    "galleryColour": { "type": "string" },
+    "ribColour": { "type": "string" },
+    "applies": { "type": "object", "description": "Documentation: OSM tags this type is for" }
+  },
+  "unevaluatedProperties": false
+}

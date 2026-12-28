@@ -1,0 +1,9 @@
+name: Tunnel approach signs
+kind: ensemble
+priority: P3
+anchor: point
+applies: { tunnelPortal: ahead }
+slots:
+  - { asset: assets/signs/tunnel, at: { x: -4.5, z: 0 } }
+  - { asset: assets/signs/lights-on, at: { x: -4.5, z: 2.5 } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Tunnel, note: "composition; not a GPT entry" }

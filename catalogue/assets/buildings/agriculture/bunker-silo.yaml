@@ -1,0 +1,50 @@
+name: Agricultural silo · Bunker silo
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P3
+region:
+  - all
+regionLabel: Swiss farmland
+era: modern
+use:
+  - silo
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/cool
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#819382"
+  accent: "#54695a"
+  timber: "#876848"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+  upper: false
+  gable: false
+  plinth: false
+roof:
+  shape: none
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM: 0
+openings:
+  bayM: 6.4
+  ground: none
+  blankShare: 1
+  shutter: false
+preview:
+  width: 11.6
+  depth: 18.6
+  floors: 1
+  riseM: 0
+  eaveM: 2.05
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: silo
+  note: "form: Bunker silo"

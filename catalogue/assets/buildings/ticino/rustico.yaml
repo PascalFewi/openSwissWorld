@@ -1,0 +1,63 @@
+name: Rustico
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - ticino
+  - misox
+regionLabel: Ticino · Misox
+era: traditional
+use:
+  - house
+  - hut
+  - barn
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/larch
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a49c8d"
+  accent: "#634d3b"
+  timber: "#61402c"
+front: gable
+walls:
+  material: materials/stone/masonry
+  colour: facade
+  plinth: false
+ornament:
+  - part: parts/building/quoins
+kit:
+  - part: parts/building/chimney-stone
+    count: 1
+roof:
+  shape: gable
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#77746e"
+    - "#6e6b66"
+    - "#83807a"
+  overhangM:
+    - 0.3
+    - 0.45
+openings:
+  bayM: 3.35
+  window:
+    part: parts/building/window-stone-small
+  shutter:
+    part: parts/building/shutter-plank
+    chance: 0.5
+  door:
+    part: parts/building/door-house
+    frame: stone
+    steps: 0
+preview:
+  width: 6.7
+  depth: 7.4
+  floors: 2
+  riseM: 3.25
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: rustico

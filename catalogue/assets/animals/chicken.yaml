@@ -1,0 +1,16 @@
+name: Chicken
+kind: bird
+priority: P3
+species: chicken
+mode: ground
+note: Farmyard hen with comb and wattle; pecks at level 0.
+size: { lengthM: 0.42, wingspanM: 0.5, bodyM: 0.1, legsM: 0.12, headScale: 0.6, beakM: 0.03, tailM: 0.14 }
+plump: 1.35
+comb: true
+colours:
+  body: ["#8a4a25", "#efe9dc", "#3a2a22", "#b5763d", "#c9a26a"]
+  beak: "#d8b45a"
+  legs: "#d8b45a"
+  comb: "#b8342c"
+peck: { periodS: 1.4 }
+origin: { source: openswissworld, version: "0.1" }

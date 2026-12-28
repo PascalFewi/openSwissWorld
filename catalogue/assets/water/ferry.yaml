@@ -1,0 +1,12 @@
+name: Car ferry
+kind: boat
+priority: P3
+form: ferry
+lengthM: 27
+beamM: 9
+hullHeightM: 1.54
+colours: { hull: "#24635d", superstructure: "#f6f2dc", windows: "#294354", roof: "#318281", funnel: "#28645c", trim: "#47686a" }
+carColours: ["#9e392c", "#d9d7c8", "#425269"]
+note: Vehicle deck and elevated wheelhouse, ramps at both ends. Generic livery, no names.
+preview: { gptScene: { widthM: 110, waves: 0.58, flowMps: 0, colour: "#326887" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Ferry }

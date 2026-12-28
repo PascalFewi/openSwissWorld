@@ -1,0 +1,22 @@
+name: Chamois
+kind: animal
+priority: P3
+species: chamois
+note: Slender, summer coat, short hooked black horns; forest edge to rock.
+variation: 0.07
+size: { lengthM: 0.95, withersM: 0.78, widthM: 0.32, depthM: 0.38 }
+neck: { lengthM: 0.3, thicknessM: 0.075, angleDeg: 45 }
+head: { lengthM: 0.24, widthM: 0.11, depthM: 0.12, dropDeg: 65 }
+legs: { thicknessM: 0.032, hoofM: 0.04 }
+tail: { lengthM: 0.08, thicknessM: 0.02, angleDeg: 20 }
+ears: { lengthM: 0.12, angleDeg: 35 }
+horns: { type: hook, lengthM: 0.2, radiusM: 0.015, colour: "#1e1b1a" }
+coats:
+  - name: Summer coat
+    base: ["#9a7148", "#a37a50"]
+    head: "#e3d6bf"
+    legs: "#3a2c22"
+    muzzle: "#2c2420"
+poses: { standing: 0.6, grazing: 0.3, lying: 0.1 }
+idle: { periodS: 2.6, headDeg: 5, lookDeg: 20, tailDeg: 6 }
+origin: { source: openswissworld, version: "0.1" }

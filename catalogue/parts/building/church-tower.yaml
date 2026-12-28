@@ -1,0 +1,15 @@
+name: Church tower with spire
+kind: building-part
+priority: P1
+element: tower
+top: spire
+widthM: 5.5
+heightM: 18
+topM: 10
+cross: true
+clock: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: Pointed spire

@@ -1,0 +1,13 @@
+name: Painted corner blocks
+kind: building-part
+priority: P2
+element: quoins
+blockM: 0.5
+longM: 0.5
+shortM: 0.32
+colour: light
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: engadin-old
+  note: painted corner blocks

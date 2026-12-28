@@ -1,0 +1,19 @@
+name: Picnic spot with fire place
+kind: ensemble
+priority: P2
+anchor: point
+note: "Forest-edge picnic place (Feuerstelle): tables, a fire pit, a small woodpile and a bin, under a couple of trees."
+applies: { osm: tourism=picnic_site }
+ground: surfaces/ground/meadow
+groundScale: 1
+slots:
+  - { asset: assets/props/fire-pit, at: { x: 0, z: 0 } }
+  - { asset: assets/props/picnic-table, at: { x: -4, z: 1.5 }, yaw: 15 }
+  - { asset: assets/props/picnic-table, at: { x: 3.5, z: 3 }, yaw: -20 }
+  - { asset: assets/props/woodpile, at: { x: 0, z: 5 }, yaw: 180 }
+  - { asset: assets/props/waste-bin, at: { x: 5.5, z: -1 } }
+  - { asset: assets/props/bench-view, at: { x: -1, z: -3 } }
+scatter:
+  - { asset: assets/vegetation/tree/generic-broadleaf, band: [9, 15], count: 3, spacing: 6 }
+  - { asset: assets/nature/stump, band: [6, 10], count: 3, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

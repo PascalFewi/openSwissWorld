@@ -1,0 +1,20 @@
+name: W-beam rail
+kind: roadside-part
+priority: P1
+role: rail
+note: The double-wave steel rail of a Swiss road guard rail, 0.31 m high, bulging towards the traffic (−x).
+section:
+  - [0.006, -0.155]
+  - [-0.074, -0.08]
+  - [0.006, 0]
+  - [-0.074, 0.08]
+  - [0.006, 0.155]
+  - [-0.006, 0.155]
+  - [-0.086, 0.08]
+  - [-0.006, 0]
+  - [-0.086, -0.08]
+  - [-0.006, -0.155]
+colour: "#bdc5c8"
+metalness: 0.2
+roughness: 0.55
+origin: { source: gpt-chapter-06, version: "1.0", entry: Steel guard rail, note: "two tilted strips in GPT; here a true W section" }

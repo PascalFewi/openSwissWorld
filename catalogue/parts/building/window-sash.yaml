@@ -1,0 +1,19 @@
+name: Sash window with painted surround
+kind: building-part
+priority: P1
+element: window
+style: sash
+widthM: 0.9
+heightM: 1.25
+sillM: 0.9
+recessM:
+  - 0.12
+  - 0.18
+surround: painted
+sill: stone
+trim: materials/trims/generic/window-6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#pane
+  note: Plain pane with casing and projecting sill

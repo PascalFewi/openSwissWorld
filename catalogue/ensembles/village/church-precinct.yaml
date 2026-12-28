@@ -1,0 +1,18 @@
+name: Church and churchyard
+kind: ensemble
+priority: P2
+anchor: point
+note: "A village church in its churchyard: the church (tower included in the showroom), a cemetery chapel, lime trees and a wayside cross at the gate. In the world the church and chapel are mapped shells; the churchyard (landuse=cemetery) gets the ground surface and the props."
+applies: { osm: "landuse=cemetery around amenity=place_of_worship" }
+sample: { showroom: true }
+ground: surfaces/ground/cemetery
+groundScale: 1
+slots:
+  - { asset: assets/buildings/public/village-church, at: { x: 0, z: 2 }, when: { showroom: true } }
+  - { asset: assets/buildings/public/cemetery-chapel, at: { x: -16, z: 10 }, yaw: 90, when: { showroom: true } }
+  - { asset: assets/vegetation/tree/lime, at: { x: 11, z: -10 } }
+  - { asset: assets/vegetation/tree/lime, at: { x: -11, z: -10 } }
+  - { asset: assets/props/wayside-cross, at: { x: 4, z: -16 } }
+  - { asset: assets/props/bench, at: { x: 11, z: -7 }, yaw: 180 }
+  - { asset: assets/props/fountain-trough, at: { x: -6, z: -14 } }
+origin: { source: openswissworld, version: "0.1" }

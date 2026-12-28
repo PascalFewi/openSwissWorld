@@ -1,0 +1,11 @@
+name: Antenna mast · lattice
+kind: tower-mast
+priority: P2
+note: Three-legged lattice mast for mobile networks, with sector panels and two dishes.
+shaft: lattice
+heightM: 30
+baseRadiusM: 1.3
+topRadiusM: 0.5
+colour: ["#8f9799", "#9aa1a2"]
+antennas: { levels: [28, 24], panelM: 1.6, dishes: 2, colour: "#d9d9d4" }
+origin: { source: openswissworld, version: "0.1" }

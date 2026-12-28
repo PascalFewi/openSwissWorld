@@ -1,0 +1,37 @@
+name: Plateau farmland
+kind: biome
+priority: P1
+note: Rolling Swiss Plateau with mixed farming - meadows, cereals, maize, rapeseed, orchards around farms, beech and spruce woods
+applies: { region: [plateau-east, plateau-west, central], elevationM: { min: 350, max: 900 }, urban: [rural, village, suburb] }
+sky: sky/presets/summer-afternoon
+snowlineM: 2950
+palettes: { ground: palettes/master/ground, vegetation: palettes/master/vegetation, walls: palettes/architecture/town, roofs: palettes/master/roofs }
+zones:
+  - name: Fields
+    elevationM: { min: 350, max: 900 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.35 }
+      - { surface: surfaces/ground/field-wheat, share: 0.15 }
+      - { surface: surfaces/ground/field-maize, share: 0.12 }
+      - { surface: surfaces/ground/pasture, share: 0.1 }
+      - { surface: surfaces/ground/field-rapeseed, share: 0.05 }
+      - { surface: surfaces/ground/field-potatoes, share: 0.05 }
+      - { surface: surfaces/ground/field-barley, share: 0.05 }
+    ensembles: [ensembles/ground/meadow-flowering, ensembles/ground/hay-meadow-cut]
+    note: Field edges use ensembles/ground/field-margin (a line ensemble on land-cover boundaries)
+  - name: Farm surroundings
+    elevationM: { min: 350, max: 900 }
+    cover:
+      - { surface: surfaces/ground/orchard-standard, share: 0.5 }
+      - { surface: surfaces/ground/garden, share: 0.3 }
+      - { surface: surfaces/ground/courtyard, share: 0.2 }
+    ensembles: [ensembles/ground/standard-orchard]
+    trees: [assets/vegetation/tree/apple, assets/vegetation/tree/pear, assets/vegetation/tree/cherry, assets/vegetation/tree/walnut, assets/vegetation/tree/lime]
+    buildings: [assets/buildings/agriculture/field-hay-barn]
+  - name: Woods
+    elevationM: { min: 350, max: 900 }
+    cover:
+      - { surface: surfaces/ground/forest-floor-broadleaf, share: 0.6 }
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.4 }
+    trees: [assets/vegetation/tree/beech, assets/vegetation/tree/norway-spruce, assets/vegetation/tree/oak, assets/vegetation/tree/sycamore-maple]
+origin: { source: openswissworld, version: "1.0", note: "From GPT chapter 01 crop and cultivation studies" }

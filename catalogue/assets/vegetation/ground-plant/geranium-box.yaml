@@ -1,0 +1,10 @@
+name: Geranium boxes
+kind: ground-plant
+priority: P2
+style: window-box
+heightM: 0.45
+patchM: 1.0
+colour: "#4c7437"
+blooms: ["#d72b36", "#fa5051"]
+planter: "#a45136"
+origin: { source: gpt-chapter-04, version: "1.0", entry: Geranium boxes, note: "GPT listed nettles with the shrubs; height of the window box is its plants, not the house wall of the study" }

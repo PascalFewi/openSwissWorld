@@ -1,0 +1,12 @@
+name: Barbed-wire fence
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: fence, osm.fence_type: barbed_wire }
+heightM: 1.1
+posts:
+  - { part: parts/roadside/timber-fence-post-round, spacingM: 3, scaleY: [0.92, 1.0], jitterM: 0.03 }
+rails:
+  - { part: parts/roadside/wire, heightsM: [0.36, 0.68, 1.02], offsetM: -0.06, beads: { part: parts/roadside/barb, everyM: 0.31, maxLod: 0 }, maxLod: 1 }
+far: { mode: none }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Barbed wire }

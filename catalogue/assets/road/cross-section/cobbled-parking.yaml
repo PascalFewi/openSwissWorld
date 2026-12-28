@@ -1,0 +1,9 @@
+name: Cobbled parking
+kind: road-component
+priority: P2
+strips:
+  - { name: bays, widthM: 2.0, topM: 0.01, material: materials/road/cobbles, colour: "#ada899" }
+markings:
+  - { marking: assets/road/marking/parking-edge-line, atM: 0 }
+  - { marking: assets/road/marking/parking-bays, atM: 0 }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Cobbled parking" }

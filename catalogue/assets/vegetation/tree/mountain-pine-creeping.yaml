@@ -1,0 +1,13 @@
+name: Mountain pine (creeping)
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-conifer
+latin: Pinus mugo subsp. mugo
+heightM: 1.6
+spread: 2.55
+base: 0.05
+colour: "#365b34"
+crown: { shape: mound, stems: 6, puffs: 16, flatten: 0.55 }
+cards: { form: masses, trunk: 0.28 }
+habitat: [above the tree line, avalanche tracks, scree]
+origin: { source: gpt-chapter-04, version: "1.0", entry: "Mountain pine · creeping" }

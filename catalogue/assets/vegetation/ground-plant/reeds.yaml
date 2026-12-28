@@ -1,0 +1,11 @@
+name: Reeds
+kind: ground-plant
+priority: P3
+style: reeds
+heightM: 1.8
+patchM: 1.0
+colour: "#958544"
+latin: "Phragmites australis, Typha"
+heads: "#784e2c"
+habitat: [lake shores, wetland]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Reeds }

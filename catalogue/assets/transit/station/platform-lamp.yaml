@@ -1,0 +1,6 @@
+name: Platform lamp
+kind: rail-fixture
+fixture: lamp
+priority: P2
+heightM: 4.6
+origin: { source: gpt-chapter-09a, version: "1.0", entry: platform, note: "lamps of the platform scene" }

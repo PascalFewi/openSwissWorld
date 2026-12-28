@@ -1,0 +1,6 @@
+name: Rack bogie with cog wheel
+extends: parts/rail/bogie-metre-gauge
+priority: P3
+rack: true
+cogRadiusM: 0.35
+origin: { source: gpt-chapter-09a, version: "1.0", entry: cog, note: "central drive wheel of the rack railway train" }

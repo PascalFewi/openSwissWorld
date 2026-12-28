@@ -1,0 +1,75 @@
+# Water bodies: which surface (and, where GPT combined things, which bed ensemble) a mapped
+# lake, river or stream gets. Ported from GPT chapter 03 src/assign.mjs, without its catalogue
+# indices. Thresholds are GPT's art-direction defaults.
+#
+# Anchors: lakes and other areas get their outline (area anchor); waterways their centre line in
+# the direction of flow (line anchor) with `widthM` when known; waterfalls a point at the foot.
+# `then.surface` is always set; `then.ensemble` adds the bed (bars, boulders, banks) on the same
+# anchor. Shores are decided separately (rules/water-shore.yaml), structures too
+# (rules/water-structure.yaml).
+domain: water-body
+input:
+  osm.water: OSM water=* of a water area (lake, pond, reservoir, river, canal, …)
+  osm.waterway: OSM waterway=* of a line (river, stream, canal, ditch, drain, waterfall)
+  osm.natural: OSM natural=* (water, waterfall)
+  osm.landuse: OSM landuse=* (reservoir, basin)
+  tlm.objektart: swissTLM3D water class (See, Fliessgewaesser, …)
+  areaM2: Area of a water polygon
+  widthM: Width of a waterway (OSM width or measured); also sizes the surface
+  gradePct: Mean gradient of a waterway section
+  braided: True where a river runs in several channels through gravel bars
+  elevationM: Height of the water above sea level
+rules:
+  # Storage lakes and features with their own look first (GPT order).
+  - when: { "osm.water": reservoir }
+    then: { surface: surfaces/water/reservoir }
+    note: Stausee; its banks come from rules/water-shore.yaml
+  - when: { "osm.landuse": [reservoir, basin] }
+    then: { surface: surfaces/water/reservoir }
+  - when: { "osm.water": pond }
+    then: { surface: surfaces/water/pond }
+  - when: { "osm.natural": waterfall }
+    then: { surface: surfaces/water/waterfall, ensemble: ensembles/water/waterfall }
+  - when: { "osm.waterway": waterfall }
+    then: { surface: surfaces/water/waterfall, ensemble: ensembles/water/waterfall }
+
+  # Waterways (lines).
+  - when: { "osm.waterway": river, braided: true }
+    then: { surface: surfaces/water/braided-river, ensemble: ensembles/water/braided-river }
+  - when: { "osm.waterway": river }
+    then: { surface: surfaces/water/river }
+  - when: { "osm.waterway": stream, gradePct: { min: 6 } }
+    then: { surface: surfaces/water/mountain-torrent, ensemble: ensembles/water/mountain-torrent }
+  - when: { "osm.waterway": stream }
+    then: { surface: surfaces/water/stream }
+  - when: { "osm.waterway": canal }
+    then: { surface: surfaces/water/canal, ensemble: ensembles/water/canal }
+  - when: { "osm.waterway": [ditch, drain] }
+    then: { surface: surfaces/water/ditch }
+
+  # River areas (OSM water=river polygons) and TLM lines without OSM tags.
+  - when: { "osm.water": river, braided: true }
+    then: { surface: surfaces/water/braided-river }
+  - when: { "osm.water": [river, oxbow] }
+    then: { surface: surfaces/water/river }
+  - when: { "osm.water": canal }
+    then: { surface: surfaces/water/canal }
+  - when: { "tlm.objektart": Fliessgewaesser, braided: true }
+    then: { surface: surfaces/water/braided-river, ensemble: ensembles/water/braided-river }
+  - when: { "tlm.objektart": Fliessgewaesser, widthM: { min: 15 } }
+    then: { surface: surfaces/water/river }
+  - when: { "tlm.objektart": Fliessgewaesser, gradePct: { min: 6 } }
+    then: { surface: surfaces/water/mountain-torrent, ensemble: ensembles/water/mountain-torrent }
+  - when: { "tlm.objektart": Fliessgewaesser }
+    then: { surface: surfaces/water/stream }
+
+  # Standing water by size and height (GPT: < 2500 m² pond, ≥ 1500 m a.s.l. mountain lake,
+  # ≥ 500 000 m² large lake, else small lake).
+  - when: { areaM2: { max: 2499 } }
+    then: { surface: surfaces/water/pond }
+  - when: { elevationM: { min: 1500 } }
+    then: { surface: surfaces/water/mountain-lake }
+  - when: { areaM2: { min: 500000 } }
+    then: { surface: surfaces/water/lake }
+  - then: { surface: surfaces/water/small-lake }
+    note: Known water with missing information (GPT's default)

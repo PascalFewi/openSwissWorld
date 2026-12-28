@@ -1,0 +1,14 @@
+name: Recycling station
+kind: waste-containers
+priority: P3
+note: Bottle banks for three glass colours, a metal skip and two collection columns on a paved pad.
+paving: { widthM: 13, depthM: 4 }
+gapM: 0.45
+items:
+  - { type: igloo, colours: "#3f6b4a", note: green glass }
+  - { type: igloo, colours: "#7b4a2c", note: brown glass }
+  - { type: igloo, colours: "#d9d6cc", note: clear glass }
+  - { type: skip, colours: ["#5f6f74", "#6b6f5a"], note: metal }
+  - { type: column, count: 2, colours: "#7d8a8f" }
+  - { type: bin, count: 2, colours: "#37503c" }
+origin: { source: openswissworld, version: "0.1" }

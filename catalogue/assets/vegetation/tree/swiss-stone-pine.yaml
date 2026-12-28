@@ -1,0 +1,13 @@
+name: Swiss stone pine (Arve)
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-conifer
+latin: Pinus cembra
+heightM: 14.0
+spread: 0.55
+base: 0.19
+colour: "#346251"
+crown: { shape: oval, puffs: 18, puffSize: 0.26, flatten: 0.7, trunkShare: 0.8, trunkRadius: 0.025 }
+cards: { form: masses }
+habitat: [subalpine to the tree line, Engadin, Valais]
+origin: { source: gpt-chapter-04, version: "1.0", entry: "Swiss stone pine · Arve" }

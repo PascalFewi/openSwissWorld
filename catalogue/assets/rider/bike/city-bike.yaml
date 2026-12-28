@@ -1,0 +1,17 @@
+name: City bike
+kind: bike
+priority: P2
+note: Step-through city bike with swept-back bar, fenders, rack, chain guard, lights and kickstand.
+style: city
+wheel: { diameterM: 0.69, tyreM: 0.04, rimDepthM: 0.022, spokes: 32 }
+frame: { stackM: 0.64, reachM: 0.36, headAngleDeg: 69, seatAngleDeg: 71, headTubeM: 0.2, seatTubeM: 0.5, chainstayM: 0.46, bbDropM: 0.07, rakeM: 0.05, tubeM: 0.038, topTube: step-through }
+fork: rigid
+bar: { type: swept, widthM: 0.6, stemM: 0.08, riseM: 0.08 }
+saddle: { widthM: 0.2, colour: ["#2a2a2b", "#5a4030"] }
+saddleHeightM: 0.72
+extras: { fenders: true, rack: true, chainGuard: true, kickstand: true, lights: true }
+colours:
+  frame: ["#2f4f5f", "#6a2e2b", "#e2ddd2", "#3b4a3a", "#8a8f93"]
+  accent: ["#2a2c2e", "#d8d6cf"]
+showroom: { cadenceRpm: 60, speedKmh: 16 }
+origin: { source: openswissworld, version: "0.1" }

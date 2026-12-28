@@ -1,0 +1,26 @@
+name: International high-speed EMU (family)
+kind: rail-vehicle
+abstract: true
+family: high-speed-international
+service: high-speed
+priority: P2
+gaugeMm: 1435
+note: Long rounded nose, separate windows without a dark band, a coloured stripe at window sill.
+body: { widthM: 2.92, heightM: 4.09, floorM: 0.56 }
+nose: { shape: ice, lengthM: 6.9, exponent: 0.92 }
+windows: { y: 2.469, heightM: 0.887, band: false, pitchM: 1.575 }
+doors: { widthM: 0.937, bottomM: 1.101, topM: 3.046 }
+bogie: { part: parts/rail/bogie-passenger, insetM: 4.21 }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.3 }
+formation:
+  - { type: cab, lengthM: 23, collector: true }
+  - { type: coach, lengthM: 23 }
+  - { type: coach, lengthM: 23 }
+  - { type: cab, lengthM: 23 }
+livery:
+  bands: [{ y: 1.707, heightM: 0.247, colour: accent }]
+  cabBands:
+    - { from: 0.29, to: 0.36, colour: accent, sideFrom: 0.61 }
+    - { from: 0.51, to: 0.82, colour: white, sideFrom: 0.76 }
+motion: { speedKmh: 140 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ice, note: "visual family 'ice'" }

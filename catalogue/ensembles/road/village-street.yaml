@@ -1,0 +1,14 @@
+name: Village street with sidewalks and lamps
+kind: road-ensemble
+priority: P1
+anchor: line
+side: both
+road: profiles/road/residential-street
+scatter:
+  - { asset: assets/props/street-lamp, band: [5.2, 5.3], per100m: 3, yaw: along, variants: 1, spacing: 20 }
+  - { asset: assets/props/bench, band: [5.6, 5.8], per100m: 1, yaw: across, maxLod: 1 }
+slots:
+  - { asset: assets/props/bus-stop-pole, at: { along: 0.55, offset: 5.2 } }
+  - { asset: assets/road/feature/speed-hump, at: { along: 0.35, offset: 0 }, yaw: along }
+applies: { "osm.highway": [residential, unclassified], urban: [village, suburb] }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Residential street" }

@@ -1,0 +1,31 @@
+name: Goat
+kind: animal
+priority: P2
+species: goat
+note: Mountain goat with back-curved horns and a beard; coat picked by seed.
+variation: 0.08
+size: { lengthM: 0.9, withersM: 0.75, widthM: 0.32, depthM: 0.38 }
+neck: { lengthM: 0.3, thicknessM: 0.075, angleDeg: 42 }
+head: { lengthM: 0.26, widthM: 0.12, depthM: 0.13, dropDeg: 72 }
+legs: { thicknessM: 0.034, hoofM: 0.04 }
+tail: { lengthM: 0.12, thicknessM: 0.025, angleDeg: 155 }
+ears: { lengthM: 0.12, angleDeg: -12 }
+horns: { type: curved-back, lengthM: 0.24, radiusM: 0.02, colour: "#8f8270" }
+beard: true
+bell: { chance: 0.3, colour: "#a98a4c", strap: "#3a2a22", sizeM: 0.08 }
+coats:
+  - name: Chamois-coloured
+    base: ["#8a5a36", "#97663f"]
+    legs: "#262220"
+    muzzle: "#2a2420"
+  - name: White
+    base: "#ebe7dc"
+    muzzle: "#cdb9a8"
+    hooves: "#5f5850"
+  - name: Black with light stripes
+    base: "#232120"
+    legs: "#d9d3c6"
+    muzzle: "#d9d3c6"
+poses: { grazing: 0.5, standing: 0.35, lying: 0.15 }
+idle: { periodS: 2.8, headDeg: 6, lookDeg: 18, tailDeg: 10 }
+origin: { source: openswissworld, version: "0.1" }

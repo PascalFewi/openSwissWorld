@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bridge",
+  "title": "A bridge along a line: deck, railing, piers or arches or truss or cables (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "form",
+    "deck"
+  ],
+  "properties": {
+    "kind": {
+      "const": "bridge"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "form": {
+      "enum": [
+        "beam",
+        "arch",
+        "truss",
+        "covered",
+        "suspension"
+      ]
+    },
+    "heightM": {
+      "type": "number",
+      "description": "Default deck height above ground or water; the game passes the measured one as inputs.heightM"
+    },
+    "maxSpanM": {
+      "type": "number",
+      "description": "Longest span this type is used for (rules)"
+    },
+    "deck": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "widthM": {
+          "type": "number",
+          "description": "Width between railings"
+        },
+        "thicknessM": {
+          "type": "number",
+          "description": "Deck slab thickness"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The deck"
+    },
+    "railing": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "form": {
+          "enum": [
+            "steel",
+            "timber",
+            "parapet",
+            "none"
+          ]
+        },
+        "heightM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "piers": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "everyM": {
+          "type": "number"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "widthM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "girders": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "depthM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "arch": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "spans": {
+          "type": "integer"
+        },
+        "spanM": {
+          "type": "number"
+        },
+        "riseM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "truss": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "heightM": {
+          "type": "number"
+        },
+        "panelM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "roof": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "pitchDeg": {
+          "type": "number"
+        },
+        "overhangM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "walls": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "heightM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cables": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "towerHeightM": {
+          "type": "number"
+        },
+        "towerInsetM": {
+          "type": "number"
+        },
+        "sagM": {
+          "type": "number"
+        },
+        "hangerM": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "abutments": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

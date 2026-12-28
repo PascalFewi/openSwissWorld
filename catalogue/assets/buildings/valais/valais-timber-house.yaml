@@ -1,0 +1,69 @@
+name: Valais timber house
+kind: building
+extends: assets/buildings/generic/base-timber
+priority: P1
+region:
+  - valais
+regionLabel: Valais
+era: traditional
+use:
+  - house
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/larch
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#d2c4ad"
+  accent: "#708169"
+  timber: "#4e3529"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+  upper:
+    material: materials/timber/logs
+    colour: timber
+    fromFloor: 1
+  gable:
+    material: materials/timber/logs
+    colour: timber
+ornament:
+  - part: parts/building/log-corners
+  - part: parts/building/painted-band
+    colour: frame
+kit:
+  - part: parts/building/chimney-stone
+    count: 1
+  - part: parts/building/balcony-timber
+    floors:
+      - 1
+      - 2
+    share: 0.75
+  - part: parts/building/snow-guard
+  - part: parts/building/flower-box
+    chance: 0.5
+roof:
+  shape: gable
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#77746e"
+    - "#6e6b66"
+    - "#83807a"
+  overhangM:
+    - 0.71
+    - 0.97
+openings:
+  bayM: 3.07
+  shutter:
+    part: parts/building/shutter-chevron
+    chance: 1
+preview:
+  width: 9.2
+  depth: 9
+  floors: 3
+  riseM: 2.2
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: valais

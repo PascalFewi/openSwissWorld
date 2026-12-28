@@ -1,0 +1,38 @@
+name: Castle and keep · Fortified tower
+kind: building
+extends: assets/buildings/public/castle
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - other
+  - public
+referenceColours:
+  facade: "#b6aa92"
+  accent: "#775143"
+  timber: "#785031"
+kit: []
+roof:
+  shape: tower
+  top: pyramid
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+openings:
+  pattern: sparse
+preview:
+  width: 8
+  depth: 8
+  floors: 4
+  eaveM: 15
+  riseM: 5
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: castle
+  note: "form: Fortified tower"

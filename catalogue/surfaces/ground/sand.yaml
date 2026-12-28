@@ -1,0 +1,14 @@
+# Ground class ported from GPT chapter 01 (Extraction: Sand).
+name: Sand
+kind: ground-cover
+priority: P2
+group: Extraction
+material: materials/road/gravel
+colour: "#d8bf92"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+note: "Extraction · sand"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail: []
+origin: { source: gpt-chapter-01, version: "1.0", entry: Sand }

@@ -1,0 +1,11 @@
+name: Hay rack (Heinzen)
+kind: farm-item
+priority: P3
+form: hay-rack
+note: Traditional drying racks on steep meadows; with hay in summer, bare otherwise.
+colours: { timber: palettes/architecture/aged, hay: "#b9ad6c" }
+variants:
+  - { name: single Heinze with hay, weight: 2, style: single, loaded: true }
+  - { name: rack line with hay, weight: 2, style: line, loaded: true, lengthM: [4, 7] }
+  - { name: "rack line, bare", weight: 1, style: line, loaded: false, lengthM: [4, 7] }
+origin: { source: openswissworld, version: "0.1" }

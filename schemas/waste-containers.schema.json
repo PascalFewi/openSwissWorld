@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "waste-containers",
+  "title": "A row of recycling and waste containers on an optional paved pad",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "waste-containers" },
+    "gapM": { "type": "number" },
+    "paving": { "type": "object", "properties": { "widthM": { "type": "number" }, "depthM": { "type": "number" } }, "additionalProperties": false },
+    "items": { "type": "array", "items": { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["igloo", "skip", "column", "bin"] }, "count": { "type": "integer", "minimum": 1 }, "colours": { "$ref": "#/$defs/colour" }, "note": { "type": "string" } }, "additionalProperties": false } }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,14 @@
+name: Small lake
+kind: water-surface
+priority: P1
+group: lakes
+form: still
+widthM: 52
+waves: 0.41
+flowMps: 0
+colour: "#267279"
+depthM: 6
+note: Sheltered wooded shores. Also the default for lakes with missing data.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Small lake }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { small: 49 } }

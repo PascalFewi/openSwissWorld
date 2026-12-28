@@ -1,0 +1,119 @@
+# Signs: which sign or sign group stands at a point. Ported from GPT chapter 07 `src/assign.mjs`.
+#
+# A speed value alone is not enough to place a physical sign: a road with maxspeed=50 carries
+# no sign along its whole length. Signs stand where something CHANGES or is mapped as a sign:
+# the pipeline derives the change points below (maxspeedChange, placeBoundary, …) along each
+# way in the direction of travel and places the result on the right-hand side, facing the
+# traffic. Mapped sign nodes (traffic_sign=*, highway=stop|give_way|traffic_signals|crossing)
+# are used where they exist. Place and street names are runtime text; nothing is baked in.
+domain: signs
+input:
+  osm.highway: OSM highway=* of the node (traffic_signals, stop, give_way, crossing, …)
+  osm.crossing: OSM crossing=* (traffic_signals, zebra, marked, uncontrolled)
+  osm.traffic_sign: OSM traffic_sign=* (stop, give_way, priority_road, city_limit, maxspeed, or Swiss codes CH:3.01 …)
+  osm.hazard: OSM hazard=* (falling_rocks, cattle, ice, curves, steep_incline, …)
+  osm.information: OSM information=* (guidepost, board, map)
+  osm.tourism: OSM tourism=* (information)
+  osm.hiking: OSM hiking=yes on a guidepost
+  osm.bicycle: OSM bicycle=yes on a guidepost
+  osm.mountain_pass: OSM mountain_pass=yes on the road node at the summit
+  osm.sac_scale: OSM sac_scale=* of the path a trail mark is on
+  osm.addr:housenumber: House number of an address point (plate on the facade)
+  maxspeedChange: Derived. The new speed limit (km/h) at a point where OSM maxspeed changes along a way, in the direction of travel
+  maxspeedZone: Derived. entry or exit where a way enters or leaves a 30 zone (maxspeed:type / zone:maxspeed)
+  placeBoundary: Derived. entry or exit where a road crosses the boundary of a place polygon (built-up area)
+  junction: Derived. minor-approach on a minor road a few metres before it meets a priority road
+  tunnelPortal: Derived. ahead about 150 m before a tunnel portal in the direction of travel
+  destinationSign: Derived. true at a junction approach where a direction sign is placed
+  streetNameSign: Derived. true at urban junction corners where a street name plate is placed
+  trailMark: Derived. true at points along hiking paths where a trail mark is placed
+rules:
+  # --- Signals and crossings ---
+  - when: { osm.highway: crossing, osm.crossing: traffic_signals }
+    then: ensembles/roadside/signalled-crossing
+  - when: { osm.highway: traffic_signals }
+    then: assets/signs/traffic-lights
+  - when: { osm.highway: crossing, osm.crossing: [zebra, marked, uncontrolled] }
+    then: ensembles/roadside/zebra-crossing
+  # --- Priority ---
+  - when: { osm.highway: stop }
+    then: assets/signs/stop
+  - when: { osm.traffic_sign: [stop, "CH:3.01"] }
+    then: assets/signs/stop
+  - when: { osm.highway: give_way }
+    then: assets/signs/give-way
+  - when: { osm.traffic_sign: [give_way, "CH:3.02"] }
+    then: assets/signs/give-way
+  - when: { osm.traffic_sign: [priority_road, "CH:3.03"] }
+    then: assets/signs/priority-road
+  - when: { junction: minor-approach }
+    then: ensembles/roadside/junction-give-way
+  # --- Place boundaries and speed changes ---
+  - when: { placeBoundary: entry }
+    then: ensembles/roadside/village-entry
+  - when: { placeBoundary: exit }
+    then: ensembles/roadside/village-exit
+  - when: { osm.traffic_sign: [city_limit, "CH:4.27", "CH:4.29"] }
+    then: assets/signs/village-entry
+  - when: { osm.traffic_sign: ["CH:4.28", "CH:4.30"] }
+    then: assets/signs/village-exit
+  - when: { maxspeedZone: entry }
+    then: assets/signs/zone-30
+  - when: { maxspeedZone: exit }
+    then: assets/signs/zone-30-end
+  - when: { maxspeedChange: 30 }
+    then: assets/signs/speed-30
+  - when: { maxspeedChange: 50 }
+    then: assets/signs/speed-50
+  - when: { maxspeedChange: 60 }
+    then: assets/signs/speed-60
+  - when: { maxspeedChange: 80 }
+    then: assets/signs/speed-80
+  - when: { maxspeedChange: 100 }
+    then: assets/signs/speed-100
+  - when: { maxspeedChange: 120 }
+    then: assets/signs/speed-120
+  # --- Passes, tunnels, hazards ---
+  - when: { osm.mountain_pass: "yes" }
+    then: ensembles/roadside/pass-summit-signs
+  - when: { tunnelPortal: ahead }
+    then: ensembles/roadside/tunnel-approach
+  - when: { osm.hazard: [falling_rocks, rockfall] }
+    then: assets/signs/warning-falling-rocks
+  - when: { osm.hazard: [cattle, livestock_crossing, animal_crossing] }
+    then: assets/signs/warning-cattle
+  - when: { osm.hazard: [ice, frost, slippery] }
+    then: assets/signs/warning-ice
+  - when: { osm.hazard: [curves, curve, dangerous_curve, hairpin] }
+    then: assets/signs/warning-hairpins
+  - when: { osm.hazard: [steep_incline, slope] }
+    then: assets/signs/warning-steep-descent
+  # --- Direction and wayfinding ---
+  - when: { destinationSign: true, osm.highway: [motorway, motorway_link] }
+    then: assets/signs/direction-motorway
+  - when: { destinationSign: true, osm.highway: [primary, trunk, primary_link, trunk_link] }
+    then: assets/signs/direction-main-road
+  - when: { destinationSign: true }
+    then: assets/signs/direction-secondary-road
+  - when: { osm.information: guidepost, osm.bicycle: "yes" }
+    then: assets/signs/cycle-route
+  - when: { osm.information: guidepost }
+    then: assets/signs/hiking-fingerpost
+  - when: { trailMark: true, osm.sac_scale: [alpine_hiking, demanding_alpine_hiking, difficult_alpine_hiking] }
+    then: assets/signs/trail-marker-alpine
+  - when: { trailMark: true, osm.sac_scale: [mountain_hiking, demanding_mountain_hiking] }
+    then: assets/signs/trail-marker-mountain
+  - when: { trailMark: true }
+    then: assets/signs/trail-marker-walking
+  - when: { osm.information: map }
+    then: assets/signs/local-map
+  - when: { osm.information: board }
+    then: assets/signs/visitor-information
+  - when: { osm.tourism: information }
+    then: assets/signs/visitor-information
+  - when: { streetNameSign: true }
+    then: assets/signs/street-name
+  - when: { osm.addr:housenumber: { exists: true } }
+    then: assets/signs/house-number
+  - then: assets/signs/generic-plate
+    note: A mapped sign without a design yet; a neutral plate, never a sign with a wrong meaning

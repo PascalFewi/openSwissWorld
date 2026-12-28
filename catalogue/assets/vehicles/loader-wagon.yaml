@@ -1,0 +1,12 @@
+name: Loader wagon
+kind: road-vehicle
+priority: P3
+note: Tall hay loader wagon with a pick-up under the front.
+form: loader-wagon
+lengthM: 7
+widthM: 2.4
+heightM: 3.3
+deckM: 1.0
+axles: tandem
+colours: ["#4f7a3a", "#a63a2c", "#5a6d7d"]
+origin: { source: openswissworld, version: "0.1" }

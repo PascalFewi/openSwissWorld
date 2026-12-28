@@ -1,0 +1,8 @@
+name: Standard gauge siding
+extends: profiles/rail/standard-gauge
+priority: P2
+usage: siding
+note: Yard and industrial sidings - older timber sleepers, a lower and narrower ballast bed.
+sleepers: { type: timber, spacingM: 0.7, lengthM: 2.6, widthM: 0.26, heightM: 0.16 }
+ballast: { topWidthM: 3.0, shoulderM: 0.4, depthM: 0.25, colour: "#8a8278" }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 09A standard track" }

@@ -1,0 +1,19 @@
+name: Architecture · panels
+kind: palette
+priority: P1
+role: panels
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#86989b"
+  - "#759184"
+  - "#969c95"
+  - "#8d9ca8"
+  - "#b7b6aa"
+  - "#85938a"
+  - "#99a8aa"
+  - "#698082"
+  - "#a9a697"
+  - "#87929a"
+  - "#9cab9b"
+  - "#748679"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#panels }

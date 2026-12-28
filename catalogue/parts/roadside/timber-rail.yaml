@@ -1,0 +1,8 @@
+name: Timber fence rail
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.049, -0.049], [0.049, 0.049], [-0.049, 0.049], [-0.049, -0.049]]
+material: materials/timber/planks
+colour: "#885a36"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Timber rails }

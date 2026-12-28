@@ -1,0 +1,36 @@
+name: Pass road
+kind: road-profile
+priority: P1
+group: geometry
+widthM: 6.2
+lanes: 2
+surface: surfaces/road/worn-asphalt
+gradePct: 7
+speedKmh: 80
+markings: { centre: assets/road/marking/dashed-centre, edge: assets/road/marking/edge-lines, edgeInsetM: 0.22 }
+shoulder: { widthM: 0.49, surface: surfaces/road/gravel }
+verge: { widthM: 1.2, surface: surfaces/ground/alpine-meadow }
+roadside:
+  - { asset: assets/roadside/snow-pole, everyM: 25, offsetM: 0.82, maxLod: 1 }
+preview:
+  geometry: hairpins
+  straightM: 62
+  radiusM: 12
+  riderAtM: 42
+  riderM: 1.45
+  focusAtM: 150
+  frameM: 30
+  roadsideEveryM: 9
+  scenery:
+    - { item: terrain }
+    - { item: banks }
+    - { item: wall, offsetM: -3.58, ranges: [[0, 105], [205, 300]] }
+    - { item: wall, offsetM: -3.58, heightM: 0.103, widthM: 0.54, liftM: 0.807, colour: "#bbb7ac", layer: 10, ranges: [[0, 105], [205, 300]] }
+    - { item: wall, offsetM: 3.58, ranges: [[112, 199]] }
+    - { item: wall, offsetM: 3.58, heightM: 0.103, widthM: 0.54, liftM: 0.807, colour: "#bbb7ac", layer: 10, ranges: [[112, 199]] }
+    - { item: boulders }
+junction: { markingClearM: 5.5 }
+clearance: { verticalM: 4.5, lateralM: 0.5, deckThicknessM: 0.6 }
+applies: { "osm.highway": [primary, secondary, tertiary], elevationM: ">= 1200", gradePct: ">= 6" }
+note: "Alpine pass roads: hairpins, snow poles; stone parapets come with ensembles/road/pass-road-stretch."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Pass road" }

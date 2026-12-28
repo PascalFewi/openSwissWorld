@@ -1,0 +1,6 @@
+name: Lattice overhead line mast
+extends: parts/rail/catenary-mast
+priority: P2
+style: lattice
+colour: "#6f7774"
+origin: { source: openswissworld, version: "1.0", note: "Lattice variant of the GPT chapter 09A mast" }

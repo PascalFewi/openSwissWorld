@@ -1,0 +1,22 @@
+name: Old-town wall
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: city_wall, osm.historic: citywalls }
+heightM: 3.5
+courses:
+  count: 14
+  heightM: 0.243
+  lengthM: [0.4, 1.0]
+  depthM: 0.5
+  material: materials/stone/masonry
+  colour: "#ad9c84"
+  variation: 0.15
+  maxLod: 0
+posts:
+  - { part: parts/roadside/coping-block, spacingM: 1, heightM: 3.38, maxLod: 1 }
+rails:
+  - { part: parts/roadside/old-town-wall-body, heightM: 0, minLod: 1 }
+  - { part: parts/roadside/coping-stone, heightM: 3.38, minLod: 2, maxLod: 2 }
+far: { colour: "#a89a85", heightM: 3.5 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Old-town wall }

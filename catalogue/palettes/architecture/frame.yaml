@@ -1,0 +1,19 @@
+name: Architecture · frame
+kind: palette
+priority: P1
+role: frame
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#5d342b"
+  - "#64392c"
+  - "#7d422f"
+  - "#663e32"
+  - "#763f37"
+  - "#944e3b"
+  - "#56392d"
+  - "#6d3a2d"
+  - "#573834"
+  - "#794434"
+  - "#884534"
+  - "#643b31"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#frame }

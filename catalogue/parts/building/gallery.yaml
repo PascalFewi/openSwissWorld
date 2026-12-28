@@ -1,0 +1,14 @@
+name: Timber gallery
+kind: building-part
+priority: P2
+element: balcony
+style: gallery
+depthM: 1.1
+railM: 1
+flowers: false
+note: Runs the full length of the wall (Emmental, Walser houses).
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: emmental
+  note: "kit: wrapped, gallery"

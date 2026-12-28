@@ -1,0 +1,18 @@
+name: Narrow-gauge mountain line through forest
+kind: rail-ensemble
+priority: P2
+anchor: line
+side: both
+note: Metre-gauge line with catenary, a gravel edge, spruce forest kept back from the track and a few boulders.
+applies: { osm: "railway=narrow_gauge or railway=rail + gauge=1000, electrified=contact_line, region alpine" }
+bands:
+  - { from: 2.0, to: 3.2, surface: surfaces/ground/gravel }
+  - { from: 3.2, to: 9, surface: surfaces/ground/alpine-meadow }
+scatter:
+  - { asset: assets/vegetation/tree/norway-spruce, band: [9, 24], per100m: 9, spacing: 4, scale: [0.8, 1.2] }
+  - { asset: assets/nature/boulder, band: [3.5, 10], per100m: 3, scale: [0.4, 1.0] }
+preview:
+  along: [profiles/rail/narrow-gauge-electrified]
+  vehicles:
+    - { vehicle: assets/transit/rhb-allegra, speedKmh: 35 }
+origin: { source: openswissworld, version: "1.0", note: "Composition of GPT chapter 09A narrow track and wire with chapter 04 trees" }

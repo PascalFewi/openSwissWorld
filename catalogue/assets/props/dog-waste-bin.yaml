@@ -1,0 +1,11 @@
+name: Dog-waste bin with bag dispenser
+kind: prop-fixture
+priority: P2
+form: bin
+style: dog
+note: Small bin and a bag dispenser on one post; at the edge of villages and on walking paths.
+applies: { osm: "amenity=waste_basket + waste=dog_excrement, amenity=vending_machine + vending=excrement_bags" }
+variants:
+  - { name: green, colours: { body: "#4a7350" } }
+  - { name: red, colours: { body: "#a5443a" } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,22 @@
+# Light study ported from GPT chapter 10 (Snow and ice: Spring thaw).
+name: Spring thaw
+kind: sky-preset
+priority: P3
+group: Snow and ice
+note: "Melting snow at 1,310 m, partly cleared road"
+season: sky/seasons/spring
+weather: sky/weather/clear
+hour: 15
+snowlineM: 1310
+sampleElevationM: 1250
+clearance: partial
+farTerrain: sky/far-terrain/alpine-ridges
+response:
+  snowCover: 0.3
+  snowRampM: 150
+  wetDarken: 0
+  wetGloss: 0
+  upFacing: [0.03, 0.45]
+  trackOffsetsM: [0.79, 2.31]
+  keepBetweenTracks: 0.39
+origin: { source: gpt-chapter-10, version: "1.0", entry: Spring thaw }

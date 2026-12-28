@@ -1,0 +1,61 @@
+name: Agricultural silo · Tower silo
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P2
+region:
+  - all
+regionLabel: Swiss farmland
+era: modern
+use:
+  - silo
+palette:
+  facade: palettes/architecture/panels
+  accent: palettes/architecture/cool
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#819382"
+  accent: "#54695a"
+  timber: "#876848"
+walls:
+  material: materials/metal/standing-seam
+  colour: facade
+  upper: false
+  gable: false
+  plinth:
+    heightM: 0.6
+groundStoreyM: 14
+roof:
+  shape: hip
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.1
+    - 0.15
+openings:
+  bayM: 6.4
+  door:
+    part: parts/building/door-house
+    widthM: 0.8
+    heightM: 1.9
+    steps: 0
+    leaf: metal
+  ground: none
+  blankShare: 1
+  shutter: false
+preview:
+  width: 6.4
+  depth: 6.4
+  floors: 1
+  riseM: 1.36
+  eaveM: 14.4
+  ridge: across
+  footprint: circle
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: silo
+  note: "form: Tower silo"

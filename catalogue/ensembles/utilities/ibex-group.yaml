@@ -1,0 +1,10 @@
+name: Ibex on rock
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/scree
+applies: { landcover: "rock and scree from 2,300 m (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/nature/boulder, per100m2: 0.8, scale: [0.8, 2.4], spacing: 3 }
+  - { asset: assets/animals/ibex, count: 4, spacing: 6, variants: 4, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

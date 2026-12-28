@@ -1,0 +1,12 @@
+# A row of poplars along a river, canal or field road (OSM natural=tree_row), one side.
+name: Poplar row
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+applies: { osm: [natural=tree_row] }
+scatter:
+  - { asset: assets/vegetation/tree/poplar, band: [0, 1], per100m: 12, spacing: 7, scale: [0.75, 1.05] }
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [-1.5, 1.5], per100m: 25, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/nettles, band: [-1, 1], per100m: 6, maxLod: 1 }
+origin: { source: openswissworld, version: "1.0", note: "TYPES.md: Poplar (rows along rivers and roads)" }

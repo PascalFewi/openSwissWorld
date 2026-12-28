@@ -1,0 +1,11 @@
+name: Playground swing
+kind: prop-furniture
+priority: P3
+form: swing
+widthM: [2.4, 3.0]
+heightM: 2.3
+variants:
+  - { name: "timber, two seats", style: timber, seats: 2 }
+  - { name: "steel, two seats", style: steel, seats: 2 }
+  - { name: "timber, one seat", style: timber, seats: 1, widthM: 1.6 }
+origin: { source: openswissworld, version: "0.1" }

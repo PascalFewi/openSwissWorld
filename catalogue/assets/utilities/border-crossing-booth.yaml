@@ -1,0 +1,17 @@
+name: Border crossing booth
+kind: utility-building
+priority: P3
+note: Glazed control booth under a wide canopy with a red and white barrier; no signs or emblems.
+footprint: { widthM: 3.2, depthM: 2.4 }
+heightM: 2.6
+walls: { material: materials/wall/plaster, colour: "#dcdad2" }
+roof: { form: flat, colour: "#7a8084", overhangM: 0.3 }
+windows:
+  - { face: front, widthM: 2.4, heightM: 1.1, sillM: 1.0 }
+  - { face: left, widthM: 1.6, heightM: 1.1, sillM: 1.0 }
+  - { face: right, widthM: 1.6, heightM: 1.1, sillM: 1.0 }
+doors:
+  - { face: back, widthM: 0.9, heightM: 2.1, colour: "#5e6668" }
+canopy: { widthM: 14, depthM: 10, heightM: 5.2, colour: "#d8d8d2" }
+barrier: { lengthM: 5 }
+origin: { source: openswissworld, version: "0.1" }

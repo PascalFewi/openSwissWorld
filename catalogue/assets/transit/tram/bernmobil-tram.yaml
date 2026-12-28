@@ -1,0 +1,20 @@
+name: Bern city tram
+extends: assets/transit/tram/family/link-tram
+priority: P2
+operator: BERNMOBIL
+region: [bern-city]
+routes: "Bern city network"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#242e36"
+  accent: "#d52431"
+formation:
+  - { type: cab, lengthM: 6 }
+  - { type: coach, lengthM: 5.35, collector: true }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: cab, lengthM: 6 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch37, note: "GPT label: Bern · BERNMOBIL" }

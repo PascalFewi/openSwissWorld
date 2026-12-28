@@ -1,0 +1,11 @@
+name: Horizontal log wall (Blockbau)
+kind: material
+priority: P2
+repeatMetres: 1.6
+colour: "#6a4a33"
+usage: [timber, wall]
+uv: "Courses run horizontally along U"
+roughnessMean: 0.789
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "Synthesized by tools/materials/logs.ts (Node, pngjs; tileable)"
+origin: { source: openswissworld, version: "0.1" }

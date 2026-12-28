@@ -1,0 +1,9 @@
+name: Slat screen
+kind: roadside-part
+priority: P1
+role: rail
+note: Far stand-in for a row of Engadin slats.
+section: [[0.026, 0], [0.026, 1.48], [-0.026, 1.48], [-0.026, 0]]
+material: materials/timber/planks
+colour: "#825838"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Engadin slats }

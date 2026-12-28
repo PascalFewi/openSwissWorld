@@ -1,0 +1,19 @@
+name: Pylon · high voltage (two-level)
+kind: power-support
+priority: P1
+note: >-
+  Steel lattice pylon of the 220/380 kV grid with two cross-arm levels (wide lower arm with two
+  conductors per side, shorter upper arm), suspension insulators and an earth wire on top.
+structure: lattice
+heightM: 50
+baseHalfWidthM: 4.2
+waist: { heightM: 28, halfWidthM: 1.5 }
+topHalfWidthM: 1.0
+memberM: 0.14
+arms:
+  - { heightM: 30, phases: [-12.5, -7.5, 7.5, 12.5], depthM: 3 }
+  - { heightM: 40, phases: [-8, 8], depthM: 2.5 }
+peaks: [{ x: 0, heightM: 50 }]
+insulator: { style: suspension, lengthM: 3.5, colour: "#c9c4b6" }
+colour: ["#8d9597", "#848c8e", "#7d8789"]
+origin: { source: openswissworld, version: "0.1" }

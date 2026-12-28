@@ -1,0 +1,53 @@
+name: Building base
+abstract: true
+kind: building
+note: Defaults every building type inherits. Not a type itself.
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+walls:
+  material: materials/wall/plaster
+  colour: facade
+  plinth:
+    material: materials/stone/masonry
+    colour: stone
+    heightM: 0.45
+    projectionM: 0.05
+storeyM: 2.86
+front: longest
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  measuredWeight: 0.6
+  overhangM:
+    - 0.4
+    - 0.6
+  thicknessM: 0.18
+  fascia: dark
+  soffit: timber
+openings:
+  window:
+    part: parts/building/window-sash
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.7
+  door:
+    part: parts/building/door-house
+  ground: windows
+  pattern: single
+  bayM: 2.6
+  gableWindows: true
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/gutter
+origin:
+  source: openswissworld
+  version: "0.1"

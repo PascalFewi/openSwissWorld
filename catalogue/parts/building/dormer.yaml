@@ -1,0 +1,13 @@
+name: Gabled dormer
+kind: building-part
+priority: P1
+element: dormer
+style: gable
+widthM: 1.4
+heightM: 1.5
+trim: materials/trims/generic/window-4
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: leman
+  note: "kit: dormers"

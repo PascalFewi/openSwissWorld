@@ -1,0 +1,19 @@
+name: Architecture · red
+kind: palette
+priority: P1
+role: red
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#92342e"
+  - "#b44738"
+  - "#8d2926"
+  - "#a13a33"
+  - "#b34a32"
+  - "#9e3028"
+  - "#b83b32"
+  - "#872e2c"
+  - "#993528"
+  - "#a74538"
+  - "#a8302c"
+  - "#962c28"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#red }

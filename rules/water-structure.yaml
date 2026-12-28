@@ -1,0 +1,40 @@
+# Structures in and on the water: barriers, piers, quays, slips, harbours and boats. Ported from
+# GPT chapter 03 src/assign.mjs (the `ways` table and the man-made checks), without indices.
+#
+# Anchors: barriers get their crest line (upstream on the left) or a point on the waterway;
+# piers and slips a line from the shore out; quays and breakwaters their line (land on the left);
+# harbours the shoreline of the marina; ferries their route (path anchor).
+domain: water-structure
+input:
+  osm.waterway: OSM waterway=* (dam, weir, check_dam)
+  osm.man_made: OSM man_made=* (pier, quay, breakwater, groyne)
+  osm.leisure: OSM leisure=* (marina, slipway)
+  osm.harbour: OSM harbour=* (yes)
+  osm.route: OSM route=* of a ferry line
+  osm.motor_vehicle: OSM motor_vehicle=* on a ferry route (yes for car ferries)
+rules:
+  - when: { "osm.waterway": dam }
+    then: assets/water/dam
+  - when: { "osm.waterway": weir }
+    then: assets/water/weir
+  - when: { "osm.waterway": check_dam }
+    then: assets/water/check-dam
+  - when: { "osm.leisure": marina }
+    then: ensembles/water/harbour
+  - when: { "osm.harbour": "yes" }
+    then: ensembles/water/harbour
+  - when: { "osm.man_made": pier }
+    then: assets/water/jetty
+  - when: { "osm.leisure": slipway }
+    then: assets/water/boat-slip
+  - when: { "osm.man_made": quay }
+    then: assets/water/quay-edge
+  - when: { "osm.man_made": [breakwater, groyne] }
+    then: assets/water/harbour-breakwater
+  - when: { "osm.route": ferry, "osm.motor_vehicle": "yes" }
+    then: assets/water/ferry
+  - when: { "osm.route": ferry }
+    then: assets/water/lake-steamer
+    note: Passenger lines; a generic paddle steamer stands in for every lake boat
+  - then: assets/water/jetty
+    note: Any other mapped man-made water feature gets a plain timber jetty

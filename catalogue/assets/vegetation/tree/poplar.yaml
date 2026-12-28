@@ -1,0 +1,14 @@
+name: Poplar
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-broadleaf
+latin: Populus nigra Italica
+heightM: 24.0
+spread: 0.23
+base: 0.12
+colour: "#649444"
+crown: { shape: columnar }
+cards: { trunk: 0.96, envelope: 0.35, puffHeight: 0.243 }
+seasons: { autumn: "#b76427" }
+habitat: [rows along rivers and roads]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Poplar }

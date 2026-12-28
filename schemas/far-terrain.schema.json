@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "far-terrain",
+  "title": "Layered ridges beyond the near world, shaded by altitude into meadow, forest, alpine grass, rock and snow",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+  "properties": {
+    "kind": { "const": "far-terrain" },
+    "innerRadiusM": { "type": "number", "description": "Radius of the flat showroom floor (or of the hole without a floor), in metres" },
+    "floorM": { "type": ["number", "null"], "description": "Height of the flat showroom floor inside innerRadiusM; null cuts a hole instead (the game fills it with real terrain)" },
+    "floorColour": { "type": "string", "description": "Colour of the showroom floor (GPT: the 182 m grass plot)" },
+    "extentM": { "type": "number", "description": "Grid stretch: the outer edge is at about 155 + extentM metres" },
+    "baseElevationM": { "type": "number", "description": "Elevation of the viewer when no sky preset sets it" },
+    "snowlineM": { "type": "number" },
+    "forestTopM": { "$ref": "#/$defs/range", "description": "Forest fades out over this altitude range" },
+    "alpineGrassM": { "$ref": "#/$defs/range", "description": "Grass turns alpine over this range" },
+    "rockM": { "$ref": "#/$defs/range", "description": "Rock takes over over this range" },
+    "ridges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["distanceM", "widthM", "heightM", "relief"],
+        "properties": { "distanceM": { "type": "number" }, "widthM": { "type": "number" }, "heightM": { "type": "number" }, "relief": { "type": "number" } },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,13 @@
+name: Border crossing
+kind: ensemble
+priority: P3
+anchor: point
+ground: surfaces/ground/parking
+groundScale: 1
+applies: { "osm.barrier": border_control }
+slots:
+  - { asset: assets/utilities/border-crossing-booth, at: { x: 0, z: 0 } }
+  - { asset: assets/vehicles/car-parked, at: { x: -4, z: -2 } }
+  - { asset: assets/vehicles/car-parked, at: { x: -4, z: 4.5 } }
+  - { asset: assets/vehicles/delivery-van, at: { x: 4, z: 3 }, yaw: 180 }
+origin: { source: openswissworld, version: "0.1" }

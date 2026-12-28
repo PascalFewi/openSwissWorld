@@ -1,0 +1,20 @@
+name: Shop window
+kind: building-part
+priority: P1
+element: window
+style: shop
+widthM: 2.4
+heightM: 2.3
+sillM: 0.35
+recessM:
+  - 0.12
+  - 0.18
+mullionM: 1.3
+surround: none
+sill: none
+frame: metal
+trim: materials/trims/generic/window-4
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#shop

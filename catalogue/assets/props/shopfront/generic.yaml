@@ -1,0 +1,18 @@
+name: Shopfront (generic)
+kind: prop-shopfront
+priority: P2
+shop: generic
+note: The base of all shopfronts and the default for unknown shop types. Fascia with a pictogram and a blank name field, awning, window frame. Placed on a real wall; z = 0 is the wall face.
+applies: { osm: shop=* }
+pictogram: bag
+widthM: [2.8, 3.6]
+signYM: 3.1
+signHeightM: 0.5
+awning: true
+window: true
+colours: { sign: "#3b4a52", ink: "#f1ead6", accent: "#c98a3a", awning: "#5d6a72" }
+variants:
+  - { name: slate, colours: { sign: "#3b4a52", awning: "#5d6a72" } }
+  - { name: green, colours: { sign: "#2f4a3f", awning: "#3f5a4a" } }
+  - { name: ox red, colours: { sign: "#6e3a31", awning: "#7a3b32" } }
+origin: { source: openswissworld, version: "0.1" }

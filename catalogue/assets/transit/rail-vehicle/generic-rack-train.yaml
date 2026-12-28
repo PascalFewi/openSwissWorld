@@ -1,0 +1,16 @@
+name: Generic rack railway train
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P3
+service: rack
+rack: true
+note: Short mountain unit with a central cog drive for the toothed rail.
+nose: { shape: blunt, lengthM: 1.97, exponent: 0.51 }
+bogie: { part: parts/rail/bogie-rack, insetM: 2.3 }
+formation:
+  - { type: cab, lengthM: 11, collector: true }
+liveryChoices:
+  - { body: "#bc392c", cab: "#bc392c", doors: "#f6f0e3", accent: "#f6f0e3" }
+  - { body: "#24695d", cab: "#24695d", doors: "#f6e6be", accent: "#f6e6be" }
+  - { body: "#da8c22", cab: "#da8c22", doors: "#273b44", accent: "#273b44" }
+gradePct: 17 # design gradient (data); shown level in the showroom
+origin: { source: gpt-chapter-09a, version: "1.0", entry: cog }

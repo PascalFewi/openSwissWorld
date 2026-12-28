@@ -1,0 +1,13 @@
+# Far terrain for the Swiss Plateau: our variant of the alpine ridges.
+name: Plateau hills
+kind: far-terrain
+priority: P2
+extends: sky/far-terrain/alpine-ridges
+note: "Rolling hills and a low Jura-like ridge; the Alps only as a distant line"
+baseElevationM: 500
+ridges:
+  - { distanceM: 650, widthM: 391, heightM: 25, relief: 0.03 }
+  - { distanceM: 2700, widthM: 1000, heightM: 120, relief: 0.12 }
+  - { distanceM: 6730, widthM: 1920, heightM: 380, relief: 0.3 }
+  - { distanceM: 12000, widthM: 2020, heightM: 1400, relief: 0.6 }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 01 mountains()" }

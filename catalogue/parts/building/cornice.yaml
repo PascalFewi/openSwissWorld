@@ -1,0 +1,14 @@
+name: Cornice
+kind: building-part
+priority: P1
+element: band
+style: cornice
+at: top
+heightM: 0.32
+projectionM: 0.28
+colour: light
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#urban
+  note: cornice under the roof of town houses

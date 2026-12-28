@@ -1,0 +1,20 @@
+name: Public building base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Churches, halls, stations, schools: generic silhouettes with civic finishes."
+palette:
+  facade: palettes/architecture/civic
+storeyM: 3.3
+roof:
+  overhangM:
+    - 0.4
+    - 0.55
+openings:
+  window:
+    part: parts/building/window-town
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.4
+  bayM: 3
+kit:
+  - part: parts/building/gutter

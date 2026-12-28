@@ -1,0 +1,44 @@
+name: Modern cube house
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P1
+region:
+  - all
+regionLabel: Swiss suburbs
+era: after-2000
+use:
+  - house
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#f0eee6"
+  accent: "#464f4f"
+  timber: "#986846"
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  overhangM: 0.08
+openings:
+  bayM: 3.67
+  shutter: false
+  window:
+    part: parts/building/window-modern
+    widthM: 1.8
+    heightM: 1.9
+    sillM: 0.3
+preview:
+  width: 11
+  depth: 9
+  floors: 2
+  riseM: 0
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: cube

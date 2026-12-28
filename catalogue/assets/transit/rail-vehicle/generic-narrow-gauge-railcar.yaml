@@ -1,0 +1,17 @@
+name: Generic narrow-gauge railcar with coaches
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P2
+note: A powered metre-gauge railcar with two matching coaches, the last one a driving trailer.
+nose: { shape: blunt, lengthM: 1.97, exponent: 0.51 }
+formation:
+  - { type: cab, lengthM: 13, collector: true }
+  - { type: coach, lengthM: 13 }
+  - { type: cab, lengthM: 13 }
+livery:
+  bands: [{ y: 1.51, heightM: 0.125, colour: accent }]
+liveryChoices:
+  - { body: "#bc392c", cab: "#bc392c", doors: "#efad36", accent: "#f6f0e3" }
+  - { body: "#24695d", cab: "#24695d", doors: "#efad36", accent: "#f6e6be" }
+  - { body: "#325780", cab: "#325780", doors: "#efad36", accent: "#eff2eb" }
+  - { body: "#863848", cab: "#863848", doors: "#efad36", accent: "#e5d6bb" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: alpine }

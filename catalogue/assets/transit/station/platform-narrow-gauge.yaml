@@ -1,0 +1,6 @@
+name: Platform (narrow gauge)
+extends: assets/transit/station/platform
+priority: P2
+heightM: 0.85
+widthM: 3.2
+origin: { source: openswissworld, version: "1.0", note: "Lower variant of the GPT chapter 09A platform" }

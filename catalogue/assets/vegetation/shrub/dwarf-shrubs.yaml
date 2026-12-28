@@ -1,0 +1,12 @@
+name: Dwarf shrubs
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+latin: "Vaccinium, Calluna"
+heightM: 0.49
+spread: 1.86
+base: 0.02
+colour: "#859347"
+crown: { shape: mound, puffs: 8, flatten: 0.5 }
+habitat: [alpine heath]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Dwarf shrubs }

@@ -1,0 +1,11 @@
+name: Laurel hedge
+kind: hedge
+priority: P2
+style: clipped
+latin: Prunus laurocerasus
+heightM: 1.6
+widthM: 0.9
+colour: "#376735"
+lumpiness: 0.05
+preview: { lengthM: 10 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Laurel hedge }

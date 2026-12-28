@@ -1,0 +1,10 @@
+name: Bus stop (pole only)
+kind: ensemble
+priority: P1
+anchor: point
+note: "A rural or village stop: the pole and a bin."
+applies: { osm: highway=bus_stop }
+slots:
+  - { asset: assets/props/bus-stop-pole, at: { x: 0, z: 0 } }
+  - { asset: assets/props/waste-bin, at: { x: 0.9, z: 0.4 } }
+origin: { source: openswissworld, version: "0.1" }

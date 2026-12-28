@@ -1,0 +1,11 @@
+name: Ditch and gutter
+kind: road-component
+priority: P2
+strips:
+  - { name: gutter, widthM: 0.3, topM: 0.012, material: materials/road/cobbles, colour: "#ada899" }
+  - { name: shoulder, widthM: 0.7, topM: -0.012, surface: surfaces/road/gravel }
+  - { name: ditch, widthM: 0.405, topM: -0.03, endTopM: -0.075, form: slope, material: materials/ground/grass, colour: "#5c7050" }
+  - { name: water, widthM: 0.44, topM: -0.07, colour: "#506f70" }
+  - { name: bank, widthM: 0.405, topM: -0.075, endTopM: -0.03, form: slope, material: materials/ground/grass, colour: "#5c7050" }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Ditch and gutter" }
+preview: { sides: both }

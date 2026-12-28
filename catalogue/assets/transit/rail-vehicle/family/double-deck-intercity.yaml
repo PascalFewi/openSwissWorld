@@ -1,0 +1,28 @@
+name: Double-deck intercity with locomotive (family)
+kind: rail-vehicle
+abstract: true
+family: double-deck-intercity
+service: intercity
+priority: P2
+gaugeMm: 1435
+note: Driving trailer with a swept front, double-deck coaches with two window rows, and a locomotive at the rear.
+body: { widthM: 2.92, heightM: 4.6, floorM: 0.63 }
+nose: { shape: swept-driving-trailer, lengthM: 2.14, exponent: 0.381 }
+windows: { y: 1.584, heightM: 0.818, band: true, pitchM: 1.731 }
+doors: { widthM: 1.59, bottomM: 0.754, topM: 2.667, perSide: 2, insetM: 4.019 }
+bogie: { part: parts/rail/bogie-passenger, insetM: 2.52 }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.3 }
+formation:
+  - { type: cab, lengthM: 25, deck: true }
+  - { type: coach, lengthM: 25, deck: true }
+  - { type: coach, lengthM: 25, deck: true }
+  - { type: loco, lengthM: 18, heightM: 4.23, collector: true, nose: { shape: loco, lengthM: 1.47, exponent: 0.51 } }
+livery:
+  roofTray: roof
+  shoulder: roof
+  bands:
+    - { y: 1.374, heightM: 1.481, colour: accent }
+    - { y: 4.263, heightM: 0.342, colour: roof }
+    - { y: 2.346, heightM: 0.457, colour: white }
+motion: { speedKmh: 120 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: deck, note: "visual family 'deck' with drivingEnd() profile 'ic'" }

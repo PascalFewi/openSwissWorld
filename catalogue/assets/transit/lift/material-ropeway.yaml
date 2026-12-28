@@ -1,0 +1,24 @@
+name: Material ropeway
+kind: lift
+system: material-ropeway
+priority: P2
+note: Slatted cargo baskets on a steep service line with braced lattice towers, to alpine huts and farms.
+pylon: parts/rail/lift-pylon-lattice
+carrier: parts/rail/lift-material-basket
+terminal: parts/rail/lift-terminal-open
+ropeGaugeM: 3.6
+pylonHeightM: 10
+pylonSpacingM: 150
+terminalRopeM: 3.5
+sagRatio: 0.03
+carrierSpacingM: 120
+maxCarriers: 6
+speedMs: 3
+gradePct: 33
+liveryChoices:
+  - { body: "#863848", trim: "#e5d6bb" }
+  - { body: "#da8c22", trim: "#273b44" }
+  - { body: "#bc392c", trim: "#f6f0e3" }
+preview: { lengthM: 150, riseM: 50 }
+applies: { osm: "aerialway=goods" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: material }

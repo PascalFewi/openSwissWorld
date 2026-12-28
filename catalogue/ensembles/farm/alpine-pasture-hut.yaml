@@ -1,0 +1,21 @@
+name: Alpine pasture hut setting
+kind: ensemble
+priority: P2
+anchor: point
+note: "Around an alp hut (Alphütte): the timber fountain, a bench at the front, the woodpile, a flag, churns, a salt lick and grazing cows. The hut is mapped; the hay barn stands in for it in the showroom."
+applies: { osm: "building=hut, building=cabin", urban: alpine }
+sample: { showroom: true }
+ground: surfaces/ground/alpine-meadow
+slots:
+  - { asset: assets/buildings/agriculture/field-hay-barn, at: { x: 0, z: 4 }, when: { showroom: true }, note: stands in for an alp hut }
+  - { asset: assets/props/fountain-trough, at: { x: 5.5, z: -2.5 } }
+  - { asset: assets/props/bench-view, at: { x: -1, z: -1.5 }, yaw: 180 }
+  - { asset: assets/props/woodpile, at: { x: -5.5, z: 3 }, yaw: 90 }
+  - { asset: assets/props/flagpole, at: { x: 7, z: 5 } }
+  - { asset: assets/agriculture/milk-churns, at: { x: 2.8, z: -1.5 } }
+  - { asset: assets/agriculture/salt-lick, at: { x: 14, z: 8 } }
+scatter:
+  - { asset: assets/animals/cow, band: [12, 35], count: 7, spacing: 5, maxLod: 2 }
+  - { asset: assets/nature/boulder, band: [10, 30], count: 4, spacing: 4, scale: [0.4, 1.1] }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [4, 15], count: 8, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

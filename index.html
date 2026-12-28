@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>openSwissWorld · viewer</title>
+    <link rel="stylesheet" href="/viewer/style.css" />
+  </head>
+  <body>
+    <aside id="side">
+      <header>
+        <h1>openSwissWorld</h1>
+        <span id="count"></span>
+      </header>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search types…" />
+        <select id="priority" title="Priority">
+          <option value="">All</option>
+          <option>P1</option>
+          <option>P2</option>
+          <option>P3</option>
+        </select>
+        <button id="expand" title="Expand all">+</button>
+        <button id="collapse" title="Collapse all">−</button>
+      </div>
+      <nav id="tree"></nav>
+    </aside>
+
+    <main>
+      <div id="toolbar">
+        <label>Mode
+          <select id="mode">
+            <option value="single">Single</option>
+            <option value="seeds">16 seeds</option>
+            <option value="lods">LOD 0–3</option>
+            <option value="stress">Stress</option>
+          </select>
+        </label>
+        <span id="stress-box" hidden>
+          <input id="stress-count" type="range" min="10" max="2000" step="10" value="100" />
+          <output id="stress-value">100</output>
+        </span>
+        <label>Seed <input id="seed" type="number" min="1" value="1" /></label>
+        <button id="seed-next" title="Next seed (V)">Next seed</button>
+        <label>LOD
+          <select id="lod">
+            <option value="0">0 · near</option>
+            <option value="1">1 · middle</option>
+            <option value="2">2 · far</option>
+            <option value="3">3 · impostor</option>
+          </select>
+        </label>
+        <label>View
+          <select id="view">
+            <option value="orbit">Orbit</option>
+            <option value="cyclist">Cyclist eye</option>
+          </select>
+        </label>
+        <label>Light <select id="sky"></select></label>
+        <label><input id="ground" type="checkbox" checked /> Ground</label>
+        <button id="shot" title="Screenshot (P)">Screenshot</button>
+      </div>
+      <div id="stage">
+        <div id="loading">Loading materials…</div>
+        <div id="error" hidden></div>
+      </div>
+      <footer><span id="stats"></span><span id="build-ms"></span><span class="keys">↑↓ browse · V seed · L LOD · C cyclist · G ground · P screenshot</span></footer>
+    </main>
+
+    <aside id="inspector">
+      <div class="tabs">
+        <button class="on" data-panel="info">Type</button>
+        <button data-panel="edit">YAML</button>
+        <button data-panel="rules">Rules</button>
+        <button data-panel="issues-panel">Issues <b id="issue-count">0</b></button>
+      </div>
+      <section id="info" class="panel"></section>
+      <section id="edit" class="panel" hidden>
+        <p id="file" class="id"></p>
+        <textarea id="yaml" spellcheck="false"></textarea>
+        <div class="row">
+          <button id="apply">Apply</button>
+          <button id="save">Save to file</button>
+          <button id="download">Download</button>
+          <button id="revert">Revert</button>
+        </div>
+        <pre id="edit-msg"></pre>
+        <h3>Resolved (with inheritance)</h3>
+        <pre id="resolved"></pre>
+      </section>
+      <section id="rules" class="panel" hidden>
+        <select id="rule-table"></select>
+        <div id="rule-fields"></div>
+        <h3>Test with data</h3>
+        <textarea id="rule-input" spellcheck="false"></textarea>
+        <button id="rule-run">Decide</button>
+        <div id="rule-result"></div>
+      </section>
+      <section id="issues-panel" class="panel" hidden>
+        <div id="issues"></div>
+      </section>
+    </aside>
+    <script type="module" src="/viewer/app.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,103 @@
+# Roadside: which barrier, fence, wall or road-edge composition a mapped feature gets.
+# Ported from GPT chapter 06 `src/assign.mjs` (which used array positions); first match wins.
+#
+# Two kinds of features are classified here:
+#   1. mapped barriers (OSM barrier=*, man_made=snow_fence|snow_net, highway=milestone): lines
+#      and points, each placed on its own geometry;
+#   2. road edges (a road way, osm.highway): the composition along both edges of the road,
+#      anchored on its centre line, chosen from road class, bridge, built-up area and terrain.
+domain: roadside
+input:
+  osm.barrier: OSM barrier=* (guard_rail, jersey_barrier, wall, city_wall, fence, gate, lift_gate, noise_barrier, …)
+  osm.fence_type: OSM fence_type=* (rail, split_rail, pales, barbed_wire, electric, chain_link, slatted, …)
+  osm.wall: OSM wall=* (dry_stone, …)
+  osm.historic: OSM historic=* (citywalls)
+  osm.material: OSM material=* (wood, stone, …)
+  osm.man_made: OSM man_made=* (snow_fence, snow_net)
+  osm.unit: Unit of a milestone where mapped (hm for hectometre markers); as read by GPT's assign.mjs
+  osm.highway: OSM highway=* of a road way (road edges) or a node (milestone)
+  osm.bridge: OSM bridge=* of a road way
+  tlm.kunstbaute: TLM structure of a road (Bruecke for bridges)
+  urban: Built-up class from building density (town-centre, village, suburb, rural, alpine)
+  region: Region slug from the municipality
+  landcover: Ground class beside the feature (pasture, alpine-meadow, garden, …)
+  elevationM: Height above sea level of the road
+  slopeDeg: Terrain slope beside the road (steep valley side → parapet or guard rail)
+rules:
+  # --- Mapped linear barriers ---
+  - when: { osm.barrier: guard_rail, osm.material: wood }
+    then: assets/roadside/timber-guard-rail
+  - when: { osm.barrier: guard_rail }
+    then: assets/roadside/steel-guard-rail
+  - when: { osm.barrier: jersey_barrier }
+    then: assets/roadside/concrete-barrier
+  - when: { osm.barrier: city_wall }
+    then: assets/roadside/old-town-wall
+  - when: { osm.barrier: wall, osm.historic: citywalls }
+    then: assets/roadside/old-town-wall
+  - when: { osm.barrier: wall, osm.wall: dry_stone }
+    then: assets/roadside/dry-stone-wall
+  - when: { osm.barrier: wall, urban: [rural, alpine] }
+    then: assets/roadside/dry-stone-wall
+    note: Unmortared field walls are the common wall outside villages
+  - when: { osm.barrier: [wall, retaining_wall] }
+    then: assets/roadside/garden-wall
+  - when: { osm.barrier: fence, osm.fence_type: electric }
+    then: assets/roadside/electric-pasture-fence
+  - when: { osm.barrier: fence, osm.fence_type: barbed_wire }
+    then: assets/roadside/barbed-wire-fence
+  - when: { osm.barrier: fence, osm.fence_type: [chain_link, metal, mesh, wire] }
+    then: assets/roadside/chain-mesh-fence
+  - when: { osm.barrier: fence, osm.fence_type: [pales, picket] }
+    then: assets/roadside/picket-fence
+  - when: { osm.barrier: fence, osm.fence_type: [slatted, palisade, panel] }
+    then: assets/roadside/engadin-slatted-fence
+  - when: { osm.barrier: fence, osm.fence_type: [rail, split_rail, wood] }
+    then: assets/roadside/timber-rail-fence
+  - when: { osm.barrier: fence, landcover: [pasture, alpine-meadow] }
+    then: assets/roadside/electric-pasture-fence
+    note: Unspecified fences on pastures are mostly temporary electric fences
+  - when: { osm.barrier: fence, urban: village }
+    then: assets/roadside/picket-fence
+  - when: { osm.barrier: fence, urban: [town-centre, suburb] }
+    then: assets/roadside/chain-mesh-fence
+  - when: { osm.barrier: fence }
+    then: assets/roadside/timber-rail-fence
+  - when: { osm.barrier: noise_barrier }
+    then: assets/roadside/noise-screen
+  - when: { osm.man_made: snow_fence }
+    then: assets/roadside/snow-fence
+  - when: { osm.man_made: snow_net }
+    then: assets/roadside/avalanche-rack
+  # --- Mapped point barriers ---
+  - when: { osm.barrier: lift_gate }
+    then: assets/roadside/barrier-arm
+  - when: { osm.barrier: [gate, swing_gate, field_gate], urban: [town-centre, village, suburb] }
+    then: assets/roadside/garden-gate
+  - when: { osm.barrier: [gate, swing_gate, field_gate] }
+    then: assets/roadside/field-gate
+  - when: { osm.highway: milestone, osm.unit: hm }
+    then: assets/roadside/hectometre-stone
+  - when: { osm.highway: milestone }
+    then: assets/roadside/kilometre-stone
+  - when: { osm.barrier: { exists: true, not: [hedge, kerb, bollard, cattle_grid, entrance, block, cycle_barrier, toll_booth, border_control] } }
+    then: assets/roadside/timber-rail-fence
+    note: Other linear barriers; point barriers and hedges belong to other domains or need a design
+  # --- Road edges (anchor: the road centre line) ---
+  - when: { osm.highway: [motorway, motorway_link, trunk, trunk_link] }
+    then: ensembles/roadside/motorway-edge
+  - when: { osm.bridge: [yes, viaduct], osm.highway: { exists: true } }
+    then: ensembles/roadside/bridge-edge
+  - when: { tlm.kunstbaute: Bruecke, osm.highway: { exists: true } }
+    then: ensembles/roadside/bridge-edge
+  - when: { urban: [town-centre, village, suburb] }
+    then: ensembles/roadside/bare-edge
+    note: Built-up streets get only what is mapped
+  - when: { osm.highway: [primary, secondary, tertiary, unclassified], elevationM: { min: 1500 }, slopeDeg: { min: 20 } }
+    then: ensembles/roadside/pass-road-edge
+  - when: { osm.highway: [primary, secondary, tertiary, unclassified], elevationM: { min: 1000 }, slopeDeg: { min: 15 } }
+    then: ensembles/roadside/mountain-road-edge
+  - when: { osm.highway: [primary, secondary, tertiary, unclassified] }
+    then: ensembles/roadside/rural-road-edge
+  - then: ensembles/roadside/bare-edge
+    note: Tracks, paths, residential roads and missing data

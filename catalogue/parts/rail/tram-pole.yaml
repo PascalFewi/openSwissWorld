@@ -1,0 +1,12 @@
+name: Tram overhead pole
+kind: rail-part
+shape: mast
+priority: P1
+style: pole
+colour: "#5d6668"
+reachM: 4.6
+wireHeightM: 5.6
+systemHeightM: 0
+spanWire: true
+note: Tubular pole carrying a span wire across the street to the trolley wire.
+origin: { source: openswissworld, version: "1.0" }

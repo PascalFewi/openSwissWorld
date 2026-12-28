@@ -1,0 +1,66 @@
+name: Alp hut and dairy
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P1
+region:
+  - all
+regionLabel: Alpine pastures
+era: traditional
+use:
+  - hut
+  - stable
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/larch
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#aba18b"
+  accent: "#65503b"
+  timber: "#765236"
+front: eave
+walls:
+  upper: false
+  gable:
+    material: materials/timber/logs
+    colour: timber
+kit:
+  - part: parts/building/chimney-stone
+    count: 1
+  - part: parts/building/woodpile
+    chance: 0.5
+roof:
+  shape: gable
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#77746e"
+    - "#6e6b66"
+    - "#83807a"
+  overhangM:
+    - 0.58
+    - 0.78
+openings:
+  bayM: 2.8
+  window:
+    part: parts/building/window-stone-small
+    widthM: 0.85
+    heightM: 0.85
+  gate:
+    part: parts/building/door-barn-sliding
+  door:
+    part: parts/building/door-house
+    steps: 0
+  shutter:
+    part: parts/building/shutter-plank
+    chance: 0.8
+preview:
+  width: 16.8
+  depth: 7.5
+  floors: 1
+  riseM: 1.87
+  eaveM: 2.86
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: alp

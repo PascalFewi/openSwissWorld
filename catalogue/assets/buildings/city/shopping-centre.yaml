@@ -1,0 +1,30 @@
+name: Shopping centre
+kind: building
+extends: assets/buildings/city/supermarket
+priority: P2
+region:
+  - all
+era: after-2000
+use:
+  - commercial
+palette:
+  facade: palettes/architecture/panels
+storeyM: 4.5
+kit:
+  - part: parts/building/canopy-shop
+  - part: parts/building/chimney-flue
+    count: 2
+gpt:
+  entry: market
+  set: { id: shopping-centre, width: 46, depth: 32, floors: 2, bays: 9 }
+preview:
+  width: 64
+  depth: 42
+  floors: 2
+  riseM: 0
+  ridge: along
+note: Two-storey retail box with a glazed entrance front and parking around it.
+origin:
+  source: openswissworld
+  version: "0.1"
+  note: Not in GPT chapter 08; see docs/TYPES.md §8

@@ -1,0 +1,15 @@
+name: Pass-road edge
+kind: roadside-edge
+priority: P1
+anchor: line
+applies: { osm.highway: [primary, secondary, tertiary], elevationM: ">= 1500", slopeDeg: ">= 20" }
+note: >-
+  Stone parapet on the valley side (right of the line), snow poles on both sides every 20 m and
+  reflector posts every 50 m. The anchor is the road centre line; offsets are from the road edge.
+sample: { widthM: 6 }
+lines:
+  - { asset: assets/roadside/pass-parapet, side: right, offsetM: 0.6 }
+repeat:
+  - { asset: assets/roadside/snow-pole, side: both, everyM: 20, offsetM: 0.4 }
+  - { asset: assets/roadside/reflector-post, side: both, everyM: 50, offsetM: 0.5, startM: 10 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Pass parapet, note: "composition of the pass-road studies; not a GPT entry" }

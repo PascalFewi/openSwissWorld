@@ -1,0 +1,19 @@
+name: Generic standard-gauge regional train
+extends: assets/transit/rail-vehicle/family/regional-emu
+priority: P2
+note: Two-car electric unit in a neutral colour scheme picked by the seed; the default where no operator design applies.
+formation:
+  - { type: cab, lengthM: 18, collector: true }
+  - { type: cab, lengthM: 18 }
+livery:
+  bands:
+    - { y: 1.72, heightM: 0.137, colour: accent }
+    - { y: 1.032, heightM: 0.268, colour: accent }
+liveryChoices:
+  - { body: "#eff2eb", cab: "#325780", doors: "#efad36", accent: "#325780" }
+  - { body: "#f6f0e3", cab: "#bc392c", doors: "#efad36", accent: "#bc392c" }
+  - { body: "#f6e6be", cab: "#24695d", doors: "#efad36", accent: "#24695d" }
+  - { body: "#273b44", cab: "#da8c22", doors: "#efad36", accent: "#da8c22" }
+  - { body: "#e5d6bb", cab: "#863848", doors: "#efad36", accent: "#863848" }
+  - { body: "#eee9db", cab: "#568596", doors: "#efad36", accent: "#568596" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: regional }

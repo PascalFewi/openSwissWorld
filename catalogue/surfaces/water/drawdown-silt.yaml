@@ -1,0 +1,10 @@
+name: Drawdown silt
+kind: surface
+priority: P3
+group: shore
+material: materials/road/gravel
+colour: "#987652"
+scale: 2
+reliefM: 0.05
+note: Dark silt bands exposed when a reservoir is drawn down.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Reservoir, note: "odd drawdown bands" }

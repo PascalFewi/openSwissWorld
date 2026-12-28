@@ -1,0 +1,8 @@
+name: Concrete kerb and sidewalk
+kind: road-component
+priority: P1
+extends: assets/road/cross-section/granite-kerb-and-sidewalk
+strips:
+  - { name: kerb, widthM: 0.25, topM: 0.145, form: block, material: materials/wall/plaster, colour: "#cbc6b8", joints: { everyM: 1, colour: "#8a8780" } }
+  - { name: sidewalk, widthM: 2.1, topM: 0.124, material: materials/road/cobbles, colour: "#ada899" }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Concrete kerb and sidewalk", note: "GPT drew the same paved sidewalk; asphalt is the common Swiss pairing with concrete kerbs" }

@@ -1,0 +1,10 @@
+name: Shop · bank
+kind: ensemble
+priority: P3
+anchor: point
+note: "Point on the shop's wall at ground level, heading = the wall's outward normal (towards the street). The building comes from the data; this adds the sign, awning and what stands outside."
+applies: { osm: "amenity=bank" }
+slots:
+  - { asset: assets/props/shopfront/bank, note: on the wall face }
+preview: { slots: [ { asset: assets/props/shopfront/bank, inputs: { wallOnly: true } } ] }
+origin: { source: openswissworld, version: "0.1" }

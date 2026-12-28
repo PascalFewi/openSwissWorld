@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "water-slipway",
+  "title": "A boat slip: a sloped launch ramp whose end is under water. Line anchor from the top of the ramp into the water; showroom: from the origin towards +z (generators/water/structures.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "finish": {
+      "type": "object",
+      "properties": {
+        "material": { "type": "string", "description": "Library material ID" },
+        "colour": { "type": "string", "description": "Hex or palette ID" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "water-slipway" },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0 },
+    "widthM": { "type": "number", "exclusiveMinimum": 0 },
+    "slopeDeg": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 },
+    "topM": { "type": "number", "description": "Top of the ramp above the water" },
+    "ramp": { "$ref": "#/$defs/finish" },
+    "kerb": { "$ref": "#/$defs/finish" },
+    "applies": { "type": "object", "description": "Mapped features this is for (documentation)" }
+  },
+  "unevaluatedProperties": false
+}

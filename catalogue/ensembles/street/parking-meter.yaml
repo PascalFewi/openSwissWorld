@@ -1,0 +1,15 @@
+name: Car park with meters
+kind: ensemble
+priority: P3
+anchor: area
+note: "A paid car park (amenity=parking, fee=yes): ticket machines and lamps at the edge, parked cars, a bin. The paving comes from the ground rules."
+applies: { osm: "amenity=parking + fee=yes" }
+ground: surfaces/ground/parking
+groundScale: 1.5
+previewScale: 0.5
+scatter:
+  - { asset: assets/props/parking-meter, band: [0.5, 1.5], count: 2, spacing: 8 }
+  - { asset: assets/props/street-lamp-modern, band: [0.3, 1], count: 2, spacing: 10 }
+  - { asset: assets/props/waste-bin, band: [0.5, 1.5], count: 1 }
+  - { asset: assets/vehicles/car-parked, band: [2.5, 1000], count: 6, spacing: 3.5, yaw: 0, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

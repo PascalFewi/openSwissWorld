@@ -1,0 +1,24 @@
+name: Residential street
+kind: road-profile
+priority: P1
+group: local-street
+widthM: 5.5
+lanes: 2
+surface: surfaces/road/worn-asphalt
+gradePct: 0
+speedKmh: 30
+kerb: { component: assets/road/cross-section/granite-kerb-and-sidewalk }
+sidewalk: { widthM: 1.84, sides: both }
+junction: { markingClearM: 5.0 }
+clearance: { verticalM: 4.5, lateralM: 0.3, deckThicknessM: 0.6 }
+applies: { "osm.highway": residential }
+note: "Raised sidewalks with granite kerbs; crossings come from mapped crossing points."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Residential street" }
+preview:
+  focusAtM: 110
+  riderM: 1.29
+  scenery:
+    - { item: plot }
+    - { item: houses, everyM: 13, setbackM: 3.1, widthM: 10.7, heightM: 6, streetTrees: { aheadM: 5, offsetM: 5, heightM: 5 } }
+    - { item: crossing, atM: 58 }
+    - { item: trees, count: 155, offsetM: 13 }

@@ -1,0 +1,14 @@
+name: Flagpole with Swiss flag
+kind: prop-fixture
+priority: P2
+form: flagpole
+flagType: flag
+note: Square red flag with the white cross; hotels, pass summits, farms on 1 August, mountain huts.
+applies: { osm: man_made=flagpole }
+heightM: [6, 8]
+flag: { design: swiss, widthM: 1.5 }
+colours: { field: "#c9322b", charge: "#f4f2ea" }
+variants:
+  - { name: standard, weight: 3 }
+  - { name: large, weight: 1, heightM: [9, 10], flag: { design: swiss, widthM: 2.0 } }
+origin: { source: openswissworld, version: "0.1" }

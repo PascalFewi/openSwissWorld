@@ -1,0 +1,14 @@
+name: Shopfront · grocery and village shop
+extends: assets/props/shopfront/generic
+priority: P2
+shop: grocery
+applies: { osm: "shop=convenience, shop=supermarket, shop=greengrocer, shop=general" }
+pictogram: basket
+display: true
+widthM: [3.4, 5.0]
+colours: { sign: "#3f6b45", ink: "#f4f2ea", accent: "#c8463b", awning: "#3f6b45", awning2: "#efe8d6" }
+variants:
+  - { name: "green, striped awning" }
+  - { name: plain awning, colours: { awning2: "#3f6b45" } }
+  - { name: blue, colours: { sign: "#2f5c86", awning: "#2f5c86", awning2: "#efe8d6" } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,13 @@
+name: Concrete barrier
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: jersey_barrier }
+note: Precast 3 m blocks set end to end (GPT's study); one continuous New-Jersey body further away.
+heightM: 1.0
+posts:
+  - { part: parts/roadside/jersey-block, spacingM: 3, maxLod: 1 }
+rails:
+  - { part: parts/roadside/jersey-section, heightM: 0, minLod: 2 }
+far: { colour: "#a7a39a", heightM: 1.0 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Concrete barrier, note: "3 m blocks as in GPT; swept profile from level 2" }

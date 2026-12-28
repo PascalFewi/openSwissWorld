@@ -1,0 +1,46 @@
+name: Simmental and Saanenland chalet
+kind: building
+extends: assets/buildings/oberland/oberland-chalet
+priority: P2
+region:
+  - simmental
+  - saanenland
+  - bernese-oberland
+era: traditional
+use:
+  - house
+  - farmhouse
+walls:
+  plinth:
+    heightM: 1.2
+ornament:
+  - part: parts/building/carved-frieze
+  - part: parts/building/carved-frieze
+    at: floors
+    heightM: 0.24
+  - part: parts/building/log-corners
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/balcony-carved
+    floors:
+      - 1
+      - 2
+    share: 0.9
+  - part: parts/building/snow-guard
+  - part: parts/building/flower-box
+    chance: 0.8
+gpt:
+  entry: oberland
+  set: { id: simmental, width: 13.8, depth: 10.6, floors: 3, bays: 5, rise: 3.1, eave: 1.25, colors: ["#efe2c6", "#8c3b2c", "#7a4a2c"], kit: [carved, painted, bands, balcony, corners] }
+preview:
+  width: 14
+  depth: 11
+  floors: 3
+  riseM: 3.4
+  ridge: across
+note: "Richly carved and painted chalet: carved friezes on every floor line and two balcony storeys."
+origin:
+  source: openswissworld
+  version: "0.1"
+  note: Not in GPT chapter 08; see docs/TYPES.md §8

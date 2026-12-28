@@ -1,0 +1,12 @@
+name: zb three-section rack EMU
+extends: assets/transit/rail-vehicle/family/rack-emu-three-section
+priority: P3
+operator: ZB
+region: [central, bernese-oberland]
+routes: "Luzern – Interlaken (Brünig), Engelberg"
+livery:
+  body: "#cc1f2d"
+  cab: "#cc1f2d"
+  doors: "#e1e3df"
+  accent: "#f6f5ef"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch14, note: "GPT label: Zentralbahn · FINK" }

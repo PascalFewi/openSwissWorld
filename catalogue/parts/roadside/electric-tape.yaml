@@ -1,0 +1,8 @@
+name: Electric fence tape
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.0115, -0.0115], [0.0115, 0.0115], [-0.0115, 0.0115], [-0.0115, -0.0115]]
+colour: "#f4f1e6"
+roughness: 0.7
+origin: { source: gpt-chapter-06, version: "1.0", entry: Electric pasture fence }

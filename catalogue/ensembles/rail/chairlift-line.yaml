@@ -1,0 +1,16 @@
+name: Chairlift line on an alpine pasture
+kind: rail-ensemble
+priority: P2
+anchor: line
+previewScale: 2
+sample: { riseM: 30 }
+side: both
+note: A chairlift over open alpine pasture with scattered stones and flowers.
+applies: { osm: "aerialway=chair_lift" }
+along: [assets/transit/lift/chairlift]
+bands:
+  - { from: 0, to: 20, surface: surfaces/ground/alpine-meadow }
+scatter:
+  - { asset: assets/nature/stones, band: [2, 20], per100m: 8 }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [3, 20], per100m: 12 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: chair, note: "The GPT chairlift scene as a composition" }

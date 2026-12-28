@@ -1,0 +1,61 @@
+name: Jura farmhouse
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - jura
+regionLabel: Jura
+era: traditional
+use:
+  - farmhouse
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#d6ceba"
+  accent: "#416554"
+  timber: "#765038"
+front: eave
+walls:
+  plinth:
+    heightM: 0.9
+barn:
+  share: 0.5
+  material: materials/wall/plaster
+  colour: facade
+  gate: parts/building/door-barn
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.7
+    - 0.95
+openings:
+  bayM: 2.74
+  window:
+    part: parts/building/window-sash
+    widthM: 0.8
+    heightM: 1.05
+    recessM:
+      - 0.25
+      - 0.35
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.5
+preview:
+  width: 19.2
+  depth: 10.6
+  floors: 2
+  riseM: 2.8
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: jura

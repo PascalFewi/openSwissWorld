@@ -1,0 +1,56 @@
+name: Old Engadin house
+kind: building
+extends: assets/buildings/engadin/engadin-house
+priority: P2
+region:
+  - engadin
+  - val-muestair
+regionLabel: Engadin · Val Müstair
+era: traditional
+use:
+  - house
+  - farmhouse
+palette:
+  facade: palettes/architecture/aged
+  accent: palettes/architecture/aged-oak
+  timber: palettes/architecture/larch
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#ad9e87"
+  accent: "#54392b"
+  timber: "#49362c"
+ornament:
+  - part: parts/building/sgraffito-band
+  - part: parts/building/painted-quoins
+roof:
+  shape: gable
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#77746e"
+    - "#6e6b66"
+    - "#83807a"
+  overhangM:
+    - 0.42
+    - 0.56
+openings:
+  bayM: 3.05
+  window:
+    part: parts/building/window-deep
+    recessM:
+      - 0.45
+      - 0.6
+    widthM: 0.7
+    heightM: 0.85
+  shutter:
+    part: parts/building/shutter-plank
+    chance: 0.15
+preview:
+  width: 12.2
+  depth: 12.9
+  floors: 2
+  riseM: 3.8
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: engadin-old

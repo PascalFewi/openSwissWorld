@@ -1,0 +1,11 @@
+name: Rock
+kind: material
+priority: P1
+repeatMetres: 4.5
+colour: "#8e8b84"
+usage: [ground, stone]
+uv: Three projections weighted by slope
+roughnessMean: 0.852
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: rock, note: "texture layer 10 in the GPT library" }

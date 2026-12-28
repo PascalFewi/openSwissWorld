@@ -1,0 +1,13 @@
+name: Bay window (Erker)
+kind: building-part
+priority: P3
+element: bay-window
+widthM: 2.2
+depthM: 0.8
+material: timber
+trim: materials/trims/generic/window-6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: erker
+  note: model.ts#oriel

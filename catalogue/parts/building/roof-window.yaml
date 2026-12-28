@@ -1,0 +1,9 @@
+name: Roof window
+kind: building-part
+priority: P1
+element: roof-window
+widthM: 0.8
+heightM: 1.1
+origin:
+  source: openswissworld
+  version: "0.1"

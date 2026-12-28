@@ -1,0 +1,13 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Heavy rain
+kind: sky-weather
+priority: P3
+note: "Downpour, poor visibility"
+hour: 12
+cloud: 100
+haze: 80
+valley: 78
+wetness: 1
+precipitation: { type: rain, particles: 4600, sizeM: 0.29, opacity: 0.51, fallMps: 13, driftMps: 0.58 }
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-10, version: "1.0", entry: sky preset Heavy rain }

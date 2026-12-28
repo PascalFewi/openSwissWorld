@@ -1,0 +1,57 @@
+name: Wayside chapel · Village chapel
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - chapel
+palette:
+  facade: palettes/architecture/sacred
+  accent: palettes/architecture/mineral
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#f6eddb"
+  accent: "#944630"
+  timber: "#785031"
+groundStoreyM: 3.75
+front: gable
+kit:
+  - part: parts/building/ridge-turret
+    previewOnly: true
+    cross: true
+roof:
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3
+  window:
+    part: parts/building/window-arched
+    widthM: 0.8
+    heightM: 1.6
+    sillM: 1.2
+  door:
+    part: parts/building/door-arched
+  shutter: false
+preview:
+  width: 5.3
+  depth: 7.4
+  floors: 1
+  riseM: 2.05
+  eaveM: 3.75
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: chapel
+  note: "form: Village chapel"

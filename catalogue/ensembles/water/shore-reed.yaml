@@ -1,0 +1,24 @@
+name: Reed bed shore
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: reedbed }
+applies: { shore: reedbed, "osm.wetland": reedbed }
+note: Reeds in shallow water, wet ground behind, alders and willows. Line = waterline, land on the left.
+bands:
+  - { from: 0, to: 6, surface: surfaces/ground/wetland, blendM: 2.0 }
+scatter:
+  - { asset: assets/vegetation/ground-plant/reeds, band: [-6, 1.5], per100m: 80, variants: 6, scale: [0.8, 1.3] }
+  - { asset: assets/vegetation/ground-plant/reeds, band: [1.5, 5], per100m: 20, variants: 3, scale: [0.6, 1.0], maxLod: 1 }
+  - { asset: assets/vegetation/tree/alder, band: [6, 16], per100m: 2, spacing: 8, avoid: [road, building, path] }
+  - { asset: assets/vegetation/tree/willow, band: [5, 14], per100m: 1.5, spacing: 8, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Reed bed }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 3 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml. The reeds are the ensemble's own (GPT's scene reeds left out).
+  ownGround: true
+  landM: 3
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/small-lake, widthM: 36, look: { colour: "#45766a", waves: 0.16 } } }

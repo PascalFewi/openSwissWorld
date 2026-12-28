@@ -1,0 +1,10 @@
+name: River gravel
+kind: surface
+priority: P1
+group: shore
+material: materials/road/gravel
+colour: "#b6ad9c"
+scale: 1.2
+reliefM: 0.15
+note: Gravel banks and bars of rivers and torrents.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Braided river, note: "bank colour of rivers, texture layer 7 (gravel)" }

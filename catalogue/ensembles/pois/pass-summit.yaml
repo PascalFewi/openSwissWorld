@@ -1,0 +1,24 @@
+name: Pass summit
+kind: ensemble
+priority: P2
+anchor: point
+note: "The summit point of a road pass: marker board (name and height are runtime text), flags, benches with the view, a telescope, a few parked vehicles. The hut or hospice is a mapped building; the inn shown here is for the showroom only (sample input showroom). Slot offsets are in the anchor frame: −z towards the road."
+applies: { osm: mountain_pass=yes }
+sample: { showroom: true }
+ground: surfaces/ground/gravel
+groundScale: 1
+slots:
+  - { asset: assets/props/summit-marker, at: { x: 0, z: -3 } }
+  - { asset: assets/props/flagpole, at: { x: 5, z: -1.5 } }
+  - { asset: assets/props/flagpole-cantonal, at: { x: 6.8, z: -1.5 } }
+  - { asset: assets/props/bench-view, at: { x: -4.5, z: -2.5 }, yaw: 180 }
+  - { asset: assets/props/bench-view, at: { x: -7.5, z: -1.8 }, yaw: 165 }
+  - { asset: assets/props/viewpoint-telescope, at: { x: 2.8, z: -4.5 } }
+  - { asset: assets/props/information-board, at: { x: -2, z: 2.5 } }
+  - { asset: assets/props/waste-bin, at: { x: -1.2, z: -4.2 } }
+  - { asset: assets/buildings/public/village-inn, at: { x: 0, z: 14 }, when: { showroom: true }, note: stands in for a pass hospice or hut }
+scatter:
+  - { asset: assets/vehicles/car-parked, band: [9, 14], count: 2, spacing: 4, variants: 2, maxLod: 2, note: parked vehicles; motorcycles when the life domain has them }
+  - { asset: assets/nature/boulder, band: [7, 16], count: 5, spacing: 3, scale: [0.5, 1.3] }
+  - { asset: assets/roadside/snow-pole, band: [10, 12], count: 3, spacing: 5, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

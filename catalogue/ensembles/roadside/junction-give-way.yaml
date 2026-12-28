@@ -1,0 +1,10 @@
+name: Minor-road junction
+kind: ensemble
+priority: P2
+anchor: point
+applies: { junction: minor-approach }
+note: Give way and a direction sign on the minor road before it meets a priority road.
+slots:
+  - { asset: assets/signs/give-way, at: { x: -4.2, z: 0 } }
+  - { asset: assets/signs/direction-main-road, at: { x: -4.8, z: -12 } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Give way, note: "composition; not a GPT entry" }

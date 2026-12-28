@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Crops: Barley).
+name: Barley
+kind: ground-cover
+priority: P2
+group: Crops
+material: materials/ground/grass
+colour: "#c1af63"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Crops · barley"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: lattice
+    spacingM: [0.92, 0.365]
+    heightM: [0.519, 0.677]
+    cluster: { count: 6, spreadM: [0.74, 0.4] }
+    note: "Rows 0.92 m apart, clusters of stalks with ears"
+    parts:
+      - { shape: cone, size: [0.064, 0.598, 0.069], y: 0.281, colour: "#bd9a4e" }
+      - shape: box
+        size: [0.095, 0.095, 0.106]
+        y: 0.555
+        colour: "#edd28a"
+        shade: [0.77, 1.08]
+        tiltDeg: [-13.8, 13.8]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Barley }

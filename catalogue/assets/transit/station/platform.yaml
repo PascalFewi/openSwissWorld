@@ -1,0 +1,11 @@
+name: Platform (standard gauge)
+kind: rail-fixture
+fixture: platform
+priority: P2
+note: Concrete platform 55 cm above the rail with light edge stones, a white safety line and a tactile strip.
+heightM: 1.1
+widthM: 4.4
+edges: both
+preview: { lengthM: 60 }
+applies: { osm: "railway=platform, public_transport=platform (rail)" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: platform }

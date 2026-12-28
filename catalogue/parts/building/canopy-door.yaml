@@ -1,0 +1,12 @@
+name: Entrance canopy
+kind: building-part
+priority: P2
+element: canopy
+style: door
+depthM: 1.1
+colour: light
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: postwar
+  note: "kit: canopy"

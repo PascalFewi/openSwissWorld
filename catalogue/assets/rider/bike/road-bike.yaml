@@ -1,0 +1,17 @@
+name: Road bike
+kind: bike
+priority: P1
+note: Endurance road bike, 700 × 28 mm tyres, drop bars, sloping top tube. Plain frame colours, no decals.
+style: road
+wheel: { diameterM: 0.672, tyreM: 0.028, rimDepthM: 0.035, spokes: 24 }
+frame: { stackM: 0.565, reachM: 0.39, headAngleDeg: 73, seatAngleDeg: 73.5, headTubeM: 0.155, seatTubeM: 0.52, chainstayM: 0.408, bbDropM: 0.07, rakeM: 0.045, tubeM: 0.034, topTube: sloping }
+fork: rigid
+bar: { type: drop, widthM: 0.42, stemM: 0.11, riseM: -0.01, spacersM: 0.015 }
+saddle: { widthM: 0.14 }
+saddleHeightM: 0.73
+drivetrain: { crankM: 0.1725, chainringM: 0.1, qFactorM: 0.15 }
+colours:
+  frame: ["#2f4a5c", "#8c2f2a", "#e8e6e0", "#2a2c2e", "#3d5a45"]
+  parts: "#2a2c2e"
+showroom: { cadenceRpm: 85, speedKmh: 28 }
+origin: { source: openswissworld, version: "0.1" }

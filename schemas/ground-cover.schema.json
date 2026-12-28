@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ground-cover",
+  "title": "A ground class: a surface (material, colour, scale, aerial weight) plus near detail layers (stripes, rows, scatter, trails, terraces, markings). The surface fields mean the same as in kind `surface`, so ensembles can use it as a band.",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "span": { "oneOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }] },
+    "pair": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "area": {
+      "type": "object",
+      "description": "Part of the patch, as fractions of its width/depth from −0.5 to 0.5",
+      "properties": { "x": { "$ref": "#/$defs/pair" }, "z": { "$ref": "#/$defs/pair" } },
+      "additionalProperties": false
+    },
+    "part": {
+      "type": "object",
+      "description": "One shape of a plant or object. Sizes, offsets and y in metres at the nominal height; scaled with the plant",
+      "required": ["shape", "size"],
+      "properties": {
+        "shape": { "enum": ["box", "rock", "cone", "cylinder", "blob"], "description": "Unit shapes: 1 m box; rock/blob radius 1; cone/cylinder radius 1, height 1" },
+        "size": { "type": "array", "items": { "$ref": "#/$defs/span" }, "minItems": 3, "maxItems": 3 },
+        "x": { "type": "number" },
+        "y": { "type": "number", "description": "Centre height above ground; default half the height (rock/blob: 0, half buried)" },
+        "z": { "type": "number" },
+        "colour": { "$ref": "#/$defs/colour" },
+        "colours": { "type": "array", "items": { "$ref": "#/$defs/colour" } },
+        "shade": { "$ref": "#/$defs/span", "description": "Brightness multiplier" },
+        "tiltDeg": { "$ref": "#/$defs/span" },
+        "yawDeg": { "oneOf": [{ "$ref": "#/$defs/span" }, { "const": "random" }] },
+        "material": { "type": "string", "description": "Library material ID (else plain paint)" },
+        "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "repeat": {
+          "type": "object",
+          "required": ["count", "stepM"],
+          "properties": { "count": { "$ref": "#/$defs/pair" }, "stepM": { "$ref": "#/$defs/pair" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "layer": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["lattice", "scatter", "stripes", "trails", "terraces", "markings"] },
+        "area": { "$ref": "#/$defs/area" },
+        "maxLod": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Highest LOD that shows the layer (default 2)" },
+        "note": { "type": "string" },
+        "heightM": { "$ref": "#/$defs/span", "description": "lattice/scatter: plant height (parts scale with it); stripes/trails: thickness" },
+        "sizeM": { "$ref": "#/$defs/span", "description": "lattice/scatter: size multiplier of unit parts (stones)" },
+        "sizePower": { "type": "number", "description": "Bias of sizeM towards small (GPT: rand²)" },
+        "yaw": { "oneOf": [{ "const": "random" }, { "type": "number" }] },
+        "cluster": {
+          "type": "object",
+          "required": ["count", "spreadM"],
+          "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 12 }, "spreadM": { "$ref": "#/$defs/pair" } },
+          "additionalProperties": false
+        },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/part" }, "minItems": 1 },
+        "spacingM": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2 }], "description": "lattice: [across rows, along a row]; stripes/trails: between bands" },
+        "jitterM": { "type": "number" },
+        "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "wobble": {
+          "type": "object",
+          "properties": { "amplitudeM": { "type": "number" }, "wavelengthM": { "type": "number" } },
+          "additionalProperties": false
+        },
+        "per100m2": { "type": "number", "minimum": 0 },
+        "bias": { "type": "number", "description": "scatter: >1 crowds towards the low-x edge" },
+        "widthM": { "type": "number" },
+        "y": { "type": "number" },
+        "offsetsM": { "type": "array", "items": { "type": "number" } },
+        "axis": { "enum": ["x", "z"] },
+        "colour": { "$ref": "#/$defs/colour" },
+        "shade": { "type": "number" },
+        "material": { "type": "string" },
+        "count": { "type": "integer", "minimum": 0 },
+        "amplitudeM": { "type": "number" },
+        "wavelengthM": { "type": "number" },
+        "stepM": { "type": "number" },
+        "riseM": { "type": "number" },
+        "baseM": { "type": "number" },
+        "layout": { "enum": ["football", "tennis", "running-track", "parking", "schoolyard", "golf"] },
+        "accent": { "$ref": "#/$defs/colour" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "ground-cover" },
+    "group": { "type": "string", "description": "GPT's group: Grassland, Forest and rock, Crops, …" },
+    "material": { "type": "string", "description": "Library material ID (GPT layer via docs/gpt-material-layers.json)" },
+    "colour": { "type": "string", "description": "Hex or palette ID" },
+    "scale": { "type": "number", "description": "Multiplies the material's repeat size (GPT repeatM / material repeatMetres)" },
+    "repeatM": { "type": "number", "description": "GPT's texture repeat in metres" },
+    "roughness": { "type": "number" },
+    "reliefM": { "type": "number", "description": "Showroom patch relief" },
+    "aerialWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "GPT `air`: brightness = 1 + w·(2·aerialBrightness − 1) + 0.08·sun exposure" },
+    "variation": { "type": "object" },
+    "mowing": {
+      "type": "object",
+      "description": "Mowing stripes drawn by the ground shader (GPT: 3 m passes every 6 m in the field colour × 0.86)",
+      "required": ["spacingM", "widthM", "shade"],
+      "properties": {
+        "spacingM": { "type": "number", "exclusiveMinimum": 0 },
+        "widthM": { "type": "number", "minimum": 0 },
+        "shade": { "type": "number", "description": "Brightness inside a stripe" },
+        "axis": { "enum": ["x", "z"], "description": "z: stripes run along z (default)" },
+        "offsetM": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "edge": { "type": "object" },
+    "params": { "type": "object" },
+    "response": {
+      "type": "object",
+      "description": "How the class reacts to terrain and weather (GPT assign.mjs weights)",
+      "properties": {
+        "rock": { "enum": ["always", "slope", "never"], "description": "Rock blend: always (rock face), from slope 29–52° (natural cover) or never (cultivated, built, ice)" },
+        "rockFromSlopeDeg": { "$ref": "#/$defs/pair" },
+        "snow": { "type": "boolean", "description": "Takes the snow blend above the snow line" },
+        "wet": { "type": "boolean", "description": "Darkens and gets glossy in rain" },
+        "sunnyBrightness": { "type": "number", "description": "Brightness gain per unit of sun exposure (GPT 0.08)" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "detail": { "type": "array", "items": { "$ref": "#/$defs/layer" } }
+  },
+  "unevaluatedProperties": false
+}

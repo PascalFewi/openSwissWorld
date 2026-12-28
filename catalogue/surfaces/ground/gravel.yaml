@@ -1,0 +1,26 @@
+# Ground class ported from GPT chapter 01 (Extraction: Gravel).
+name: Gravel
+kind: ground-cover
+priority: P2
+group: Extraction
+material: materials/road/gravel
+colour: "#b6ae9f"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+note: "Extraction · gravel"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 0.173]
+    sizePower: 2
+    note: Pebbles
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Gravel }

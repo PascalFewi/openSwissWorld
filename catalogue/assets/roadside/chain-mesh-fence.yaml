@@ -1,0 +1,15 @@
+name: Chain-mesh fence
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: fence, osm.fence_type: [chain_link, metal, mesh] }
+note: Galvanised posts every 2 m with a diamond mesh of diagonal wires (GPT's study); a see-through panel further away.
+heightM: 1.7
+posts:
+  - { part: parts/roadside/mesh-post, spacingM: 2 }
+lattice: { spacingM: 0.18, heightM: 1.6, runM: 1.6, wireM: 0.009, offsetM: -0.05, colour: "#485c59", roughness: 0.6, maxLod: 0 }
+rails:
+  - { part: parts/roadside/chain-mesh-panel, heightM: 0.05, offsetM: -0.05, minLod: 1 }
+  - { part: parts/roadside/steel-tube-rail, heightM: 1.64, maxLod: 1 }
+far: { colour: "#485c59", heightM: 1.65, opacity: 0.45 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Chain mesh }

@@ -1,0 +1,12 @@
+name: Car · small
+kind: road-vehicle
+priority: P3
+form: car
+lengthM: 3.6
+widthM: 1.66
+heightM: 1.5
+wheelbaseM: 2.4
+wheelRadiusM: 0.29
+profile: { hood: 0.2, screen: 0.18, roof: 0.4, rear: 0.18, belt: 0.55 }
+colours: ["#8a8f93", "#e6e6e2", "#2d3135", "#5e6b74", "#7a2f2b", "#3f5566", "#b9bbb7", "#4b5a4a", "#1f2a3a", "#6d5f52"]
+origin: { source: openswissworld, version: "0.1" }

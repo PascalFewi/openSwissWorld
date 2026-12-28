@@ -1,0 +1,13 @@
+name: Car · SUV
+kind: road-vehicle
+priority: P3
+form: car
+lengthM: 4.6
+widthM: 1.86
+heightM: 1.68
+clearanceM: 0.2
+wheelbaseM: 2.7
+wheelRadiusM: 0.36
+profile: { hood: 0.24, screen: 0.14, roof: 0.44, rear: 0.13, belt: 0.57 }
+colours: ["#8a8f93", "#e6e6e2", "#2d3135", "#5e6b74", "#7a2f2b", "#3f5566", "#b9bbb7", "#4b5a4a", "#1f2a3a", "#6d5f52"]
+origin: { source: openswissworld, version: "0.1" }

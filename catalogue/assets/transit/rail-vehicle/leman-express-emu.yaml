@@ -1,0 +1,12 @@
+name: Léman Express EMU
+extends: assets/transit/rail-vehicle/family/regional-emu
+priority: P2
+operator: LEX
+region: [geneva, lemanic]
+routes: "Léman Express, cross-border"
+livery:
+  body: "#f3f4ef"
+  cab: "#1553a2"
+  doors: "#d52431"
+  accent: "#1553a2"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch10, note: "GPT label: Léman Express · FLIRT" }

@@ -1,0 +1,10 @@
+name: Pass summit sign
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.mountain_pass: "yes", passSummit: true }
+note: Name and altitude of the pass from the data; the showroom shows GPT's fictional Sattelpass, 2 170 m.
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [2.05, 0.82], at: [0, 2.18], face: { design: pass-summit, text: { input: osm.name, placeholder: [Sattelpass, Furggapass, Hochjoch] }, altitude: { input: elevationM, placeholder: "2170", format: metres } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Pass summit }

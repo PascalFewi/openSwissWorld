@@ -1,0 +1,28 @@
+# Clear-cut or storm gap (Schlagflur): an open grassy plot strewn with stumps, logs, branches,
+# fern and grass tufts and stones; a few snags and the first young spruce. Chosen by
+# rules/vegetation.yaml where the height model gives almost no canopy inside a forest polygon.
+name: Clear-cut
+kind: ensemble
+priority: P3
+anchor: area
+# GPT showed a 61 × 102 m plot; 1.5 × the default area gives about 85 × 65 m.
+previewScale: 1.5
+# Cyclist view: a rider just outside the near-left edge, looking across the plot (GPT study view).
+preview: { rider: { eye: [-31, 2.4, -21], target: [8, 0.8, 4] } }
+bands:
+  - { from: 0, to: 10000, surface: surfaces/ground/scrub }
+scatter:
+  # GPT: 94 stumps on 6200 m² at 71–119 %, a log beside every third.
+  - { asset: assets/nature/stump, band: [0.5, 10000], per100m2: 1.6, spacing: 2.5, scale: [0.71, 1.19] }
+  - { asset: assets/nature/log, band: [0.5, 10000], per100m2: 0.55, spacing: 3 }
+  # Branches: short thin logs.
+  - { asset: assets/nature/log, band: [0, 10000], per100m2: 2, spacing: 1, scale: [0.22, 0.4], maxLod: 1 }
+  - { asset: assets/vegetation/tree/snag, band: [2, 10000], per100m2: 0.03, maxLod: 2 }
+  - { asset: assets/vegetation/tree/norway-spruce, band: [0.5, 10000], per100m2: 0.3, spacing: 3, scale: [0.04, 0.1] }
+  - { asset: assets/vegetation/shrub/bramble, band: [0, 10000], per100m2: 0.25, scale: [0.6, 1], maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/ferns, band: [0, 10000], per100m2: 4, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [0, 10000], per100m2: 4, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [0, 10000], per100m2: 1.5, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/nettles, band: [0, 10000], per100m2: 0.4, maxLod: 1 }
+  - { asset: assets/nature/stones, band: [0, 10000], per100m2: 2.5, maxLod: 1 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Clear-cut }

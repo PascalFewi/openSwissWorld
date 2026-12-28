@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "surface",
+  "title": "A surface applied to mapped geometry: a ground class, a road surface, a water surface",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "surface" },
+    "material": { "type": "string", "description": "Library material ID" },
+    "colour": { "type": "string", "description": "Hex or palette ID" },
+    "scale": { "type": "number", "description": "Multiplies the material's repeat size" },
+    "roughness": { "type": "number" },
+    "reliefM": { "type": "number", "description": "Showroom patch relief" },
+    "aerialWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much the aerial photo colour may modulate it: 0 pure style, 1 photo" },
+    "variation": { "type": "object", "description": "Large-scale variation: scaleM, amount, …" },
+    "edge": { "type": "object", "description": "How it blends into neighbours: blendM, noise…" },
+    "group": { "type": "string" },
+    "params": { "type": "object", "description": "Kind-specific values used by a domain generator or the game shader" }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,9 @@
+name: Stop
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.highway: stop, osm.traffic_sign: [stop, "CH:3.01"] }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: octagon, size: [0.83, 0.83], at: [0, 2.18], face: { design: stop } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Stop }

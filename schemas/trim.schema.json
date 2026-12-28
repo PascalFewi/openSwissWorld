@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trim",
+  "title": "A trim-sheet cell: one window, door, shutter or ornament design, mapped with mesh UVs",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["maps"],
+  "properties": {
+    "kind": { "const": "trim" },
+    "family": { "type": "string", "description": "Regional family: generic, grisons, valais, ticino…" },
+    "element": { "enum": ["window", "door", "shutter", "ornament", "shopfront", "sign"] },
+    "widthM": { "type": "number" },
+    "heightM": { "type": "number" },
+    "repeatMetres": { "type": ["number", "null"], "description": "Tile size for repeating borders; null for single designs" },
+    "roughnessMean": { "type": "number" },
+    "maps": {
+      "type": "object",
+      "required": ["base", "normal", "roughness"],
+      "properties": { "base": { "type": "string" }, "normal": { "type": "string" }, "roughness": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "source": { "type": "string" }
+  },
+  "unevaluatedProperties": false
+}

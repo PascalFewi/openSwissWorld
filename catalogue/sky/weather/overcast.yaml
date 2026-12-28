@@ -1,0 +1,11 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Overcast
+kind: sky-weather
+priority: P3
+note: "Closed grey layer, flat light"
+hour: 13
+cloud: 97
+haze: 45
+valley: 18
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Overcast, note: Same values in chapter 10 }

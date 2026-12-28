@@ -1,0 +1,9 @@
+name: Shoulder and verge
+kind: road-component
+priority: P1
+strips:
+  - { name: shoulder, widthM: 1.0, topM: -0.012, surface: surfaces/road/gravel }
+  - { name: verge, widthM: 2.5, topM: -0.03, endTopM: -0.15, form: slope, surface: surfaces/ground/meadow }
+applies: { "osm.highway": [primary, secondary, tertiary, unclassified] }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Shoulder and verge" }
+preview: { sides: both }

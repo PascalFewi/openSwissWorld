@@ -1,0 +1,14 @@
+name: Older light-rail railcar pair (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/classic-railcar
+family: legacy-railcar
+service: regional
+gapM: 0.53
+doors: { widthM: 1.041, bottomM: 0.754, topM: 3.046 }
+body: { widthM: 2.65, heightM: 3.54, floorM: 0.63 }
+bogie: { part: parts/rail/bogie-metre-gauge, insetM: 2.52 }
+formation:
+  - { type: cab, lengthM: 15, collector: true }
+  - { type: cab, lengthM: 15 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: legacy, note: "visual family 'legacy'" }

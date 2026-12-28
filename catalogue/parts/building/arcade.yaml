@@ -1,0 +1,14 @@
+name: Arcade
+kind: building-part
+priority: P2
+element: arcade
+style: arcade
+bayM: 3.2
+pierM: 0.6
+depthM: 0.4
+material: stone
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: arcade
+  note: Bern arcades under the upper floors

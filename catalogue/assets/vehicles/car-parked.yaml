@@ -1,0 +1,13 @@
+name: Parked car
+kind: road-vehicle
+priority: P3
+note: A parked car of a seeded body type and colour; hatchbacks and estates are the most common.
+pick:
+  - assets/vehicles/car-hatchback
+  - assets/vehicles/car-hatchback
+  - assets/vehicles/car-estate
+  - assets/vehicles/car-estate
+  - assets/vehicles/car-suv
+  - assets/vehicles/car-sedan
+  - assets/vehicles/car-small
+origin: { source: openswissworld, version: "0.1" }

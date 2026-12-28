@@ -1,0 +1,16 @@
+name: Classic railcar pair (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: classic-railcar
+nose: { shape: classic, lengthM: 0.74, exponent: 0.29 }
+windows: { y: 2.288, heightM: 1.139, band: false, pitchM: 1.36, style: classic }
+doors: { widthM: 1.041 }
+formation:
+  - { type: cab, lengthM: 13, collector: true }
+  - { type: cab, lengthM: 13 }
+livery:
+  roofTray: steel
+  shoulder: steel
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: classic, note: "visual family 'classic'" }

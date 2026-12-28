@@ -1,0 +1,16 @@
+name: Engadin slatted fence
+kind: barrier
+priority: P1
+anchor: line
+applies: { osm.barrier: fence, osm.fence_type: [slatted, palisade] }
+note: Tall fence of close, uneven larch slats on two rails, around Engadin gardens and yards.
+heightM: 1.5
+posts:
+  # Posts sit 3 cm back so the slats clear them fully (their ends would share planes: z-fighting).
+  - { part: parts/roadside/timber-post, spacingM: 2, offsetM: 0.03, scaleY: 1.15 }
+  - { part: parts/roadside/engadin-slat, spacingM: 0.19, offsetM: -0.088, scaleY: [1, 1.13], maxLod: 1 }
+rails:
+  - { part: parts/roadside/timber-rail, heightsM: [0.35, 0.96], offsetM: 0 }
+  - { part: parts/roadside/slat-screen, heightM: 0, offsetM: -0.088, minLod: 2 }
+far: { colour: "#825838", heightM: 1.45 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Engadin slats }

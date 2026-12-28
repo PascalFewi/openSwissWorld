@@ -1,0 +1,10 @@
+name: Master palette · wood
+kind: palette
+priority: P1
+role: wood
+named:
+  larch-wood: "#936950"
+  timber: "#72523e"
+  beam: "#503b32"
+  plank: "#ad8159"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#wood }

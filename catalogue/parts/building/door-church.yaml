@@ -1,0 +1,20 @@
+name: Church portal
+kind: building-part
+priority: P1
+element: door
+style: arched
+arch: true
+widthM: 1.8
+heightM: 3.2
+recessM:
+  - 0.35
+  - 0.45
+frame: stone
+frameM: 0.24
+leaf: timber
+steps: 2
+trim: materials/trims/generic/door-pair
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: church

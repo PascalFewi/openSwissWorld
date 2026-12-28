@@ -1,0 +1,34 @@
+# Ground class ported from GPT chapter 01 (Forest and rock: Broadleaf litter).
+name: Broadleaf litter
+kind: ground-cover
+priority: P1
+group: Forest and rock
+material: materials/ground/grass
+colour: "#876844"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: Leaf cover and dappled shade
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { count: 110, heightM: [7, 19], pine: 0, area: { x: [-0.45, 0.5] } }  # GPT: 290 broadleaf trees on its plot
+detail:
+  - type: scatter
+    per100m2: 120
+    note: "Needles, cones and leaves"
+    parts:
+      - { shape: rock, size: [0.124, 0.034, 0.074], y: 0.026, colour: "#ba873f", shade: [0.8, 1.2], yawDeg: random }
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 0.643]
+    sizePower: 2
+    note: "Stones and boulders, mostly small"
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Broadleaf litter }

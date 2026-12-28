@@ -1,0 +1,12 @@
+name: Rusticated ground floor
+kind: building-part
+priority: P2
+element: band
+style: rustication
+at: ground
+rowsM: 3
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: city-block
+  note: "kit: rustication"

@@ -1,0 +1,18 @@
+name: Rigi rack railcar pair (red)
+extends: assets/transit/rail-vehicle/family/classic-railcar
+priority: P3
+operator: RIGI
+region: [central]
+routes: "Vitznau – Rigi Kulm"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#ffe8bd"
+  bands: [{ y: 1.15, heightM: 0.721, colour: accent }]
+gaugeMm: 1435
+service: rack
+rack: true
+body: { widthM: 2.92, heightM: 3.84 }
+bogie: { part: parts/rail/bogie-rack }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch22, note: "GPT label: Rigi · Vitznau" }

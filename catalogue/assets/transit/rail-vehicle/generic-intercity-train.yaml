@@ -1,0 +1,20 @@
+name: Generic intercity train
+extends: assets/transit/rail-vehicle/family/high-speed
+priority: P2
+service: intercity
+note: Streamlined express with swept windscreens and continuous dark window bands, neutral colours.
+nose: { shape: streamlined, lengthM: 3.8, exponent: 0.92 }
+bogie: { insetM: 3.2 }
+formation:
+  - { type: cab, lengthM: 19, collector: true }
+  - { type: coach, lengthM: 19 }
+  - { type: cab, lengthM: 19 }
+livery:
+  bands: [{ y: 1.707, heightM: 0.247, colour: accent }]
+  cabBands: []
+liveryChoices:
+  - { body: "#f6f0e3", cab: "#f6f0e3", doors: "#bc392c", accent: "#bc392c" }
+  - { body: "#f6e6be", cab: "#f6e6be", doors: "#24695d", accent: "#24695d" }
+  - { body: "#eff2eb", cab: "#eff2eb", doors: "#325780", accent: "#325780" }
+  - { body: "#eee9db", cab: "#eee9db", doors: "#568596", accent: "#568596" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: intercity }

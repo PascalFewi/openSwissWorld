@@ -1,0 +1,15 @@
+name: Alphorn spot
+kind: ensemble
+priority: P3
+anchor: point
+note: "A fun set piece: an alphorn on its stand facing the valley, a bench, a flag. Not placed from data (no reliable tag); for curated lists of fun spots."
+ground: surfaces/ground/alpine-meadow
+groundScale: 1
+slots:
+  - { asset: assets/props/alphorn, at: { x: 0, z: 0 }, yaw: 90 }
+  - { asset: assets/props/bench-view, at: { x: -3, z: 2 }, yaw: 180 }
+  - { asset: assets/props/flagpole, at: { x: 3, z: 2.5 } }
+scatter:
+  - { asset: assets/animals/cow, band: [10, 25], count: 3, spacing: 5, maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [2, 8], count: 5, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

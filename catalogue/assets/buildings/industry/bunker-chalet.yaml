@@ -1,0 +1,57 @@
+name: Bunker exterior · Chalet facade
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P3
+region:
+  - alpine
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - other
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#928b7e"
+  accent: "#5b6053"
+  timber: "#80583a"
+walls:
+  material: materials/timber/planks
+  colour: timber
+groundStoreyM: 3.25
+roof:
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 0.38
+    - 0.52
+openings:
+  bayM: 2.4
+  fake: true
+  window:
+    part: parts/building/window-chalet
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 1
+  gate: false
+  door:
+    part: parts/building/door-barn
+    steps: 0
+preview:
+  width: 10
+  depth: 8
+  floors: 1
+  riseM: 1.96
+  eaveM: 3.25
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bunker
+  note: "form: Chalet facade"

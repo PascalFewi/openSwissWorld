@@ -1,0 +1,30 @@
+name: Church tower · Onion dome
+kind: building
+extends: assets/buildings/public/church-tower
+priority: P2
+region:
+  - central
+  - grisons
+  - ticino
+  - valais
+regionLabel: Switzerland
+era: mixed
+use:
+  - church
+  - chapel
+referenceColours:
+  facade: "#e9e0cb"
+  accent: "#897459"
+  timber: "#785031"
+roof:
+  top: onion
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: "form: Onion dome"

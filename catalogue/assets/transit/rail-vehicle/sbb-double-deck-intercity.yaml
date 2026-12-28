@@ -1,0 +1,12 @@
+name: SBB double-deck intercity
+extends: assets/transit/rail-vehicle/family/double-deck-intercity
+priority: P2
+operator: SBB
+region: [plateau-east, plateau-west, central]
+routes: "IC and IR lines"
+livery:
+  body: "#f1f3f0"
+  cab: "#d51e30"
+  doors: "#cc1927"
+  accent: "#172c49"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch02, note: "GPT label: SBB · IC2000 + Re 460" }

@@ -1,0 +1,19 @@
+name: Rural halt on a narrow-gauge line
+kind: rail-ensemble
+priority: P2
+anchor: line
+note: A short low platform with a timber shelter, a bench, a lamp and a name board; showroom track and a stopped railcar.
+applies: { osm: "railway=platform at a railway=halt on metre gauge" }
+along:
+  - { id: assets/transit/station/platform-narrow-gauge }
+slots:
+  - { asset: assets/transit/station/halt-shelter, at: { along: 0.5, offset: 0.3 }, yaw: 180, lift: 0.85 }
+  - { asset: assets/transit/station/station-name-board, at: { along: 0.3, offset: 0.9 }, yaw: 180, lift: 0.85 }
+  - { asset: assets/transit/station/platform-lamp, at: { along: 0.7, offset: 1.0 }, yaw: 180, lift: 0.85 }
+  - { asset: assets/props/bench, at: { along: 0.62, offset: 0.7 }, yaw: 180, lift: 0.85 }
+preview:
+  along:
+    - { id: profiles/rail/narrow-gauge-electrified, offset: -3.25 }
+  vehicles:
+    - { vehicle: assets/transit/rhb-allegra, offset: -3.25, startM: 64, stopped: true }
+origin: { source: openswissworld, version: "1.0", note: "Built from GPT chapter 09A platform pieces" }

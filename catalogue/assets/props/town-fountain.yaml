@@ -1,0 +1,15 @@
+name: Town fountain with column and figure
+kind: prop-fountain
+priority: P1
+form: town-fountain
+note: Octagonal basin, column and a generic painted figure (a bannerman), as in many old towns. No copy of a real fountain.
+applies: { osm: amenity=fountain, urban: town-centre }
+radiusM: [1.9, 2.5]
+heightM: [0.75, 0.9]
+columnHeightM: [2.4, 3.0]
+colours: { stone: palettes/architecture/base-stone }
+variants:
+  - { name: octagon with figure, weight: 3, sides: 8, figure: true, spouts: 4 }
+  - { name: round with figure, weight: 1, sides: 14, figure: true, spouts: 2, colours: { figure: "#3f5a6b", figure2: "#7a3e33" } }
+  - { name: hexagon with ball, weight: 1, sides: 6, figure: false, spouts: 2, sideTrough: true }
+origin: { source: openswissworld, version: "0.1" }

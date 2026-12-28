@@ -1,0 +1,16 @@
+name: Chapel with bench and lime tree
+kind: ensemble
+priority: P2
+anchor: point
+note: "The classic hilltop chapel scene: a bench under a lime tree beside the chapel, a wayside cross. The chapel itself is mapped; shown here only in the showroom."
+applies: { osm: "amenity=place_of_worship + building=chapel" }
+sample: { showroom: true }
+ground: surfaces/ground/meadow
+groundScale: 1
+slots:
+  - { asset: assets/buildings/public/wayside-chapel, at: { x: 0, z: 5 }, when: { showroom: true } }
+  - { asset: assets/vegetation/tree/lime, at: { x: -5, z: -1 } }
+  - { asset: assets/props/bench, at: { x: -5, z: -2.6 }, yaw: 180 }
+  - { asset: assets/props/wayside-cross, at: { x: 3.5, z: -2 } }
+  - { asset: assets/props/flower-box, at: { x: 1.5, z: -1 } }
+origin: { source: openswissworld, version: "0.1" }

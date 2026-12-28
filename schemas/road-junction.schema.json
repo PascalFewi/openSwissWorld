@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-junction",
+  "title": "A junction node: arms of road profiles, centre patch, clearances, give-way and crossings (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-junction"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "road": {
+      "type": "string",
+      "description": "Default profile ID for the arms"
+    },
+    "surface": {
+      "type": "string"
+    },
+    "arms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "angleDeg": {
+            "type": "number"
+          },
+          "road": {
+            "type": "string"
+          },
+          "giveWay": {
+            "type": "boolean"
+          },
+          "crossing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "angleDeg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "armLengthM": {
+      "type": "number",
+      "description": "Showroom arm length"
+    },
+    "clearanceM": {
+      "type": "number",
+      "description": "Markings start this far from the node (default 1.48 × widest half-width + 0.9)"
+    },
+    "giveWay": {
+      "type": "string",
+      "description": "Marking ID at give-way arms"
+    },
+    "crossing": {
+      "type": "string",
+      "description": "Marking ID for crossings"
+    }
+  },
+  "unevaluatedProperties": false
+}

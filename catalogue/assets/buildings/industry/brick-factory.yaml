@@ -1,0 +1,57 @@
+name: Old brick factory
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - industrial
+palette:
+  facade: palettes/architecture/brick
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a05940"
+  accent: "#495853"
+  timber: "#80583a"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+groundStoreyM: 6.4
+ornament:
+  - part: parts/building/cornice
+    colour: stone
+    heightM: 0.25
+    projectionM: 0.12
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.38
+    - 0.52
+  shape: sawtooth
+  spans: 4
+openings:
+  bayM: 3.25
+  window:
+    part: parts/building/window-arched
+    widthM: 1.4
+    heightM: 2.8
+    sillM: 1.4
+preview:
+  width: 26
+  depth: 16
+  floors: 1
+  riseM: 2.72
+  eaveM: 6.4
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: brickmill

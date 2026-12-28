@@ -1,0 +1,12 @@
+name: Garden boundary
+kind: roadside-edge
+priority: P2
+anchor: line
+edge: false
+applies: { osm.barrier: fence, osm.fence_type: [pales, picket], landcover: garden }
+note: Picket fence along the mapped line with a garden gate.
+lines:
+  - { asset: assets/roadside/picket-fence, side: centre, gaps: [{ along: 0.4, widthM: 1.3 }] }
+slots:
+  - { asset: assets/roadside/garden-gate, side: centre, at: { along: 0.4, offset: 0 }, yawDeg: 90 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Garden gate, note: "composition; not a GPT entry" }

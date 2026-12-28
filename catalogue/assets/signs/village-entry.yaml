@@ -1,0 +1,10 @@
+name: Village entry
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.traffic_sign: [city_limit, "CH:4.27", "CH:4.29"], placeBoundary: entry }
+note: Place-name sign at the start of a built-up area. The name comes from the data at runtime.
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [1.65, 0.55], at: [0, 2.2], face: { design: place-name, text: { input: osm.name, placeholder: [Tannwil, Seedorf, Lindwil, Oberried, Bachtal] } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Village entry, note: "GPT's fictional names as placeholders" }

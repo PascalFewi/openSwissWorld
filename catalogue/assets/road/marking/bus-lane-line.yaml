@@ -1,0 +1,11 @@
+name: Bus lane line (yellow)
+kind: road-marking
+priority: P3
+marking: line
+placement: edge
+colour: "#f2bd2c"
+widthM: 0.12
+dashM: 1.62
+gapM: 1.38
+insetM: 3
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Bus lane" }

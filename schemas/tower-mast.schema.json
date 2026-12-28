@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tower-mast",
+  "title": "Antenna masts (lattice, tube) and concrete radio towers",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "tower-mast" },
+    "shaft": { "enum": ["lattice", "tube", "concrete"] },
+    "heightM": { "type": "number" },
+    "baseRadiusM": { "type": "number" },
+    "topRadiusM": { "type": "number" },
+    "colour": { "$ref": "#/$defs/colour" },
+    "platforms": { "type": "array", "items": { "type": "object", "properties": { "heightM": { "type": "number" }, "radiusM": { "type": "number" }, "thicknessM": { "type": "number" } }, "additionalProperties": false } },
+    "spike": { "type": "object", "properties": { "heightM": { "type": "number" }, "radiusM": { "type": "number" }, "bands": { "type": "boolean", "description": "Red and white aviation bands" } }, "additionalProperties": false },
+    "antennas": { "type": "object", "properties": { "levels": { "type": "array", "items": { "type": "number" }, "description": "Heights of the panel antenna rings" }, "panelM": { "type": "number" }, "dishes": { "type": "integer", "minimum": 0 }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "cabinet": { "type": "boolean" }
+  },
+  "unevaluatedProperties": false
+}

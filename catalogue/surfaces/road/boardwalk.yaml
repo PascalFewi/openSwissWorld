@@ -1,0 +1,16 @@
+name: Boardwalk
+kind: road-surface
+priority: P2
+group: wood
+paved: true
+material: materials/timber/planks
+scale: 1.25
+colour: "#805537"
+roughness: 0.8
+shading:
+  pattern: { type: boards, rowM: 0.23, jointM: 0.012, jointColour: "#3a2a1e", colour: "#a8784d", material: materials/timber/planks, variation: 0.45 }
+  rails: { colour: "#805537", heightM: 1.1 }
+note: Also the deck of timber bridges.
+preview: { widthM: 2.2 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Boardwalk" }

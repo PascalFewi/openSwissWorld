@@ -1,0 +1,29 @@
+name: Garden shed · Tool shed
+kind: building
+extends: assets/buildings/industry/garden-house
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - shed
+referenceColours:
+  facade: "#966d46"
+  accent: "#475d4a"
+  timber: "#80583a"
+roof:
+  shape: shed
+openings:
+  blankShare: 1
+  shutter: false
+preview:
+  width: 2.6
+  depth: 2
+  eaveM: 2.1
+  riseM: 0.4
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: garden
+  note: "form: Tool shed"

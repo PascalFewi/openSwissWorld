@@ -1,0 +1,16 @@
+name: Wooden bench
+kind: prop-furniture
+priority: P1
+form: bench
+note: The everyday Swiss bench at the roadside and in the village. Timber slats on timber legs.
+applies: { osm: amenity=bench }
+lengthM: [1.6, 2.0]
+seatHeightM: 0.45
+legs: timber
+slats: 3
+colours: { timber: palettes/architecture/timber }
+variants:
+  - { name: with backrest, weight: 3, backrest: true }
+  - { name: plain seat, weight: 1, backrest: false, slats: 4 }
+  - { name: with armrests, weight: 1, backrest: true, armrests: true }
+origin: { source: openswissworld, version: "0.1" }

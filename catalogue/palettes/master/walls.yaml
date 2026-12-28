@@ -1,0 +1,11 @@
+name: Master palette · walls
+kind: palette
+priority: P1
+role: walls
+named:
+  chalk: "#efe2cd"
+  cream: "#ecd6ac"
+  blush: "#e0b6a0"
+  limestone: "#d8d2c3"
+  white: "#f4f2e9"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#walls }

@@ -1,0 +1,28 @@
+name: City
+kind: biome
+priority: P2
+note: Paved squares and courtyards in the centre, parks and sports grounds, gardens and allotments in the suburbs
+applies: { region: [zurich-city, bern-city, basel, geneva], urban: [town-centre, suburb] }
+sky: sky/presets/summer-afternoon
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/town, roofs: palettes/master/roofs }
+zones:
+  - name: Centre
+    cover:
+      - { surface: surfaces/ground/urban-square, share: 0.4 }
+      - { surface: surfaces/ground/courtyard, share: 0.3 }
+      - { surface: surfaces/ground/parking, share: 0.2 }
+    ensembles: [ensembles/ground/urban-square-trees]
+    trees: [assets/vegetation/tree/plane, assets/vegetation/tree/lime]
+  - name: Parks
+    cover:
+      - { surface: surfaces/ground/park, share: 0.5 }
+      - { surface: surfaces/ground/sports-football, share: 0.2 }
+      - { surface: surfaces/ground/cemetery, share: 0.2 }
+    ensembles: [ensembles/ground/park]
+  - name: Suburbs
+    cover:
+      - { surface: surfaces/ground/garden, share: 0.5 }
+      - { surface: surfaces/ground/allotments, share: 0.15 }
+      - { surface: surfaces/ground/schoolyard, share: 0.1 }
+      - { surface: surfaces/ground/industrial-yard, share: 0.1 }
+origin: { source: openswissworld, version: "1.0", note: "From GPT chapter 01 built ground and cultivation studies" }

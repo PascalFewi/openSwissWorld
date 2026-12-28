@@ -1,0 +1,64 @@
+name: Ründi farmhouse
+kind: building
+extends: assets/buildings/generic/base
+priority: P2
+region:
+  - plateau-west
+  - fribourg
+  - emmental
+regionLabel: Bern · Fribourg
+era: traditional
+use:
+  - farmhouse
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#eadcbe"
+  accent: "#38624c"
+  timber: "#845336"
+front: gable
+walls:
+  gable:
+    material: materials/timber/planks
+    colour: timber
+barn:
+  share: 0.45
+  material: materials/timber/planks
+  colour: timber
+  gate: parts/building/door-barn-sliding
+ornament:
+  - part: parts/building/painted-band
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/gutter
+  - part: parts/building/flower-box
+    chance: 0.6
+roof:
+  shape: half-hip
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 1
+    - 1.25
+  soffit: timber
+openings:
+  bayM: 2.7
+  pattern: paired
+preview:
+  width: 13.5
+  depth: 15
+  floors: 2
+  riseM: 5.1
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: ruendi

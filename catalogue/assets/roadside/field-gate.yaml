@@ -1,0 +1,17 @@
+name: Field gate
+kind: roadside-object
+priority: P2
+anchor: point
+applies: { osm.barrier: [gate, swing_gate, field_gate] }
+note: Braced timber gate 4 m wide for tractors, between two posts; the leaf spans x.
+pieces:
+  - { shape: box, size: [0.19, 1.42, 0.19], at: [-2.1, 0, 0], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: box, size: [0.19, 1.42, 0.19], at: [2.1, 0, 0], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: box, size: [0.08, 0.15, 0.4], at: [-1.95, 0.93, 0], colour: "#26313a", metalness: 0.25, maxLod: 1 }
+  - { shape: beam, from: [-2.0, 0.22, 0], to: [2.0, 0.22, 0], size: [0.09, 0.09], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: beam, from: [-2.0, 0.66, 0], to: [2.0, 0.66, 0], size: [0.09, 0.09], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: beam, from: [-2.0, 1.12, 0], to: [2.0, 1.12, 0], size: [0.1, 0.1], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: beam, from: [-1.95, 0.22, 0.02], to: [1.95, 1.12, 0.02], size: [0.09, 0.08], material: materials/timber/planks, colour: "#885a36", maxLod: 2 }
+  - { shape: beam, from: [-1.95, 1.12, -0.02], to: [1.95, 0.22, -0.02], size: [0.09, 0.08], material: materials/timber/planks, colour: "#885a36", maxLod: 1 }
+preview: { placement: side, fence: assets/roadside/timber-rail-fence, gapM: 2.2 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Field gate }

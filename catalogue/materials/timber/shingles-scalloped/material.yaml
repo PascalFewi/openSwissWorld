@@ -1,0 +1,11 @@
+name: Fish-scale timber shingles
+kind: material
+priority: P2
+repeatMetres: 0.96
+colour: "#a77a4a"
+usage: [timber, wall, roof]
+uv: "Rows run horizontally; butts point down (v up = world up)"
+roughnessMean: 0.778
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "Synthesized by tools/materials/shingles.ts (Node, pngjs; tileable)"
+origin: { source: openswissworld, version: "0.1", note: "after GPT texture layer 3 'shingle'" }

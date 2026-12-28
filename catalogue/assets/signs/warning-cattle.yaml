@@ -1,0 +1,9 @@
+name: "Warning: cattle"
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.hazard: [cattle, livestock_crossing, animal_crossing] }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: triangle, size: [0.9, 0.83], at: [0, 2.18], face: { design: warning, symbol: cattle } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Cattle }

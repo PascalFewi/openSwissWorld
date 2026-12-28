@@ -1,0 +1,20 @@
+name: Alpine route
+kind: road-profile
+priority: P1
+group: trail
+widthM: 0.72
+lanes: 0
+surface: surfaces/road/exposed-rock
+surfaceTint: "#b5a58f"
+gradePct: 13
+edgeWiggleM: 0.12
+verge: { widthM: 0.6, surface: surfaces/ground/scree }
+applies: { "osm.highway": path, "osm.sac_scale": [alpine_hiking, demanding_alpine_hiking, difficult_alpine_hiking] }
+note: "Faint trace through scree (white-blue-white: T4–T6). GPT added cairns; not ported (no cairn asset yet)."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Alpine route" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 8 }
+  scenery:
+    - { item: plot, colour: "#9e998a", layer: 10 }
+    - { item: edges, rockEvery: 4, rockM: 0.77, tufts: false }
+    - { item: cairns }

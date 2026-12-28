@@ -1,0 +1,27 @@
+name: High-speed EMU with swept nose (family)
+kind: rail-vehicle
+abstract: true
+family: high-speed
+service: high-speed
+priority: P2
+gaugeMm: 1435
+note: Long cars, a long swept nose with a white mask and dark glazing, narrow plug doors.
+body: { widthM: 2.92, heightM: 4.09, floorM: 0.56 }
+nose: { shape: swept-high-speed, lengthM: 6.82, exponent: 0.91 }
+windows: { y: 2.523, heightM: 1.078, band: true, pitchM: 1.575 }
+doors: { widthM: 0.937, bottomM: 1.101, topM: 3.046 }
+bogie: { part: parts/rail/bogie-passenger, insetM: 4.21 }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.3 }
+formation:
+  - { type: cab, lengthM: 21, roofEquipment: false }
+  - { type: coach, lengthM: 21, collector: true }
+  - { type: coach, lengthM: 21 }
+  - { type: cab, lengthM: 21, roofEquipment: false }
+livery:
+  roofTray: body
+  shoulder: body
+  bands:
+    - { y: 3.871, heightM: 0.14, colour: cab }
+    - { y: 0.859, heightM: 0.613, colour: skirt }
+motion: { speedKmh: 140 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: speed, note: "visual family 'speed' with drivingEnd() profile 'gir'" }

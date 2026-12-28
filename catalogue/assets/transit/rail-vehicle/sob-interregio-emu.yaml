@@ -1,0 +1,17 @@
+name: SOB interregio EMU
+extends: assets/transit/rail-vehicle/family/low-floor-emu
+priority: P2
+operator: SOB
+region: [central, plateau-east, toggenburg]
+routes: "Voralpen-Express, Gotthard mountain route"
+livery:
+  body: "#b96b41"
+  cab: "#b96b41"
+  doors: "#242e36"
+  accent: "#b96b41"
+formation:
+  - { type: cab, lengthM: 17, collector: true }
+  - { type: coach, lengthM: 17 }
+  - { type: coach, lengthM: 17 }
+  - { type: cab, lengthM: 17 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch07, note: "GPT label: SOB · Traverso" }

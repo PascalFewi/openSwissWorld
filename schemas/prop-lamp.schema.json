@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-lamp",
+  "title": "Street lamps (generators/props/lamp.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "lantern",
+            "standard",
+            "modern",
+            "mountain"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height of the pole in metres"
+        },
+        "armM": {
+          "$ref": "#/$defs/span",
+          "description": "Reach of the arm over the road (−Z) in metres"
+        },
+        "arms": {
+          "type": "boolean",
+          "description": "Lantern: a cross-arm"
+        },
+        "mount": {
+          "enum": [
+            "top",
+            "side"
+          ],
+          "description": "Modern lamp: head on top or on a side arm"
+        },
+        "pole": {
+          "enum": [
+            "timber",
+            "metal"
+          ],
+          "description": "Mountain lamp: pole material"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "prop-lamp"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

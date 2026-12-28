@@ -1,0 +1,18 @@
+name: SBB regional EMU
+extends: assets/transit/rail-vehicle/family/regional-emu
+priority: P2
+operator: SBB
+region: [plateau-east, plateau-west, central, zurich-city, bern-city]
+routes: "S-Bahn and regional lines"
+livery:
+  body: "#f3f4ef"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#172c49"
+  bands: [{ y: 3.583, heightM: 0.17, colour: navy }]
+  cabBands:
+    - { from: 0, to: 0.16, colour: dark }
+    - { from: 0.36, to: 0.42, colour: black, sideFrom: 0.74 }
+    - { from: 0.89, to: 0.95, colour: navy, sideFrom: 0.68 }
+  roofCable: "#172c49"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch01, note: "GPT label: SBB · Regional FLIRT" }

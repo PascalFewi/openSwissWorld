@@ -1,0 +1,12 @@
+node_modules/
+dist/
+pack/out/
+*.log
+.DS_Store
+# Screenshots from local test runs
+tests/out/
+# World pipeline: fetched open data and generated area packages (never committed, see docs/EXPLORER.md)
+world/out/
+world/cache/
+__pycache__/
+world/out-study/

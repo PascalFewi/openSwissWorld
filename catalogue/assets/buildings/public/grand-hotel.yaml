@@ -1,0 +1,65 @@
+name: Belle Époque grand hotel
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - hotel
+palette:
+  facade: palettes/architecture/civic
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#f1dfbe"
+  accent: "#526459"
+  timber: "#785031"
+front: eave
+storeyM: 3.4
+ornament:
+  - part: parts/building/string-course
+  - part: parts/building/cornice
+  - part: parts/building/quoins
+kit:
+  - part: parts/building/balcony-iron
+    floors:
+      - 1
+      - 2
+      - 3
+    share: 0.8
+  - part: parts/building/dormer
+    count: 5
+    on: both
+  - part: parts/building/chimney
+    count: 3
+  - part: parts/building/canopy-door
+    posts: true
+roof:
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#515968"
+    - "#5c6370"
+    - "#4a4f57"
+  overhangM:
+    - 0.41
+    - 0.55
+  shape: mansard
+openings:
+  bayM: 3.18
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.9
+preview:
+  width: 35
+  depth: 13.6
+  floors: 5
+  riseM: 3.35
+  eaveM: 17
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: grand

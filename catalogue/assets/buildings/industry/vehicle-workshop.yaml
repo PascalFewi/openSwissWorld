@@ -1,0 +1,53 @@
+name: Vehicle workshop
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - industrial
+  - garage
+  - commercial
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#dbd9cc"
+  accent: "#9b4632"
+  timber: "#80583a"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+groundStoreyM: 4.65
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.38
+    - 0.52
+  shape: flat
+  parapetM: 0.4
+openings:
+  bayM: 4
+  ground: garage
+  gate: false
+  window:
+    part: parts/building/window-modern
+preview:
+  width: 16
+  depth: 10
+  floors: 1
+  riseM: 0
+  eaveM: 4.65
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: workshop

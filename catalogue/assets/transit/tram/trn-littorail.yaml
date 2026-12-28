@@ -1,0 +1,13 @@
+name: Neuchâtel light-rail railcar pair
+extends: assets/transit/rail-vehicle/family/legacy-railcar
+priority: P2
+operator: TRN
+region: [plateau-west]
+routes: "Neuchâtel – Boudry (Littorail)"
+livery:
+  body: "#f3f4ef"
+  cab: "#107448"
+  doors: "#107448"
+  accent: "#107448"
+  bands: [{ y: 1.15, heightM: 0.721, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch39, note: "GPT label: Neuchâtel · Littorail" }

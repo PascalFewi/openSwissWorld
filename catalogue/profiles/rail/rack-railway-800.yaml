@@ -1,0 +1,11 @@
+name: Rack railway (800 mm gauge)
+extends: profiles/rail/rack-railway
+priority: P3
+gaugeMm: 800
+electrified: true
+note: The 800 mm gauge of a few Oberland rack lines, with a ladder rack and light overhead line.
+sleepers: { type: steel, spacingM: 0.6, lengthM: 1.6, widthM: 0.22, heightM: 0.12 }
+ballast: { topWidthM: 2.2, shoulderM: 0.4, depthM: 0.28, colour: "#8d857b" }
+rack: { system: riggenbach }
+overhead: { style: catenary, mast: parts/rail/catenary-mast, spacingM: 40, wireHeightM: 4.8, mastOffsetM: 2.0, systemHeightM: 0.8 }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 09A rack for 800 mm lines" }

@@ -1,0 +1,18 @@
+name: Metre-gauge EMU (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/regional-emu
+family: metre-gauge-emu
+service: mountain
+gaugeMm: 1000
+body: { widthM: 2.65, heightM: 3.54, floorM: 0.63 }
+nose: { centrePost: false }
+bogie: { part: parts/rail/bogie-metre-gauge, insetM: 2.52 }
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: coach, lengthM: 16 }
+  - { type: cab, lengthM: 16 }
+livery:
+  cabBands: [{ from: 0.36, to: 0.42, colour: black }]
+motion: { speedKmh: 60 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: allegra, note: "visual family 'allegra'" }

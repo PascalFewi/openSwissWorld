@@ -1,0 +1,16 @@
+name: Shopfront · souvenir shop
+extends: assets/props/shopfront/generic
+priority: P3
+shop: souvenir
+note: Cow bells and the like; also stands in for the cow-bell shop of TYPES §15.
+applies: { osm: "shop=gift, shop=souvenir" }
+pictogram: cowbell
+display: true
+mix: 3
+colours: { sign: "#7a2f2a", ink: "#f1ead6", accent: "#b79a55", awning: "#9a3a32", awning2: "#efe8d6" }
+outdoor:
+  - { asset: assets/props/alphorn, x: -1.0, z: -1.6 }
+variants:
+  - { name: red }
+  - { name: without alphorn, outdoor: [] }
+origin: { source: openswissworld, version: "0.1" }

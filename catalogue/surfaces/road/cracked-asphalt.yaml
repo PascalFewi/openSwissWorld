@@ -1,0 +1,17 @@
+name: Cracked asphalt
+kind: road-surface
+priority: P1
+group: asphalt
+paved: true
+material: materials/road/asphalt
+scale: 1.93
+colour: "#797777"
+roughness: 0.9
+aerialWeight: 0.4
+shading:
+  wear: 0.6
+  age: 0.85
+  dust: 0.6
+  cracks: { per100m2: 15, segmentM: 0.26, segments: 12, colour: "#313d42" }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Cracked asphalt" }

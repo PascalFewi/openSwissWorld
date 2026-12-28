@@ -1,0 +1,29 @@
+# Ground class ported from GPT chapter 01 (Crops: Ploughed).
+name: Ploughed
+kind: ground-cover
+priority: P2
+group: Crops
+material: materials/road/gravel
+colour: "#805838"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+note: "Crops · ploughed"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: stripes
+    spacingM: 0.58
+    widthM: 0.515
+    heightM: 0.147
+    colour: "#67432f"
+    material: materials/road/gravel
+    note: Furrows
+  - type: stripes
+    spacingM: 0.58
+    widthM: 0.075
+    heightM: 0.152
+    offsetsM: [0.29]
+    colour: "#2f1e15"
+    material: materials/road/gravel
+    note: Dark furrow line between the ridges (just above them, so it shows from the road), standing in for GPT's shadowed ridge sides
+origin: { source: gpt-chapter-01, version: "1.0", entry: Ploughed }

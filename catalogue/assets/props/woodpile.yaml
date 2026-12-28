@@ -1,0 +1,13 @@
+name: Woodpile
+kind: farm-item
+priority: P1
+form: woodpile
+note: Split logs stacked under a board roof; along house and barn walls everywhere in the country.
+lengthM: [2.0, 4.0]
+heightM: [1.2, 1.8]
+depthM: 0.5
+variants:
+  - { name: against a wall, weight: 3, freeStanding: false }
+  - { name: free-standing, weight: 1, freeStanding: true }
+  - { name: "long, without roof", weight: 1, lengthM: [4.0, 6.0], roof: false }
+origin: { source: openswissworld, version: "0.1" }

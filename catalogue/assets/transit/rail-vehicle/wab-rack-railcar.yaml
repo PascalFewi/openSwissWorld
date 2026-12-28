@@ -1,0 +1,18 @@
+name: WAB rack railcar pair
+extends: assets/transit/rail-vehicle/family/classic-railcar
+priority: P3
+operator: WAB
+region: [bernese-oberland]
+routes: "Lauterbrunnen / Grindelwald – Kleine Scheidegg"
+livery:
+  body: "#107448"
+  cab: "#107448"
+  doors: "#f9c627"
+  accent: "#f9c627"
+  bands: [{ y: 1.15, heightM: 0.721, colour: accent }]
+gaugeMm: 800
+service: rack
+rack: true
+body: { widthM: 2.32 }
+bogie: { part: parts/rail/bogie-rack }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch16, note: "GPT label: WAB · Wengernalp" }

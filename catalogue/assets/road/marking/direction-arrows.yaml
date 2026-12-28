@@ -1,0 +1,11 @@
+name: Direction arrows
+kind: road-marking
+priority: P3
+marking: symbol
+symbol: arrow
+placement: lane
+colour: "#eeebdf"
+widthM: 0.2
+lengthM: 3
+everyM: 12
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Direction arrows" }

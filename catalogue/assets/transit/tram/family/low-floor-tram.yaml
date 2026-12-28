@@ -1,0 +1,27 @@
+name: Low-floor articulated tram, seven sections (family)
+kind: rail-vehicle
+abstract: true
+family: low-floor-tram
+service: tram
+priority: P2
+gaugeMm: 1000
+note: Seven short sections on shared bogies, low entrances, generous windows and a rounded front.
+body: { widthM: 2.38, heightM: 3.17, floorM: 0.28 }
+nose: { shape: rounded, lengthM: 1.61, exponent: 0.82 }
+windows: { y: 1.842, heightM: 1.307, band: true, pitchM: 1.731 }
+doors: { widthM: 1.38, bottomM: 0.38, topM: 2.612, perSide: auto, single: centre }
+bogie: { part: parts/rail/bogie-tram, insetM: 1.51, articulated: true }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.6 }
+gapM: 0.37
+formation:
+  - { type: cab, lengthM: 6 }
+  - { type: coach, lengthM: 5.35, collector: true }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: coach, lengthM: 5.35 }
+  - { type: cab, lengthM: 6 }
+livery:
+  bands: [{ y: 1.022, heightM: 0.125, colour: accent }]
+motion: { speedKmh: 30 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: flex, note: "visual family 'flex'" }

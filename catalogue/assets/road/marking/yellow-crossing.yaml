@@ -1,0 +1,10 @@
+name: Pedestrian crossing (yellow)
+kind: road-marking
+priority: P1
+marking: crossing
+placement: across
+colour: "#f2bd2c"
+stripeM: 0.5
+gapM: 0.5
+lengthM: 4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Yellow crossing" }

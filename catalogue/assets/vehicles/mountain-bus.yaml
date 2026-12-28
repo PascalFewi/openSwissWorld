@@ -1,0 +1,19 @@
+name: Mountain bus (generic yellow)
+kind: road-vehicle
+priority: P2
+note: >-
+  A generic yellow two-axle coach for mountain routes: plain yellow body, a grey lower band and a
+  blank destination panel. No logos, horn emblem or operator text.
+form: bus
+lengthM: 12
+widthM: 2.55
+heightM: 3.15
+clearanceM: 0.32
+wheelbaseM: 6.0
+wheelRadiusM: 0.5
+tyreM: 0.3
+profile: { hood: 0, screen: 0.03, roof: 0.95, rear: 0.01, belt: 0.36 }
+sideGlass: band
+colours: ["#e2b43a", "#e6bb45"]
+band: "#55595c"
+origin: { source: openswissworld, version: "0.1" }

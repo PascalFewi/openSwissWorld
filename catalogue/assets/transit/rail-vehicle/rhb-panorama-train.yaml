@@ -1,0 +1,12 @@
+name: RhB panorama train
+extends: assets/transit/rail-vehicle/family/panorama-train
+priority: P2
+operator: RhB
+region: [grisons, engadin]
+routes: "Albula and Bernina panorama services"
+livery:
+  body: "#c91e2b"
+  cab: "#c91e2b"
+  doors: "#8d949c"
+  accent: "#f6f5ef"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch12, note: "GPT label: RhB · Panorama" }

@@ -1,0 +1,13 @@
+name: BLT Waldenburg railcar
+extends: assets/transit/tram/family/link-tram
+priority: P2
+operator: BLT
+region: [basel]
+routes: "Liestal – Waldenburg"
+livery:
+  body: "#f9c627"
+  cab: "#f9c627"
+  doors: "#242e36"
+  accent: "#d52431"
+service: regional
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch28, note: "GPT label: BLT · Waldenburg" }

@@ -1,0 +1,70 @@
+name: Measured footprints study
+kind: building-study
+priority: P3
+note: >-
+  Showroom only (never placed by rules): building types on measured-style footprints
+  (swissBUILDINGS3D / OSM anchors), each footprint drawn in red on the ground, to check how GPT's
+  model is fitted to real plans (generators/buildings/gpt/fit.ts): a turned rectangle, an L plan
+  (main block and wing), a long terrace, a hip-roofed farmhouse, a flat-roofed block, a long hall,
+  and two plans no pair of rectangles covers to 80 %: a pentagon (village inn) and a curved corner
+  block (a quarter ring). Both fall back to the shell generator in GPT's colours, roof cover,
+  casings and glass.
+plots:
+  - type: assets/buildings/oberland/oberland-chalet
+    at: [-50, 24]
+    footprint: [[-3.78, -7.28], [8, -1.78], [3.78, 7.28], [-8, 1.78]]
+    eaveM: 6.0
+    ridgeM: 9.4
+    roof: gable
+    ridgeDeg: 115
+    frontBearingDeg: 155
+  - type: assets/buildings/plateau/riegelhaus
+    at: [-20, 24]
+    footprint: [[-7.67, -7], [8.33, -7], [8.33, 0], [-0.67, 0], [-0.67, 7], [-7.67, 7]]
+    eaveM: 6.2
+    ridgeM: 11
+    roof: gable
+    ridgeDeg: 0
+    frontBearingDeg: 180
+  - type: assets/buildings/city/terraced-houses
+    at: [-38, -10]
+    footprint: [[-20.48, -0.96], [18.91, -7.9], [20.48, 0.96], [-18.91, 7.9]]
+    eaveM: 6.4
+    ridgeM: 10
+    roof: gable
+    ridgeDeg: -10
+    frontBearingDeg: 190
+  - type: assets/buildings/plateau/emmental-farmhouse
+    at: [8, 24]
+    footprint: [[-7.5, -10], [7.5, -10], [7.5, 10], [-7.5, 10]]
+    eaveM: 4.6
+    ridgeM: 12.5
+    roof: hip
+    ridgeDeg: 90
+  - type: assets/buildings/city/grunderzeit-block
+    at: [2, -10]
+    footprint: [[-9.2, -9.62], [12.32, -5.05], [9.2, 9.62], [-12.32, 5.05]]
+    eaveM: 16
+    ridgeM: 16
+    roof: flat
+    frontBearingDeg: 192
+  - type: assets/buildings/industry/industrial-hall
+    at: [40, -10]
+    footprint: [[-17.45, 1.23], [7.13, -15.98], [17.45, -1.23], [-7.13, 15.98]]
+    eaveM: 7
+    ridgeM: 10
+    roof: gable
+    ridgeDeg: -35
+  - type: assets/buildings/public/village-inn
+    at: [36, 24]
+    footprint: [[-8.2, -5.8], [5.8, -5.8], [8.8, 0.2], [1.8, 7.2], [-8.2, 4.2]]
+    eaveM: 7
+    ridgeM: 11.5
+    roof: hip
+  - type: assets/buildings/city/grunderzeit-block
+    at: [72, 8]
+    footprint: [[11.0, -9.0], [10.32, -3.82], [8.32, 1.0], [5.14, 5.14], [1.0, 8.32], [-3.82, 10.32], [-9.0, 11.0], [-9.0, 2.0], [-6.15, 1.63], [-3.5, 0.53], [-1.22, -1.22], [0.53, -3.5], [1.63, -6.15], [2.0, -9.0]]
+    eaveM: 13
+    ridgeM: 16
+    roof: hip
+origin: { source: openswissworld, note: "Fit study for measured anchors (round 3)" }

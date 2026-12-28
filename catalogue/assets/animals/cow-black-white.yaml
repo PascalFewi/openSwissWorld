@@ -1,0 +1,12 @@
+name: Cow · black and white
+extends: assets/animals/cow
+kind: animal
+priority: P1
+note: Black and white patched dairy cow, mostly on the Plateau.
+coats:
+  - name: Black and white
+    base: "#202022"
+    patches: { colour: "#efece4", amount: 0.45, scaleM: 0.6 }
+    muzzle: "#2a2626"
+    tuft: "#efece4"
+origin: { source: openswissworld, version: "0.1" }

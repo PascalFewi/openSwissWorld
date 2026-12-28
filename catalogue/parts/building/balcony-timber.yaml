@@ -1,0 +1,13 @@
+name: Timber balcony
+kind: building-part
+priority: P1
+element: balcony
+style: timber
+depthM: 1.25
+railM: 1
+flowers: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#rail
+  note: plank rail with balusters every 0.24 m and flower pots

@@ -1,0 +1,17 @@
+# Ground class ported from GPT chapter 01 (Recreation: Running track).
+name: Running track
+kind: ground-cover
+priority: P3
+group: Recreation
+material: materials/ground/grass
+colour: "#ae503d"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+reliefM: 0
+previewM: 90
+note: "Recreation · running track"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - { type: markings, layout: running-track, accent: "#4c7437" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Running track }

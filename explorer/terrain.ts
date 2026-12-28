@@ -1,0 +1,404 @@
+/**
+ * The terrain of an area package: swissALTI3D heights (carved under roads and water by the
+ * pipeline) as 8 × 8 chunks at full resolution, with SWISSIMAGE draped on top. Near the camera
+ * a fine brightness grain adds detail where the aerial image is blurred, chosen by what the photo
+ * shows and by the ground rule's surface material (see GROUND_GLSL), keeping the aerial colour.
+ */
+import * as THREE from 'three';
+import type { MaterialKit } from '../core/materials.ts';
+
+export interface TerrainInfo {
+  cols: number;
+  rows: number;
+  stepM: number;
+  minM: number;
+  scaleM: number;
+}
+
+export class Heightfield {
+  readonly h: Float32Array;
+  readonly cols: number;
+  readonly rows: number;
+  readonly step: number;
+  readonly half: number;
+
+  constructor(info: TerrainInfo, raw: ArrayBuffer, baseM: number) {
+    const q = new Uint16Array(raw);
+    this.cols = info.cols;
+    this.rows = info.rows;
+    this.step = info.stepM;
+    this.half = ((info.cols - 1) * info.stepM) / 2;
+    this.h = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) this.h[i] = info.minM + q[i]! * info.scaleM - baseM;
+  }
+
+  /** Height at x, z (local frame), bilinear; clamped at the edges. */
+  at(x: number, z: number): number {
+    const c = THREE.MathUtils.clamp((x + this.half) / this.step, 0, this.cols - 1.001);
+    const r = THREE.MathUtils.clamp((z + this.half) / this.step, 0, this.rows - 1.001);
+    const c0 = Math.floor(c), r0 = Math.floor(r);
+    const fc = c - c0, fr = r - r0;
+    const i = r0 * this.cols + c0;
+    const h = this.h;
+    return (h[i]! * (1 - fc) + h[i + 1]! * fc) * (1 - fr) + (h[i + this.cols]! * (1 - fc) + h[i + this.cols + 1]! * fc) * fr;
+  }
+
+  /** First hit of a ray with the terrain (marching, then refining), or null. */
+  raycast(ray: THREE.Ray, maxDistance = 6000): THREE.Vector3 | null {
+    const p = new THREE.Vector3();
+    let prev = 0;
+    let entered = false;
+    for (let t = 0; t < maxDistance; t += Math.max(0.5, t * 0.01)) {
+      ray.at(t, p);
+      // From outside the area (the overview eye) the ray may still come in; once out again, no hit.
+      if (Math.abs(p.x) > this.half + 50 || Math.abs(p.z) > this.half + 50) {
+        if (entered) return null;
+        prev = t;
+        continue;
+      }
+      entered = true;
+      if (p.y < this.at(p.x, p.z)) {
+        let lo = prev, hi = t;
+        for (let k = 0; k < 20; k++) {
+          const m = (lo + hi) / 2;
+          ray.at(m, p);
+          if (p.y < this.at(p.x, p.z)) hi = m;
+          else lo = m;
+        }
+        return ray.at(hi, p);
+      }
+      prev = t;
+    }
+    return null;
+  }
+}
+
+export interface GroundLayers {
+  /** Texture layer + 1 per land-cover pixel (0: none), row 0 north, size × size. */
+  layers: Uint8Array;
+  /** Open-ground slot per land-cover pixel (0: none; see `open`), same grid as `layers`. */
+  slots: Uint8Array;
+  /**
+   * Per open-ground slot (at most OPEN_SLOTS), OPEN_STRIDE floats (5 vec4): flowers per m²
+   * (catalogue scatter rate × chance), 1 if open ground (shadow lift), typical lit luminance of
+   * the slot in this area's photo, 0; three flower colours (linear RGB, 0); the typical lit colour.
+   */
+  open: Float32Array;
+  size: number;
+  /**
+   * Per library layer, 4 floats: 1 / repeat in metres, mean luminance of its colour map (the
+   * detail is normalised to it, so it never shifts the aerial brightness), 1 if vegetation, 0.
+   */
+  info: Float32Array;
+  /** Layer of the vegetation grain (grass) and of the hard-surface grain (asphalt), or -1. */
+  grass: number;
+  grain: number;
+}
+
+/**
+ * Ground detail on top of the aerial image. The photo stays the colour; the detail only modulates
+ * its brightness (±22 % at most, mean 1), and only where the photo agrees with it:
+ * - each pixel of the aerial image is classified in the shader: vegetation (excess green),
+ *   grey hard surface (low saturation), shadow (dark) and roofs or bare soil (warm, red-brown);
+ * - vegetation gets the grass grain, grey ground the land cover's hard material (asphalt, gravel,
+ *   rock, cobbles where a square is mapped) or the asphalt grain, shadows and roofs nothing; so a
+ *   lawn in a residential polygon gets grass, a lane through a meadow gets grain;
+ * - each grain is two samples (the material at its scale + a fine grain at 0.57× and rotated 37°)
+ *   so the tile repeat does not show;
+ * - it fades where the screen pixel footprint gets as coarse as the aerial pixel (the photo has the detail
+ *   there) and beyond 90–180 m.
+ * On open ground (grassland, crops, gardens: the ground surface's catalogue group) two more rules:
+ * - shadow lift: SWISSIMAGE has the shadows of trees and buildings baked in, which the 3D scene
+ *   casts again (and where the photo's tree is not modelled, a black hole is left). A pixel much
+ *   darker than its 12 m neighbourhood (a coarse mip of the photo) is lifted towards it;
+ * - flowers: the surface's catalogue scatter (flowered parts: rate × chance, their colours) as
+ *   procedural dots on a world-anchored 0.22 m grid, clustered by two value noises, only where the
+ *   photo shows vegetation; past the dot size the dots become their mean coverage (no shimmer).
+ *   Within 30 m the flowers are 3D plants instead (meadow.ts), so the dots start beyond it.
+ */
+export const OPEN_SLOTS = 16;
+export const OPEN_STRIDE = 20;
+/**
+ * Flower heads per flowered catalogue tuft (the catalogue's scatter is GPT's sparse showroom
+ * density, one flower per eight tufts): about early summer, before the first hay cut.
+ */
+const BLOOM = 12;
+const GROUND_GLSL = /* glsl */ `
+uniform highp sampler2DArray oswColour;
+uniform sampler2D uLc, uInfo, uOverlay;
+uniform float uLayers, uHalf, uDetail, uTexel, uGrass, uGrain, uOverlayOn, uBloom;
+uniform vec4 uOpen[${OPEN_SLOTS * 5}];
+uniform sampler2D uOpenMask;
+varying vec3 vGroundWorld;
+float oswHash(vec2 p) {
+  uvec2 q = uvec2(ivec2(floor(p)) + 1048576);
+  uint h = (q.x * 1597334677u) ^ (q.y * 3812015801u);
+  h = (h ^ (h >> 15)) * 2246822519u;
+  h ^= h >> 13;
+  return float(h) * (1. / 4294967296.);
+}
+float oswNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(oswHash(i), oswHash(i + vec2(1, 0)), f.x), mix(oswHash(i + vec2(0, 1)), oswHash(i + 1.), f.x), f.y);
+}
+vec4 oswGroundInfo(float l) { return texture(uInfo, vec2((l + .5) / uLayers, .5)); }
+// Relative brightness of a library layer at p (metres), 0 = the layer's mean.
+float oswGroundGrain(vec2 p, vec2 dx, vec2 dy, float l) {
+  vec4 i = oswGroundInfo(l);
+  vec3 c = textureGrad(oswColour, vec3(p * i.r, l), dx * i.r, dy * i.r).rgb;
+  return dot(c, vec3(.2126, .7152, .0722)) / i.g - 1.;
+}
+`;
+
+const GROUND_FRAGMENT = /* glsl */ `
+{
+  vec2 gp = vGroundWorld.xz, dpx = dFdx(gp), dpy = dFdy(gp);
+  vec2 lc = (gp + uHalf) / (2. * uHalf);
+  if (uOverlayOn > .5) {
+    vec4 o = texture(uOverlay, lc);
+    diffuseColor.rgb = mix(diffuseColor.rgb, o.rgb, o.a);
+  } else {
+    vec4 lcv = texture(uLc, lc);
+    int slot = int(floor(lcv.g * 255. + .5)) * 5;
+    vec4 op = uOpen[slot];
+    float dist = length(vViewPosition);
+    float fp = sqrt(length(dpx) * length(dpy)); // pixel footprint (area), metres
+    float openW = texture(uOpenMask, lc).r; // open ground, filtered: no land-cover staircase
+    if (openW > .01 && uDetail > .5) {
+      // Shadow lift: a pixel much darker than its 12 m neighbourhood or than the typical lit
+      // ground of its surface in this area (op.b, its luminance) is lifted to that level, its
+      // colour pulled towards the typical lit colour (shadows in the photo are blue).
+      vec3 nb = texture(map, vMapUv, 5.).rgb;
+      // At the edge of open ground (filtered mask, the pixel itself not open) the neighbourhood only.
+      vec3 typ = op.g > .5 ? uOpen[slot + 4].rgb : nb;
+      float ln = dot(nb, vec3(.2126, .7152, .0722)), lp = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+      float ref = max(ln, .9 * op.b);
+      float k = clamp(ref / max(lp, .002), 1., 5.);
+      float sh = smoothstep(1.4, 2.2, k) * openW;
+      vec3 lifted = mix(diffuseColor.rgb * k, typ * (lp * k / max(dot(typ, vec3(.2126, .7152, .0722)), .002)), .5);
+      diffuseColor.rgb = mix(diffuseColor.rgb, lifted, .85 * sh);
+    }
+    vec3 s = sqrt(max(diffuseColor.rgb, 0.)); // about sRGB: the classes are read like the photo looks
+    float lum = dot(s, vec3(.299, .587, .114));
+    float lit = smoothstep(.10, .20, lum);
+    float veg = smoothstep(.03, .10, 2. * s.g - s.r - s.b);
+    if (op.r > 0. && uBloom > 0. && uDetail > .5 && dist < 260.) {
+      // Flowers: one candidate per 0.22 m cell, clustered in patches of 5–25 m.
+      const float CS = .15;
+      vec2 cp = gp / CS, ci = floor(cp);
+      float patchy = .65 * oswNoise(gp / 6.5) + .55 * oswNoise(gp / 23. + 31.7);
+      float pick = oswHash(ci + 5.) * 3.;
+      // Each species flowers in its own patches (a second noise per colour).
+      float own = oswNoise(gp / 4. + floor(pick) * 17.3);
+      float prob = clamp(op.r * uBloom * 2.2 * smoothstep(.3, 1.05, patchy) * smoothstep(.25, .75, own) * CS * CS, 0., .85);
+      float r = .012 + .02 * oswHash(ci + 71.);
+      vec2 o = .3 + .4 * vec2(oswHash(ci + 13.), oswHash(ci + 29.));
+      float d = length(fract(cp) - o) * CS;
+      float aa = .6 * fp + .002;
+      float cov = step(oswHash(ci), prob) * (1. - smoothstep(r - aa, r + aa, d));
+      float far = smoothstep(.01, .04, fp);
+      cov = mix(cov, prob * 3.1416 * .0005 / (CS * CS), far);
+      vec3 fc = pick < 1. ? uOpen[slot + 1].rgb : pick < 2. ? uOpen[slot + 2].rgb : uOpen[slot + 3].rgb;
+      fc = mix(fc, (uOpen[slot + 1].rgb + uOpen[slot + 2].rgb + uOpen[slot + 3].rgb) / 3., far);
+      // Lit like the grass around (a flower in a dark patch is dark), a little brighter.
+      float gl = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+      fc *= clamp(gl / .09, .35, 1.1);
+      diffuseColor.rgb = mix(diffuseColor.rgb, fc, .9 * cov * veg * lit * smoothstep(26., 36., dist) * (1. - smoothstep(150., 260., dist)));
+    }
+    float near = (1. - smoothstep(.7 * uTexel, 3. * uTexel, fp)) * (1. - smoothstep(90., 180., dist)) * uDetail;
+    if (near > .001) {
+      float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
+      float warm = smoothstep(.05, .12, s.r - s.g);
+      float grey = 1. - smoothstep(.12, .26, (mx - mn) / max(mx, .02));
+      float wv = veg * lit;
+      float wh = (1. - veg) * grey * (1. - warm) * lit * (1. - .7 * smoothstep(.75, .92, lum));
+      float L = floor(lcv.r * 255. + .5) - 1.;
+      float hard = (L < 0. || oswGroundInfo(L).b > .5) ? uGrain : L;
+      const mat2 R = mat2(.799, .602, -.602, .799);
+      vec2 q = R * gp * .57 + vec2(17.3, 5.1), qx = R * dpx * .57, qy = R * dpy * .57;
+      float d = 0.;
+      if (wv > .01 && uGrass >= 0.) d += wv * (.6 * oswGroundGrain(gp, dpx, dpy, uGrass) + .4 * oswGroundGrain(q, qx, qy, uGrass));
+      if (wh > .01 && hard >= 0.) d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
+      diffuseColor.rgb *= 1. + near * clamp(1.6 * d, -.22, .22);
+    }
+  }
+}`;
+
+/** Terrain chunks with the draped aerial image and the ground detail. */
+export function buildTerrain(
+  field: Heightfield,
+  ortho: THREE.Texture,
+  kit: MaterialKit,
+  ground: GroundLayers | null,
+): {
+  group: THREE.Group;
+  material: THREE.MeshStandardMaterial;
+  /** The same ground on other meshes (road verges, grass strips): the photo by world x, z. */
+  drape: THREE.MeshStandardMaterial;
+  detail: { value: number };
+  overlay: (rgba: Uint8Array | null) => void;
+} {
+  const material = new THREE.MeshStandardMaterial({ map: ortho, roughness: 0.95, metalness: 0 });
+  const drape = new THREE.MeshStandardMaterial({ map: ortho, roughness: 0.95, metalness: 0 });
+  drape.name = 'ground-drape';
+  const detail = { value: ground && kit.uniforms.oswColour ? 1 : 0 };
+  const overlayOn = { value: 0 };
+  let overlay: (rgba: Uint8Array | null) => void = () => {};
+  const drapeVertex = (vs: string) =>
+    'uniform float uDrapeHalf;\n' +
+    vs.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 w = (modelMatrix * vec4(transformed, 1.)).xyz; vMapUv = vec2((w.x + uDrapeHalf) / (2. * uDrapeHalf), 1. - (w.z + uDrapeHalf) / (2. * uDrapeHalf)); }');
+  drape.onBeforeCompile = (shader) => {
+    shader.uniforms.uDrapeHalf = { value: field.half };
+    shader.vertexShader = drapeVertex(shader.vertexShader);
+  };
+  drape.customProgramCacheKey = () => 'osw-explorer-drape-plain';
+  if (ground && kit.uniforms.oswColour) {
+    const rg = new Uint8Array(ground.size * ground.size * 2);
+    for (let p = 0; p < ground.layers.length; p++) {
+      rg[p * 2] = ground.layers[p]!;
+      rg[p * 2 + 1] = ground.slots[p]!;
+    }
+    const lc = new THREE.DataTexture(rg, ground.size, ground.size, THREE.RGFormat, THREE.UnsignedByteType);
+    lc.magFilter = lc.minFilter = THREE.NearestFilter;
+    lc.flipY = false;
+    lc.unpackAlignment = 1;
+    lc.needsUpdate = true;
+    const openBytes = new Uint8Array(ground.slots.length);
+    for (let p = 0; p < openBytes.length; p++) openBytes[p] = ground.slots[p] ? 255 : 0;
+    const openMask = new THREE.DataTexture(openBytes, ground.size, ground.size, THREE.RedFormat, THREE.UnsignedByteType);
+    openMask.magFilter = openMask.minFilter = THREE.LinearFilter;
+    openMask.flipY = false;
+    openMask.unpackAlignment = 1;
+    openMask.needsUpdate = true;
+    const layers = ground.info.length / 4;
+    const info = new THREE.DataTexture(ground.info, layers, 1, THREE.RGBAFormat, THREE.FloatType);
+    info.magFilter = info.minFilter = THREE.NearestFilter;
+    info.needsUpdate = true;
+    // Debug view (key B): flat false colours per land-cover pixel, same grid as the layers.
+    const over = new THREE.DataTexture(new Uint8Array(ground.size * ground.size * 4), ground.size, ground.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+    over.magFilter = over.minFilter = THREE.NearestFilter;
+    over.colorSpace = THREE.SRGBColorSpace;
+    over.flipY = false;
+    overlay = (rgba) => {
+      overlayOn.value = rgba ? 1 : 0;
+      if (rgba) {
+        (over.image.data as Uint8Array).set(rgba);
+        over.needsUpdate = true;
+      }
+    };
+    const image = ortho.image as { width?: number } | undefined;
+    const texel = (field.half * 2) / (image?.width || 4096);
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        oswColour: kit.uniforms.oswColour,
+        uLc: { value: lc },
+        uInfo: { value: info },
+        uOverlay: { value: over },
+        uOverlayOn: overlayOn,
+        uLayers: { value: layers },
+        uHalf: { value: field.half },
+        uTexel: { value: texel },
+        uGrass: { value: ground.grass },
+        uGrain: { value: ground.grain },
+        uDetail: detail,
+        uBloom: { value: BLOOM },
+        uOpen: { value: ground.open },
+        uOpenMask: { value: openMask },
+      });
+      shader.vertexShader = 'varying vec3 vGroundWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      shader.fragmentShader = GROUND_GLSL + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + GROUND_FRAGMENT);
+    };
+    material.customProgramCacheKey = () => 'osw-explorer-ground-3';
+    // The drape: the same shading, the photo looked up by world position instead of the uv.
+    const terrainCompile = material.onBeforeCompile;
+    drape.onBeforeCompile = (shader, renderer) => {
+      terrainCompile.call(material, shader, renderer);
+      shader.uniforms.uDrapeHalf = { value: field.half };
+      shader.vertexShader = drapeVertex(shader.vertexShader);
+    };
+    drape.customProgramCacheKey = () => 'osw-explorer-drape-3';
+  }
+  const group = new THREE.Group();
+  group.name = 'terrain';
+  const chunks = 8;
+  const cellsX = field.cols - 1, cellsZ = field.rows - 1;
+  const size = field.half * 2;
+  for (let cz = 0; cz < chunks; cz++) {
+    for (let cx = 0; cx < chunks; cx++) {
+      const c0 = Math.floor((cx * cellsX) / chunks), c1 = Math.floor(((cx + 1) * cellsX) / chunks);
+      const r0 = Math.floor((cz * cellsZ) / chunks), r1 = Math.floor(((cz + 1) * cellsZ) / chunks);
+      const w = c1 - c0 + 1, d = r1 - r0 + 1;
+      const pos = new Float32Array(w * d * 3), nrm = new Float32Array(w * d * 3), uv = new Float32Array(w * d * 2);
+      for (let r = 0; r < d; r++) {
+        for (let c = 0; c < w; c++) {
+          const gc = c0 + c, gr = r0 + r, i = r * w + c;
+          const x = -field.half + gc * field.step, z = -field.half + gr * field.step;
+          const hAt = (cc: number, rr: number) => field.h[Math.min(field.rows - 1, Math.max(0, rr)) * field.cols + Math.min(field.cols - 1, Math.max(0, cc))]!;
+          pos[i * 3] = x;
+          pos[i * 3 + 1] = hAt(gc, gr);
+          pos[i * 3 + 2] = z;
+          const dx = (hAt(gc + 1, gr) - hAt(gc - 1, gr)) / (2 * field.step);
+          const dz = (hAt(gc, gr + 1) - hAt(gc, gr - 1)) / (2 * field.step);
+          const n = new THREE.Vector3(-dx, 1, -dz).normalize();
+          nrm.set([n.x, n.y, n.z], i * 3);
+          uv[i * 2] = (x + field.half) / size;
+          uv[i * 2 + 1] = 1 - (z + field.half) / size;
+        }
+      }
+      const index: number[] = [];
+      for (let r = 0; r < d - 1; r++) {
+        for (let c = 0; c < w - 1; c++) {
+          const a = r * w + c, b = a + 1, e = a + w, f = e + 1;
+          index.push(a, e, b, b, e, f);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setIndex(index);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, material);
+      mesh.receiveShadow = true;
+      mesh.castShadow = true;
+      mesh.name = `terrain ${cx},${cz}`;
+      mesh.userData.terrain = true;
+      group.add(mesh);
+    }
+  }
+  // Skirts: the cut edges of the area as walls down below the lowest point.
+  let low = Infinity;
+  for (const v of field.h) low = Math.min(low, v);
+  low -= 40;
+  const skirt = new THREE.MeshStandardMaterial({ color: '#7d7462', roughness: 1, side: THREE.DoubleSide });
+  const edges: Array<(k: number) => [number, number]> = [
+    (k) => [k, 0],
+    (k) => [field.cols - 1, k],
+    (k) => [field.cols - 1 - k, field.rows - 1],
+    (k) => [0, field.rows - 1 - k],
+  ];
+  for (const edge of edges) {
+    const n = field.cols;
+    const pos: number[] = [];
+    for (let k = 0; k < n; k++) {
+      const [c, r] = edge(k);
+      const x = -field.half + c * field.step, z = -field.half + r * field.step;
+      pos.push(x, field.h[r * field.cols + c]!, z, x, low, z);
+    }
+    const index: number[] = [];
+    for (let k = 0; k < n - 1; k++) {
+      const a = 2 * k;
+      index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, skirt);
+    mesh.name = 'terrain skirt';
+    group.add(mesh);
+  }
+  return { group, material, drape, detail, overlay };
+}

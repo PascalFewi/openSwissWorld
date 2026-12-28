@@ -1,0 +1,15 @@
+name: Rack EMU with panorama windows (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: rack-emu
+service: rack
+rack: true
+bogie: { part: parts/rail/bogie-rack }
+formation:
+  - { type: cab, lengthM: 15, panorama: true, collector: true }
+  - { type: coach, lengthM: 15, panorama: true }
+  - { type: cab, lengthM: 15, panorama: true }
+livery:
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: komet, note: "visual family 'komet'" }

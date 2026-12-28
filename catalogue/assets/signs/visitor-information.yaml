@@ -1,0 +1,13 @@
+name: Visitor information
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.tourism: information, osm.information: board }
+note: Timber-framed board under a small roof; the title comes from the data at runtime.
+mount: { posts: 2, spacingM: 1.46, diameterM: 0.125, heightM: 2.25, colour: "#885a36", metalness: 0, material: materials/timber/planks }
+pieces:
+  - { shape: box, size: [1.82, 1.37, 0.08], at: [0, 0.835, 0], material: materials/timber/planks, colour: "#885a36" }
+  - { shape: box, size: [2.0, 0.115, 0.59], at: [0, 2.21, 0], material: materials/timber/planks, colour: "#6e4a2e" }
+panels:
+  - { shape: rect, size: [1.68, 1.23], at: [0, 1.52, -0.045], depthM: 0.004, face: { design: info-board, text: { input: osm.name, placeholder: [Dorf · Information, Tannwil · Information] } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Visitor information }

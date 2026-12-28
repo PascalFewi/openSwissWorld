@@ -1,0 +1,21 @@
+name: Traffic lights
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.highway: traffic_signals }
+note: Three-light signal head on a post; green lit (static, no signal timing).
+mount: { posts: 1, diameterM: 0.1, heightM: 2.75, colour: "#26313a" }
+pieces:
+  - { shape: box, size: [0.37, 1.04, 0.26], at: [0, 1.66, -0.18], colour: "#141d22", roughness: 0.6 }
+  - { shape: box, size: [0.3, 0.025, 0.12], at: [0, 2.6, -0.37], colour: "#141d22", maxLod: 0 }
+  - { shape: box, size: [0.3, 0.025, 0.12], at: [0, 2.27, -0.37], colour: "#141d22", maxLod: 0 }
+  - { shape: box, size: [0.3, 0.025, 0.12], at: [0, 1.94, -0.37], colour: "#141d22", maxLod: 0 }
+panels:
+  # Black rims around the lenses, as on GPT's face (unlit colours there; here a self-lit glow).
+  - { shape: circle, size: [0.32, 0.32], at: [0, 2.51, -0.31], depthM: 0.004, colour: "#080b10", back: "#080b10", maxLod: 1 }
+  - { shape: circle, size: [0.32, 0.32], at: [0, 2.18, -0.31], depthM: 0.004, colour: "#080b10", back: "#080b10", maxLod: 1 }
+  - { shape: circle, size: [0.32, 0.32], at: [0, 1.85, -0.31], depthM: 0.004, colour: "#080b10", back: "#080b10", maxLod: 1 }
+  - { shape: circle, size: [0.26, 0.26], at: [0, 2.51, -0.316], depthM: 0.005, colour: "#532422", emissive: "#3e1b19", back: "#080b10" }
+  - { shape: circle, size: [0.26, 0.26], at: [0, 2.18, -0.316], depthM: 0.005, colour: "#473a19", emissive: "#352b13", back: "#080b10" }
+  - { shape: circle, size: [0.26, 0.26], at: [0, 1.85, -0.316], depthM: 0.005, colour: "#0e4a2c", emissive: "#36f896", back: "#080b10" }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Traffic lights }

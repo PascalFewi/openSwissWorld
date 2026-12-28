@@ -1,0 +1,15 @@
+name: Cow · Hérens (black, stocky)
+extends: assets/animals/cow
+kind: animal
+priority: P3
+note: Small, stocky, dark cow of the Valais with short strong horns.
+size: { lengthM: 1.6, withersM: 1.24, widthM: 0.62, depthM: 0.74 }
+neck: { lengthM: 0.38, thicknessM: 0.2, angleDeg: 10 }
+head: { lengthM: 0.46, widthM: 0.25, depthM: 0.25, dropDeg: 72 }
+horns: { type: short, lengthM: 0.24, radiusM: 0.035, colour: "#cfc2a8" }
+coats:
+  - name: Hérens
+    base: ["#2a2321", "#33291f", "#251f1d"]
+    muzzle: "#1e1a19"
+    tuft: "#1e1a19"
+origin: { source: openswissworld, version: "0.1" }

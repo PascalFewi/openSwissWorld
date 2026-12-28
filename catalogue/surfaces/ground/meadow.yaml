@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Grassland: Meadow).
+name: Meadow
+kind: ground-cover
+priority: P1
+group: Grassland
+material: materials/ground/grass
+colour: "#95ad56"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: Parallel mower passes and flowered verges
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+mowing: { spacingM: 6, widthM: 3, shade: 0.86, offsetM: 0.5 }  # GPT: 3 m passes in the field colour × 0.86
+detail:
+  - type: scatter
+    per100m2: 120
+    heightM: [0.06, 0.28]
+    note: "Grass tufts, every eighth with a flower"
+    parts:
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: 21.8 }
+      - shape: rock
+        size: [0.042, 0.045, 0.042]
+        y: 0.17
+        colours: ["#f6f2dc", "#ffc621", "#b894de"]
+        chance: 0.125
+origin: { source: gpt-chapter-01, version: "1.0", entry: Meadow }

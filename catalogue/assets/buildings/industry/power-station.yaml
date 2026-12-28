@@ -1,0 +1,54 @@
+name: Power station · Powerhouse
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - industrial
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#bfb8a6"
+  accent: "#486a64"
+  timber: "#80583a"
+walls:
+  material: materials/wall/plaster
+  colour: facade
+groundStoreyM: 9
+ornament:
+  - part: parts/building/quoins
+roof:
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#515968"
+    - "#5c6370"
+    - "#4a4f57"
+  overhangM:
+    - 0.38
+    - 0.52
+  shape: hip
+openings:
+  bayM: 3.7
+  window:
+    part: parts/building/window-arched
+    widthM: 1.6
+    heightM: 4
+    sillM: 2
+preview:
+  width: 22
+  depth: 14
+  floors: 1
+  riseM: 2.3
+  eaveM: 9
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: energy
+  note: "form: Powerhouse"

@@ -1,0 +1,9 @@
+name: Solar field · alpine
+kind: solar-field
+priority: P3
+note: Steep, raised tables high in the mountains, clear of the snow, with wide row spacing.
+rows: { spacingM: 9, panelDepthM: 4.5, tiltDeg: 65, heightM: 2.2, tableM: 8 }
+marginM: 3
+panelColour: "#26303b"
+frameColour: "#a3a8a9"
+origin: { source: openswissworld, version: "0.1" }

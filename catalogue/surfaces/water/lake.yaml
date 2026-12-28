@@ -1,0 +1,14 @@
+name: Large lake
+kind: water-surface
+priority: P1
+group: lakes
+form: still
+widthM: 145
+waves: 1.0
+flowMps: 0
+colour: "#235978"
+depthM: 6
+note: Open water and wind waves. The mapped lake outline is the anchor; very large lakes should be cut into tiles by the pipeline.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Large lake }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { start: 3 } }

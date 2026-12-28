@@ -1,0 +1,17 @@
+name: Locomotive with panorama coaches (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: panorama-train
+nose: { shape: classic, lengthM: 1.47, exponent: 0.29 }
+formation:
+  - { type: loco, lengthM: 17, heightM: 4.23, collector: true }
+  - { type: coach, lengthM: 17, panorama: true, roofEquipment: false }
+  - { type: coach, lengthM: 17, panorama: true, roofEquipment: false }
+livery:
+  roofTray: roof
+  bands:
+    - { y: 1.286, heightM: 0.063, colour: white }
+    - { y: 1.79, heightM: 0.193, colour: white, on: loco }
+  cabBands: [{ from: 0.28, to: 0.36, colour: white }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: pan, note: "visual family 'pan'" }

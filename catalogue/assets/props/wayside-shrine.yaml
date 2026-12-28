@@ -1,0 +1,12 @@
+name: Wayside shrine (Bildstock)
+kind: prop-structure
+priority: P2
+form: shrine
+note: Plastered pillar with a niche and a small tiled roof; Catholic regions, along old paths.
+applies: { osm: historic=wayside_shrine }
+widthM: [0.7, 1.0]
+heightM: [2.2, 2.8]
+variants:
+  - { name: white, weight: 2, colours: { plaster: palettes/architecture/lime } }
+  - { name: ochre, weight: 1, colours: { plaster: palettes/architecture/south } }
+origin: { source: openswissworld, version: "0.1" }

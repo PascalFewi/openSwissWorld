@@ -1,0 +1,54 @@
+name: Appenzell house
+kind: building
+extends: assets/buildings/generic/base-timber
+priority: P2
+region:
+  - appenzell
+regionLabel: Appenzell
+era: traditional
+use:
+  - house
+  - farmhouse
+palette:
+  facade: palettes/architecture/honey
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e8d9ba"
+  accent: "#315b45"
+  timber: "#be8845"
+walls:
+  material: materials/timber/shingles-scalloped
+  colour: facade
+ornament:
+  - part: parts/building/painted-band
+    colour: light
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.4
+    - 0.6
+openings:
+  bayM: 2.4
+  window:
+    part: parts/building/window-chalet
+    hood: true
+  pattern: ribbon
+  shutter: false
+preview:
+  width: 9.6
+  depth: 10
+  floors: 3
+  riseM: 3.6
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: appenzell

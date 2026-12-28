@@ -1,0 +1,22 @@
+name: Road with cycle lanes
+kind: road-profile
+priority: P1
+group: walking-cycling
+widthM: 6.2
+lanes: 2
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#616469"
+gradePct: 1
+speedKmh: 50
+markings: { centre: assets/road/marking/dashed-centre }
+extras:
+  - { component: assets/road/cross-section/painted-cycle-lane, side: both }
+shoulder: { widthM: 0.3, surface: surfaces/road/gravel }
+applies: { "osm.cycleway": lane }
+note: "A road with painted cycle lanes (cycleway=lane): yellow broken lines and yellow cycle symbols."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Cycle lane" }
+preview:
+  riderM: 3.86
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155, nearM: 9 }

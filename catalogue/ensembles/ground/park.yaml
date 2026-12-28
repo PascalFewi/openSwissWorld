@@ -1,0 +1,14 @@
+name: Town park
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/park
+applies: { landcover: "park; osm.leisure=park (rules/ground.yaml: surfaces/ground/park)" }
+scatter:
+  - { asset: assets/vegetation/tree/lime, band: [2, 8], per100m2: 0.35, scale: [0.8, 1.2], spacing: 9, note: "GPT: trees in about half of an 8 × 9 m grid" }
+  - { asset: assets/vegetation/tree/plane, band: [8, 1000], per100m2: 0.15, scale: [0.8, 1.2], spacing: 12 }
+  - { asset: assets/vegetation/shrub/generic-bush, band: [0, 3], per100m2: 0.6 }
+  - { asset: assets/props/bench, band: [4, 9], count: 3, spacing: 11, note: "GPT: benches every 11 m along the path" }
+  - { asset: assets/props/street-lamp, band: [4, 9], count: 2, spacing: 15 }
+  - { asset: assets/props/waste-bin, band: [4, 9], count: 1 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Park }

@@ -1,0 +1,11 @@
+# Python packages of the world pipeline (world/pipeline). Python 3.11 or newer.
+#   uv venv ~/venvs/osw-world && VIRTUAL_ENV=~/venvs/osw-world uv pip install -r world/requirements.txt
+numpy>=2
+scipy>=1.12
+shapely>=2
+pyproj>=3.6
+rasterio>=1.3
+osmium>=4
+pillow>=10
+requests>=2.31
+DracoPy>=1.4

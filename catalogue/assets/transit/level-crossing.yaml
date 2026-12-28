@@ -1,0 +1,12 @@
+name: Level crossing with half barriers
+kind: rail-fixture
+fixture: level-crossing
+priority: P2
+note: Paired striped half barriers with drives, warning lamps and crosses, and a flush road deck. Arms move.
+barriers: true
+roadWidthM: 6.6
+gaugeMm: 1435
+colour: "#b9412f"
+cycleS: 24
+applies: { osm: "railway=level_crossing, crossing:barrier=half|full|yes" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: crossing }

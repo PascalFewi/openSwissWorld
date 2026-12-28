@@ -1,0 +1,33 @@
+name: Church tower · Ticino campanile
+kind: building
+extends: assets/buildings/public/church-tower
+priority: P1
+region:
+  - ticino
+  - misox
+regionLabel: Switzerland
+era: mixed
+use:
+  - church
+  - chapel
+referenceColours:
+  facade: "#e9e0cb"
+  accent: "#897459"
+  timber: "#785031"
+walls:
+  material: materials/stone/masonry
+  colour: stone
+ornament: []
+roof:
+  top: campanile
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: "form: Ticino campanile"

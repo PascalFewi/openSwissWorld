@@ -1,0 +1,10 @@
+name: Nettles
+kind: ground-plant
+priority: P3
+style: nettles
+heightM: 0.94
+patchM: 0.9
+colour: "#608539"
+latin: Urtica dioica
+habitat: [forest edges, farmyards, riverbanks]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Nettles, note: "GPT listed nettles with the shrubs; height of the window box is its plants, not the house wall of the study" }

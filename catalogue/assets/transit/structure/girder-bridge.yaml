@@ -1,0 +1,13 @@
+name: Steel girder rail bridge
+kind: rail-structure
+structure: girder-bridge
+priority: P1
+gaugeMm: 1435
+note: Deck plate girders on concrete piers and abutments, with railings - the everyday rail bridge over roads and streams.
+spanM: 20
+depthM: 1.6
+widthM: 4.8
+heightM: 8
+colour: "#5b6b70"
+preview: { lengthM: 40, track: profiles/rail/standard-gauge-electrified }
+origin: { source: openswissworld, version: "1.0", note: "Not in GPT chapter 09; the default for rail bridges without a structure tag" }

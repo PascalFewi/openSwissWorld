@@ -1,0 +1,10 @@
+name: Street name sign
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.highway: [residential, living_street, unclassified, tertiary], junction: true }
+note: Blue street name plate; the name comes from the data at runtime.
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [1.65, 0.55], at: [0, 2.18], face: { design: street-name, text: { input: osm.name, placeholder: [Lindenweg, Dorfstrasse, Kirchgasse] } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Street name }

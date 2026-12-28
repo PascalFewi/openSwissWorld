@@ -1,0 +1,11 @@
+name: Marmot colony
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/alpine-meadow
+applies: { landcover: "alpine meadow above the tree line on slopes (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/nature/boulder, per100m2: 0.3, scale: [0.5, 1.2], spacing: 4 }
+  - { asset: assets/nature/stones, per100m2: 2 }
+  - { asset: assets/animals/marmot, count: 5, spacing: 3, variants: 5, maxLod: 1, note: Small; gone beyond the middle distance }
+origin: { source: openswissworld, version: "0.1" }

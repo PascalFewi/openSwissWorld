@@ -1,0 +1,15 @@
+name: Generic freight train
+extends: assets/transit/rail-vehicle/family/freight-train
+priority: P2
+note: Electric freight locomotive with a box wagon, a tank wagon and an open mineral wagon.
+formation:
+  - { type: loco, lengthM: 13, heightM: 4.23, collector: true }
+  - { type: wagon-box, lengthM: 13 }
+  - { type: wagon-tank, lengthM: 13 }
+  - { type: wagon-open, lengthM: 13 }
+liveryChoices:
+  - { body: "#bc392c", cab: "#bc392c", doors: "#b6bec3", accent: "#bc392c" }
+  - { body: "#24695d", cab: "#24695d", doors: "#b6bec3", accent: "#24695d" }
+  - { body: "#325780", cab: "#325780", doors: "#b6bec3", accent: "#325780" }
+  - { body: "#da8c22", cab: "#da8c22", doors: "#b6bec3", accent: "#da8c22" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: freight }

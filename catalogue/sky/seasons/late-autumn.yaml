@@ -1,0 +1,21 @@
+# Season ported from GPT chapter 10 (season menu, study.js colours, snow lines).
+name: Late autumn
+kind: sky-season
+priority: P3
+note: "Default snow line 1600 m (chapter 01 used 1550 m)"
+snowlineM: 1600
+hour: 15
+weather: sky/weather/summer-sun
+look:
+  grass: "#857450"
+  leaf: "#b76c2f"
+  conifer: "#244f3e"
+  larch: "#a8743a"
+  flowers: false
+  bareBroadleaf: true
+  sunElevationFactor: 0.65
+origin:
+  source: gpt-chapter-10
+  version: "1.0"
+  entry: season Late autumn
+  note: sunElevationFactor and larch colours are ours

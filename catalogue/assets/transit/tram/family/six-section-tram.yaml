@@ -1,0 +1,16 @@
+name: Six-section low-floor tram (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/tram/family/low-floor-tram
+family: six-section-tram
+nose: { shape: tram, lengthM: 1.83, exponent: 0.51, centrePost: true }
+formation:
+  - { type: cab, lengthM: 7.4 }
+  - { type: coach, lengthM: 6.75, collector: true }
+  - { type: coach, lengthM: 6.75 }
+  - { type: coach, lengthM: 6.75 }
+  - { type: coach, lengthM: 6.75 }
+  - { type: cab, lengthM: 7.4 }
+livery:
+  cabBands: [{ from: 0.16, to: 0.28, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: tango, note: "visual family 'tango' in the street" }

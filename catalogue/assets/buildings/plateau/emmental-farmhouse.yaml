@@ -1,0 +1,65 @@
+name: Emmental farmhouse
+kind: building
+extends: assets/buildings/generic/base-timber
+priority: P1
+region:
+  - emmental
+  - plateau-west
+  - bern-city
+regionLabel: Emmental · Bernese plateau
+era: traditional
+use:
+  - farmhouse
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#ede2cc"
+  accent: "#4a6549"
+  timber: "#775133"
+storeyM: 2.47
+barn:
+  share: 0.55
+  material: materials/timber/planks
+  colour: timber
+  gate: parts/building/door-barn-sliding
+ornament:
+  - part: parts/building/painted-band
+    colour: light
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/gallery
+    on: all
+    floors:
+      - 1
+  - part: parts/building/flower-box
+    chance: 0.6
+  - part: parts/building/woodpile
+    chance: 0.4
+roof:
+  shape: hip
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 1.4
+    - 1.7
+openings:
+  bayM: 3
+  pattern: paired
+preview:
+  width: 15
+  depth: 20
+  floors: 2
+  riseM: 6.2
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: emmental

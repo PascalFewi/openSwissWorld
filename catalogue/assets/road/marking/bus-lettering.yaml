@@ -1,0 +1,12 @@
+name: Bus lane lettering
+kind: road-marking
+priority: P3
+marking: symbol
+symbol: bus
+text: BUS
+placement: lane
+colour: "#f2bd2c"
+cellM: 0.151
+rowM: 0.32
+everyM: 12
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Bus lettering" }

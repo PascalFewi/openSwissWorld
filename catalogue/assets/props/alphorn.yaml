@@ -1,0 +1,7 @@
+name: Alphorn on its stand
+kind: prop-fixture
+priority: P3
+form: alphorn
+note: A fun set piece for viewpoints and alp festivals; never from data on its own.
+lengthM: [3.2, 3.6]
+origin: { source: openswissworld, version: "0.1" }

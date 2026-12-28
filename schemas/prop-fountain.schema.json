@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-fountain",
+  "title": "Fountains and drinking taps (generators/props/fountain.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "trough",
+            "stone-trough",
+            "town-fountain",
+            "tap"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "lengthM": {
+          "$ref": "#/$defs/span",
+          "description": "Basin length in metres"
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Basin width in metres"
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Basin height in metres"
+        },
+        "radiusM": {
+          "$ref": "#/$defs/span",
+          "description": "Town fountain basin radius in metres"
+        },
+        "sides": {
+          "$ref": "#/$defs/count",
+          "description": "Town fountain basin sides (8 = octagonal)"
+        },
+        "postHeightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height of the fountain post (Brunnenstock)"
+        },
+        "postRoof": {
+          "type": "boolean",
+          "description": "Small roof on a timber post"
+        },
+        "preBasin": {
+          "type": "boolean",
+          "description": "Small second basin"
+        },
+        "columnHeightM": {
+          "$ref": "#/$defs/span",
+          "description": "Town fountain column height"
+        },
+        "figure": {
+          "type": "boolean",
+          "description": "Generic figure on the column (else a stone ball)"
+        },
+        "spouts": {
+          "$ref": "#/$defs/count",
+          "description": "Number of spouts"
+        },
+        "sideTrough": {
+          "type": "boolean",
+          "description": "Small side trough"
+        },
+        "style": {
+          "enum": [
+            "cast",
+            "steel"
+          ],
+          "description": "Tap style"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "prop-fountain"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

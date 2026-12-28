@@ -1,0 +1,11 @@
+name: Master palette · road
+kind: palette
+priority: P1
+role: road
+named:
+  asphalt: "#656568"
+  worn: "#828181"
+  gravel: "#b6a992"
+  dust: "#d6c7ad"
+  paint: "#eceae0"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#road }

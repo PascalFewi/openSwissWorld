@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "boat",
+  "title": "A stationary boat: origin at the waterline, bow towards −z. No names, logos or operator liveries on the artwork (generators/water/boats.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["form"],
+  "properties": {
+    "kind": { "const": "boat" },
+    "form": { "enum": ["sailboat", "rowing", "paddle-steamer", "ferry"] },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0 },
+    "beamM": { "type": "number", "exclusiveMinimum": 0 },
+    "hullHeightM": { "type": "number", "exclusiveMinimum": 0, "description": "Gunwale above the waterline" },
+    "sheerM": { "type": "number", "description": "Rise of the gunwale towards bow and stern" },
+    "colours": {
+      "type": "object",
+      "description": "Hex or palette ID per part",
+      "properties": {
+        "hull": { "type": "string" },
+        "superstructure": { "type": "string" },
+        "trim": { "type": "string" },
+        "windows": { "type": "string" },
+        "roof": { "type": "string" },
+        "funnel": { "type": "string" },
+        "accent": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "carColours": { "type": "array", "items": { "type": "string" }, "description": "ferry: colours of the parked cars" },
+    "operator": { "type": "string", "description": "Metadata only, for assignment; never drawn" },
+    "applies": { "type": "object", "description": "Mapped features this is for (documentation)" }
+  },
+  "unevaluatedProperties": false
+}

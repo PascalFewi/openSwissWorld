@@ -1,0 +1,21 @@
+name: Church window
+kind: building-part
+priority: P1
+element: window
+style: church
+arch: true
+widthM: 1.3
+heightM: 3.6
+sillM: 2.2
+recessM:
+  - 0.35
+  - 0.45
+splayM: 0.12
+surround: casing
+casing: stone
+sill: stone
+trim: materials/trims/generic/window-6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: church

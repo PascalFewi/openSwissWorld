@@ -1,0 +1,8 @@
+name: Snow cannon · fan gun
+kind: snow-cannon
+priority: P3
+note: Fan gun on a wheeled chassis at the edge of a piste, aimed by seed.
+form: fan
+towerM: 0
+colour: ["#e0ded6", "#d9d4c4"]
+origin: { source: openswissworld, version: "0.1" }

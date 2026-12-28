@@ -1,0 +1,10 @@
+name: Parking bays (white, perpendicular)
+kind: road-marking
+priority: P2
+marking: bays
+placement: side
+colour: "#eeebdf"
+widthM: 0.095
+bayM: 2.6
+depthM: 5.2
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Parking aisle" }

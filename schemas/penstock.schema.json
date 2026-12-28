@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "penstock",
+  "title": "A pressure pipe on saddles along a mapped line",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "penstock" },
+    "applies": { "type": "object" },
+    "pipeRadiusM": { "type": "number" },
+    "heightM": { "type": "number", "description": "Clearance under the pipe" },
+    "saddleSpacingM": { "type": "number" },
+    "colour": { "$ref": "#/$defs/colour" }
+  },
+  "unevaluatedProperties": false
+}

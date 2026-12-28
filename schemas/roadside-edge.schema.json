@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roadside-edge",
+  "title": "What stands along a road edge or field boundary: barriers following the line, objects at a regular spacing, single slots",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": ["asset"],
+      "properties": {
+        "asset": { "type": "string" },
+        "side": { "enum": ["left", "right", "both", "centre"] },
+        "offsetM": { "type": "number", "description": "Outwards from the road edge (or from the line when edge: false)" },
+        "when": { "type": "object", "description": "Conditions on data inputs, as in rules/" },
+        "minLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "maxLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "required": ["anchor"],
+  "properties": {
+    "kind": { "const": "roadside-edge" },
+    "anchor": { "const": "line" },
+    "edge": { "type": "boolean", "description": "true: offsets from the road edge (half of widthM); false: from the line itself" },
+    "sample": { "type": "object", "description": "Data inputs used in the showroom (widthM, fields for when:)" },
+    "applies": { "type": "object", "description": "Mapped features this composition is for (documentation for the pipeline)" },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/$defs/row" }],
+        "properties": {
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["along", "widthM"],
+              "properties": { "along": { "type": "number", "minimum": 0, "maximum": 1 }, "widthM": { "type": "number", "exclusiveMinimum": 0 } },
+              "additionalProperties": false
+            }
+          }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "repeat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["everyM"],
+        "allOf": [{ "$ref": "#/$defs/row" }],
+        "properties": {
+          "everyM": { "type": "number", "exclusiveMinimum": 0 },
+          "startM": { "type": "number", "minimum": 0 },
+          "yawDeg": { "type": "number" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "allOf": [{ "$ref": "#/$defs/row" }],
+        "properties": {
+          "at": {
+            "type": "object",
+            "properties": { "along": { "type": "number", "minimum": 0, "maximum": 1 }, "offset": { "type": "number" } },
+            "additionalProperties": false
+          },
+          "yawDeg": { "type": "number" }
+        },
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

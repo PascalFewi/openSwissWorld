@@ -1,0 +1,31 @@
+name: Alpine zone above the tree line
+kind: biome
+priority: P1
+note: Alpine meadows and pastures, then scree, rock, moraine and ice; the same everywhere in the Alps
+applies: { elevationM: { min: 2000 }, urban: [alpine, rural] }
+sky: sky/presets/summer-afternoon
+snowlineM: 2950
+palettes: { ground: palettes/master/ground, stone: palettes/master/stone }
+zones:
+  - name: Alpine meadows
+    elevationM: { min: 2000, max: 2500 }
+    cover:
+      - { surface: surfaces/ground/alpine-meadow, share: 0.5 }
+      - { surface: surfaces/ground/alpine-pasture, share: 0.3 }
+      - { surface: surfaces/ground/dwarf-pine, share: 0.05 }
+    ensembles: [ensembles/alpine/alpine-pasture, ensembles/alpine/rock-outcrop]
+    shrubs: [assets/vegetation/shrub/alpine-rose, assets/vegetation/shrub/juniper]
+  - name: Scree and rock
+    elevationM: { min: 2400, max: 3100 }
+    cover:
+      - { surface: surfaces/ground/scree, share: 0.45 }
+      - { surface: surfaces/ground/rock, share: 0.35 }
+      - { surface: surfaces/ground/moraine, share: 0.15 }
+    ensembles: [ensembles/alpine/scree-field, ensembles/alpine/moraine-field]
+  - name: Glaciers and permanent snow
+    elevationM: { min: 2800 }
+    cover:
+      - { surface: surfaces/ground/glacier, share: 0.6 }
+      - { surface: surfaces/ground/permanent-snow, share: 0.3 }
+      - { surface: surfaces/ground/rock, share: 0.1 }
+origin: { source: openswissworld, version: "1.0", note: "From GPT chapter 01 grassland and rock studies" }

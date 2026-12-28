@@ -1,0 +1,13 @@
+name: Raptor (circling)
+kind: bird
+priority: P3
+species: raptor
+mode: circling
+note: >-
+  A large bird of prey soaring in wide circles: brown with fingered wing tips, mostly gliding.
+  The origin is the centre of the circle on the ground.
+size: { lengthM: 0.85, wingspanM: 2.0, bodyM: 0.11, beakM: 0.07, tailM: 0.3 }
+colours: { body: "#5a4434", wing: "#4a3a2e", head: "#8a6a48", beak: "#d1b058" }
+circle: { radiusM: [30, 70], heightM: [60, 140], periodS: 45 }
+flap: { periodS: 0.9, degrees: 22 }
+origin: { source: openswissworld, version: "0.1" }

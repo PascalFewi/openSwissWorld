@@ -1,0 +1,10 @@
+name: Freshly cut meadow with bales
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/freshly-cut
+applies: { note: "A seasonal variant of meadow; chosen by the game (date), not by data" }
+scatter:
+  - { asset: assets/agriculture/hay-bale-round, per100m2: 0.25, spacing: 6, maxLod: 2 }
+  - { asset: assets/agriculture/hay-bale-wrapped, band: [2, 8], per100m2: 0.1, spacing: 3, maxLod: 2 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Freshly cut }

@@ -1,0 +1,12 @@
+name: Letter box
+kind: prop-fixture
+priority: P2
+form: post-box
+style: letter
+note: Public letter box with a rounded top. Plain yellow paint, no operator mark.
+applies: { osm: amenity=post_box }
+colours: { body: "#d6ab3d" }
+variants:
+  - { name: on a post, weight: 2, onPost: true }
+  - { name: on a base, weight: 1, onPost: false }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,9 @@
+name: Stump
+kind: deadwood
+priority: P3
+form: stump
+diameterM: 0.86
+heightM: 0.62
+bark: "#815436"
+wood: "#ca995d"
+origin: { source: gpt-chapter-04, version: "1.0", entry: Stump }

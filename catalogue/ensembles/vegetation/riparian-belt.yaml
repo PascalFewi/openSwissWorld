@@ -1,0 +1,20 @@
+# Trees and plants along a stream or river bank (Ufergehölz): willows and alders near the
+# water, ash further up, reeds at the waterline. Offsets from the mapped bank line, positive
+# away from the water; `side: both` for a stream line.
+name: Riparian belt
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+applies: { osm: [waterway=stream, waterway=river], note: "Outside settlements and forests" }
+scatter:
+  - { asset: assets/vegetation/tree/willow, band: [1, 4], per100m: 5, spacing: 6, scale: [0.6, 1.0] }
+  - { asset: assets/vegetation/tree/alder, band: [1.5, 7], per100m: 6, spacing: 5, scale: [0.6, 1.0] }
+  - { asset: assets/vegetation/tree/ash, band: [4, 10], per100m: 2, spacing: 6, scale: [0.6, 1.0], when: { elevationM: { max: 1200 } } }
+  - { asset: assets/vegetation/shrub/green-alder, band: [1, 5], per100m: 6, scale: [0.6, 1.0], when: { elevationM: { min: 1300 } } }
+  - { asset: assets/vegetation/shrub/hazel, band: [2, 8], per100m: 4, scale: [0.6, 1.0], maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/reeds, band: [-0.5, 1], per100m: 25, scale: [0.6, 1.1], maxLod: 1, when: { elevationM: { max: 1000 } } }
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [0.5, 4], per100m: 30, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/nettles, band: [1, 5], per100m: 8, maxLod: 1 }
+  - { asset: assets/nature/stones, band: [0, 2], per100m: 8, maxLod: 1 }
+origin: { source: openswissworld, version: "1.0", note: "GPT assign.mjs habitat riparian: birch, poplar, willow, alder" }

@@ -1,0 +1,13 @@
+name: Cow herd on a summer alp
+kind: ensemble
+priority: P1
+anchor: area
+ground: surfaces/ground/alpine-meadow
+previewScale: 2
+applies: { landcover: "pasture and alpine meadow from 1,300 m (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/animals/cow, count: 12, spacing: 9, variants: 8, maxLod: 2, note: Spread out; most wear bells }
+  - { asset: assets/nature/boulder, per100m2: 0.15, scale: [0.6, 1.4], spacing: 6 }
+slots:
+  - { asset: assets/agriculture/cattle-trough, at: { x: -6, z: 4 }, yaw: -10 }
+origin: { source: openswissworld, version: "0.1" }

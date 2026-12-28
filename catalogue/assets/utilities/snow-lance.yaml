@@ -1,0 +1,8 @@
+name: Snow cannon · lance
+kind: snow-cannon
+priority: P3
+note: Tall inclined snow lance on a small base.
+form: lance
+heightM: 8
+colour: "#e0ded6"
+origin: { source: openswissworld, version: "0.1" }

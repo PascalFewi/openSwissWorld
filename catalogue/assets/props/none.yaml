@@ -1,0 +1,6 @@
+name: No prop (rules default)
+kind: prop-fixture
+priority: P3
+form: none
+note: The default of rules/props.yaml and rules/pois.yaml. A point whose tags no rule knows gets nothing, rather than a guessed object.
+origin: { source: openswissworld, version: "0.1" }

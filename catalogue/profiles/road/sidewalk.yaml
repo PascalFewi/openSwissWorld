@@ -1,0 +1,16 @@
+name: Sidewalk
+kind: road-profile
+priority: P1
+group: walking-cycling
+widthM: 1.9
+lanes: 0
+surface: surfaces/road/interlocking-pavers
+gradePct: 0
+raiseM: 0.12
+applies: { "osm.highway": footway, "osm.footway": sidewalk }
+note: "A mapped sidewalk way (footway=sidewalk), raised beside the carriageway."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Sidewalk" }
+preview:
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155, nearM: 9, pineShare: 0 }

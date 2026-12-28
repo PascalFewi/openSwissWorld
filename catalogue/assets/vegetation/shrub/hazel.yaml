@@ -1,0 +1,12 @@
+name: Hazel
+kind: shrub
+priority: P2
+extends: assets/vegetation/shrub/base-shrub
+latin: Corylus avellana
+heightM: 3.2
+spread: 1.28
+base: 0.05
+colour: "#659338"
+crown: { shape: bush, stems: 7 }
+habitat: [forest edges, hedges]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Hazel }

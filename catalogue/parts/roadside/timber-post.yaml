@@ -1,0 +1,7 @@
+name: Timber fence post
+kind: roadside-part
+priority: P1
+role: post
+pieces:
+  - { shape: box, size: [0.13, 1.25, 0.13], at: [0, 0, 0], material: materials/timber/planks, colour: "#885a36", variation: 0.12 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Timber rails }

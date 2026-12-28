@@ -1,0 +1,12 @@
+name: Stone chimney
+kind: building-part
+priority: P2
+element: chimney
+style: stone
+widthM: 0.8
+heightM: 0.9
+cap: hood
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: alp

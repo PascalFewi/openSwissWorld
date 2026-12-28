@@ -1,0 +1,12 @@
+name: Honesty stall
+kind: prop-structure
+priority: P2
+form: honesty-stall
+note: "Self-service farm stand at the road (Selbstbedienung): produce in crates, a cash box, a small roof."
+applies: { osm: "shop=farm + self_service=yes" }
+widthM: [1.6, 2.2]
+crates: [2, 4]
+variants:
+  - { name: vegetables, mix: 0 }
+  - { name: fruit and eggs, mix: 2, pictogram: churn }
+origin: { source: openswissworld, version: "0.1" }

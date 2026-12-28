@@ -1,0 +1,9 @@
+name: Stone guard post
+kind: roadside-part
+priority: P1
+role: post
+note: Dressed granite post of old pass roads, with a slightly wider cap.
+pieces:
+  - { shape: box, size: [0.29, 0.83, 0.32], at: [0, 0, 0], material: materials/stone/masonry, colour: "#a7a39a", variation: 0.15 }
+  - { shape: box, size: [0.25, 0.06, 0.29], at: [0, 0.83, 0], material: materials/stone/masonry, colour: "#a7a39a", maxLod: 1 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Stone guard posts }

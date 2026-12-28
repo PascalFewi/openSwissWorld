@@ -1,0 +1,20 @@
+name: Old-town lane
+kind: road-profile
+priority: P2
+group: local-street
+widthM: 3.7
+lanes: 0
+surface: surfaces/road/river-cobbles
+surfaceTint: "#b3aa9b"
+gradePct: 4
+applies: { "osm.highway": [pedestrian, living_street, residential], urban: town-centre }
+note: "Narrow stone lane; GPT drew a central drainage channel (not in this profile, see docs)."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Old-town lane" }
+preview:
+  focusAtM: 110
+  route: { amplitudeM: 1.1, periodM: 14 }
+  scenery:
+    - { item: plot }
+    - { item: houses, everyM: 11, setbackM: 0.49, widthM: 9.8, heightM: 9 }
+    - { item: gutter }
+    - { item: trees, count: 155, offsetM: 13 }

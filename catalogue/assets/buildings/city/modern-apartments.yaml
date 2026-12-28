@@ -1,0 +1,49 @@
+name: Modern apartments
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P1
+region:
+  - all
+regionLabel: Swiss cities
+era: after-2000
+use:
+  - apartment
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e9e6dc"
+  accent: "#4a5152"
+  timber: "#976743"
+kit:
+  - part: parts/building/balcony-concrete
+    floors:
+      - 1
+      - 2
+      - 3
+      - 4
+    share: 0.55
+    style: iron
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  overhangM: 0.15
+openings:
+  bayM: 3.5
+  pattern: grid
+  shutter: false
+preview:
+  width: 21
+  depth: 12
+  floors: 5
+  riseM: 0
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: apart

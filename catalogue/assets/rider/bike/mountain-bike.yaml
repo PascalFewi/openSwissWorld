@@ -1,0 +1,14 @@
+name: Mountain bike
+kind: bike
+priority: P2
+note: 29-inch hardtail-style bike with a suspension fork, riser bar and wide tyres.
+style: mountain
+wheel: { diameterM: 0.75, tyreM: 0.058, rimDepthM: 0.022, spokes: 28 }
+frame: { stackM: 0.62, reachM: 0.455, headAngleDeg: 65.5, seatAngleDeg: 76, headTubeM: 0.11, seatTubeM: 0.44, chainstayM: 0.435, bbDropM: 0.04, rakeM: 0.044, tubeM: 0.045, topTube: sloping }
+fork: suspension
+bar: { type: riser, widthM: 0.78, stemM: 0.05, riseM: 0.02 }
+saddleHeightM: 0.72
+colours:
+  frame: ["#3d5a45", "#c06a2c", "#2a2c2e", "#5a6d7d"]
+showroom: { cadenceRpm: 75, speedKmh: 18 }
+origin: { source: openswissworld, version: "0.1" }

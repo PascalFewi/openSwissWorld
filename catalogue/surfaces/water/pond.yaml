@@ -1,0 +1,18 @@
+name: Pond
+kind: water-surface
+priority: P1
+group: lakes
+form: still
+widthM: 17
+waves: 0.14
+flowMps: 0
+colour: "#557955"
+bedColour: "#5f6a45"
+shallowColour: "#6a8a5e"
+reflection: 0.8
+depthM: 5.4
+clarity: 0.1
+note: Still water and floating leaves (the leaves are not ported; see docs/domains/water.md).
+origin: { source: gpt-chapter-03, version: "1.0", entry: Pond }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { small: 23, edge: grass, reeds: true, leaves: true } }

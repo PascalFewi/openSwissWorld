@@ -1,0 +1,13 @@
+name: Car · hatchback
+kind: road-vehicle
+priority: P3
+note: Generic compact hatchback, no badges.
+form: car
+lengthM: 4.15
+widthM: 1.78
+heightM: 1.48
+wheelbaseM: 2.6
+wheelRadiusM: 0.31
+profile: { hood: 0.24, screen: 0.16, roof: 0.38, rear: 0.18, belt: 0.56 }
+colours: ["#8a8f93", "#e6e6e2", "#2d3135", "#5e6b74", "#7a2f2b", "#3f5566", "#b9bbb7", "#4b5a4a", "#1f2a3a", "#6d5f52"]
+origin: { source: openswissworld, version: "0.1" }

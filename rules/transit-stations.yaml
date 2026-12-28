@@ -1,0 +1,36 @@
+# Station and lineside features: platform ways get a composition, railway nodes a fixture.
+# The pipeline looks up features with railway=platform|level_crossing|crossing|signal|buffer_stop
+# or public_transport=platform. First match wins; the default is the standard station platform.
+domain: transit-stations
+input:
+  osm.railway: OSM railway=* of the feature
+  osm.public_transport: OSM public_transport=* (platform)
+  osm.tram: OSM tram=yes on a platform
+  osm.crossing:barrier: OSM crossing:barrier=* on a level crossing (no, half, full, yes)
+  osm.railway:signal:minor: Present on shunting (dwarf) signals
+  gaugeMm: Gauge of the nearest track in millimetres
+  urban: Settlement class (town-centre, village, suburb, rural, alpine)
+rules:
+  - when: { osm.railway: level_crossing, osm.crossing:barrier: ["no"] }
+    then: assets/transit/station/level-crossing-unguarded
+  - when: { osm.railway: level_crossing }
+    then: assets/transit/level-crossing
+  - when: { osm.railway: crossing }
+    then: assets/transit/station/level-crossing-unguarded
+    note: Footpath crossings of the track
+  - when: { osm.railway: signal, osm.railway:signal:minor: { exists: true } }
+    then: assets/transit/station/dwarf-signal
+  - when: { osm.railway: signal }
+    then: assets/transit/station/main-signal
+  - when: { osm.railway: buffer_stop }
+    then: assets/transit/station/buffer-stop
+  - when: { osm.tram: ["yes"] }
+    then: ensembles/rail/tram-stop
+  - when: { osm.railway: tram_stop }
+    then: ensembles/rail/tram-stop
+  - when: { gaugeMm: { max: 1100 } }
+    then: ensembles/rail/rural-halt
+    note: Metre-gauge platforms are low; the halt composition uses the narrow-gauge platform
+  - when: { urban: [rural, alpine] }
+    then: ensembles/rail/rural-halt
+  - then: ensembles/rail/station-platform

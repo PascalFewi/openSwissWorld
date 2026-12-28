@@ -1,0 +1,12 @@
+name: Ropeway terminal
+kind: rail-part
+shape: terminal
+priority: P2
+lengthM: 14
+widthM: 10
+heightM: 6
+ropeHeightM: 4.5
+colour: "#b9b8ad"
+roofColour: "#3d4446"
+note: Concrete station hall with a glazed front, bull wheel and rope exits.
+origin: { source: openswissworld, version: "1.0", note: "GPT chapter 09A showed lines without stations" }

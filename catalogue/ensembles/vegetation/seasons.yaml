@@ -1,0 +1,30 @@
+# The vegetation seasons in one row per season (front to back: spring, summer, autumn, winter):
+# beech, Norway spruce, larch, cherry and hazel. GPT's season menu changed foliage on the
+# selected plant (plants.js): autumn colours, spring tint and cherry blossom, frosted evergreens,
+# bare deciduous trees. Trees read the season from the `season` input (cards.ts).
+name: Vegetation seasons
+kind: ensemble
+priority: P3
+anchor: point
+slots:
+  - { asset: assets/vegetation/tree/beech, at: { x: -36, z: -36 }, inputs: { season: spring } }
+  - { asset: assets/vegetation/tree/norway-spruce, at: { x: -16, z: -36 }, inputs: { season: spring } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: 0, z: -36 }, inputs: { season: spring } }
+  - { asset: assets/vegetation/tree/cherry, at: { x: 16, z: -36 }, inputs: { season: spring } }
+  - { asset: assets/vegetation/shrub/hazel, at: { x: 28, z: -36 }, inputs: { season: spring } }
+  - { asset: assets/vegetation/tree/beech, at: { x: -36, z: -12 }, inputs: { season: summer } }
+  - { asset: assets/vegetation/tree/norway-spruce, at: { x: -16, z: -12 }, inputs: { season: summer } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: 0, z: -12 }, inputs: { season: summer } }
+  - { asset: assets/vegetation/tree/cherry, at: { x: 16, z: -12 }, inputs: { season: summer } }
+  - { asset: assets/vegetation/shrub/hazel, at: { x: 28, z: -12 }, inputs: { season: summer } }
+  - { asset: assets/vegetation/tree/beech, at: { x: -36, z: 12 }, inputs: { season: autumn } }
+  - { asset: assets/vegetation/tree/norway-spruce, at: { x: -16, z: 12 }, inputs: { season: autumn } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: 0, z: 12 }, inputs: { season: autumn } }
+  - { asset: assets/vegetation/tree/cherry, at: { x: 16, z: 12 }, inputs: { season: autumn } }
+  - { asset: assets/vegetation/shrub/hazel, at: { x: 28, z: 12 }, inputs: { season: autumn } }
+  - { asset: assets/vegetation/tree/beech, at: { x: -36, z: 36 }, inputs: { season: winter } }
+  - { asset: assets/vegetation/tree/norway-spruce, at: { x: -16, z: 36 }, inputs: { season: winter } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: 0, z: 36 }, inputs: { season: winter } }
+  - { asset: assets/vegetation/tree/cherry, at: { x: 16, z: 36 }, inputs: { season: winter } }
+  - { asset: assets/vegetation/shrub/hazel, at: { x: 28, z: 36 }, inputs: { season: winter } }
+origin: { source: openswissworld, version: "1.0", note: "Showroom of the GPT chapter 04 season looks (plants.js season argument)" }

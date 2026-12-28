@@ -1,0 +1,14 @@
+name: Shopfront · cheese shop
+extends: assets/props/shopfront/generic
+priority: P2
+shop: cheese
+applies: { osm: shop=cheese }
+pictogram: cheese
+blade: true
+display: true
+mix: 1
+colours: { sign: "#4a3a24", ink: "#e6c463", accent: "#c98a3a", awning: "#b58a3a", blade: "#e6c463", bladeInk: "#4a3a24" }
+variants:
+  - { name: dark sign }
+  - { name: yellow sign, colours: { sign: "#e6c463", ink: "#4a3a24" } }
+origin: { source: openswissworld, version: "0.1" }

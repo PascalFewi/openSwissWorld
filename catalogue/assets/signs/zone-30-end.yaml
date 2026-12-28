@@ -1,0 +1,9 @@
+name: End of zone 30
+kind: sign
+priority: P2
+anchor: point
+applies: { maxspeedZone: exit }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: rect, size: [0.81, 1.14], at: [0, 2.05], face: { design: zone, value: 30, end: true } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: End of zone }

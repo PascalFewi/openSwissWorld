@@ -1,0 +1,15 @@
+name: Sgraffito frieze
+kind: building-part
+priority: P1
+element: band
+style: sgraffito
+at: eave
+heightM: 0.36
+cellM: 1
+colour: light
+trim: materials/trims/generic/ornament-band
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: engadin
+  note: "kit: sgraffito"

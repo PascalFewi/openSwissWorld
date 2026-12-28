@@ -1,0 +1,12 @@
+name: Rowing boat
+kind: boat
+priority: P3
+form: rowing
+lengthM: 4.2
+beamM: 1.35
+hullHeightM: 0.42
+sheerM: 0.12
+colours: { hull: "#e8e2d0", roof: "#8a6448" }
+note: Open timber rowing boat with three thwarts and two oars, as hired out on Swiss lakes.
+origin: { source: openswissworld, note: "new; hull loft from GPT chapter 03 vessel()" }
+preview: { water: surfaces/water/small-lake }

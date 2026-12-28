@@ -1,0 +1,15 @@
+name: Snow fence
+kind: barrier
+priority: P3
+anchor: line
+applies: { osm.man_made: snow_fence }
+note: Timber snow fence on a slope; the line is the fence foot, uphill is to its left (+x).
+heightM: 3.4
+posts:
+  - { part: parts/roadside/snow-fence-frame, spacingM: 3 }
+rails:
+  - { part: parts/roadside/snow-fence-board, heightsM: [0.38, 0.67, 0.96, 1.25, 1.54, 1.83, 2.12, 2.41, 2.7, 2.99, 3.28], offsetM: 0.11, offsetPerM: -0.18, maxLod: 1 }
+  - { part: parts/roadside/snow-fence-board, heightsM: [0.38, 0.96, 1.54, 2.12, 2.7, 3.28], offsetM: 0.11, offsetPerM: -0.18, minLod: 2 }
+far: { colour: "#7a5a3e", heightM: 3.3, opacity: 0.7 }
+preview: { slope: true }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Snow fence }

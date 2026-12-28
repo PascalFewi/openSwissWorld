@@ -1,0 +1,50 @@
+# Animals: which herd or group a grazed or wild area gets, by land cover, altitude, slope and
+# region. Each result is an ensemble that holds the count, spacing and species, so a pasture
+# polygon gets one herd. First match wins; the default is birds overhead.
+domain: life-animals
+input:
+  landcover: Simplified ground class (pasture, alpine-meadow, meadow, rock, scree, …)
+  elevationM: Height above sea level
+  slopeDeg: Terrain slope
+  region: Region slug from the municipality
+  osm.landuse: OSM landuse (farmyard)
+  osm.leisure: OSM leisure (horse_riding)
+rules:
+  # Wild animals high up
+  - when: { landcover: [rock, scree], elevationM: { min: 2300 } }
+    then: ensembles/utilities/ibex-group
+  - when: { landcover: [rock, scree], elevationM: { min: 1600 } }
+    then: ensembles/utilities/chamois-group
+  - when: { landcover: alpine-meadow, elevationM: { min: 2000 }, slopeDeg: { min: 12 } }
+    then: ensembles/utilities/marmot-colony
+    note: Marmots live on sunny slopes above the tree line
+
+  # Sheep and goats on the high and steep ground
+  - when: { landcover: [alpine-meadow, pasture], elevationM: { min: 1800 }, region: valais }
+    then: ensembles/utilities/sheep-flock-blacknose
+  - when: { landcover: [alpine-meadow, pasture], elevationM: { min: 1900 } }
+    then: ensembles/utilities/sheep-flock-alpine
+  - when: { landcover: [alpine-meadow, pasture], elevationM: { min: 1100 }, slopeDeg: { min: 25 } }
+    then: ensembles/utilities/goats-on-rocks
+
+  # Cows: summer alps, then the regional breeds on lowland pastures
+  - when: { landcover: [pasture, alpine-meadow], elevationM: { min: 1100, max: 1900 }, region: valais }
+    then: ensembles/utilities/cow-herd-herens
+  - when: { landcover: [pasture, alpine-meadow], elevationM: { min: 1300 } }
+    then: ensembles/utilities/cow-herd-alp
+  - when: { landcover: pasture, region: [bernese-oberland, plateau-west, jura, lemanic, geneva, bern-city] }
+    then: ensembles/utilities/cow-herd-red-white
+  - when: { landcover: pasture, region: [grisons, engadin, val-muestair, central, ticino, toggenburg, appenzell] }
+    then: ensembles/utilities/cow-herd-brown-swiss
+  - when: { landcover: pasture, region: [plateau-east, zurich-city, basel] }
+    then: ensembles/utilities/cow-herd-black-white
+  - when: { landcover: pasture }
+    then: ensembles/utilities/cow-herd-pasture
+
+  # Farms and paddocks
+  - when: { "osm.leisure": horse_riding }
+    then: ensembles/utilities/horse-paddock
+  - when: { "osm.landuse": farmyard }
+    then: ensembles/utilities/chickens-farmyard
+
+  - then: ensembles/utilities/birds-overhead

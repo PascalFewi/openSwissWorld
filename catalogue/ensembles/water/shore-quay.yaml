@@ -1,0 +1,41 @@
+name: Stone quay shore
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: quay }
+applies: { shore: quay, "osm.man_made": quay }
+note: >-
+  Masonry edge with bollards and railings, a paved promenade, benches and lamps. Line = the quay
+  edge, land on the left; the paving lies at the quay top (0.65 m above the water). The wall is a
+  row of 10 m quay-edge segments placed by fraction of the line: they close up on lines of about
+  80 m; for long quays the pipeline should map osm man_made=quay to assets/water/quay-edge on
+  the line itself (rules/water-structure.yaml).
+bands:
+  - { from: 0, to: 6, surface: surfaces/water/quay-paving, lift: 0.66 }
+slots:
+  - { asset: assets/water/quay-edge, at: { along: 0.0625, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.1875, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.3125, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.4375, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.5625, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.6875, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.8125, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/water/quay-edge, at: { along: 0.9375, offset: 0 }, yaw: along, lift: 0 }
+  - { asset: assets/props/bench, at: { along: 0.3, offset: 3 }, yaw: 180, lift: 0.65 }
+  - { asset: assets/props/bench, at: { along: 0.7, offset: 3 }, yaw: 180, lift: 0.65 }
+  - { asset: assets/props/street-lamp, at: { along: 0.1, offset: 1.6 }, yaw: along, lift: 0.65 }
+  - { asset: assets/props/street-lamp, at: { along: 0.5, offset: 1.6 }, yaw: along, lift: 0.65 }
+  - { asset: assets/props/street-lamp, at: { along: 0.9, offset: 1.6 }, yaw: along, lift: 0.65 }
+scatter:
+  - { asset: assets/water/rowing-boat, band: [-4, -1.8], per100m: 4, spacing: 3, yaw: along, variants: 2, maxLod: 2 }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Stone quay }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 1 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 1
+  hide: [assets/water/rowing-boat, assets/props/street-lamp, assets/props/bench]  # GPT's quay had none
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/lake, widthM: 49, start: 1, hard: true, look: { colour: "#32687b", waves: 0.41 } } }

@@ -1,0 +1,12 @@
+name: Stack of wrapped bales
+kind: ensemble
+priority: P2
+anchor: point
+note: "Wrapped round bales stacked at a field edge or by the barn: three below, two on top."
+slots:
+  - { asset: assets/agriculture/hay-bale-wrapped, at: { x: -1.25, z: 0 } }
+  - { asset: assets/agriculture/hay-bale-wrapped, at: { x: 0, z: 0 } }
+  - { asset: assets/agriculture/hay-bale-wrapped, at: { x: 1.25, z: 0 } }
+  - { asset: assets/agriculture/hay-bale-wrapped, at: { x: -0.62, z: 0 }, lift: 1.05 }
+  - { asset: assets/agriculture/hay-bale-wrapped, at: { x: 0.62, z: 0 }, lift: 1.05 }
+origin: { source: openswissworld, version: "0.1" }

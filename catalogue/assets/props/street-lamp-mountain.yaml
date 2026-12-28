@@ -1,0 +1,13 @@
+name: Street lamp (mountain village)
+kind: prop-lamp
+priority: P1
+form: mountain
+note: Enamel shade on a bracket, on a timber pole or a galvanised tube; mountain villages and hamlets.
+applies: { osm: highway=street_lamp, urban: "alpine, rural", elevationM: ">= 1000" }
+heightM: [5.0, 6.5]
+armM: [0.7, 1.1]
+variants:
+  - { name: "timber pole, green shade", weight: 2, pole: timber, colours: { shade: "#4b6255" } }
+  - { name: "timber pole, grey shade", weight: 1, pole: timber, colours: { shade: "#5d6366" } }
+  - { name: galvanised pole, weight: 2, pole: metal, colours: { shade: "#4b6255" } }
+origin: { source: openswissworld, version: "0.1" }

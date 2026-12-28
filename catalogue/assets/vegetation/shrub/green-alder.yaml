@@ -1,0 +1,12 @@
+name: Green alder
+kind: shrub
+priority: P3
+extends: assets/vegetation/shrub/base-shrub
+latin: Alnus viridis
+heightM: 2.3
+spread: 1.4
+base: 0.06
+colour: "#4c8336"
+crown: { shape: bush, stems: 8 }
+habitat: [avalanche tracks, wet subalpine slopes]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Green alder }

@@ -1,0 +1,23 @@
+name: Cable-car valley station forecourt
+kind: ensemble
+priority: P3
+anchor: point
+note: "In front of a valley station: flags, an information board, benches, bike rack, lamps and a mountain bus. The station building is mapped (the railway station stands in for it in the showroom)."
+applies: { osm: aerialway=station }
+sample: { showroom: true }
+ground: surfaces/ground/urban-square
+groundScale: 1
+slots:
+  - { asset: assets/buildings/public/railway-station, at: { x: 0, z: 9 }, when: { showroom: true }, note: stands in for a cable-car station }
+  - { asset: assets/props/flagpole, at: { x: -6, z: 2 } }
+  - { asset: assets/props/flagpole-cantonal, at: { x: -4.2, z: 2 } }
+  - { asset: assets/props/flagpole-banner, at: { x: -2.4, z: 2 } }
+  - { asset: assets/props/information-board, at: { x: 3, z: 1 } }
+  - { asset: assets/props/bench-park, at: { x: 6, z: 2 }, yaw: 180 }
+  - { asset: assets/props/bench-park, at: { x: 8.5, z: 2 }, yaw: 180 }
+  - { asset: assets/props/bike-rack, at: { x: -8, z: -2 } }
+  - { asset: assets/props/waste-bin, at: { x: 4.6, z: 2.4 } }
+  - { asset: assets/props/street-lamp-modern, at: { x: -9, z: -5 } }
+  - { asset: assets/props/street-lamp-modern, at: { x: 9, z: -5 } }
+  - { asset: assets/vehicles/mountain-bus, at: { x: 0, z: -7 }, yaw: 90, when: { showroom: true } }
+origin: { source: openswissworld, version: "0.1" }

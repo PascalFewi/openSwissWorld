@@ -1,0 +1,22 @@
+name: Ribbon window
+kind: building-part
+priority: P2
+element: window
+style: ribbon
+widthM: 4
+heightM: 1.2
+sillM: 0.9
+recessM:
+  - 0.08
+  - 0.12
+mullionM: 1.05
+surround: none
+sill: none
+frame: light
+trim: materials/trims/generic/window-6
+note: "One opening across most of the wall with mullions: Appenzell window bands, modern schools."
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: appenzell
+  note: "kit: ribbon"

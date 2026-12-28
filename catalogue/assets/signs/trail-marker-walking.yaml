@@ -1,0 +1,12 @@
+name: Trail marker, walking trail
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.highway: path, osm.sac_scale: hiking }
+note: Painted trail mark on a square timber post (GPT's study).
+mount: none
+pieces:
+  - { shape: box, size: [0.25, 1.43, 0.25], at: [0, 0, 0], material: materials/timber/planks, colour: "#885a36" }
+panels:
+  - { shape: rect, size: [0.23, 0.25], at: [0, 1.19, -0.1275], depthM: 0.003, face: { design: trail-marker, style: walking } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Walking trail }

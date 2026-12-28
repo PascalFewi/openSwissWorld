@@ -1,0 +1,21 @@
+# Light study ported from GPT chapter 10 (Snow and ice: First dusting).
+name: First dusting
+kind: sky-preset
+priority: P3
+group: Snow and ice
+note: "The first snow down to 1,350 m under grey skies"
+season: sky/seasons/late-autumn
+weather: sky/weather/overcast
+hour: 14
+snowlineM: 1350
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response:
+  snowCover: 0.167
+  snowRampM: 150
+  wetDarken: 0
+  wetGloss: 0
+  upFacing: [0.03, 0.45]
+  trackOffsetsM: [0.79, 2.31]
+origin: { source: gpt-chapter-10, version: "1.0", entry: First dusting }

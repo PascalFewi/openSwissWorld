@@ -1,0 +1,14 @@
+name: Tractor
+kind: road-vehicle
+priority: P3
+note: Mid-size farm tractor with a cab; generic colours, no badges.
+form: tractor
+widthM: 2.1
+heightM: 2.75
+wheelbaseM: 2.35
+rearWheelM: 0.78
+frontWheelM: 0.48
+colours: ["#4f7a3a", "#a63a2c", "#c8642a", "#5a6d7d", "#7c8c3a"]
+trim: "#2e3030"
+hubs: ["#d7c24b", "#c9c9c4", "#a63a2c"]
+origin: { source: openswissworld, version: "0.1" }

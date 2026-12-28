@@ -1,0 +1,10 @@
+name: Stones
+kind: rock
+priority: P1
+form: stones
+sizeM: 0.4
+count: 9
+patchM: 1.6
+heightRatio: 0.6
+colour: "#988d79"
+origin: { source: gpt-chapter-04, version: "1.0", entry: Stones }

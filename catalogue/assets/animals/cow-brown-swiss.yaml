@@ -1,0 +1,11 @@
+name: Cow · brown Swiss
+extends: assets/animals/cow
+kind: animal
+priority: P1
+note: Grey-brown with a light muzzle ring; the common cow of central Switzerland and the Grisons.
+coats:
+  - name: Brown Swiss
+    base: ["#7a6352", "#86705e", "#6f5c4d", "#8b7867"]
+    muzzle: "#2f2a28"
+    tuft: "#3a302b"
+origin: { source: openswissworld, version: "0.1" }

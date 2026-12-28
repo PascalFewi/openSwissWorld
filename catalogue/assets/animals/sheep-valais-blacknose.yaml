@@ -1,0 +1,14 @@
+name: Sheep · Valais black-nosed
+extends: assets/animals/sheep
+kind: animal
+priority: P3
+note: Long white fleece, black face, ears and knees, curled horns. Upper Valais.
+size: { lengthM: 1.0, withersM: 0.76, widthM: 0.54, depthM: 0.56 }
+horns: { type: spiral, lengthM: 0.34, radiusM: 0.026, colour: "#c9bb9b" }
+coats:
+  - name: Black-nosed
+    base: ["#ece6d8", "#e4dccb"]
+    head: "#1f1c1b"
+    legs: "#1f1c1b"
+    muzzle: "#1a1817"
+origin: { source: openswissworld, version: "0.1" }

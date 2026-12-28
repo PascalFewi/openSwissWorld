@@ -1,0 +1,17 @@
+# An avalanche path: a cleared strip through forest with green alder, deadwood and boulders.
+# GPT's study cut a 10 m gap through conifers on a 17° slope.
+name: Avalanche path
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/avalanche-path
+applies: { note: "No data marks avalanche paths; for a future hazard-map input or hand-picked biomes" }
+scatter:
+  - { asset: assets/vegetation/tree/norway-spruce, band: [0, 3], per100m2: 2, scale: [0.6, 1.1], spacing: 3, note: Forest edge on both sides }
+  - { asset: assets/vegetation/tree/european-larch, band: [0, 4], per100m2: 0.8, scale: [0.6, 1], spacing: 4 }
+  - { asset: assets/vegetation/shrub/generic-bush, band: [3, 100], per100m2: 2, scale: [0.8, 1.6], note: Stand-in for green alder thickets }
+  - { asset: assets/nature/boulder, per100m2: 0.3, scale: [0.6, 1.8], spacing: 4 }
+  - { asset: assets/nature/stones, per100m2: 1 }
+  - { asset: assets/nature/log, per100m2: 0.2, yaw: random }
+  - { asset: assets/nature/stump, per100m2: 0.15 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Avalanche path }

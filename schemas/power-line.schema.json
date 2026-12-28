@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "power-line",
+  "title": "A power line along a mapped line: supports at a span and sagging wires",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "power-line" },
+    "applies": { "type": "object", "description": "Mapped features it is for (documentation)" },
+    "support": { "type": "string", "description": "ID of a power-support type" },
+    "spanM": { "type": "number", "exclusiveMinimum": 0, "description": "Target distance between supports" },
+    "sagRatio": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "Mid-span sag as a share of the span" },
+    "wire": {
+      "type": "object",
+      "properties": {
+        "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+        "radiusM": { "type": "number" },
+        "bundle": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Conductors per phase" },
+        "bundleSpacingM": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["support"],
+  "unevaluatedProperties": false
+}

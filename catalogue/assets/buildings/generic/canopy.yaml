@@ -1,0 +1,30 @@
+name: Canopy · Roof on posts
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - roof
+note: >
+  A roof over a way, on posts and open on all sides: station canopies over platforms and tracks,
+  roofs mapped as building=roof. The measured shell gives the roof and its height; the walls are
+  posts (rules/buildings.yaml: osm.building roof, coversRail).
+referenceColours:
+  facade: "#8d9396"
+  accent: "#3d4346"
+walls:
+  open:
+    sides:
+      - all
+    postM: 0.35
+    spacingM: 8
+    colour: metal
+roof:
+  cover: materials/metal/standing-seam
+  overhangM: 0.3
+origin:
+  source: openswissworld
+  version: "0.1"

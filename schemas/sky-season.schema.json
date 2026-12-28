@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sky-season",
+  "title": "A season: foliage and grass colours, default snow line and sun height. Shown in clear weather at its default hour.",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } },
+  "properties": {
+    "kind": { "const": "sky-season" },
+    "snowlineM": { "type": "number", "description": "Default snow line (GPT chapter 10)" },
+    "hour": { "type": "number", "minimum": 0, "maximum": 24 },
+    "weather": { "type": "string", "description": "Weather used when this season is shown alone" },
+    "look": {
+      "type": "object",
+      "properties": {
+        "grass": { "$ref": "#/$defs/hex" },
+        "leaf": { "$ref": "#/$defs/hex", "description": "Broadleaf foliage" },
+        "conifer": { "$ref": "#/$defs/hex" },
+        "larch": { "$ref": "#/$defs/hex" },
+        "blossom": { "$ref": "#/$defs/hex", "description": "Fruit tree blossom" },
+        "flowers": { "type": "boolean", "description": "Meadow flowers shown" },
+        "bareBroadleaf": { "type": "boolean" },
+        "sunElevationFactor": { "type": "number", "minimum": 0.2, "maximum": 1.2, "description": "Scales the sun's elevation (our addition: lower winter sun)" },
+        "tuftHeightFactor": { "type": "number", "description": "Grass tuft height (GPT: 0.09 under snow)" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

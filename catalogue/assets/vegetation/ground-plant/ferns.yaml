@@ -1,0 +1,10 @@
+name: Ferns
+kind: ground-plant
+priority: P3
+style: ferns
+heightM: 0.76
+patchM: 1.2
+colour: "#53882f"
+latin: "Dryopteris, Athyrium"
+habitat: [forest floor, shady banks]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Ferns }

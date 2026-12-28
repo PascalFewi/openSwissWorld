@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roadside-part",
+  "title": "A reusable roadside part: a post, picket or detail made of solids, or a rail cross-section swept along a line",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "finish": {
+      "type": "object",
+      "properties": {
+        "material": { "type": "string", "description": "Library material ID (tinted by colour)" },
+        "colour": { "type": "string", "description": "Hex colour or palette ID" },
+        "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "emissive": { "type": "string", "description": "Self-light colour (signal lenses, reflectors)" },
+        "opacity": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "Below 1: see-through (chain mesh, glass)" },
+        "variation": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Brightness variation between copies, in a few shared shades" }
+      }
+    },
+    "piece": {
+      "type": "object",
+      "required": ["shape"],
+      "allOf": [{ "$ref": "#/$defs/finish" }],
+      "properties": {
+        "shape": { "enum": ["box", "cylinder", "beam"] },
+        "size": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 1, "maxItems": 3, "description": "box [w, h, d]; cylinder [diameter, height] or [top, height, bottom]; beam [w, d]" },
+        "at": { "$ref": "#/$defs/vec3", "description": "Centre of the bottom face (box, cylinder)" },
+        "from": { "$ref": "#/$defs/vec3", "description": "Beam start (centre of the end face)" },
+        "to": { "$ref": "#/$defs/vec3", "description": "Beam end" },
+        "rotDeg": { "$ref": "#/$defs/vec3", "description": "Rotation around x, y, z in degrees" },
+        "segments": { "type": "integer", "minimum": 3, "maximum": 32 },
+        "stripes": {
+          "type": "object",
+          "required": ["colours", "count"],
+          "properties": { "colours": { "type": "array", "items": { "type": "string" }, "minItems": 1 }, "count": { "type": "integer", "minimum": 1 } },
+          "additionalProperties": false
+        },
+        "minLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "maxLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "note": { "type": "string" }
+      },
+      "unevaluatedProperties": false
+    },
+    "pieces": { "type": "array", "items": { "$ref": "#/$defs/piece" } }
+  },
+  "properties": {
+    "kind": { "const": "roadside-part" },
+    "role": { "enum": ["post", "picket", "rail", "detail"], "description": "What the part is for (viewer, documentation)" },
+    "pieces": { "$ref": "#/$defs/pieces" },
+    "section": {
+      "type": "array",
+      "description": "Rails: closed cross-section [x left, y up] in metres around the rail axis",
+      "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+      "minItems": 3
+    },
+    "material": { "type": "string" },
+    "colour": { "type": "string" },
+    "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+    "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+    "emissive": { "type": "string" },
+    "opacity": { "type": "number", "minimum": 0.05, "maximum": 1 },
+    "variation": { "type": "number", "minimum": 0, "maximum": 0.5 }
+  },
+  "oneOf": [{ "required": ["pieces"] }, { "required": ["section"] }],
+  "unevaluatedProperties": false
+}

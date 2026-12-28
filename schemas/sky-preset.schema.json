@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sky-preset",
+  "title": "A complete light setting: a time of day, a weather and a season, with optional explicit light values. Builds the viewer's environment (sun, ambient, fog, sky dome, precipitation, far terrain).",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  },
+  "properties": {
+    "kind": { "const": "sky-preset" },
+    "group": { "type": "string", "description": "GPT's list group (Season comparison, Snow and ice, Weather, Light studies)" },
+    "weather": { "type": "string", "description": "ID of a sky-weather entry (clouds, haze, precipitation)" },
+    "season": { "type": "string", "description": "ID of a sky-season entry (foliage colours, default snow line)" },
+    "hour": { "type": "number", "minimum": 0, "maximum": 24, "description": "Local artistic time in hours (GPT's illustrative summer arc)" },
+    "snowlineM": { "type": "number", "description": "Snow line in metres; default from the season" },
+    "sampleElevationM": { "type": "number", "description": "Elevation of the light-study stage, for the snow cover (GPT's Height slider)" },
+    "clearance": { "enum": ["cleared", "partial", "tracks"], "description": "Road snow maintenance (chapter 10 maintenance 0/1/2)" },
+    "wetness": { "type": "number", "minimum": 0, "maximum": 1, "description": "Overrides the weather's wetness" },
+    "nightLights": { "type": "boolean", "description": "Lit windows and lamps expected (for other domains' generators)" },
+    "farTerrain": { "type": "string", "description": "ID of a far-terrain entry drawn in the backdrop" },
+    "sun": {
+      "type": "object",
+      "description": "Explicit sun; any field left out is derived from the hour and the weather",
+      "properties": {
+        "elevationDeg": { "type": "number" },
+        "azimuthDeg": { "type": "number", "description": "From north, clockwise" },
+        "color": { "$ref": "#/$defs/hex" },
+        "intensity": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "ambient": {
+      "type": "object",
+      "properties": { "sky": { "$ref": "#/$defs/hex" }, "ground": { "$ref": "#/$defs/hex" }, "intensity": { "type": "number", "minimum": 0 } },
+      "additionalProperties": false
+    },
+    "fog": {
+      "type": "object",
+      "description": "Linear haze; the dome's horizon takes the same colour",
+      "properties": { "color": { "$ref": "#/$defs/hex" }, "near": { "type": "number" }, "far": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "colours": {
+      "type": "object",
+      "properties": { "zenith": { "$ref": "#/$defs/hex" } },
+      "additionalProperties": false
+    },
+    "exposure": { "type": "number", "minimum": 0 },
+    "response": {
+      "type": "object",
+      "description": "Material response recorded from GPT (snow exposure, wetness, clearance); the generator derives the same values from the fields above, this is the data the game shaders read",
+      "properties": {
+        "snowCover": { "type": "number" },
+        "snowRampM": { "type": "number", "description": "Snow ramps from 0 at snowline − ramp to full at snowline + ramp" },
+        "wetDarken": { "type": "number" },
+        "wetGloss": { "type": "number" },
+        "keepBetweenTracks": { "type": "number" },
+        "minCoverOnTracks": { "type": "number" },
+        "trackOffsetsM": { "type": "array", "items": { "type": "number" } },
+        "upFacing": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "smoothstep range of the normal's y for snow on surfaces" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

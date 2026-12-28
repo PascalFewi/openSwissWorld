@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "water-barrier",
+  "title": "A barrier across water: arch dam, weir or check dam (Geschiebesperre). Line anchor = crest line with upstream on the left; y = 0 is the upstream water level (generators/water/structures.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["form"],
+  "$defs": {
+    "finish": {
+      "type": "object",
+      "properties": {
+        "material": { "type": "string", "description": "Library material ID" },
+        "colour": { "type": "string", "description": "Hex or palette ID" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "water-barrier" },
+    "form": { "enum": ["arch-dam", "weir", "check-dam"] },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0, "description": "Crest length without a mapped line" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0, "description": "arch-dam: depth of the wall below the water level" },
+    "crestM": { "type": "number", "description": "arch-dam: crest above the water level" },
+    "archRiseM": { "type": "number", "description": "arch-dam: how far the showroom arch bulges upstream" },
+    "thicknessM": { "type": "number", "exclusiveMinimum": 0 },
+    "dropM": { "type": "number", "exclusiveMinimum": 0, "description": "weir, check-dam: downstream water level below the crest" },
+    "apronM": { "type": "number", "minimum": 0, "description": "weir: length of the white-water apron" },
+    "notchWidthM": { "type": "number", "exclusiveMinimum": 0, "description": "check-dam: width of the overflow notch" },
+    "wingM": { "type": "number", "description": "check-dam: height of the wing walls above the notch" },
+    "wall": { "$ref": "#/$defs/finish" },
+    "deck": { "$ref": "#/$defs/finish" },
+    "house": { "$ref": "#/$defs/finish" },
+    "rail": { "$ref": "#/$defs/finish" },
+    "spill": {
+      "type": "object",
+      "description": "Look of the overflowing water (as in water-surface)",
+      "properties": {
+        "colour": { "type": "string" },
+        "waves": { "type": "number" },
+        "flowMps": { "type": "number" },
+        "foam": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "applies": { "type": "object", "description": "Mapped features this is for (documentation)" }
+  },
+  "unevaluatedProperties": false
+}

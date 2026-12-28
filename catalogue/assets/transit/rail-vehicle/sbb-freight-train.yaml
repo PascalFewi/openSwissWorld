@@ -1,0 +1,12 @@
+name: SBB freight train
+extends: assets/transit/rail-vehicle/family/freight-train
+priority: P2
+operator: SBB Cargo
+region: [central, ticino, bernese-oberland, valais]
+routes: "Gotthard and Lötschberg freight"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#b6bec3"
+  accent: "#d52431"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch04, note: "GPT label: SBB · Freight" }

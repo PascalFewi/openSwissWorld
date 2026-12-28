@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "water-surface",
+  "title": "Animated water on mapped geometry: still water on an outline, flowing water along a centre line, or a waterfall (generators/water/surface.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["form", "colour"],
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  },
+  "properties": {
+    "kind": { "const": "water-surface" },
+    "group": { "enum": ["lakes", "rivers", "channels", "storage", "shallows"], "description": "GPT catalogue group, for the viewer menu" },
+    "form": { "enum": ["still", "flowing", "falling"], "description": "still: area anchor (lake outline); flowing: line anchor (centre line in flow direction); falling: point anchor at the foot of a fall" },
+    "widthM": { "type": "number", "exclusiveMinimum": 0, "description": "Typical width (GPT width). Flowing water uses it when the data has no widthM; still water and pools use it as the showroom size" },
+    "waves": { "type": "number", "minimum": 0, "maximum": 2, "description": "Relative wave amplitude (GPT waves, 1 = large lake in wind)" },
+    "flowMps": { "type": "number", "minimum": 0, "description": "Drift of the ripple pattern along the flow, metres per second (GPT flow)" },
+    "colour": { "$ref": "#/$defs/hex", "description": "Deep water colour (GPT color); also the flat tint when used as an ensemble band" },
+    "bedColour": { "$ref": "#/$defs/hex", "description": "Bed seen through very shallow water" },
+    "shallowColour": { "$ref": "#/$defs/hex", "description": "Turquoise between the bed and the deep colour" },
+    "skyColour": { "$ref": "#/$defs/hex", "description": "Colour reflected at grazing angles (approximates the mirror render GPT used)" },
+    "reflection": { "type": "number", "minimum": 0, "maximum": 1.5, "description": "Strength of the Fresnel reflection" },
+    "depthM": { "type": "number", "exclusiveMinimum": 0, "description": "Distance from the bank at which the water reaches its deep colour (GPT: min(width × 0.32, 6))" },
+    "clarity": { "type": "number", "minimum": 0, "maximum": 1, "description": "How clearly the bed shows through the shallows (0 murky, 1 a clear mountain lake); default 0.35" },
+    "foam": { "type": "number", "minimum": 0, "maximum": 1, "description": "Extra white water (torrents, falls)" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0, "description": "falling: height of the fall" },
+    "fallWidthM": { "type": "number", "exclusiveMinimum": 0, "description": "falling: width of the falling sheet" },
+    "rockFace": {
+      "type": "object",
+      "description": "falling: the cliff of rocks behind the fall (GPT: 260 rocks, 22 m wide, 5.5-12.5 m behind, up to 9 m high)",
+      "properties": {
+        "widthM": { "type": "number", "exclusiveMinimum": 0 },
+        "depthM": { "type": "number", "exclusiveMinimum": 0 },
+        "heightM": { "type": "number", "exclusiveMinimum": 0 },
+        "count": { "type": "integer", "minimum": 0 },
+        "colour": { "$ref": "#/$defs/hex" }
+      },
+      "additionalProperties": false
+    },
+    "poolFlowMps": { "type": "number", "minimum": 0, "description": "falling: drift in the plunge pool" },
+    "drawdownM": { "type": "number", "minimum": 0, "description": "Storage lakes: how far the water stands below the mapped full-supply outline (for the pipeline)" },
+    "applies": { "type": "object", "description": "Mapped features this surface is for (documentation; the decision is in rules/water.yaml)" }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,22 @@
+# Ground class ported from GPT chapter 01 (Forest and rock: Permanent snow).
+name: Permanent snow
+kind: ground-cover
+priority: P2
+group: Forest and rock
+material: materials/ground/rock
+colour: "#e5eff2"
+scale: 1.022
+repeatM: 4.6
+aerialWeight: 0.18
+note: Snowfield with exposed ridges
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 6
+    note: Wind-packed drifts and ridges
+    parts:
+      - shape: rock
+        size: [[1, 5], [0.02, 0.42], 1]
+        colour: "#f4f6f6"
+        yawDeg: random
+origin: { source: gpt-chapter-01, version: "1.0", entry: Permanent snow }

@@ -1,0 +1,12 @@
+name: TILO regional EMU
+extends: assets/transit/rail-vehicle/family/regional-emu
+priority: P2
+operator: TILO
+region: [ticino]
+routes: "S-Bahn Ticino, cross-border"
+livery:
+  body: "#f3f4ef"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#107448"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch09, note: "GPT label: TILO · FLIRT" }

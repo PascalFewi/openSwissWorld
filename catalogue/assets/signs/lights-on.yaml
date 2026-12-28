@@ -1,0 +1,9 @@
+name: Lights on
+kind: sign
+priority: P3
+anchor: point
+applies: { tunnelPortal: ahead }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: rect, size: [0.81, 1.14], at: [0, 2.05], face: { design: lights-on } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Lights on }

@@ -1,0 +1,10 @@
+name: Viewpoint telescope
+kind: prop-fixture
+priority: P3
+form: telescope
+note: Coin-operated binoculars on a pedestal at viewpoints and summits.
+applies: { osm: tourism=viewpoint }
+variants:
+  - { name: blue-grey, colours: { body: "#3f5a62" } }
+  - { name: green, colours: { body: "#3f5f50" } }
+origin: { source: openswissworld, version: "0.1" }

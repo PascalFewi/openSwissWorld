@@ -1,0 +1,9 @@
+name: Main light signal
+kind: rail-fixture
+fixture: signal
+priority: P2
+note: Mast with a black screen and coloured lamps.
+heightM: 4.2
+lamps: 4
+applies: { osm: "railway=signal, railway:signal:main=*" }
+origin: { source: openswissworld, version: "1.0" }

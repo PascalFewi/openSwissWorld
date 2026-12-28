@@ -1,0 +1,120 @@
+domain: roads
+note: >
+  Road class → road profile. Port of GPT chapter 05A/05B src/assign.mjs (identical in both
+  projects), without its array indices. First match wins; the last rule is the default (GPT's
+  default was index 5, the village road). OSM first, swissTLM3D as the fallback where OSM has no
+  highway tag. The pipeline keeps the way's own width (osm.width, widthM) and lane count
+  (osm.lanes) over the profile's defaults, as GPT's assign() did.
+input:
+  osm.highway: OSM highway class
+  osm.junction: OSM junction (roundabout) — to add to docs/DATA-INPUTS.md
+  osm.service: OSM service subtype (driveway, parking_aisle) — to add to docs/DATA-INPUTS.md
+  osm.tracktype: OSM track grade1–grade5
+  osm.surface: OSM surface, used for tracks without a tracktype
+  osm.footway: OSM footway subtype (sidewalk) — to add to docs/DATA-INPUTS.md
+  osm.sac_scale: SAC hiking scale of paths — to add to docs/DATA-INPUTS.md
+  osm.bicycle: OSM bicycle access (designated) — to add to docs/DATA-INPUTS.md
+  osm.cycleway: OSM cycleway on a road (lane, track)
+  tlm.objektart: swissTLM3D road class (10m Strasse … 1m Weg)
+  tlm.belagsart: swissTLM3D paving (Hart, Natur)
+  elevationM: Height above sea level (pass roads)
+  gradePct: Longitudinal grade of the way (pass roads)
+  urban: Settlement density class (old-town lanes)
+  widthM: Measured or mapped width (old-town lanes)
+rules:
+  - when: { "osm.junction": roundabout }
+    then: profiles/road/roundabout
+  - when: { "osm.highway": [trunk, primary, secondary, tertiary, unclassified], elevationM: { min: 1200 }, gradePct: { min: 6 } }
+    then: profiles/road/pass-road
+    note: GPT used a manual "pass" hint; here mountain roads above 1200 m climbing at 6 % or more
+  - when: { "osm.highway": [motorway] }
+    then: profiles/road/motorway
+  - when: { "osm.highway": [motorway_link, trunk_link] }
+    then: profiles/road/motorway-ramp
+  - when: { "osm.highway": [trunk, primary, primary_link] }
+    then: profiles/road/main-road
+  - when: { "osm.highway": service, "osm.service": driveway }
+    then: profiles/road/driveway
+  - when: { "osm.highway": service, "osm.service": parking_aisle }
+    then: profiles/road/parking-aisle
+  - when: { "osm.highway": track, "osm.tracktype": grade1 }
+    then: profiles/road/farm-track-grade-1
+  - when: { "osm.highway": track, "osm.tracktype": grade2 }
+    then: profiles/road/farm-track-grade-2
+  - when: { "osm.highway": track, "osm.tracktype": grade3 }
+    then: profiles/road/farm-track-grade-3
+  - when: { "osm.highway": track, "osm.tracktype": grade4 }
+    then: profiles/road/farm-track-grade-4
+  - when: { "osm.highway": track, "osm.tracktype": grade5 }
+    then: profiles/road/farm-track-grade-5
+  - when: { "osm.highway": track, "osm.surface": [asphalt, paved, concrete] }
+    then: profiles/road/farm-track-grade-1
+  - when: { "osm.highway": track, "osm.surface": [gravel, fine_gravel] }
+    then: profiles/road/farm-track-grade-2
+  - when: { "osm.highway": track, "osm.surface": [grass] }
+    then: profiles/road/farm-track-grade-5
+  - when: { "osm.highway": track }
+    then: profiles/road/farm-track-grade-3
+    note: Unspecified tracks are mixed (GPT default grade 3)
+  - when: { "osm.highway": footway, "osm.footway": sidewalk }
+    then: profiles/road/sidewalk
+  - when: { "osm.highway": path, "osm.sac_scale": [alpine_hiking, demanding_alpine_hiking, difficult_alpine_hiking] }
+    then: profiles/road/alpine-route
+  - when: { "osm.highway": path, "osm.sac_scale": [mountain_hiking, demanding_mountain_hiking] }
+    then: profiles/road/mountain-trail
+  - when: { "osm.highway": path, "osm.bicycle": designated }
+    then: profiles/road/cycleway
+  - when: { "osm.highway": path }
+    then: profiles/road/hiking-trail
+  - when: { "osm.highway": [secondary, tertiary, unclassified, residential], "osm.cycleway": [lane, both, left, right] }
+    then: profiles/road/cycle-lane
+    note: GPT also read cycleway:left / cycleway:right = lane; the pipeline should fold them into osm.cycleway
+  - when: { "osm.highway": pedestrian, urban: town-centre, widthM: { max: 5 } }
+    then: profiles/road/old-town-lane
+  - when: { "osm.highway": [secondary, secondary_link] }
+    then: profiles/road/secondary-road
+  - when: { "osm.highway": [tertiary, tertiary_link] }
+    then: profiles/road/tertiary-road
+  - when: { "osm.highway": unclassified }
+    then: profiles/road/village-road
+  - when: { "osm.highway": residential }
+    then: profiles/road/residential-street
+  - when: { "osm.highway": living_street }
+    then: profiles/road/meeting-zone
+  - when: { "osm.highway": pedestrian }
+    then: profiles/road/pedestrian-zone
+  - when: { "osm.highway": service }
+    then: profiles/road/service-road
+  - when: { "osm.highway": footway }
+    then: profiles/road/footway
+  - when: { "osm.highway": cycleway }
+    then: profiles/road/cycleway
+  - when: { "osm.highway": steps }
+    then: profiles/road/steps-path
+    note: A flat grey path on the ground; treads on mapped lines did not fit the terrain
+  - when: { "osm.highway": bridleway }
+    then: profiles/road/bridleway
+  - when: { "tlm.objektart": [Autobahn, Autostrasse] }
+    then: profiles/road/motorway
+  - when: { "tlm.objektart": [Ausfahrt, Einfahrt] }
+    then: profiles/road/motorway-ramp
+  - when: { "tlm.objektart": [10m Strasse, 8m Strasse] }
+    then: profiles/road/main-road
+  - when: { "tlm.objektart": 6m Strasse }
+    then: profiles/road/secondary-road
+  - when: { "tlm.objektart": 4m Strasse }
+    then: profiles/road/village-road
+  - when: { "tlm.objektart": [Zufahrt, Dienstzufahrt] }
+    then: profiles/road/service-road
+  - when: { "tlm.objektart": 3m Strasse, "tlm.belagsart": Hart }
+    then: profiles/road/farm-track-grade-1
+  - when: { "tlm.objektart": 3m Strasse }
+    then: profiles/road/farm-track-grade-2
+  - when: { "tlm.objektart": 2m Weg }
+    then: profiles/road/farm-track-grade-3
+  - when: { "tlm.objektart": [Markierte Spur, Klettersteig] }
+    then: profiles/road/alpine-route
+  - when: { "tlm.objektart": [1m Weg, 1m Wegfragment, 2m Wegfragment] }
+    then: profiles/road/hiking-trail
+  - then: profiles/road/village-road
+    note: Default, as in GPT

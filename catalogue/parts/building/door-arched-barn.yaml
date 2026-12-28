@@ -1,0 +1,22 @@
+name: Arched barn gate (Engadin)
+kind: building-part
+priority: P1
+element: door
+style: gate
+arch: true
+widthM: 2.3
+heightM: 3
+recessM:
+  - 0.3
+  - 0.4
+frame: light
+frameM: 0.2
+leaf: timber
+steps: 0
+trim: materials/trims/generic/door-pair
+note: The broad round-arched entrance to the barn and threshing floor behind the front.
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#heritageFront
+  note: entrance arch 2.08 m, recessed 0.37 m

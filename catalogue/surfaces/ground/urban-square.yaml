@@ -1,0 +1,19 @@
+# Ground class ported from GPT chapter 01 (Built ground: Square).
+name: Urban square
+kind: ground-cover
+priority: P1
+group: Built ground
+material: materials/road/cobbles
+colour: "#b8b0a1"
+scale: 1.111
+repeatM: 2
+aerialWeight: 0.06
+note: "Built ground · square. Trees, benches and fountains come from ensembles; GPT planted one tree row."
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [-0.5, -0.34] } }
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.2, 0.5] } }
+  benches: { x: -0.47, spacingM: 11 }
+detail: []
+origin: { source: gpt-chapter-01, version: "1.0", entry: Square }

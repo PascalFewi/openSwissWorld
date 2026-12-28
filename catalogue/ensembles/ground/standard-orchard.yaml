@@ -1,0 +1,14 @@
+# High-trunk fruit trees in grass about 9 m apart (GPT: grid 8 × 9 m, 4–8 m high).
+name: Standard orchard
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/orchard-standard
+applies: { landcover: "orchard (rules/ground.yaml: surfaces/ground/orchard-standard)" }
+scatter:
+  - { asset: assets/vegetation/tree/apple, band: [3, 1000], per100m2: 0.7, scale: [0.85, 1.15], spacing: 8 }
+  - { asset: assets/vegetation/tree/pear, band: [3, 1000], per100m2: 0.25, scale: [0.85, 1.15], spacing: 8 }
+  - { asset: assets/vegetation/tree/cherry, band: [3, 1000], per100m2: 0.25, scale: [0.85, 1.15], spacing: 8 }
+  - { asset: assets/vegetation/tree/walnut, band: [3, 1000], per100m2: 0.04, spacing: 12 }
+  - { asset: assets/vegetation/ground-plant/meadow-flowers, per100m2: 2, maxLod: 1 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Standard orchard }

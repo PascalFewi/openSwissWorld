@@ -1,0 +1,11 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Valley fog
+kind: sky-weather
+priority: P3
+note: Morning fog lying in the valley
+hour: 9
+cloud: 33
+haze: 44
+valley: 94
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Valley fog, note: Same values in chapter 10 }

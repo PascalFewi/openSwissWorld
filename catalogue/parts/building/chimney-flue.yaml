@@ -1,0 +1,11 @@
+name: Metal flue
+kind: building-part
+priority: P2
+element: chimney
+style: metal
+widthM: 0.3
+heightM: 1.2
+origin:
+  source: openswissworld
+  version: "0.1"
+  note: Modern and industrial roofs

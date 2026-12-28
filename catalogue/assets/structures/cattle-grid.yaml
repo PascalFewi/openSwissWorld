@@ -1,0 +1,11 @@
+name: Cattle grid
+kind: road-feature
+priority: P3
+feature: cattle-grid
+lengthM: 2.4
+barPitchM: 0.126
+colour: "#9c9b92"
+roadWidthM: 3.3
+applies: { "osm.barrier": cattle_grid }
+preview: { roadWidthM: 3.3 }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Cattle grid" }

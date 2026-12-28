@@ -1,0 +1,12 @@
+name: Motorway edge
+kind: roadside-edge
+priority: P2
+anchor: line
+applies: { osm.highway: [motorway, trunk] }
+note: Guard rails on the outer edges and reflector posts every 50 m; the median is not modelled.
+sample: { widthM: 11 }
+lines:
+  - { asset: assets/roadside/steel-guard-rail, side: both, offsetM: 1.2 }
+repeat:
+  - { asset: assets/roadside/reflector-post, side: both, everyM: 50, offsetM: 0.6 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Concrete barrier, note: "composition; not a GPT entry" }

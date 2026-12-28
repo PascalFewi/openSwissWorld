@@ -1,0 +1,13 @@
+name: Round bale (hay)
+kind: farm-item
+priority: P2
+form: round-bale
+wrapped: false
+note: Bare hay or straw, lying on its side at the edge of a mown meadow.
+radiusM: [0.58, 0.65]
+widthM: [1.15, 1.25]
+variants:
+  - { name: hay, weight: 3, colours: { hay: "#cfc480" } }
+  - { name: straw, weight: 1, colours: { hay: "#dccb8c", ends: "#c9b878" } }
+  - { name: weathered, weight: 1, colours: { hay: "#b4a777", ends: "#9e9168" } }
+origin: { source: openswissworld, version: "0.1" }

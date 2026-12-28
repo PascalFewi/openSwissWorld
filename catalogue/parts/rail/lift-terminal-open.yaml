@@ -1,0 +1,8 @@
+name: Open drive terminal
+extends: parts/rail/lift-terminal
+priority: P2
+open: true
+lengthM: 9
+widthM: 7
+ropeHeightM: 4
+origin: { source: openswissworld, version: "1.0", note: "chairlift and T-bar ends" }

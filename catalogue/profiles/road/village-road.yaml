@@ -1,0 +1,26 @@
+name: Village road
+kind: road-profile
+priority: P1
+group: local-street
+widthM: 5.1
+lanes: 2
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#616469"
+gradePct: 2
+speedKmh: 50
+kerb: { component: assets/road/cross-section/cobble-margin }
+verge: { widthM: 0.8, surface: surfaces/ground/meadow }
+junction: { markingClearM: 4.7 }
+clearance: { verticalM: 4.5, lateralM: 0.3, deckThicknessM: 0.6 }
+applies: { "osm.highway": unclassified, "tlm.objektart": 4m Strasse }
+note: "Unclassified roads and village streets: cobble margins, no markings. The default class."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Village road" }
+preview:
+  focusAtM: 110
+  route: { amplitudeM: 1.1, periodM: 14 }
+  riderM: 1.19
+  scenery:
+    - { item: plot }
+    - { item: houses, everyM: 13, setbackM: 1.54, widthM: 10.7, heightM: 9, skip: { side: 1, s: 74, halfM: 11 } }
+    - { item: spur, atM: 74, side: 1 }
+    - { item: trees, count: 155, offsetM: 13, skip: { side: 1, s: 74, halfM: 6 } }

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "farm-item",
+  "title": "Farm items: bales, racks, troughs, hives, churns, woodpiles (generators/props/farm.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "round-bale",
+            "square-bale",
+            "hay-rack",
+            "trough",
+            "feeding-rack",
+            "salt-lick",
+            "manure-heap",
+            "beehive",
+            "milk-churns",
+            "woodpile"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "radiusM": {
+          "$ref": "#/$defs/span",
+          "description": "Radius in metres"
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Width in metres"
+        },
+        "lengthM": {
+          "$ref": "#/$defs/span",
+          "description": "Length in metres"
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height in metres"
+        },
+        "depthM": {
+          "$ref": "#/$defs/span",
+          "description": "Depth in metres"
+        },
+        "wrapped": {
+          "type": "boolean",
+          "description": "Round bale wrapped in film"
+        },
+        "size": {
+          "enum": [
+            "small",
+            "big"
+          ],
+          "description": "Square bale size"
+        },
+        "layers": {
+          "$ref": "#/$defs/count",
+          "description": "Stacked layers"
+        },
+        "perLayer": {
+          "$ref": "#/$defs/count",
+          "description": "Bales per layer"
+        },
+        "style": {
+          "type": "string",
+          "description": "Form-specific style: line/single, tub/concrete/round, ring/crib, post/ground, stand/house"
+        },
+        "loaded": {
+          "type": "boolean",
+          "description": "Hay rack carries hay"
+        },
+        "hives": {
+          "$ref": "#/$defs/count",
+          "description": "Hive boxes on the stand"
+        },
+        "mix": {
+          "$ref": "#/$defs/count",
+          "description": "Offset into the hive colours"
+        },
+        "count": {
+          "$ref": "#/$defs/count",
+          "description": "Milk churns"
+        },
+        "bench": {
+          "type": "boolean",
+          "description": "Churns on a bench"
+        },
+        "roof": {
+          "type": "boolean",
+          "description": "Woodpile: board roof"
+        },
+        "freeStanding": {
+          "type": "boolean",
+          "description": "Woodpile: end posts (not against a wall)"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "farm-item"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

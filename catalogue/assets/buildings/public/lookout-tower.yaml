@@ -1,0 +1,52 @@
+name: Lookout tower
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: traditional
+use:
+  - other
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a8977a"
+  accent: "#4b5854"
+  timber: "#785031"
+walls:
+  material: materials/timber/planks
+  colour: timber
+  decks:
+    parapetM: 1.1
+    colour: timber
+storeyM: 3.6
+groundStoreyM: 3.6
+kit: []
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.5
+    - 0.6
+  shape: hip
+openings:
+  bayM: 6.5
+  shutter: false
+preview:
+  width: 6.5
+  depth: 6.5
+  floors: 5
+  riseM: 2.4
+  eaveM: 18
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: lookout

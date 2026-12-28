@@ -1,0 +1,10 @@
+name: Direction sign, secondary road
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.information: guidepost, osm.highway: [secondary, tertiary, unclassified] }
+note: Direction sign; the showroom shows GPT's fictional destinations, real destinations come from the data at runtime.
+mount: { posts: 1, diameterM: 0.079 }
+panels:
+  - { shape: rect, size: [1.65, 0.55], at: [0, 2.2], face: { design: direction, background: white, foreground: dark, text: { input: destinations.0.name, placeholder: [Dorfplatz, Bahnhof, Kirche] } } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Secondary road }

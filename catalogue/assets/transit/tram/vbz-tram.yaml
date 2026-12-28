@@ -1,0 +1,14 @@
+name: VBZ low-floor tram
+extends: assets/transit/tram/family/low-floor-tram
+priority: P2
+operator: VBZ
+region: [zurich-city]
+routes: "Zürich city network"
+livery:
+  body: "#f3f4ef"
+  cab: "#f3f4ef"
+  doors: "#1553a2"
+  accent: "#1553a2"
+  bands: [{ y: 0.8, heightM: 0.721, colour: accent }]
+  cabBands: [{ from: 0.08, to: 0.28, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch32, note: "GPT label: Zürich · VBZ" }

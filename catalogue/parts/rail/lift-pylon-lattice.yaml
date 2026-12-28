@@ -1,0 +1,11 @@
+name: Lattice ropeway pylon
+kind: rail-part
+shape: pylon
+priority: P2
+style: lattice
+heightM: 15
+ropeGaugeM: 7.1
+footM: 1.07
+colour: "#4c645c"
+note: Four tapering legs with cross bracing, a head beam and roller banks.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: aerial, note: "tower of the aerial tramway and material ropeway" }

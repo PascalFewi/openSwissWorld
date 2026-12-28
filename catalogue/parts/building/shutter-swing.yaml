@@ -1,0 +1,11 @@
+name: Swing shutters, louvred
+kind: building-part
+priority: P1
+element: shutter
+style: swing
+trim: materials/trims/generic/shutter-louvred
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#pane
+  note: "shut: two leaves beside the pane"

@@ -1,0 +1,8 @@
+name: Coping block
+kind: roadside-part
+priority: P1
+role: post
+note: One 1 m dressed coping stone, wider than the wall below; set end to end with a thin joint.
+pieces:
+  - { shape: box, size: [0.61, 0.116, 0.991], at: [0, 0, 0], material: materials/stone/masonry, colour: "#c6b7a1", variation: 0.08 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Pass parapet, note: "coping of studies 3, 15 and 16" }

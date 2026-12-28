@@ -1,0 +1,26 @@
+name: Farmyard
+kind: ensemble
+priority: P2
+anchor: area
+note: "The yard between farmhouse and barn (landuse=farmyard): bales at the edge, a trough, a woodpile, the tractor, the manure heap, churns and the mailbox at the road. Buildings and fences are mapped; the house and barn here appear only in the showroom (sample input showroom). Placement is by bands from the yard edge so it fits any polygon."
+applies: { osm: landuse=farmyard }
+sample: { showroom: true }
+ground: surfaces/ground/courtyard
+groundScale: 2
+previewScale: 0.8
+slots:
+  - { asset: assets/buildings/generic/fallback, at: { x: -7, z: 1 }, when: { showroom: true }, note: stands in for a farmhouse }
+  - { asset: assets/buildings/agriculture/timber-barn, at: { x: 9, z: 1 }, when: { showroom: true } }
+  - { asset: assets/roadside/field-gate, at: { x: 0, z: -15 }, when: { showroom: true } }
+scatter:
+  - { asset: assets/agriculture/hay-bale-wrapped, band: [1, 4], count: 5, spacing: 1.6, variants: 4 }
+  - { asset: assets/agriculture/hay-bale-round, band: [1, 4], count: 2, spacing: 1.6 }
+  - { asset: assets/agriculture/cattle-trough, band: [3, 6], count: 1 }
+  - { asset: assets/vehicles/tractor, band: [4, 8], count: 1 }
+  - { asset: assets/props/woodpile, band: [2, 5], count: 1 }
+  - { asset: assets/agriculture/manure-heap, band: [2, 6], count: 1 }
+  - { asset: assets/agriculture/milk-churns, band: [0.5, 2], count: 1, maxLod: 1 }
+  - { asset: assets/props/farm-mailbox, band: [0.3, 1], count: 1, maxLod: 1 }
+  - { asset: assets/props/laundry-line, band: [3, 8], count: 1, maxLod: 1 }
+  - { asset: assets/props/garden-gnome, band: [1, 3], count: 1, maxLod: 0, when: { region: [plateau-east, plateau-west, central, appenzell, toggenburg] } }
+origin: { source: openswissworld, version: "0.1" }

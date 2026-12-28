@@ -1,0 +1,11 @@
+name: Stone parapet
+kind: retaining-wall
+priority: P1
+form: parapet
+heightM: 0.81
+thicknessM: 0.467
+material: materials/stone/masonry
+colour: "#948e80"
+coping: { heightM: 0.103, widthM: 0.54, material: materials/ground/rock, colour: "#bbb7ac" }
+note: Low wall on the valley side of pass roads; also the parapet of old stone bridges.
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Pass road", note: "wall(k*3.58, .81, stone) with a grey coping" }

@@ -1,0 +1,26 @@
+# Young forest (thicket, Dickung): young spruce and beech 2–6 m high on grass, ferns and
+# tufts between. Chosen by rules/vegetation.yaml where the height model gives a low canopy
+# inside a forest.
+name: Young forest
+kind: ensemble
+priority: P3
+anchor: area
+# GPT showed a 61 × 102 m plot; 1.5 × the default area gives about 85 × 65 m, wide enough to
+# fill the cyclist view beside it.
+previewScale: 1.5
+# Cyclist view: a rider just outside the near-left edge, looking across the plot (GPT study view).
+preview: { rider: { eye: [-31, 2.4, -21], target: [8, 0.8, 4] } }
+sample: { elevationM: 900 }
+bands:
+  - { from: 0, to: 10000, surface: surfaces/ground/scrub }
+scatter:
+  # GPT: 220 trees on 6200 m² (3.5 per 100 m²), spruce and beech alternating, 9–28 % of full size.
+  - { asset: assets/vegetation/tree/norway-spruce, band: [0.5, 10000], per100m2: 2.2, spacing: 2.2, scale: [0.09, 0.28] }
+  - { asset: assets/vegetation/tree/beech, band: [0.5, 10000], per100m2: 1.8, spacing: 2.4, scale: [0.09, 0.28], when: { elevationM: { max: 1300 } } }
+  - { asset: assets/vegetation/tree/birch, band: [0.5, 10000], per100m2: 0.3, spacing: 3, scale: [0.2, 0.3] }
+  - { asset: assets/vegetation/shrub/hazel, band: [0.5, 10000], per100m2: 0.3, spacing: 3, scale: [0.5, 0.8], maxLod: 2 }
+  - { asset: assets/vegetation/ground-plant/ferns, band: [0, 10000], per100m2: 3, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [0, 10000], per100m2: 3, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [0, 10000], per100m2: 1, maxLod: 1 }
+  - { asset: assets/nature/stones, band: [0, 10000], per100m2: 1.2, maxLod: 1 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Young forest, note: "GPT alternated spruce and beech at 9–28 % of full size" }

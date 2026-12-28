@@ -1,0 +1,13 @@
+name: Bare boulder
+kind: rock
+priority: P2
+form: boulder
+sizeM: 1.6
+heightRatio: 0.8
+colour: "#948e80"
+moss: 0
+note: >-
+  GPT's water-scene rocks: bare grey angular boulders (GPT: icosahedra, stone colour × 0.65–1.22,
+  no moss: water and drawdown keep them clean). Scattered by ensembles/water/mountain-torrent and
+  reservoir-banks; built by the vegetation domain's rock generator.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Mountain torrent }

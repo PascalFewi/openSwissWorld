@@ -1,0 +1,10 @@
+name: Memorial
+kind: prop-structure
+priority: P2
+form: memorial
+note: Stone stele or obelisk with a blank bronze plaque.
+applies: { osm: historic=memorial }
+variants:
+  - { name: stele, weight: 2, style: stele }
+  - { name: obelisk, weight: 1, style: obelisk, heightM: [2.4, 3.4] }
+origin: { source: openswissworld, version: "0.1" }

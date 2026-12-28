@@ -1,0 +1,29 @@
+name: Garage and carport · Carport
+kind: building
+extends: assets/buildings/industry/garage
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - garage
+referenceColours:
+  facade: "#e8dece"
+  accent: "#506055"
+  timber: "#80583a"
+walls:
+  open:
+    sides:
+      - all
+    postM: 0.14
+    spacingM: 3
+    colour: timber
+roof:
+  shape: shed
+  overhangM: 0.2
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: garage-small
+  note: "form: Carport"

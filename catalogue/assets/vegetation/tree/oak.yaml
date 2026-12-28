@@ -1,0 +1,14 @@
+name: Oak
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-broadleaf
+latin: Quercus robur
+heightM: 19.0
+spread: 1.06
+base: 0.26
+colour: "#548038"
+crown: { shape: spreading, trunkRadius: 0.031 }
+cards: { trunkRadius: 0.031, sag: 0.092 }
+seasons: { autumn: "#c89d42" }
+habitat: [plateau, field trees, lowland forest]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Oak }

@@ -1,0 +1,14 @@
+name: Cow · red and white
+extends: assets/animals/cow
+kind: animal
+priority: P1
+note: Red-pied with a white head and legs; Bernese Oberland, western Plateau and Jura.
+coats:
+  - name: Red and white
+    base: ["#97502f", "#a65d37", "#8a4a2e"]
+    patches: { colour: "#efe8dc", amount: 0.38, scaleM: 0.55 }
+    head: "#efe8dc"
+    legs: "#e9e2d5"
+    muzzle: "#d9b8a6"
+    hooves: "#6a5a4c"
+origin: { source: openswissworld, version: "0.1" }

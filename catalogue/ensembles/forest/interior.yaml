@@ -1,0 +1,30 @@
+# Inside a mapped forest polygon (TLM Wald, OSM landuse=forest / natural=wood), mixed stand.
+# GPT study "Forest interior": species mix spruce, fir, beech, larch, spruce, ash; ferns, stones
+# and needle litter on the floor. Single trees measured by the height model are placed by
+# rules/vegetation.yaml; this ensemble fills areas without single trees and adds the floor.
+# Densities: a mature stand has about 400–600 trees per hectare (4–6 per 100 m²).
+name: Forest interior (mixed)
+kind: ensemble
+priority: P1
+anchor: area
+applies: { tlm: Wald, osm: [landuse=forest, natural=wood] }
+sample: { elevationM: 1100, forestMixPct: 40 }
+bands:
+  - { from: 0, to: 10000, surface: surfaces/ground/forest-floor-conifer }
+scatter:
+  - { asset: assets/vegetation/tree/norway-spruce, band: [2, 10000], per100m2: 1.6, spacing: 3.2, scale: [0.71, 1.19] }
+  - { asset: assets/vegetation/tree/silver-fir, band: [2, 10000], per100m2: 0.6, spacing: 3.2, scale: [0.71, 1.19], when: { elevationM: { max: 1500 } } }
+  - { asset: assets/vegetation/tree/beech, band: [2, 10000], per100m2: 0.8, spacing: 4, scale: [0.71, 1.19], when: { elevationM: { max: 1300 } } }
+  - { asset: assets/vegetation/tree/european-larch, band: [2, 10000], per100m2: 0.4, spacing: 4, scale: [0.71, 1.19] }
+  - { asset: assets/vegetation/tree/birch, band: [2, 10000], per100m2: 0.3, spacing: 4, scale: [0.71, 1.1] }
+  - { asset: assets/vegetation/tree/ash, band: [2, 10000], per100m2: 0.2, spacing: 4, scale: [0.75, 1.05], when: { elevationM: { max: 1200 } } }
+  - { asset: assets/vegetation/tree/snag, band: [3, 10000], per100m2: 0.08, maxLod: 2 }
+  - { asset: assets/vegetation/tree/dead-tree, band: [3, 10000], per100m2: 0.04, scale: [0.7, 1.0], maxLod: 2 }
+  - { asset: assets/vegetation/shrub/hazel, band: [0, 10000], per100m2: 0.5, spacing: 3, scale: [0.6, 1.0], maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/ferns, band: [0, 10000], per100m2: 8, scale: [0.7, 1.3], maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [0, 10000], per100m2: 2, scale: [0.7, 1.2], maxLod: 1 }
+  - { asset: assets/nature/stones, band: [0, 10000], per100m2: 2.5, scale: [0.6, 1.2], maxLod: 1 }
+  - { asset: assets/nature/log, band: [0, 10000], per100m2: 0.4, maxLod: 1 }
+  - { asset: assets/nature/stump, band: [0, 10000], per100m2: 0.4, scale: [0.6, 1.0], maxLod: 1 }
+  - { asset: assets/nature/boulder, band: [0, 10000], per100m2: 0.15, scale: [0.5, 1.2], maxLod: 2 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Forest interior }

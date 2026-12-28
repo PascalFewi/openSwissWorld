@@ -1,0 +1,36 @@
+name: Horse
+kind: animal
+priority: P3
+species: horse
+note: A sturdy riding and farm horse (bay, chestnut, grey, black); long neck, mane and tail.
+variation: 0.05
+size: { lengthM: 1.7, withersM: 1.58, widthM: 0.55, depthM: 0.7 }
+neck: { lengthM: 0.72, thicknessM: 0.16, angleDeg: 50 }
+head: { lengthM: 0.6, widthM: 0.22, depthM: 0.26, dropDeg: 86 }
+legs: { thicknessM: 0.055, hoofM: 0.08 }
+tail: { lengthM: 0.85, thicknessM: 0.07, angleDeg: 18 }
+ears: { lengthM: 0.14, angleDeg: 70 }
+horns: { type: none }
+mane: true
+coats:
+  - name: Bay
+    base: ["#6e4128", "#7a4a2d"]
+    mane: "#1f1a18"
+    legs: "#2a2220"
+    muzzle: "#2a2220"
+    hooves: "#2a2522"
+  - name: Chestnut
+    base: "#8a4e2b"
+    mane: "#7a4426"
+    muzzle: "#3a2a22"
+  - name: Grey
+    base: "#b8b3aa"
+    mane: "#d8d4cc"
+    muzzle: "#4a4542"
+  - name: Black
+    base: "#262220"
+    mane: "#1a1716"
+    muzzle: "#1a1716"
+poses: { grazing: 0.5, standing: 0.5 }
+idle: { periodS: 3.4, headDeg: 5, lookDeg: 10, tailDeg: 16 }
+origin: { source: openswissworld, version: "0.1" }

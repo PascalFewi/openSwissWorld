@@ -1,0 +1,26 @@
+# Ground class ported from GPT chapter 01 (Built ground: Industrial yard).
+name: Industrial yard
+kind: ground-cover
+priority: P2
+group: Built ground
+material: materials/road/asphalt
+colour: "#878688"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.06
+reliefM: 0.05
+note: "Built ground · industrial yard"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 1.2
+    note: Shipping containers with corrugated sides
+    parts:
+      - { shape: box, size: [2.4, 2.5, 6], y: 1.25, colours: ["#8c4336", "#495f68", "#ab844f"] }
+      - shape: box
+        size: [0.072, 2.34, 0.09]
+        x: -1.2
+        y: 1.26
+        colour: "#5d5a55"
+        repeat: { count: [1, 22], stepM: [0, 0.27] }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Industrial yard }

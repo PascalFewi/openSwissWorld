@@ -1,0 +1,16 @@
+name: Hiker
+kind: figure
+priority: P3
+note: Hiker with a backpack, poles and a cap or hat.
+activities: { walk: 0.7, stand: 0.3 }
+body: { heightM: 1.74, heightSpreadM: 0.1, build: 1, skin: ["#e3b48f", "#c9956f", "#a87454", "#7a5238", "#f0c9a8"], hair: ["#4a3426", "#2a211c", "#7a5a3a", "#b8a07a", "#8a8682"] }
+kit:
+  top: ["#b8452f", "#3f6b8a", "#d8a83a", "#4f7a4a", "#6b4a7a"]
+  bottom: ["#4a4a44", "#3a4250", "#6b5d4a"]
+  shoes: ["#5a4434", "#3a3c3e"]
+  sleeves: short
+  legs: long
+  headwear: { style: cap, colour: ["#c9c2b2", "#3f5a48", "#b8452f"] }
+  backpack: ["#6b4a3a", "#3f5566", "#a63a2c", "#4f5a3a"]
+  poles: true
+origin: { source: openswissworld, version: "0.1" }

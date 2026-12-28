@@ -1,0 +1,10 @@
+name: Crow
+kind: bird
+priority: P3
+species: carrion-crow
+mode: ground
+note: Black crow walking on fields and verges.
+size: { lengthM: 0.46, wingspanM: 0.95, bodyM: 0.065, legsM: 0.08, beakM: 0.05 }
+colours: { body: "#1d1e21", beak: "#1d1e21", legs: "#1d1e21" }
+peck: { periodS: 1.8 }
+origin: { source: openswissworld, version: "0.1" }

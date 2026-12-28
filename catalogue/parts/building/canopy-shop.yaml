@@ -1,0 +1,11 @@
+name: Shop awning
+kind: building-part
+priority: P2
+element: canopy
+style: shop
+depthM: 1.3
+colour: accent
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#canopy

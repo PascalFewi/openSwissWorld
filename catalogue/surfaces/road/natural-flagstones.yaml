@@ -1,0 +1,13 @@
+name: Natural flagstones
+kind: road-surface
+priority: P3
+group: paving
+paved: true
+material: materials/stone/masonry
+scale: 0.95
+colour: "#756f65"
+roughness: 0.72
+shading:
+  pattern: { type: flagstones, rowM: 0.56, unitM: [0.5, 1.22], jointM: 0.014, jointColour: "#4f4a42", bond: random, colour: "#ada899", material: materials/wall/plaster, variation: 0.45 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Natural flagstones" }

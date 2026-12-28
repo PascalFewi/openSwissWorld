@@ -1,0 +1,9 @@
+name: Pedestrian crossing signs
+kind: ensemble
+priority: P2
+anchor: point
+applies: { osm.highway: crossing, osm.crossing: [zebra, marked, uncontrolled] }
+slots:
+  - { asset: assets/signs/pedestrian-crossing, at: { x: -4.5, z: -2 } }
+  - { asset: assets/signs/pedestrian-crossing, at: { x: 4.5, z: 2 }, yaw: 180 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Pedestrian crossing, note: "composition; not a GPT entry" }

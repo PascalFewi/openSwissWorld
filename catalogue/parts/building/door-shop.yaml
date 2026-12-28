@@ -1,0 +1,16 @@
+name: Shop door
+kind: building-part
+priority: P1
+element: door
+style: shop
+widthM: 1.2
+heightM: 2.3
+recessM:
+  - 0.12
+  - 0.16
+frame: metal
+steps: 0
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#shop

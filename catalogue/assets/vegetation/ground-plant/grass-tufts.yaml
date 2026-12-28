@@ -1,0 +1,8 @@
+name: Grass tufts
+kind: ground-plant
+priority: P1
+style: tufts
+heightM: 0.33
+patchM: 0.8
+colour: "#87a442"
+origin: { source: gpt-chapter-04, version: "1.0", entry: Grass tufts }

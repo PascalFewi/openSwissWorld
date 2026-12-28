@@ -1,0 +1,13 @@
+name: Pilatus rack car
+extends: assets/transit/rail-vehicle/family/rack-railcar-single
+priority: P3
+operator: PB
+region: [central]
+routes: "Alpnachstad – Pilatus Kulm"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#242e36"
+preview: { track: profiles/rail/rack-railway-locher }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch24, note: "GPT label: Pilatus · Rack car" }

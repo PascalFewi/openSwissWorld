@@ -1,0 +1,11 @@
+name: Hydrant
+kind: prop-fixture
+priority: P2
+form: hydrant
+note: Overground hydrant with two outlets; very common at Swiss road sides.
+applies: { osm: emergency=fire_hydrant }
+heightM: [0.85, 1.05]
+variants:
+  - { name: red, weight: 3, colours: { body: "#b8463a", cap: "#a63f35" } }
+  - { name: red with silver cap, weight: 1, colours: { body: "#b8463a", cap: "#a9b0b2" } }
+origin: { source: openswissworld, version: "0.1" }

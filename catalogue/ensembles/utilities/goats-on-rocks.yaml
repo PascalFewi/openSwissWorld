@@ -1,0 +1,11 @@
+name: Goats among rocks
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/rock
+applies: { landcover: "steep pasture and alpine meadow (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/nature/boulder, per100m2: 1.2, scale: [0.8, 2.2], spacing: 3 }
+  - { asset: assets/nature/stones, per100m2: 2 }
+  - { asset: assets/animals/goat, count: 7, spacing: 2.5, variants: 6, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

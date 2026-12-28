@@ -1,0 +1,17 @@
+domain: junctions
+note: >
+  Mapped junctions (world/pipeline/junctions.py: nodes where three or more carriageway ends meet,
+  or two ways meet at a bend or a change of class) → junction type. The type gives the give-way
+  and crossing markings and the showroom; the geometry (arms, trims, corner fillets, patch) comes
+  from the mapped arms and their road profiles (world/junctions.ts). The default is the T-junction.
+input:
+  armCount: Number of carriageway edges meeting at the node
+  osm.highway: OSM highway class of the most important arm
+  minorHighway: OSM highway class of the least important arm
+  urban: Settlement density class
+rules:
+  - when: { armCount: { min: 4 } }
+    then: assets/structures/four-way-junction
+    note: Crossroads and larger nodes
+  - then: assets/structures/t-junction
+    note: Default, also for joints of two ways

@@ -1,0 +1,14 @@
+name: Water intake
+kind: utility-building
+priority: P3
+note: Concrete intake house of a hydro scheme with a steel grate over the inlet channel.
+footprint: { widthM: 4, depthM: 3 }
+heightM: 2.8
+walls: { material: materials/wall/plaster, colour: ["#b8b4aa", "#aeaaa0"] }
+roof: { form: flat, colour: "#8a8b86", overhangM: 0.1 }
+doors:
+  - { face: right, widthM: 1.0, heightM: 2.0, colour: "#5e6668" }
+vents:
+  - { face: front, widthM: 1.2, heightM: 0.4, atM: 2.3 }
+grate: { widthM: 4, depthM: 2 }
+origin: { source: openswissworld, version: "0.1" }

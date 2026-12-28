@@ -1,0 +1,10 @@
+name: Tram stop platform
+extends: assets/transit/station/platform
+priority: P2
+note: Low island platform of a tram stop, 30 cm above the street.
+heightM: 0.3
+widthM: 2.6
+surface: setts
+preview: { lengthM: 45 }
+applies: { osm: "railway=platform + tram, public_transport=platform (tram)" }
+origin: { source: openswissworld, version: "1.0" }

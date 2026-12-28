@@ -1,0 +1,16 @@
+name: Ticino campanile
+kind: building-part
+priority: P1
+element: tower
+top: campanile
+widthM: 4.2
+heightM: 20
+topM: 3
+cross: true
+clock: true
+material: stone
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: Ticino campanile

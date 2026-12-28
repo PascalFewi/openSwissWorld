@@ -1,0 +1,40 @@
+name: Canal with masonry banks
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+sample: { widthM: 12 }
+applies: { "osm.waterway": canal }
+note: >-
+  Straight masonry banks (GPT scene 09): quay walls without railings (as GPT's canal) on both
+  sides of a 12 m canal, paved towpaths, a row of lime trees. Line = the centre line; offsets assume the 12 m width.
+bands:
+  - { from: 6, to: 8.5, surface: surfaces/water/quay-paving, lift: 0.66 }
+slots:
+  - { asset: assets/water/quay-edge, at: { along: 0.0625, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.1875, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.3125, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.4375, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.5625, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.6875, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.8125, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.9375, offset: 6 }, yaw: along, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.0625, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.1875, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.3125, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.4375, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.5625, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.6875, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.8125, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+  - { asset: assets/water/quay-edge, at: { along: 0.9375, offset: -6 }, yaw: 180, lift: 0, inputs: { railing: false } }
+scatter:
+  - { asset: assets/vegetation/tree/lime, band: [9.5, 11], per100m: 5, spacing: 10, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Canal }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 7 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 7
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/canal, widthM: 12, start: 1, centred: true, straight: true, wiggle: 0, shoreRocks: 0 } }

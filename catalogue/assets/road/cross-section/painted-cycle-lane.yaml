@@ -1,0 +1,10 @@
+name: Painted cycle lane
+kind: road-component
+priority: P2
+strips:
+  - { name: lane, widthM: 2.0, topM: 0.0, surface: surfaces/road/worn-asphalt }
+markings:
+  - { marking: assets/road/marking/cycle-lane-line, atM: 0 }
+  - { marking: assets/road/marking/cycle-stencil, atM: 1.0 }
+applies: { "osm.cycleway": lane }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Painted cycle lane" }

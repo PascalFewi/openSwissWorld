@@ -1,0 +1,10 @@
+name: Chain-link mesh
+kind: roadside-part
+priority: P1
+role: rail
+note: See-through mesh as one thin panel; the diamond wires of GPT's study would be thousands of beams.
+section: [[0.004, 0], [0.004, 1.6], [-0.004, 1.6], [-0.004, 0]]
+colour: "#485c59"
+metalness: 0.25
+opacity: 0.45
+origin: { source: gpt-chapter-06, version: "1.0", entry: Chain mesh }

@@ -1,0 +1,22 @@
+# The reference light: the viewer uses it by default.
+name: Summer afternoon
+kind: sky-preset
+priority: P1
+note: "Clear summer afternoon at 15:00 with fair-weather cumulus. Light values from the Bergün v3.5 style guide (Alpine Daylight III): sun #FFF1D9 at 2.32 from the south-west, hemisphere #E4EFFF over #DAC6AA at 1.71, horizon #D8E6F0 to zenith #3579BF, haze 35–4,200 m"
+season: sky/seasons/summer
+weather: sky/weather/summer-sun
+hour: 15
+snowlineM: 2950
+sampleElevationM: 1250
+farTerrain: sky/far-terrain/alpine-ridges
+sun: { elevationDeg: 47, azimuthDeg: 232, color: "#fff1d9", intensity: 2.32 }
+ambient: { sky: "#e4efff", ground: "#dac6aa", intensity: 1.71 }
+fog: { color: "#d8e6f0", near: 35, far: 4200 }
+colours: { zenith: "#3579bf" }
+exposure: 1
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin:
+  source: gpt-chapter-01
+  version: "1.0"
+  entry: sky preset Summer sun
+  note: Light values from gpt-bergun v3.5 docs/style-guide.md

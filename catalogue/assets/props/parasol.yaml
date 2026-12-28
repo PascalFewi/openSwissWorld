@@ -1,0 +1,12 @@
+name: Parasol
+kind: prop-furniture
+priority: P3
+form: parasol
+note: Gardens, café terraces. Plain cloth, no lettering.
+radiusM: [1.2, 1.6]
+heightM: 2.4
+variants:
+  - { name: sand, colours: { cloth: "#d8cfb4" } }
+  - { name: dark red, colours: { cloth: "#8c3b32" } }
+  - { name: green, colours: { cloth: "#4f6b55" } }
+origin: { source: openswissworld, version: "0.1" }

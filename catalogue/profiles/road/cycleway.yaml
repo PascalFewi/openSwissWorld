@@ -1,0 +1,22 @@
+name: Cycleway
+kind: road-profile
+priority: P1
+group: walking-cycling
+widthM: 3.0
+lanes: 2
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#565c60"
+gradePct: 1
+markings:
+  centre: assets/road/marking/cycleway-divider
+  symbols:
+    - { marking: assets/road/marking/cycle-stencil-white, offsetM: -0.749 }
+verge: { widthM: 1.0, surface: surfaces/ground/meadow }
+applies: { "osm.highway": [cycleway, path], "osm.bicycle": designated }
+note: "Separated two-way path with a dashed divider."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Cycleway" }
+preview:
+  riderM: 0.71
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155, pineShare: 0 }

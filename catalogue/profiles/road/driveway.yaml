@@ -1,0 +1,19 @@
+name: Driveway
+kind: road-profile
+priority: P1
+group: local-street
+widthM: 3.1
+lanes: 1
+surface: surfaces/road/concrete-slabs
+surfaceTint: "#bbb6a8"
+gradePct: 3
+verge: { widthM: 0.8, surface: surfaces/ground/meadow }
+junction: { markingClearM: 3.2 }
+applies: { "osm.highway": service, "osm.service": driveway }
+note: "Concrete slabs with grass margins."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Driveway" }
+preview:
+  scenery:
+    - { item: plot }
+    - { item: houses, sides: left, startM: 8, everyM: 21, setbackM: 4, widthM: 12, heightM: 6 }
+    - { item: trees, count: 155 }

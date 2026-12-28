@@ -1,0 +1,11 @@
+name: Mixed field hedge
+kind: hedge
+priority: P1
+style: mixed
+heightM: 2.3
+widthM: 1.8
+colour: "#639139"
+lumpiness: 0.1
+species: [assets/vegetation/shrub/hazel, assets/vegetation/shrub/elder, assets/vegetation/shrub/generic-bush, assets/vegetation/shrub/bramble, assets/vegetation/shrub/green-alder]
+preview: { lengthM: 12 }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Mixed field hedge, note: "GPT grew a row of hazel, elder, generic bush, bramble and green alder" }

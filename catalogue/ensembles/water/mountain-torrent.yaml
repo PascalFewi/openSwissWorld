@@ -1,0 +1,29 @@
+name: Mountain torrent bed
+kind: ensemble
+priority: P1
+anchor: line
+side: both
+sample: { widthM: 9, gradePct: 12 }
+applies: { "osm.waterway": stream, gradePct: { min: 6 } }
+note: >-
+  Boulders in and along the channel, gravel banks, spruce. Line = the centre line; offsets assume
+  GPT's 9 m width. The water is surfaces/water/mountain-torrent (shown in the showroom only).
+bands:
+  - { from: 4.5, to: 7, surface: surfaces/water/river-gravel, blendM: 1.0 }
+scatter:
+  # GPT: bare grey boulders up to 2.5 m in the channel, smaller ones packed along the banks.
+  - { asset: assets/water/bare-boulder, band: [0, 4], per100m: 70, scale: [0.3, 1.5], lift: -0.25 }
+  - { asset: assets/water/bare-boulder, band: [4, 6], per100m: 60, scale: [0.2, 0.9], lift: -0.15 }
+  - { asset: assets/nature/boulder, band: [6, 9], per100m: 12, scale: [0.6, 1.6] }
+  - { asset: assets/nature/stones, band: [4, 7], per100m: 40, maxLod: 1 }
+  - { asset: assets/vegetation/tree/alder, band: [7, 12], per100m: 2, spacing: 8 }
+  - { asset: assets/vegetation/tree/norway-spruce, band: [9, 25], per100m: 6, spacing: 5, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Mountain torrent }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 7.5 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 7.5
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/mountain-torrent, widthM: 9, centred: true, rockWall: true, shoreRocks: 0.83, streamRocks: 1.27 } }

@@ -1,0 +1,21 @@
+name: Grass bank
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: grass }
+applies: { shore: grass }
+note: The plain shore when nothing else is known - meadow to the water's edge, tall grass on the bank, a few alders and willows. Line = waterline, land on the left.
+scatter:
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [0, 2], per100m: 40, maxLod: 1 }
+  - { asset: assets/vegetation/tree/willow, band: [2, 8], per100m: 1, spacing: 10, avoid: [road, building, path] }
+  - { asset: assets/vegetation/tree/alder, band: [3, 10], per100m: 1.5, spacing: 8, avoid: [road, building, path] }
+origin: { source: openswissworld, note: "new; the shore field allows grass, GPT designed no grass shore" }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 3 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 3
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/small-lake, widthM: 36, edge: grass } }

@@ -1,0 +1,11 @@
+name: Shopfront · clothing
+extends: assets/props/shopfront/generic
+priority: P3
+shop: clothes
+applies: { osm: "shop=clothes, shop=shoes, shop=fashion" }
+pictogram: shirt
+colours: { sign: "#3b3f42", ink: "#f4f2ea", accent: "#c98a3a", awning: "#6b7073" }
+variants:
+  - { name: graphite }
+  - { name: plum, colours: { sign: "#5a3a4a", awning: "#5a3a4a" } }
+origin: { source: openswissworld, version: "0.1" }

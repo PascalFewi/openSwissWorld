@@ -1,0 +1,37 @@
+name: Industrial building base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Halls, workshops, utilities: sheet metal or masonry, large gates."
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+walls:
+  material: materials/metal/standing-seam
+  colour: facade
+  plinth:
+    heightM: 0.4
+    projectionM: 0.03
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.35
+    - 0.5
+  fascia: metal
+  soffit: metal
+openings:
+  window:
+    part: parts/building/window-industrial
+  shutter: false
+  gate:
+    part: parts/building/door-industrial
+  door:
+    part: parts/building/door-house
+    leaf: accent
+  bayM: 5
+  gableWindows: false
+kit:
+  - part: parts/building/gutter

@@ -1,0 +1,10 @@
+name: Alpine chough
+kind: bird
+priority: P3
+species: alpine-chough
+mode: ground
+note: Black with a yellow bill and red legs; around summits, huts and pass tops.
+size: { lengthM: 0.38, wingspanM: 0.8, bodyM: 0.055, legsM: 0.07, beakM: 0.035 }
+colours: { body: "#18191c", beak: "#e7c33a", legs: "#c8372d" }
+peck: { periodS: 1.6 }
+origin: { source: openswissworld, version: "0.1" }

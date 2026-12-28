@@ -1,0 +1,14 @@
+name: Scots pine
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-conifer
+latin: Pinus sylvestris
+heightM: 19.0
+spread: 0.56
+base: 0.54
+colour: "#426d54"
+bark: "#9c6039"
+crown: { shape: clustered }
+cards: { form: masses, envelope: 0 }
+habitat: [dry slopes, Valais, Jura]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Scots pine }

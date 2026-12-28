@@ -1,0 +1,19 @@
+name: Architecture · glass
+kind: palette
+priority: P1
+role: glass
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#b2ccc7"
+  - "#b8ccce"
+  - "#b0c4c9"
+  - "#b3c9be"
+  - "#bfcfc7"
+  - "#aec5cc"
+  - "#b6cdc9"
+  - "#c1d0cc"
+  - "#aebfbd"
+  - "#bbc6bc"
+  - "#c3cfce"
+  - "#b1c8c8"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#glass }

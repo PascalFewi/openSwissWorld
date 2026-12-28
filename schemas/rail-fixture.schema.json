@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rail-fixture",
+  "title": "Station and lineside fittings: platforms, shelters, clocks, lamps, boards, signals, buffer stops, level crossings",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["fixture"],
+  "properties": {
+    "kind": { "const": "rail-fixture" },
+    "fixture": { "enum": ["platform", "shelter", "clock", "lamp", "name-board", "ticket-machine", "signal", "buffer-stop", "level-crossing"] },
+    "style": { "type": "string", "description": "timber (shelter), dwarf (signal)" },
+    "gaugeMm": { "type": "number" },
+    "lengthM": { "type": "number" },
+    "widthM": { "type": "number" },
+    "depthM": { "type": "number" },
+    "heightM": { "type": "number", "description": "Platform top above the ground at the line; other fixtures their height" },
+    "radiusM": { "type": "number" },
+    "lamps": { "type": "integer", "minimum": 1, "maximum": 6 },
+    "colour": { "type": "string" },
+    "surface": { "enum": ["asphalt", "setts"] },
+    "surfaceColour": { "type": "string" },
+    "edges": { "enum": ["both", "left", "right"], "description": "Platform edges facing a track" },
+    "barriers": { "type": "boolean", "description": "Level crossing with half barriers (false: crosses and lamps only)" },
+    "roadWidthM": { "type": "number" },
+    "cycleS": { "type": "number", "description": "Showroom barrier cycle in seconds" },
+    "applies": { "type": "object", "description": "Documentation: OSM tags this fixture is for" }
+  },
+  "unevaluatedProperties": false
+}

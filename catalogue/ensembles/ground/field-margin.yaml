@@ -1,0 +1,15 @@
+# A field boundary: an uncut grass strip with flowers and, here and there, a hedge.
+name: Field margin
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+ground: surfaces/ground/field-wheat
+applies: { note: "Boundaries between fields, meadows and pastures (polygon edges in the land cover)" }
+bands:
+  - { from: 0, to: 1.5, surface: surfaces/ground/meadow }
+scatter:
+  - { asset: assets/vegetation/ground-plant/tall-verge-grass, band: [0, 1.5], per100m: 40, maxLod: 1 }
+  - { asset: assets/vegetation/ground-plant/meadow-flowers, band: [0, 1.5], per100m: 20, maxLod: 1 }
+  - { asset: assets/vegetation/hedge/mixed-field, band: [0.5, 1], per100m: 2, spacing: 15, yaw: along }
+origin: { source: openswissworld, version: "1.0", note: "Implied by GPT chapter 01 crop studies (flowered verges)" }

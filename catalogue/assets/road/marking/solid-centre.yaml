@@ -1,0 +1,8 @@
+name: Solid centre line
+kind: road-marking
+priority: P1
+marking: line
+placement: centre
+colour: "#eeebdf"
+widthM: 0.13
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Solid centre" }

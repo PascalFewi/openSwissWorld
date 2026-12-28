@@ -1,0 +1,19 @@
+name: Architecture · cool
+kind: palette
+priority: P1
+role: cool
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#3e6369"
+  - "#567473"
+  - "#476280"
+  - "#5c7467"
+  - "#4e6675"
+  - "#517884"
+  - "#405955"
+  - "#475d69"
+  - "#496a60"
+  - "#4e717e"
+  - "#3b6062"
+  - "#55657b"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#cool }

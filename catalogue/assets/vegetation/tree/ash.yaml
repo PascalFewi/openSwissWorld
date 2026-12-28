@@ -1,0 +1,14 @@
+name: Ash
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-broadleaf
+latin: Fraxinus excelsior
+heightM: 20.0
+spread: 0.71
+base: 0.39
+colour: "#7c9f54"
+crown: { shape: oval, puffSize: 0.2, lumpiness: 0.28 }
+cards: { puff: 0.165 }
+seasons: { autumn: "#b76427" }
+habitat: [moist forest, streams]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Ash }

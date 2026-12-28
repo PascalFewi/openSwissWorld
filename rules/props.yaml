@@ -1,0 +1,121 @@
+# Street furniture and small objects from OSM points.
+# The pipeline applies rules/pois.yaml to a point first; only when that gives assets/props/none
+# does it apply this table. The result is an asset placed at the point (heading: towards the
+# nearest road), or an ensemble for things made of several pieces (bus stops).
+domain: props
+input:
+  osm.amenity: OSM amenity of the point (bench, fountain, drinking_water, waste_basket, post_box, …)
+  osm.highway: OSM highway of the point (street_lamp, bus_stop)
+  osm.leisure: OSM leisure of the point (picnic_table, firepit)
+  osm.historic: OSM historic of the point (wayside_cross, wayside_shrine, memorial)
+  osm.man_made: OSM man_made of the point (flagpole, water_well, beehive)
+  osm.barrier: OSM barrier of the point (bollard)
+  osm.emergency: OSM emergency of the point (fire_hydrant)
+  osm.tourism: OSM tourism of the point (information)
+  osm.information: OSM information of the point (board, map)
+  osm.shelter: OSM shelter=yes on a bus stop
+  osm.shelter_type: OSM shelter_type of an amenity=shelter (public_transport)
+  osm.waste: OSM waste of a waste basket (dog_excrement)
+  osm.vending: OSM vending of a vending machine (excrement_bags, parking_tickets)
+  urban: Settlement class from building density (town-centre, village, suburb, rural, alpine)
+  region: Region slug from the municipality
+  elevationM: Height above sea level
+rules:
+  # ── Bus stops ──
+  - when: { osm.highway: bus_stop, osm.shelter: "yes" }
+    then: ensembles/street/bus-stop
+    note: Stop with a shelter
+  - when: { osm.highway: bus_stop }
+    then: ensembles/street/bus-stop-pole
+  - when: { osm.amenity: shelter, osm.shelter_type: public_transport }
+    then: assets/props/bus-shelter
+    note: Shelter mapped as its own point
+
+  # ── Benches ──
+  - when: { osm.amenity: bench, urban: [town-centre, suburb] }
+    then: assets/props/bench-park
+  - when: { osm.amenity: bench, urban: alpine }
+    then: assets/props/bench-view
+  - when: { osm.amenity: bench, urban: rural, elevationM: { min: 1200 } }
+    then: assets/props/bench-view
+  - when: { osm.amenity: bench }
+    then: assets/props/bench
+
+  # ── Street lamps ──
+  - when: { osm.highway: street_lamp, urban: town-centre }
+    then: assets/props/street-lamp-old-town
+  - when: { osm.highway: street_lamp, urban: suburb }
+    then: assets/props/street-lamp-modern
+  - when: { osm.highway: street_lamp, region: [engadin, val-muestair, grisons, valais, bernese-oberland], urban: [village, rural, alpine] }
+    then: assets/props/street-lamp-mountain
+    note: Mountain villages
+  - when: { osm.highway: street_lamp, elevationM: { min: 1000 } }
+    then: assets/props/street-lamp-mountain
+  - when: { osm.highway: street_lamp }
+    then: assets/props/street-lamp
+
+  # ── Fountains and water ──
+  - when: { osm.amenity: fountain, urban: town-centre }
+    then: assets/props/town-fountain
+  - when: { osm.amenity: [fountain, drinking_water], urban: [alpine, rural] }
+    then: assets/props/fountain-trough
+    note: Timber troughs outside the villages (most Swiss drinking_water points are troughs)
+  - when: { osm.amenity: drinking_water, urban: [town-centre, suburb] }
+    then: assets/props/drinking-tap
+  - when: { osm.amenity: [fountain, drinking_water] }
+    then: assets/props/fountain-trough-stone
+  - when: { osm.man_made: water_well }
+    then: assets/props/fountain-trough
+  - when: { osm.amenity: watering_place }
+    then: assets/agriculture/cattle-trough
+
+  # ── Bins, boxes, bikes ──
+  - when: { osm.amenity: waste_basket, osm.waste: dog_excrement }
+    then: assets/props/dog-waste-bin
+  - when: { osm.amenity: vending_machine, osm.vending: excrement_bags }
+    then: assets/props/dog-waste-bin
+  - when: { osm.amenity: waste_basket }
+    then: assets/props/waste-bin
+  - when: { osm.amenity: post_box }
+    then: assets/props/letter-box
+  - when: { osm.amenity: parcel_locker }
+    then: assets/props/parcel-box
+  - when: { osm.amenity: bicycle_parking }
+    then: assets/props/bike-rack
+  - when: { osm.amenity: vending_machine, osm.vending: parking_tickets }
+    then: assets/props/parking-meter
+  - when: { osm.amenity: telephone }
+    then: assets/props/phone-booth
+
+  # ── Street safety ──
+  - when: { osm.barrier: bollard }
+    then: assets/props/bollard
+  - when: { osm.emergency: fire_hydrant }
+    then: assets/props/hydrant
+
+  # ── Flags, crosses, shrines ──
+  - when: { osm.man_made: flagpole }
+    then: assets/props/flagpole
+  - when: { osm.historic: wayside_cross }
+    then: assets/props/wayside-cross
+  - when: { osm.historic: wayside_shrine }
+    then: assets/props/wayside-shrine
+  - when: { osm.historic: memorial }
+    then: assets/props/memorial
+
+  # ── Leisure and information ──
+  - when: { osm.leisure: picnic_table }
+    then: assets/props/picnic-table
+  - when: { osm.leisure: firepit }
+    then: assets/props/fire-pit
+  - when: { osm.amenity: bbq }
+    then: assets/props/fire-pit
+  - when: { osm.tourism: information, osm.information: [board, map] }
+    then: assets/props/information-board
+
+  # ── Farming ──
+  - when: { osm.man_made: beehive }
+    then: assets/agriculture/beehive
+
+  - then: assets/props/none
+    note: Unknown points get nothing rather than a guess

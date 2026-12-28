@@ -1,0 +1,22 @@
+name: Deep splayed window (Engadin)
+kind: building-part
+priority: P1
+element: window
+style: deep
+widthM: 0.75
+heightM: 0.95
+sillM: 1
+recessM:
+  - 0.35
+  - 0.55
+splayM: 0.22
+surround: sgraffito
+surroundM: 0.14
+sill: stone
+trim: materials/trims/generic/window-4
+note: "The hole is wider than the pane: reveals splay inwards, as in thick Engadin walls."
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#heritageFront
+  note: "windowAt: outer frame 1.0, inner 0.63, depth 0.42"

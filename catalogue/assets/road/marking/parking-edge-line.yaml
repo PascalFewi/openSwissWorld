@@ -1,0 +1,7 @@
+name: Parking edge line
+kind: road-marking
+priority: P2
+extends: assets/road/marking/bus-lane-line
+colour: "#eeebdf"
+note: Broken white line between the lane and a parking strip (GPT 05B painted and cobbled parking).
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Painted parking", note: "the dashed edge stroke of the parking studies" }

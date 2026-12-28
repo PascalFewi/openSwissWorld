@@ -1,0 +1,11 @@
+name: Hectometre stone
+kind: roadside-object
+priority: P3
+anchor: point
+applies: { osm.highway: milestone, note: "hectometre markers" }
+pieces:
+  - { shape: box, size: [0.56, 0.52, 0.31], at: [0, -0.04, 0], material: materials/stone/masonry, colour: "#a7a39a" }
+  - { shape: box, size: [0.59, 0.07, 0.34], at: [0, 0.445, 0], material: materials/stone/masonry, colour: "#d1cbb8", maxLod: 2 }
+panels:
+  - { shape: rect, size: [0.48, 0.336], at: [0, 0.264, -0.166], depthM: 0.004, face: { design: milestone, value: { input: osm.distance, placeholder: "4" } }, maxLod: 2 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Hectometre stone }

@@ -1,0 +1,10 @@
+name: Rubble masonry
+kind: material
+priority: P1
+repeatMetres: 2.1
+colour: "#a9a194"
+usage: [stone, wall]
+roughnessMean: 0.809
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: stone, note: "texture layer 2 in the GPT library" }

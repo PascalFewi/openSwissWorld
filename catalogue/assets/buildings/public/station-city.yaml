@@ -1,0 +1,60 @@
+name: Railway station · City station
+kind: building
+extends: assets/buildings/public/railway-station
+priority: P1
+region:
+  - zurich-city
+  - bern-city
+  - basel-city
+  - geneva
+  - lausanne
+  - lucerne
+regionLabel: Switzerland
+era: mixed
+use:
+  - station
+palette:
+  facade: palettes/architecture/civic
+referenceColours:
+  facade: "#f1dcb2"
+  accent: "#436453"
+  timber: "#785031"
+walls:
+  gable: false
+ornament:
+  - part: parts/building/rustication
+  - part: parts/building/cornice
+kit:
+  - part: parts/building/clock
+    on: front
+    radiusM: 1.1
+  - part: parts/building/dormer
+    count: 4
+    on: both
+roof:
+  shape: mansard
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#515968"
+    - "#5c6370"
+    - "#4a4f57"
+  overhangM:
+    - 0.3
+    - 0.4
+openings:
+  window:
+    part: parts/building/window-arched
+  door:
+    part: parts/building/door-church
+    steps: 1
+  shutter: false
+preview:
+  width: 36
+  depth: 13
+  floors: 3
+  eaveM: 10.56
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: station
+  note: "form: City station"

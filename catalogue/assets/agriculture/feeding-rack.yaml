@@ -1,0 +1,9 @@
+name: Feeding rack
+kind: farm-item
+priority: P3
+form: feeding-rack
+note: Round-bale feeder in winter pastures, or a timber hay crib with a roof.
+variants:
+  - { name: round-bale ring, weight: 2, style: ring }
+  - { name: timber crib, weight: 1, style: crib, lengthM: [2.5, 3.5] }
+origin: { source: openswissworld, version: "0.1" }

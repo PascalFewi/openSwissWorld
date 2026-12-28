@@ -1,0 +1,11 @@
+name: Power line · high voltage
+kind: power-line
+priority: P1
+note: Two-level pylons every ~320 m with twin-bundle conductors and an earth wire.
+applies: { "osm.power": line }
+support: assets/utilities/pylon-high-voltage
+spanM: 320
+sagRatio: 0.03
+wire: { colour: "#5a6062", radiusM: 0.025, bundle: 2, bundleSpacingM: 0.4 }
+previewScale: 8
+origin: { source: openswissworld, version: "0.1" }

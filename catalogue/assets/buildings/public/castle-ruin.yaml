@@ -1,0 +1,29 @@
+name: Castle and keep · Ruin
+kind: building
+extends: assets/buildings/public/castle
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - other
+referenceColours:
+  facade: "#b6aa92"
+  accent: "#775143"
+  timber: "#785031"
+ornament:
+  - part: parts/building/crenellation
+kit: []
+roof:
+  shape: none
+openings:
+  blankShare: 0.5
+  door:
+    part: parts/building/door-arched
+    steps: 0
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: castle
+  note: "form: Ruin"

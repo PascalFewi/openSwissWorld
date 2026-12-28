@@ -1,0 +1,20 @@
+name: Road cyclist (the player)
+kind: rider
+priority: P1
+note: >-
+  The player's rider on a road bike: body height, build, skin and kit colours, helmet and shoes
+  are parameters, so choosable characters can later replace colours, helmet and extras.
+bike: assets/rider/bike/road-bike
+body: { heightM: 1.76, build: 1, skin: ["#e3b48f", "#c9956f", "#a87454", "#7a5238", "#f0c9a8"], hair: ["#4a3426", "#2a211c", "#7a5a3a", "#b8a07a", "#8a8682"] }
+kit:
+  top: ["#3f6e8c", "#c0533f", "#3c6b4f", "#d8b43c"]
+  accent: "#ece9e1"
+  bottom: "#22252b"
+  socks: "#ecebe6"
+  shoes: "#2b2c2e"
+  gloves: "#2b2c2e"
+  sleeves: short
+  legs: short
+  helmet: { style: road, colour: ["#ecebe6", "#2b2c2e", "#c0533f"] }
+ride: { cadenceRpm: 88, speedKmh: 28, reach: 0.9, saddleFactor: 0.845 }
+origin: { source: openswissworld, version: "0.1" }

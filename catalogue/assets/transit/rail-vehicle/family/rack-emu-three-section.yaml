@@ -1,0 +1,23 @@
+name: Three-section rack EMU with swept front (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: rack-emu-three-section
+service: rack
+rack: true
+body: { heightM: 3.69 }
+nose: { shape: swept-regional, lengthM: 2.01, exponent: 0.479 }
+windows: { y: 2.393, heightM: 1.063 }
+doors: { widthM: 1.49, single: quarter }
+bogie: { part: parts/rail/bogie-rack }
+formation:
+  - { type: cab, lengthM: 17 }
+  - { type: coach, lengthM: 12.8, collector: true }
+  - { type: cab, lengthM: 17 }
+livery:
+  roofTray: roof
+  shoulder: roof
+  bands:
+    - { y: 1.18, heightM: 1.042, colour: white }
+    - { y: 3.373, heightM: 0.311, colour: roof }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: fink, note: "visual family 'fink' with drivingEnd() profile 'fink'" }

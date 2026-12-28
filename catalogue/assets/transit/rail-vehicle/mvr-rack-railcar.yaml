@@ -1,0 +1,18 @@
+name: MVR rack railcar
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P3
+operator: MVR
+region: [lemanic, lavaux]
+routes: "Vevey – Les Pléiades"
+livery:
+  body: "#173459"
+  cab: "#173459"
+  doors: "#ffe8bd"
+  accent: "#ffe8bd"
+service: rack
+rack: true
+bogie: { part: parts/rail/bogie-rack }
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: cab, lengthM: 16 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch31, note: "GPT label: MVR · Riviera" }

@@ -1,0 +1,12 @@
+name: Panoramic express railcar (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: panoramic-express
+formation:
+  - { type: cab, lengthM: 18, panorama: true, collector: true }
+  - { type: coach, lengthM: 18, panorama: true }
+  - { type: cab, lengthM: 18, panorama: true }
+livery:
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: gold, note: "visual family 'gold'" }

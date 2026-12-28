@@ -1,0 +1,15 @@
+name: Shopfront · pizzeria
+extends: assets/props/shopfront/generic
+priority: P2
+shop: pizzeria
+applies: { osm: "amenity=restaurant + cuisine=pizza" }
+pictogram: pizza
+menuBoard: true
+colours: { sign: "#2f6b4a", ink: "#c8463b", accent: "#e6c463", awning: "#b8403a", awning2: "#efe8d6" }
+outdoor:
+  - { asset: assets/props/bistro-set, x: -0.9, z: -1.6 }
+  - { asset: assets/props/bistro-set, x: 0.9, z: -1.6 }
+variants:
+  - { name: striped awning }
+  - { name: green awning, colours: { awning: "#2f6b4a", awning2: "#2f6b4a" } }
+origin: { source: openswissworld, version: "0.1" }

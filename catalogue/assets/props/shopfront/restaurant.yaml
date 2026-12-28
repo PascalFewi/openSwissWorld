@@ -1,0 +1,19 @@
+name: Shopfront · restaurant
+extends: assets/props/shopfront/generic
+priority: P2
+shop: restaurant
+applies: { osm: amenity=restaurant }
+pictogram: cutlery
+blade: true
+bladeStyle: wrought
+menuBoard: true
+awning: false
+colours: { sign: "#6e3a31", ink: "#f1ead6", accent: "#b79a55", blade: "#b79a55", bladeInk: "#3b2a22" }
+outdoor:
+  - { asset: assets/props/bistro-set, x: -1.0, z: -1.5 }
+  - { asset: assets/props/bistro-set, x: 0.9, z: -1.5 }
+  - { asset: assets/props/flower-box, x: 0, z: -0.4 }
+variants:
+  - { name: "hanging sign, no awning" }
+  - { name: with awning, awning: true, colours: { awning: "#6e3a31" } }
+origin: { source: openswissworld, version: "0.1" }

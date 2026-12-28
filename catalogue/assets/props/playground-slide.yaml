@@ -1,0 +1,10 @@
+name: Playground slide
+kind: prop-furniture
+priority: P3
+form: slide
+heightM: [1.2, 1.6]
+variants:
+  - { name: yellow, colours: { chute: "#d6a532" } }
+  - { name: red, colours: { chute: "#b8493b" } }
+  - { name: steel, colours: { chute: "#a9b1b3" } }
+origin: { source: openswissworld, version: "0.1" }

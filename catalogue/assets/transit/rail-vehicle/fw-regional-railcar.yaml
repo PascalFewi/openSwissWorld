@@ -1,0 +1,17 @@
+name: FW regional railcar
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P2
+operator: FW
+region: [plateau-east]
+routes: "Frauenfeld – Wil"
+livery:
+  body: "#f3f4ef"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#d52431"
+  bands: [{ y: 1.117, heightM: 0.717, colour: "#b9412f", repeatM: 0.8, widthM: 0.346, slantDeg: 18.4 }]
+formation:
+  - { type: cab, lengthM: 14, collector: true }
+  - { type: coach, lengthM: 14 }
+  - { type: cab, lengthM: 14 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch29, note: "GPT label: Frauenfeld–Wil · Zebra" }

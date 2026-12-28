@@ -1,0 +1,12 @@
+name: Master palette · vegetation
+kind: palette
+priority: P1
+role: vegetation
+named:
+  spruce: "#31584a"
+  fir: "#416556"
+  larch: "#788f45"
+  pine: "#4a7156"
+  leaf: "#648347"
+  birch: "#8fa74a"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#vegetation }

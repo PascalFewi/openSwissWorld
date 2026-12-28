@@ -1,0 +1,14 @@
+name: Plane tree
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-broadleaf
+latin: Platanus × hispanica
+heightM: 20.0
+spread: 0.89
+base: 0.37
+colour: "#82a447"
+seasons: { autumn: "#c8902c" }
+bark: "#b1a78c"
+crown: { shape: rounded, puffs: 20 }
+habitat: [avenues, squares, lake promenades]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Plane tree }

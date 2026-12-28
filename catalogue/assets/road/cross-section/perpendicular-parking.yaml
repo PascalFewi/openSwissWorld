@@ -1,0 +1,8 @@
+name: Perpendicular parking
+kind: road-component
+priority: P2
+strips:
+  - { name: bays, widthM: 5.4, topM: 0.001, surface: surfaces/road/worn-asphalt }
+markings:
+  - { marking: assets/road/marking/perpendicular-bays, atM: 0 }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Parking aisle" }

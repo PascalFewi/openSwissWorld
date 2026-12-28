@@ -1,0 +1,26 @@
+# Aerial ropeways for OSM aerialway=* lines. First match wins; the default is a gondola.
+domain: transit-lifts
+input:
+  osm.aerialway: OSM aerialway=* (cable_car, gondola, mixed_lift, chair_lift, t-bar, j-bar, platter, drag_lift, rope_tow, goods, magic_carpet)
+  osm.usage: OSM usage=* on aerialways (freight for material ropeways)
+  lengthM: Length of the straight line in the area (m)
+  riseM: Height of the upper end over the lower (m)
+  groundM: Terrain under the line, relative to its lower end, at even steps (m)
+  pylonsM: Mapped pylons (aerialway=pylon nodes), as distances along the line (m)
+  ends: What stands at the lower and upper end (building = a measured station building, open = nothing mapped, cut = the area ends)
+rules:
+  - when: { osm.aerialway: cable_car }
+    then: assets/transit/lift/aerial-tramway
+  - when: { osm.aerialway: [gondola, mixed_lift] }
+    then: assets/transit/lift/gondola
+  - when: { osm.aerialway: chair_lift }
+    then: assets/transit/lift/chairlift
+  - when: { osm.aerialway: [t-bar, j-bar, platter, drag_lift, rope_tow] }
+    then: assets/transit/lift/t-bar-lift
+  - when: { osm.aerialway: magic_carpet }
+    then: assets/transit/lift/magic-carpet
+  - when: { osm.aerialway: goods }
+    then: assets/transit/lift/material-ropeway
+  - when: { osm.usage: freight }
+    then: assets/transit/lift/material-ropeway
+  - then: assets/transit/lift/gondola

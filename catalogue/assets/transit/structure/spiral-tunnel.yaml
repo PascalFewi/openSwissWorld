@@ -1,0 +1,14 @@
+name: Spiral tunnel
+kind: rail-structure
+structure: spiral-tunnel
+priority: P1
+gaugeMm: 1000
+note: Showroom cutaway of a climbing turn (radius and rise exaggerated); on a mapped way it draws the two portals.
+boreRadiusM: 2.1
+springingM: 3.3
+widthM: 7.4
+heightM: 6.3
+turnRadiusM: 12.9
+riseM: 8
+stone: "#b7aa91"
+origin: { source: gpt-chapter-09a, version: "1.0", entry: spiral }

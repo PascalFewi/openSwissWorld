@@ -1,0 +1,14 @@
+name: Shopfront · bike shop
+extends: assets/props/shopfront/generic
+priority: P2
+shop: bicycle
+applies: { osm: shop=bicycle }
+pictogram: bicycle
+awning: false
+colours: { sign: "#2f3436", ink: "#e2c348", accent: "#e2c348" }
+outdoor:
+  - { asset: assets/props/bike-rack, x: 0, z: -1.2 }
+variants:
+  - { name: graphite and yellow }
+  - { name: blue, colours: { sign: "#2f5c86", ink: "#f4f2ea" } }
+origin: { source: openswissworld, version: "0.1" }

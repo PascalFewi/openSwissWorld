@@ -1,0 +1,14 @@
+name: Village cheese dairy
+kind: ensemble
+priority: P3
+anchor: point
+note: "The village dairy (Käserei): a cheese shopfront on the mapped building, milk churns on their bench, a flag and a bench. A Swiss icon, generic."
+applies: { osm: "craft=cheese_maker, shop=dairy" }
+slots:
+  - { asset: assets/props/shopfront/cheese, at: { x: 0, z: 0 } }
+  - { asset: assets/agriculture/milk-churns, at: { x: 3.2, z: -0.5 } }
+  - { asset: assets/props/bench, at: { x: -3, z: -0.6 }, yaw: 0 }
+  - { asset: assets/props/flagpole, at: { x: 5.5, z: -2.5 } }
+  - { asset: assets/props/flower-box, at: { x: -1.6, z: -0.3 } }
+preview: { slots: [ { asset: assets/props/shopfront/cheese, inputs: { wallOnly: true } } ] }
+origin: { source: openswissworld, version: "0.1" }

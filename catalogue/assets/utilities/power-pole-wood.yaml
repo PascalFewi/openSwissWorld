@@ -1,0 +1,14 @@
+name: Power pole · timber (medium voltage)
+kind: power-support
+priority: P1
+note: Impregnated timber pole with a steel cross-arm, braces and brown porcelain pin insulators; one conductor on top.
+structure: pole
+heightM: 10
+pole: { material: timber, colour: ["#6b5341", "#5f4a3a", "#755c48"], radiusBottomM: 0.14, radiusTopM: 0.1 }
+arms:
+  - { heightM: 9.4, phases: [-0.8, 0.8] }
+  - { heightM: 10, phases: [0] }
+braces: true
+insulator: { style: pin, lengthM: 0.22, colour: "#6e3f2a" }
+arm: { colour: "#6f7577" }
+origin: { source: openswissworld, version: "0.1" }

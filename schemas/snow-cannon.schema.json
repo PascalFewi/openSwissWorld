@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "snow-cannon",
+  "title": "A snow-making fan gun or lance",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "snow-cannon" },
+    "form": { "enum": ["fan", "lance"] },
+    "heightM": { "type": "number", "description": "Lance height" },
+    "towerM": { "type": "number", "description": "Fan gun on a tower of this height (0: wheeled chassis)" },
+    "drumM": { "type": "number" },
+    "drumRadiusM": { "type": "number" },
+    "colour": { "$ref": "#/$defs/colour" }
+  },
+  "unevaluatedProperties": false
+}

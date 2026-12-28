@@ -1,0 +1,10 @@
+name: Conifer (base)
+kind: tree
+abstract: true
+leaf: conifer
+bark: "#5e4433"
+measuredWeight: 0.25
+crown: { shape: conical, tiers: 14, droop: 0.25, profile: 0.77 }
+cards: { form: whorls }
+seasons: { winter: snow }
+note: "Shared values of needle trees with whorled crowns. GPT blended 25 % of a measured crown colour (assign.mjs)."

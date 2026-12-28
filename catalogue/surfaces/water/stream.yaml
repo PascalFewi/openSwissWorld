@@ -1,0 +1,16 @@
+name: Stream
+kind: water-surface
+priority: P1
+group: rivers
+form: flowing
+widthM: 5
+waves: 0.29
+flowMps: 0.92
+colour: "#478880"
+bedColour: "#8f8a72"
+depthM: 1.6
+clarity: 0.7
+note: A winding bed with rounded stones.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Stream }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { streamRocks: 0.43 } }

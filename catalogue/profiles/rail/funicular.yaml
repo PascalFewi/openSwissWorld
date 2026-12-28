@@ -1,0 +1,12 @@
+name: Funicular track
+kind: rail-profile
+priority: P3
+gaugeMm: 1000
+electrified: false
+usage: funicular
+note: Steep track with a haulage rope running on rollers between the rails, on a concrete bed.
+rail: { heightM: 0.15, headWidthM: 0.065 }
+sleepers: { type: steel, spacingM: 1.0, lengthM: 1.7, widthM: 0.2, heightM: 0.12 }
+ballast: { topWidthM: 2.4, shoulderM: 0.2, depthM: 0.3, colour: "#a7a39a" }
+haulageRope: true
+origin: { source: gpt-chapter-09a, version: "1.0", entry: funicular, note: "Track of the funicular scene" }

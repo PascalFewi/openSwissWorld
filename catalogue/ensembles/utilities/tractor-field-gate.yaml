@@ -1,0 +1,14 @@
+name: Tractor at a field gate
+kind: ensemble
+priority: P3
+anchor: point
+ground: surfaces/ground/meadow
+groundScale: 1
+note: A tractor with its trailer waiting by a field gate, two round bales on the grass.
+slots:
+  - { asset: assets/roadside/field-gate, at: { x: 0, z: 0 } }
+  - { asset: assets/vehicles/tractor, at: { x: -12.5, z: 3.5 }, yaw: 90 }
+  - { asset: assets/vehicles/farm-trailer, at: { x: -6.2, z: 3.5 }, yaw: 90 }
+  - { asset: assets/agriculture/hay-bale-round, at: { x: 3.5, z: 5 } }
+  - { asset: assets/agriculture/hay-bale-round, at: { x: 5.2, z: 6.2 }, yaw: 40 }
+origin: { source: openswissworld, version: "0.1" }

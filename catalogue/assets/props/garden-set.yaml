@@ -1,0 +1,10 @@
+name: Garden table and chairs
+kind: prop-furniture
+priority: P3
+form: garden-set
+note: Placed by rule in gardens of houses; never from data.
+variants:
+  - { name: white plastic, weight: 3, style: plastic, seats: 4, colours: { frame: "#efeee8", top: "#efeee8" } }
+  - { name: green metal, weight: 1, style: metal, seats: 2, colours: { frame: "#3f5a4a", top: "#3f5a4a" } }
+  - { name: timber, weight: 2, style: timber, round: false, seats: 6, colours: { timber: palettes/architecture/honey } }
+origin: { source: openswissworld, version: "0.1" }

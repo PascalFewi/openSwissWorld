@@ -1,0 +1,29 @@
+name: Regional EMU, low-floor articulated (family)
+kind: rail-vehicle
+abstract: true
+family: regional-emu
+service: regional
+priority: P2
+gaugeMm: 1435
+note: Articulated low-floor electric multiple unit with wide doors, a dark window band and a blunt front.
+body: { widthM: 2.92, heightM: 3.84, floorM: 0.63 }
+nose: { shape: blunt, lengthM: 2.32, exponent: 0.51, centrePost: true }
+windows: { y: 2.316, heightM: 1.139, band: true, pitchM: 1.731 }
+doors: { widthM: 1.378, bottomM: 0.754, topM: 3.046, perSide: auto, insetM: 1.983, single: end }
+bogie: { part: parts/rail/bogie-passenger, insetM: 2.52 }
+collector: { part: parts/rail/pantograph, wireHeightM: 5.3 }
+gapM: 0.53
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: coach, lengthM: 16 }
+  - { type: coach, lengthM: 16 }
+  - { type: cab, lengthM: 16 }
+livery:
+  roofTray: body
+  shoulder: body
+  bands: [{ y: 1.51, heightM: 0.125, colour: accent }]
+  cabBands:
+    - { from: 0, to: 0.16, colour: dark }
+    - { from: 0.36, to: 0.42, colour: black, sideFrom: 0.74 }
+motion: { speedKmh: 80 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: flirt, note: "visual family 'flirt'" }

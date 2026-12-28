@@ -1,0 +1,208 @@
+# Ground classes: which surfaces/ground/… type a piece of land gets.
+#
+# Ported from GPT chapter 01 src/assign.mjs, which looked entries up by array index
+# (`tags = {meadow: 0, pasture: 1, …}`); here every outcome is an ID. Order of decisions:
+#   1. ice and bare rock (physical cover wins over land use), steep grass turns to rock;
+#   2. specific OSM tags (crop, sport, wetland type, amenity, place, leisure, landuse);
+#   3. the simplified land cover, with the alpine threshold at 1,800 m (GPT: meadow and
+#      pasture become alpine meadow and alpine pasture) and the sunny/shady slope studies;
+#   4. the default: meadow (GPT's fallback for unclassified ground).
+# GPT gave an explicit TLM cover precedence over OSM; our `landcover` is coarser than GPT's
+# catalogue names, so specific OSM tags come first and `landcover` decides the rest.
+#
+# Blends that are not classes stay with the class (see each type's `response`): rock weight
+# clamp((slope − 29) / 23) on natural cover, snow weight
+# clamp((elevation − snowline − 125·exposure + 110) / 220) · clamp((83 − slope) / 28), and the
+# aerial brightness 1 + aerialWeight·(2·aerialBrightness − 1) + 0.08·exposure, where
+# exposure = cos(aspect − 210°) · sin(slope).
+domain: ground
+input:
+  landcover: TLM Bodenbedeckung + OSM landuse/natural, simplified (meadow, pasture, alpine-meadow, forest, rock, scree, glacier, wetland, water, field, vineyard, orchard, garden, park, cemetery, sports, urban, industrial, railway, construction, gravel)
+  elevationM: Height above sea level (DEM)
+  slopeDeg: Terrain slope in degrees (DEM)
+  aspectDeg: Terrain aspect in degrees, 0 = north, clockwise (DEM)
+  urban: Settlement character from building density (town-centre, village, suburb, rural, alpine)
+  osm.crop: OSM crop tag of the field, where mapped
+  osm.sport: OSM sport tag of a pitch, where mapped
+  osm.leisure: OSM leisure tag (park, garden, golf_course, pitch, track)
+  osm.landuse: OSM landuse tag (meadow, pasture, farmland, vineyard, orchard, allotments, cemetery, quarry, industrial, railway, construction, forest, grass)
+  osm.natural: OSM natural tag (glacier, bare_rock, cliff, scree, shingle, sand, beach, scrub, wetland, grassland, wood)
+  osm.wetland: OSM wetland type (bog, reedbed, marsh, swamp)
+  osm.amenity: OSM amenity of the area (parking, school, grave_yard)
+  osm.place: OSM place tag (square)
+  osm.leaf_type: OSM leaf type of a wood (needleleaved, broadleaved, mixed)
+rules:
+  # 1. Ice and rock
+  - when: { landcover: glacier }
+    then: surfaces/ground/glacier
+  - when: { "osm.natural": glacier }
+    then: surfaces/ground/glacier
+  - when: { landcover: [rock, scree], elevationM: { min: 3200 }, slopeDeg: { max: 30 } }
+    then: surfaces/ground/permanent-snow
+    note: Gentle high ground above 3,200 m keeps snow all summer (our threshold; TLM maps only glaciers)
+  - when: { landcover: rock }
+    then: surfaces/ground/rock
+  - when: { "osm.natural": [bare_rock, cliff] }
+    then: surfaces/ground/rock
+  - when: { landcover: scree, elevationM: { min: 2400 }, slopeDeg: { max: 20 } }
+    then: surfaces/ground/moraine
+    note: Flat debris high up is mostly glacial (our approximation; no moraine class in the data)
+  - when: { landcover: scree }
+    then: surfaces/ground/scree
+  - when: { "osm.natural": scree }
+    then: surfaces/ground/scree
+  - when: { landcover: [meadow, pasture, alpine-meadow], slopeDeg: { min: 52 } }
+    then: surfaces/ground/rock
+    note: GPT's rock weight reaches 1 at 52°; grass cannot hold there
+
+  # 2. Specific OSM tags
+  - when: { "osm.crop": wheat }
+    then: surfaces/ground/field-wheat
+  - when: { "osm.crop": barley }
+    then: surfaces/ground/field-barley
+  - when: { "osm.crop": [maize, corn] }
+    then: surfaces/ground/field-maize
+  - when: { "osm.crop": [rape, rapeseed] }
+    then: surfaces/ground/field-rapeseed
+  - when: { "osm.crop": [sunflower, sunflowers] }
+    then: surfaces/ground/field-sunflowers
+  - when: { "osm.crop": [potato, potatoes] }
+    then: surfaces/ground/field-potatoes
+  - when: { "osm.crop": [vegetable, vegetables] }
+    then: surfaces/ground/field-vegetables
+  - when: { "osm.sport": soccer }
+    then: surfaces/ground/sports-football
+  - when: { "osm.sport": tennis }
+    then: surfaces/ground/sports-tennis
+  - when: { "osm.sport": [running, athletics] }
+    then: surfaces/ground/sports-running-track
+  - when: { "osm.leisure": track }
+    then: surfaces/ground/sports-running-track
+  - when: { "osm.leisure": golf_course }
+    then: surfaces/ground/golf-course
+  - when: { "osm.wetland": bog }
+    then: surfaces/ground/bog
+  - when: { "osm.wetland": reedbed }
+    then: surfaces/ground/reeds
+  - when: { "osm.amenity": parking }
+    then: surfaces/ground/parking
+  - when: { "osm.amenity": school }
+    then: surfaces/ground/schoolyard
+  - when: { "osm.amenity": grave_yard }
+    then: surfaces/ground/cemetery
+  - when: { "osm.place": square }
+    then: surfaces/ground/urban-square
+  - when: { "osm.leisure": garden }
+    then: surfaces/ground/garden
+  - when: { "osm.leisure": park }
+    then: surfaces/ground/park
+  - when: { "osm.landuse": allotments }
+    then: surfaces/ground/allotments
+  - when: { "osm.landuse": cemetery }
+    then: surfaces/ground/cemetery
+  - when: { "osm.landuse": vineyard }
+    then: surfaces/ground/vineyard
+  - when: { "osm.landuse": orchard }
+    then: surfaces/ground/orchard-standard
+    note: Intensive orchards have no tag of their own; they are chosen by biomes
+  - when: { "osm.landuse": quarry }
+    then: surfaces/ground/quarry
+  - when: { "osm.natural": shingle }
+    then: surfaces/ground/gravel
+  - when: { "osm.natural": [sand, beach] }
+    then: surfaces/ground/sand
+  - when: { "osm.landuse": farmland }
+    then: surfaces/ground/field-fallow
+    note: GPT - farmland without a crop tag falls back to fallow
+  - when: { "osm.natural": wood, "osm.leaf_type": needleleaved }
+    then: surfaces/ground/forest-floor-conifer
+  - when: { "osm.landuse": forest, "osm.leaf_type": needleleaved }
+    then: surfaces/ground/forest-floor-conifer
+
+  # 3. Land cover
+  - when: { landcover: forest, "osm.leaf_type": needleleaved }
+    then: surfaces/ground/forest-floor-conifer
+  - when: { landcover: forest, "osm.leaf_type": broadleaved }
+    then: surfaces/ground/forest-floor-broadleaf
+  - when: { landcover: forest, elevationM: { min: 1000 } }
+    then: surfaces/ground/forest-floor-conifer
+    note: Without a leaf type, montane and subalpine forests are mostly spruce, larch and pine
+  - when: { landcover: forest }
+    then: surfaces/ground/forest-floor-broadleaf
+  - when: { "osm.natural": scrub, elevationM: { min: 1500 }, slopeDeg: { min: 25 } }
+    then: surfaces/ground/green-alder
+    note: Subalpine thickets on steep slopes (our approximation)
+  - when: { "osm.natural": scrub, elevationM: { min: 1500 } }
+    then: surfaces/ground/dwarf-pine
+    note: Subalpine scrub on gentler ground (our approximation)
+  - when: { "osm.natural": scrub }
+    then: surfaces/ground/scrub
+  - when: { landcover: wetland }
+    then: surfaces/ground/wetland
+  - when: { "osm.natural": wetland }
+    then: surfaces/ground/wetland
+  - when: { landcover: field }
+    then: surfaces/ground/field-fallow
+  - when: { landcover: vineyard }
+    then: surfaces/ground/vineyard
+  - when: { landcover: orchard }
+    then: surfaces/ground/orchard-standard
+  - when: { landcover: garden }
+    then: surfaces/ground/garden
+  - when: { landcover: park }
+    then: surfaces/ground/park
+  - when: { landcover: cemetery }
+    then: surfaces/ground/cemetery
+  - when: { landcover: sports }
+    then: surfaces/ground/sports-football
+    note: An untagged sports ground is most often a football pitch
+  - when: { landcover: industrial }
+    then: surfaces/ground/industrial-yard
+  - when: { "osm.landuse": industrial }
+    then: surfaces/ground/industrial-yard
+  - when: { landcover: railway }
+    then: surfaces/ground/railway-yard
+  - when: { "osm.landuse": railway }
+    then: surfaces/ground/railway-yard
+  - when: { landcover: construction }
+    then: surfaces/ground/construction
+  - when: { "osm.landuse": construction }
+    then: surfaces/ground/construction
+  - when: { landcover: gravel }
+    then: surfaces/ground/gravel-pit
+  - when: { landcover: urban, urban: [town-centre, village] }
+    then: surfaces/ground/settlement
+    note: The urban land cover spans the whole built-up polygon (roofs, streets, yards, lawns), so no paving pattern; squares come from place=square (GPT used square and courtyard here)
+  - when: { landcover: urban }
+    then: surfaces/ground/garden
+    note: Open ground between suburban buildings is mostly lawn and beds
+  - when: { landcover: pasture, elevationM: { min: 1800 } }
+    then: surfaces/ground/alpine-pasture
+  - when: { landcover: alpine-meadow }
+    then: surfaces/ground/alpine-meadow
+  - when: { landcover: [meadow, pasture], elevationM: { min: 1800 } }
+    then: surfaces/ground/alpine-meadow
+  - when: { landcover: [meadow, pasture], slopeDeg: { min: 20 }, aspectDeg: { min: 150, max: 270 } }
+    then: surfaces/ground/slope-sunny
+    note: GPT sun exposure cos(aspect − 210°)·sin(slope) above about 0.3
+  - when: { landcover: [meadow, pasture], slopeDeg: { min: 20 }, aspectDeg: { min: 315 } }
+    then: surfaces/ground/slope-shady
+  - when: { landcover: [meadow, pasture], slopeDeg: { min: 20 }, aspectDeg: { max: 45 } }
+    then: surfaces/ground/slope-shady
+  - when: { landcover: pasture }
+    then: surfaces/ground/pasture
+  - when: { "osm.landuse": pasture }
+    then: surfaces/ground/pasture
+  - when: { landcover: meadow }
+    then: surfaces/ground/meadow
+  - when: { "osm.landuse": [meadow, grass, village_green] }
+    then: surfaces/ground/meadow
+  - when: { "osm.natural": grassland, elevationM: { min: 1800 } }
+    then: surfaces/ground/alpine-meadow
+
+  # 4. Default
+  - when: { elevationM: { min: 1800 } }
+    then: surfaces/ground/alpine-meadow
+    note: GPT's alpine threshold for unclassified ground
+  - then: surfaces/ground/meadow
+    note: GPT's default for unclassified ground

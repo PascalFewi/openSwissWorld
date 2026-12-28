@@ -1,0 +1,9 @@
+name: Speed limit 120
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.traffic_sign: maxspeed, maxspeedChange: 120 }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: circle, size: [0.83, 0.83], at: [0, 2.18], face: { design: speed-limit, value: 120 } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: 120 km/h }

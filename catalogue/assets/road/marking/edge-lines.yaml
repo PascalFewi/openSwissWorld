@@ -1,0 +1,9 @@
+name: Edge lines
+kind: road-marking
+priority: P1
+marking: line
+placement: edge
+colour: "#eeebdf"
+widthM: 0.13
+insetM: 0.22
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Edge lines" }

@@ -1,0 +1,15 @@
+name: MOB regional railcar
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P2
+operator: MOB
+region: [lemanic, bernese-oberland]
+routes: "Montreux – Zweisimmen regional"
+livery:
+  body: "#f3f4ef"
+  cab: "#1553a2"
+  doors: "#1553a2"
+  accent: "#1553a2"
+formation:
+  - { type: cab, lengthM: 17, collector: true }
+  - { type: cab, lengthM: 17 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch18, note: "GPT label: MOB · Regional" }

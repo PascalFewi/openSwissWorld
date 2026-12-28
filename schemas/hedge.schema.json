@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hedge",
+  "title": "A hedge along a mapped line (OSM barrier=hedge). Built by generators/vegetation/hedge.ts",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["style", "heightM", "widthM", "colour"],
+  "properties": {
+    "kind": { "const": "hedge" },
+    "style": { "enum": ["clipped", "mixed"], "description": "clipped: garden hedge with flat faces; mixed: free-growing field hedge of several shrubs" },
+    "latin": { "type": "string" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0 },
+    "widthM": { "type": "number", "exclusiveMinimum": 0 },
+    "colour": { "type": "string", "description": "Main foliage colour (hex or palette ID)" },
+    "colours": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "maxItems": 3, "description": "Further foliage colours (unused since the GPT port: a mixed hedge near by is its species shrubs)" },
+    "lumpiness": { "type": "number", "minimum": 0, "maximum": 0.4, "description": "Unevenness of the faces relative to the width" },
+    "species": { "type": "array", "items": { "type": "string" }, "description": "Shrub types a mixed hedge stands for (documentation and future placement)" }
+  },
+  "unevaluatedProperties": false
+}

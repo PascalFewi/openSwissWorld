@@ -1,0 +1,12 @@
+name: Bus stop pole
+kind: prop-fixture
+priority: P1
+form: pole-sign
+note: Round pole with a square stop sign (generic "H" symbol, no operator mark) and a timetable case.
+applies: { osm: highway=bus_stop }
+heightM: [2.6, 2.9]
+pictogram: stop
+variants:
+  - { name: yellow sign, weight: 3, colours: { sign: "#e2c348", ink: "#2f6b4a" } }
+  - { name: white sign, weight: 1, colours: { sign: "#efeee8", ink: "#2f5c86" } }
+origin: { source: openswissworld, version: "0.1" }

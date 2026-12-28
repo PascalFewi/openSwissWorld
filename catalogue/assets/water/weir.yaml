@@ -1,0 +1,14 @@
+name: Weir
+kind: water-barrier
+priority: P2
+form: weir
+lengthM: 19.2
+dropM: 0.7
+thicknessM: 0.9
+apronM: 2.4
+wall: { material: materials/stone/masonry, colour: "#948e80" }
+spill: { colour: "#378083", flowMps: 1.2, waves: 0.38, foam: 0.8 }
+note: A low crest with a white apron. Crest line across the river, upstream on its left.
+applies: { "osm.waterway": weir }
+preview: { water: surfaces/water/river, gptScene: { widthM: 18, waves: 0.38, flowMps: 1.2, colour: "#378083" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Weir }

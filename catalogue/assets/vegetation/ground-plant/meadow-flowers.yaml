@@ -1,0 +1,9 @@
+name: Meadow flowers
+kind: ground-plant
+priority: P2
+style: flowers
+heightM: 0.65
+patchM: 1.0
+colour: "#70883c"
+blooms: ["#e1b53a", "#f6f2dc", "#be78a1", "#e7b332"]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Meadow flowers }

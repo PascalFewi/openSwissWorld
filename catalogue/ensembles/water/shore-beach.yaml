@@ -1,0 +1,23 @@
+name: Beach
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: beach }
+applies: { shore: beach, "osm.natural": beach }
+note: Fine sand and shallow wavelets, grass and poplars behind. Line = waterline, land on the left.
+bands:
+  - { from: 0, to: 12, surface: surfaces/ground/sand, blendM: 1.5 }
+scatter:
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [10, 14], per100m: 20, maxLod: 1 }
+  - { asset: assets/vegetation/tree/willow, band: [13, 20], per100m: 1, spacing: 10, avoid: [road, building, path] }
+  - { asset: assets/vegetation/tree/poplar, band: [14, 24], per100m: 1.5, spacing: 12, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Beach }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 9 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 9
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/lake, widthM: 56, start: 9, edge: sand, shoreRocks: 0, look: { colour: "#268798", waves: 0.53 } } }

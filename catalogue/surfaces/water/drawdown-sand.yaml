@@ -1,0 +1,10 @@
+name: Drawdown sand
+kind: surface
+priority: P3
+group: shore
+material: materials/road/gravel
+colour: "#c3a27c"
+scale: 2
+reliefM: 0.05
+note: Pale sand and rock-flour bands exposed when a reservoir is drawn down.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Reservoir, note: "even drawdown bands" }

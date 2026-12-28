@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solar-field",
+  "title": "Rows of solar panel tables filling a mapped area, facing south",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "solar-field" },
+    "applies": { "type": "object" },
+    "rows": { "type": "object", "properties": { "spacingM": { "type": "number" }, "panelDepthM": { "type": "number" }, "tiltDeg": { "type": "number" }, "heightM": { "type": "number", "description": "Lower edge above ground" }, "tableM": { "type": "number", "description": "Length of one table" } }, "additionalProperties": false },
+    "marginM": { "type": "number" },
+    "panelColour": { "$ref": "#/$defs/colour" },
+    "frameColour": { "$ref": "#/$defs/colour" }
+  },
+  "unevaluatedProperties": false
+}

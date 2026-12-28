@@ -1,0 +1,14 @@
+name: Concrete slabs
+kind: road-surface
+priority: P2
+group: concrete
+paved: true
+material: materials/wall/plaster
+scale: 1.11
+colour: "#bcb8ae"
+roughness: 0.8
+shading:
+  wear: 0.2
+  pattern: { type: slabs, rowM: 4, jointM: 0.025, jointColour: "#313d42", bond: none }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Concrete slabs" }

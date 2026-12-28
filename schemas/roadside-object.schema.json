@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "roadside-object",
+  "title": "A point roadside object: reflector post, snow pole, kilometre stone, gate, barrier arm",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "roadside-object" },
+    "anchor": { "const": "point" },
+    "applies": { "type": "object", "description": "Mapped features this object is for (documentation for the pipeline)" },
+    "pieces": { "$ref": "roadside-part#/$defs/pieces" },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["part"],
+        "properties": {
+          "part": { "type": "string" },
+          "at": { "$ref": "roadside-part#/$defs/vec3" },
+          "rotDeg": { "$ref": "roadside-part#/$defs/vec3" },
+          "minLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "maxLod": { "type": "integer", "minimum": 0, "maximum": 3 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "panels": { "type": "array", "items": { "$ref": "sign#/$defs/panel" } }
+  },
+  "unevaluatedProperties": false
+}

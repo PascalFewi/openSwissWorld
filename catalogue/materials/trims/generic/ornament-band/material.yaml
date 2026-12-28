@@ -1,0 +1,12 @@
+name: Geometric border
+kind: trim
+priority: P1
+family: generic
+element: ornament
+repeatMetres: 0.36
+widthM: 1.0
+heightM: 0.36
+roughnessMean: 0.84
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: ornament, note: "texture layer 15 in the GPT library" }

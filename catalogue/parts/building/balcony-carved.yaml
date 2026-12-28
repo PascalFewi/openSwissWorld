@@ -1,0 +1,13 @@
+name: Carved chalet balcony
+kind: building-part
+priority: P1
+element: balcony
+style: carved
+depthM: 1.3
+railM: 1
+flowers: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#rail
+  note: "has('carved'): cut balusters"

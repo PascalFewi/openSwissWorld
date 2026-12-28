@@ -1,0 +1,13 @@
+name: Ornamental blue spruce
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-conifer
+latin: Picea pungens Glauca
+heightM: 8.0
+spread: 0.56
+base: 0.07
+colour: "#498283"
+measuredWeight: 0.1
+crown: { tiers: 12, droop: 0.1, profile: 0.85 }
+habitat: [gardens]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Ornamental blue spruce }

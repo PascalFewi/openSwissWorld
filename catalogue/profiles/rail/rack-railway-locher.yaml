@@ -1,0 +1,6 @@
+name: Rack railway (800 mm gauge, horizontal-tooth rack)
+extends: profiles/rail/rack-railway-800
+priority: P3
+note: A rack with teeth on both sides of the bar, gripped by horizontal pinions; for the steepest gradients.
+rack: { system: locher }
+origin: { source: openswissworld, version: "1.0", note: "Variant of GPT chapter 09A rack for the steepest line" }

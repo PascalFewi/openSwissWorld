@@ -1,0 +1,12 @@
+name: RhB metre-gauge EMU (Allegra-like)
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+priority: P2
+operator: RhB
+region: [grisons, engadin]
+routes: "Bernina line and Graubünden regional services"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#d52431"
+  accent: "#f3f4ef"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch11, note: "GPT label: RhB · Allegra" }

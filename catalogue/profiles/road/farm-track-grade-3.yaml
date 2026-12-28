@@ -1,0 +1,23 @@
+name: Farm track grade 3 (mixed)
+kind: road-profile
+priority: P1
+group: farm-track
+widthM: 2.9
+lanes: 1
+surface: surfaces/road/compacted-dirt
+surfaceTint: "#b09876"
+surfaceScale: 1.45
+gradePct: 3
+trackGrade: 3
+tracks: { gaugeM: 1.54, widthM: 0.74, colour: "#927457", material: materials/road/gravel, centre: { widthM: 0.48, dashM: 2.6, gapM: 4.4 } }
+verge: { widthM: 1.0, surface: surfaces/ground/meadow }
+junction: { markingClearM: 3.0 }
+applies: { "osm.highway": track, "osm.tracktype": grade3 }
+note: "Gravel, earth and a broken grass centre."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Grade 3 · Mixed" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 14 }
+  scenery:
+    - { item: plot }
+    - { item: edges }
+    - { item: trees, count: 155, minDistM: 16 }

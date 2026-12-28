@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "utility-building",
+  "title": "A small service building: transformer kiosk, ski-lift hut, border booth, water intake",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" },
+    "surface": { "type": "object", "properties": { "material": { "type": "string", "description": "Library material ID" }, "colour": { "$ref": "#/$defs/colour" }, "form": { "enum": ["flat", "mono", "gable"] }, "pitchDeg": { "type": "number" }, "overhangM": { "type": "number" } }, "additionalProperties": false },
+    "opening": { "type": "object", "properties": { "face": { "enum": ["front", "back", "left", "right"] }, "offsetM": { "type": "number" }, "widthM": { "type": "number" }, "heightM": { "type": "number" }, "sillM": { "type": "number" }, "atM": { "type": "number" }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false }
+  },
+  "properties": {
+    "kind": { "const": "utility-building" },
+    "footprint": { "type": "object", "properties": { "widthM": { "type": "number" }, "depthM": { "type": "number" } }, "additionalProperties": false },
+    "heightM": { "type": "number", "description": "Wall height" },
+    "plinthM": { "type": "number" },
+    "walls": { "$ref": "#/$defs/surface" },
+    "roof": { "$ref": "#/$defs/surface" },
+    "doors": { "type": "array", "items": { "$ref": "#/$defs/opening" } },
+    "windows": { "type": "array", "items": { "$ref": "#/$defs/opening" } },
+    "vents": { "type": "array", "items": { "$ref": "#/$defs/opening" } },
+    "canopy": { "type": "object", "properties": { "widthM": { "type": "number" }, "depthM": { "type": "number" }, "heightM": { "type": "number" }, "offsetZM": { "type": "number" }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "barrier": { "type": "object", "properties": { "lengthM": { "type": "number" }, "xM": { "type": "number" }, "zM": { "type": "number" } }, "additionalProperties": false },
+    "grate": { "type": "object", "properties": { "widthM": { "type": "number" }, "depthM": { "type": "number" } }, "additionalProperties": false }
+  },
+  "unevaluatedProperties": false
+}

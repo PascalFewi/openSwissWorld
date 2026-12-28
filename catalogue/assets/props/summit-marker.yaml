@@ -1,0 +1,11 @@
+name: Pass summit marker
+kind: prop-fixture
+priority: P2
+form: summit-marker
+note: Two posts and a board for the pass name and its height. The board is blank; the name (osm name, ele) is runtime text.
+applies: { osm: mountain_pass=yes }
+widthM: [1.4, 1.9]
+variants:
+  - { name: board, weight: 2, cairn: false }
+  - { name: board with cairn, weight: 1, cairn: true }
+origin: { source: openswissworld, version: "0.1" }

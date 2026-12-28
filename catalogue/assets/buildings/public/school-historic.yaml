@@ -1,0 +1,60 @@
+name: School · Historic school
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - school
+palette:
+  facade: palettes/architecture/civic
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#efdcb8"
+  accent: "#41675b"
+  timber: "#785031"
+front: eave
+ornament:
+  - part: parts/building/string-course
+kit:
+  - part: parts/building/clock
+    on: front
+  - part: parts/building/ridge-turret
+    previewOnly: true
+    insetM: 3
+  - part: parts/building/chimney
+    count: 2
+  - part: parts/building/gutter
+roof:
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.41
+    - 0.55
+  shape: hip
+openings:
+  bayM: 3.4
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 1
+  pattern: paired
+preview:
+  width: 24
+  depth: 12
+  floors: 3
+  riseM: 3.7
+  eaveM: 10.5
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: school
+  note: "form: Historic school"

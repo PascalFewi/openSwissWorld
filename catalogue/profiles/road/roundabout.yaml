@@ -1,0 +1,29 @@
+name: Roundabout
+kind: road-profile
+priority: P2
+group: geometry
+widthM: 6.0
+lanes: 1
+oneway: true
+surface: surfaces/road/worn-asphalt
+gradePct: 0
+speedKmh: 30
+markings: { centre: assets/road/marking/solid-centre }
+preview:
+  geometry: roundabout
+  outerRadiusM: 14.5
+  islandRadiusM: 8.5
+  apronM: 1.37
+  armWidthM: 7.58
+  armLengthM: 45
+  arms: 4
+  giveWay: assets/road/marking/give-way
+  crossing: assets/road/marking/yellow-crossing
+  frameM: 30
+  scenery:
+    - { item: plot }
+    - { item: island, treeM: 8, arms: 4 }
+junction: { markingClearM: 5.3 }
+applies: { "osm.junction": roundabout }
+note: "The circulating carriageway (one way, no centre line). Mapped roundabouts give the ring; island size comes from the data."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Roundabout" }

@@ -1,0 +1,10 @@
+name: Cycleway divider (white, broken)
+kind: road-marking
+priority: P2
+marking: line
+placement: centre
+colour: "#eeebdf"
+widthM: 0.077
+dashM: 1.3
+gapM: 2.4
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Cycleway" }

@@ -1,0 +1,11 @@
+name: Halt shelter (timber)
+kind: rail-fixture
+fixture: shelter
+priority: P2
+style: timber
+note: Small timber shelter of a rural halt.
+lengthM: 5
+depthM: 2
+heightM: 2.6
+colour: "#765037"
+origin: { source: openswissworld, version: "1.0", note: "Smaller variant of the GPT chapter 09A shelter" }

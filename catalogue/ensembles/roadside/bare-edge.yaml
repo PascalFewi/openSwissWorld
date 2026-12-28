@@ -1,0 +1,11 @@
+name: Bare road edge
+kind: roadside-edge
+priority: P2
+anchor: line
+applies: { urban: [town-centre, village, suburb], osm.highway: [residential, living_street, service, track, path] }
+note: >-
+  A road edge without generic roadside furniture: streets in built-up areas, tracks and paths.
+  What stands there is mapped (walls, fences, bollards) and placed by its own rule. Explicit,
+  so the rules table ends in a type.
+sample: { widthM: 5.5 }
+origin: { source: openswissworld, version: "1.0", note: "rule target and default of rules/roadside.yaml" }

@@ -1,0 +1,15 @@
+name: Jetty
+kind: water-pier
+priority: P3
+lengthM: 16
+widthM: 2.12
+deckM: 0.95
+pileSpacingM: 2.7
+plankM: 0.28
+frame: { material: materials/timber/planks, colour: "#755238" }
+deck: { material: materials/timber/planks, colour: "#ae835e" }
+piles: { material: materials/timber/planks, colour: "#624c37" }
+note: Timber decking on piles. Line from the shore out (OSM man_made=pier).
+applies: { "osm.man_made": pier }
+preview: { water: surfaces/water/lake, gptScene: { widthM: 50, waves: 0.44, flowMps: 0, colour: "#226d83" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Jetty }

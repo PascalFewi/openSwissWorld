@@ -1,0 +1,26 @@
+name: Secondary road
+kind: road-profile
+priority: P1
+group: through-road
+widthM: 6.6
+lanes: 2
+surface: surfaces/road/new-asphalt
+surfaceTint: "#616469"
+gradePct: 2
+speedKmh: 80
+markings: { centre: assets/road/marking/dashed-centre, edge: assets/road/marking/edge-lines, edgeInsetM: 0.22 }
+shoulder: { widthM: 0.49, surface: surfaces/road/gravel }
+verge: { widthM: 1.5, surface: surfaces/ground/meadow }
+roadside:
+  - { asset: assets/roadside/reflector-post, everyM: 50, offsetM: 0.82, maxLod: 1 }
+junction: { markingClearM: 5.8 }
+clearance: { verticalM: 4.5, lateralM: 0.5, deckThicknessM: 0.7 }
+applies: { "osm.highway": secondary, "tlm.objektart": 6m Strasse }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Secondary road" }
+preview:
+  route: { amplitudeM: 6, periodM: 25 }
+  riderM: 1.54
+  roadsideEveryM: 16
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155 }

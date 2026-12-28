@@ -1,0 +1,12 @@
+name: Car · estate
+kind: road-vehicle
+priority: P3
+form: car
+lengthM: 4.75
+widthM: 1.82
+heightM: 1.5
+wheelbaseM: 2.83
+wheelRadiusM: 0.32
+profile: { hood: 0.25, screen: 0.15, roof: 0.49, rear: 0.08, belt: 0.56 }
+colours: ["#8a8f93", "#e6e6e2", "#2d3135", "#5e6b74", "#7a2f2b", "#3f5566", "#b9bbb7", "#4b5a4a", "#1f2a3a", "#6d5f52"]
+origin: { source: openswissworld, version: "0.1" }

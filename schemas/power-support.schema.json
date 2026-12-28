@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "power-support",
+  "title": "A power-line support: steel lattice pylon or timber/concrete pole. The line runs along Z, cross-arms along X",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }] }
+  },
+  "properties": {
+    "kind": { "const": "power-support" },
+    "structure": { "enum": ["lattice", "pole"] },
+    "heightM": { "type": "number", "description": "Height of the shaft (top of the tower or pole)" },
+    "colour": { "$ref": "#/$defs/colour", "description": "Steel colour of lattice towers" },
+    "baseHalfWidthM": { "type": "number" },
+    "waist": { "type": "object", "properties": { "heightM": { "type": "number" }, "halfWidthM": { "type": "number" } }, "additionalProperties": false },
+    "topHalfWidthM": { "type": "number" },
+    "memberM": { "type": "number", "description": "Leg member radius" },
+    "arms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["heightM", "phases"],
+        "properties": {
+          "heightM": { "type": "number" },
+          "phases": { "type": "array", "items": { "type": "number" }, "description": "x of each conductor (negative left)" },
+          "depthM": { "type": "number", "description": "Truss depth of a lattice arm" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "peaks": { "type": "array", "items": { "type": "object", "properties": { "x": { "type": "number" }, "heightM": { "type": "number" } }, "additionalProperties": false }, "description": "Earth-wire attachment points" },
+    "insulator": { "type": "object", "properties": { "style": { "enum": ["suspension", "pin"] }, "lengthM": { "type": "number" }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "pole": { "type": "object", "properties": { "material": { "enum": ["timber", "concrete"] }, "colour": { "$ref": "#/$defs/colour" }, "radiusBottomM": { "type": "number" }, "radiusTopM": { "type": "number" } }, "additionalProperties": false },
+    "arm": { "type": "object", "properties": { "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "braces": { "type": "boolean" },
+    "transformer": { "type": "object", "properties": { "heightM": { "type": "number" } }, "additionalProperties": false }
+  },
+  "unevaluatedProperties": false
+}

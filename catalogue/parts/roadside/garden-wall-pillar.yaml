@@ -1,0 +1,8 @@
+name: Garden-wall pillar
+kind: roadside-part
+priority: P1
+role: post
+pieces:
+  - { shape: box, size: [0.59, 1.15, 0.59], at: [0, 0, 0], material: materials/wall/plaster, colour: "#b39c80" }
+  - { shape: box, size: [0.66, 0.08, 0.66], at: [0, 1.15, 0], material: materials/stone/masonry, colour: "#c6b7a1", maxLod: 1 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Garden wall }

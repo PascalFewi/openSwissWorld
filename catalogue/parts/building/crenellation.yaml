@@ -1,0 +1,11 @@
+name: Crenellation
+kind: building-part
+priority: P3
+element: crenellation
+merlonM: 0.8
+heightM: 0.9
+thicknessM: 0.5
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: castle

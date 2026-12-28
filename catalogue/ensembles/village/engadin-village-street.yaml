@@ -1,0 +1,20 @@
+name: Engadin village street
+kind: ensemble
+priority: P2
+anchor: point
+note: "An Engadin village lane (Guarda, Ardez, S-charl): sgraffito houses on both sides turned with their gables and arched barn gates to the lane, a stone fountain trough in the widening, woodpiles against the walls. Engadin and old Engadin variants mix; their facade colours are seeded independently per house."
+applies: { osm: "residential street in region=engadin / val-muestair, urban=village" }
+sample: { showroom: true }
+ground: surfaces/ground/courtyard
+groundScale: 1.5
+slots:
+  - { asset: assets/buildings/engadin/engadin-house, at: { x: -12, z: -10 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/engadin/old-engadin-house, at: { x: 4, z: -11 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/engadin/engadin-house, at: { x: -6, z: 11 }, when: { showroom: true } }
+  - { asset: assets/buildings/engadin/old-engadin-house, at: { x: 12, z: 12 }, when: { showroom: true } }
+  - { asset: assets/props/fountain-trough-stone, at: { x: 0, z: 0 }, yaw: 90 }
+  - { asset: assets/props/woodpile, at: { x: -18.5, z: -4.5 } }
+  - { asset: assets/props/woodpile, at: { x: 17, z: 5.5 } }
+  - { asset: assets/props/street-lamp-mountain, at: { x: 7, z: -3.5 } }
+  - { asset: assets/props/flower-box, at: { x: -9, z: -4.5 } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,16 @@
+name: Timber guard-rail beam
+kind: roadside-part
+priority: P2
+role: rail
+note: Round-faced timber beam with a steel core, used on scenic mountain roads.
+section:
+  - [0.06, -0.11]
+  - [0.06, 0.11]
+  - [-0.03, 0.11]
+  - [-0.075, 0.06]
+  - [-0.09, 0]
+  - [-0.075, -0.06]
+  - [-0.03, -0.11]
+material: materials/timber/planks
+colour: "#7a5a3e"
+origin: { source: openswissworld, version: "1.0", note: "TYPES.md §6 guard rail; not designed by GPT" }

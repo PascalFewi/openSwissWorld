@@ -1,0 +1,9 @@
+name: Four-seat chair
+kind: rail-part
+shape: carrier
+priority: P2
+style: chair
+seats: 4
+hangerM: 2.29
+note: Seats, backrest, lap bar and footrest on a C-shaped hanger.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: chair }

@@ -1,0 +1,42 @@
+# Shores: the ensemble laid along a waterline. Ported from the `shores` table of GPT chapter 03
+# src/assign.mjs (gravel, reedbed, quay, rock, beach), plus a grass bank as the default.
+#
+# Anchor: the waterline as a line with the land on the LEFT and the water on the right, i.e. lake
+# outlines run clockwise seen from above, river banks run with the water to their right. The
+# pipeline passes the water body's tags along (osm.water) so reservoirs get their drawdown banks.
+domain: water-shore
+input:
+  shore: Shore class from TLM/OSM, else derived (gravel, reedbed, quay, rock, beach, grass)
+  osm.water: OSM water=* of the water body the shore belongs to
+  osm.wetland: OSM wetland=* next to the water (reedbed)
+  osm.natural: OSM natural=* along the shore (beach, bare_rock, cliff, shingle)
+  osm.man_made: OSM man_made=* along the shore (quay)
+rules:
+  - when: { "osm.water": reservoir }
+    then: ensembles/water/reservoir-banks
+    note: Exposed drawdown bands below the full-supply line
+  - when: { shore: gravel }
+    then: ensembles/water/shore-gravel
+  - when: { shore: reedbed }
+    then: ensembles/water/shore-reed
+  - when: { shore: quay }
+    then: ensembles/water/shore-quay
+  - when: { shore: rock }
+    then: ensembles/water/shore-rock
+  - when: { shore: beach }
+    then: ensembles/water/shore-beach
+  - when: { shore: grass }
+    then: ensembles/water/shore-grass
+  # No shore class: OSM tags as GPT read them (tlm.shore ?? osm.wetland ?? osm.natural).
+  - when: { "osm.man_made": quay }
+    then: ensembles/water/shore-quay
+  - when: { "osm.wetland": reedbed }
+    then: ensembles/water/shore-reed
+  - when: { "osm.natural": beach }
+    then: ensembles/water/shore-beach
+  - when: { "osm.natural": [bare_rock, cliff] }
+    then: ensembles/water/shore-rock
+  - when: { "osm.natural": shingle }
+    then: ensembles/water/shore-gravel
+  - then: ensembles/water/shore-grass
+    note: Unknown shores get a plain grass bank

@@ -1,0 +1,11 @@
+name: Waste bin
+kind: prop-fixture
+priority: P2
+form: bin
+note: Public bin on a post or a box bin; next to benches, bus stops and car parks.
+applies: { osm: amenity=waste_basket }
+variants:
+  - { name: "round on a post, green", weight: 3, style: round, colours: { body: "#3f5f50" } }
+  - { name: "round on a post, grey", weight: 2, style: round, colours: { body: "#7d8587" } }
+  - { name: box bin, weight: 1, style: box, colours: { body: "#556a72" } }
+origin: { source: openswissworld, version: "0.1" }

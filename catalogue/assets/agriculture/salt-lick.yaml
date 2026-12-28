@@ -1,0 +1,9 @@
+name: Salt lick
+kind: farm-item
+priority: P3
+form: salt-lick
+note: A salt block on a post or in a ground holder; pastures and alps.
+variants:
+  - { name: on a post, weight: 2, style: post }
+  - { name: ground holder, weight: 1, style: ground }
+origin: { source: openswissworld, version: "0.1" }

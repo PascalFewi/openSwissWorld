@@ -1,0 +1,15 @@
+# Light study ported from GPT chapter 10 (Weather: Low cloud).
+name: Low cloud
+kind: sky-preset
+priority: P3
+group: Weather
+note: Overcast spring day with a lowered cloud base
+season: sky/seasons/spring
+weather: sky/weather/overcast
+hour: 15
+snowlineM: 1900
+sampleElevationM: 1250
+clearance: cleared
+farTerrain: sky/far-terrain/alpine-ridges
+response: { snowCover: 0, snowRampM: 150, wetDarken: 0, wetGloss: 0, upFacing: [0.03, 0.45] }
+origin: { source: gpt-chapter-10, version: "1.0", entry: Low cloud }

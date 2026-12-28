@@ -1,0 +1,12 @@
+name: Canal
+kind: water-surface
+priority: P2
+group: channels
+form: flowing
+widthM: 12
+waves: 0.23
+flowMps: 0.37
+colour: "#386f74"
+depthM: 3.8
+note: Straight masonry banks (ensembles/water/canal).
+origin: { source: gpt-chapter-03, version: "1.0", entry: Canal }

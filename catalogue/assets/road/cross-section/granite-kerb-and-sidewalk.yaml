@@ -1,0 +1,8 @@
+name: Granite kerb and sidewalk
+kind: road-component
+priority: P1
+strips:
+  - { name: kerb, widthM: 0.25, topM: 0.145, form: block, material: materials/stone/masonry, colour: "#898981", joints: { everyM: 1, colour: "#313d42" } }
+  - { name: sidewalk, widthM: 2.1, topM: 0.124, material: materials/road/cobbles, colour: "#ada899" }
+applies: { "osm.sidewalk": [both, left, right] }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Granite kerb and sidewalk" }

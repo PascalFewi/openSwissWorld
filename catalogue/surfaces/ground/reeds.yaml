@@ -1,0 +1,22 @@
+# Ground class ported from GPT chapter 01 (Wild cover: Reeds).
+name: Reeds
+kind: ground-cover
+priority: P2
+group: Wild cover
+material: materials/ground/grass
+colour: "#979855"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Wild cover · reeds"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 120
+    heightM: [0.36, 1.68]
+    note: Reed stems with brown heads
+    parts:
+      - { shape: cone, size: [0.017, 1.02, 0.019], y: 0.449, colour: "#ab9551", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.017, 1.02, 0.019], y: 0.449, colour: "#ab9551", shade: [0.56, 1.56], tiltDeg: 21.8 }
+      - { shape: cylinder, size: [0.022, 0.23, 0.022], y: 1.02, colour: "#755238" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Reeds }

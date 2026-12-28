@@ -1,0 +1,14 @@
+name: Shopfront · hairdresser
+extends: assets/props/shopfront/generic
+priority: P3
+shop: hairdresser
+applies: { osm: shop=hairdresser }
+pictogram: scissors
+awning: false
+blade: true
+widthM: [2.4, 3.2]
+colours: { sign: "#efe8e0", ink: "#2b2d33", accent: "#a8443a", blade: "#2b2d33", bladeInk: "#efe8e0" }
+variants:
+  - { name: light }
+  - { name: dark, colours: { sign: "#2b2d33", ink: "#efe8e0" } }
+origin: { source: openswissworld, version: "0.1" }

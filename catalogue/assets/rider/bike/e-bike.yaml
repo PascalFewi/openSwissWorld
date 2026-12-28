@@ -1,0 +1,12 @@
+name: E-bike
+extends: assets/rider/bike/city-bike
+kind: bike
+priority: P2
+note: City e-bike with a battery on the down tube and a mid motor.
+style: e-bike
+extras: { battery: downtube, motor: mid }
+colours:
+  frame: ["#3a3c3e", "#e2ddd2", "#46606b"]
+  accent: "#2a2c2e"
+showroom: { cadenceRpm: 65, speedKmh: 22 }
+origin: { source: openswissworld, version: "0.1" }

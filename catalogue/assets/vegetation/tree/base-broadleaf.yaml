@@ -1,0 +1,10 @@
+name: Broadleaf tree (base)
+kind: tree
+abstract: true
+leaf: broadleaf
+bark: "#6b4d35"
+measuredWeight: 0.25
+crown: { shape: rounded }
+cards: { form: masses }
+seasons: { winter: bare, spring: "#a2c94f" }
+note: Shared values of broadleaf trees with leaf-mass crowns.

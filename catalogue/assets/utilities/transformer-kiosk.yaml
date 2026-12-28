@@ -1,0 +1,15 @@
+name: Transformer kiosk
+kind: utility-building
+priority: P2
+note: Small concrete transformer station at the edge of a village, with steel doors and louvres.
+footprint: { widthM: 2.6, depthM: 2.2 }
+heightM: 2.5
+walls: { material: materials/wall/plaster, colour: ["#cfcac0", "#c4bfb3", "#d6d1c6"] }
+roof: { form: flat, colour: "#6d7173", overhangM: 0.15 }
+doors:
+  - { face: front, widthM: 1.4, heightM: 2.0, colour: ["#6f7a76", "#7c8580"] }
+  - { face: back, widthM: 0.9, heightM: 2.0, colour: ["#6f7a76", "#7c8580"] }
+vents:
+  - { face: left, widthM: 1.0, heightM: 0.45, atM: 2.0 }
+  - { face: right, widthM: 1.0, heightM: 0.45, atM: 2.0 }
+origin: { source: openswissworld, version: "0.1" }

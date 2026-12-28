@@ -1,0 +1,14 @@
+name: Silver fir
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-conifer
+latin: Abies alba
+heightM: 24.0
+spread: 0.45
+base: 0.19
+colour: "#33665a"
+bark: "#8a8378"
+crown: { tiers: 13, droop: -0.12, profile: 0.52 }
+cards: { profile: 0.52, lift: 0.12 }
+habitat: [montane, mixed beech-fir forest]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Silver fir }

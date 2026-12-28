@@ -1,0 +1,15 @@
+name: Delivery van
+kind: road-vehicle
+priority: P3
+note: Plain high-roof van, white or light grey, no lettering.
+form: van
+lengthM: 5.9
+widthM: 2.0
+heightM: 2.55
+clearanceM: 0.2
+wheelbaseM: 3.66
+wheelRadiusM: 0.35
+profile: { hood: 0.1, screen: 0.11, roof: 0.77, rear: 0.01, belt: 0.42 }
+sideGlass: cab
+colours: ["#ecebe7", "#e3e3df", "#c9cbcb", "#d6d0c2"]
+origin: { source: openswissworld, version: "0.1" }

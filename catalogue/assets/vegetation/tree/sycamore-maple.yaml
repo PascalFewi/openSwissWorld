@@ -1,0 +1,13 @@
+name: Sycamore maple
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-broadleaf
+latin: Acer pseudoplatanus
+heightM: 17.0
+spread: 0.81
+base: 0.27
+colour: "#74a443"
+seasons: { autumn: "#c8902c" }
+crown: { shape: rounded }
+habitat: [montane, alpine pastures (Bergahorn)]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Sycamore maple }

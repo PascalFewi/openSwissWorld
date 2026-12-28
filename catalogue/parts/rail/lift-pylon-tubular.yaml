@@ -1,0 +1,11 @@
+name: Tubular ropeway pylon
+kind: rail-part
+shape: pylon
+priority: P2
+style: tubular
+heightM: 10
+ropeGaugeM: 4.9
+radiusM: 0.37
+colour: "#4c645c"
+note: A single steel tube with ladder, head beam and roller banks (gondolas, chairlifts).
+origin: { source: gpt-chapter-09a, version: "1.0", entry: gondola }

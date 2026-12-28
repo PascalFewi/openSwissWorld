@@ -1,0 +1,12 @@
+name: Master palette · ground
+kind: palette
+priority: P1
+role: ground
+named:
+  meadow: "#98af60"
+  pasture: "#a8b866"
+  alpine: "#b2b873"
+  hay: "#cfc480"
+  loam: "#736146"
+  moss: "#687c44"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#ground }

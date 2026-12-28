@@ -1,0 +1,11 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Summer sun
+kind: sky-weather
+priority: P1
+note: "Fair-weather cumulus on a clear summer afternoon (the chapter 01 default)"
+hour: 15
+cloud: 32
+haze: 25
+valley: 9
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Summer sun, note: Same values in chapter 10 }

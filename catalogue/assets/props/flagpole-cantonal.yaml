@@ -1,0 +1,14 @@
+name: Flagpole with cantonal-style flag
+kind: prop-fixture
+priority: P2
+form: flagpole
+flagType: flag
+note: Generic two-colour designs in the manner of cantonal and municipal flags. Deliberately simple fields, not a copy of any real coat of arms.
+heightM: [6, 8]
+variants:
+  - { name: split red and white, flag: { design: split-h, widthM: 1.5, heightM: 1.5 }, colours: { field: "#c9322b", charge: "#f4f2ea" } }
+  - { name: split blue and white, flag: { design: split-v, widthM: 1.5, heightM: 1.5 }, colours: { field: "#2f5c86", charge: "#f4f2ea" } }
+  - { name: black and white quarters, flag: { design: quarters, widthM: 1.5, heightM: 1.5 }, colours: { field: "#f4f2ea", charge: "#26292b" } }
+  - { name: green band on white, flag: { design: band-v, widthM: 1.5, heightM: 1.5 }, colours: { field: "#f4f2ea", charge: "#3f7a4a" } }
+  - { name: yellow and red, flag: { design: split-h, widthM: 1.5, heightM: 1.5 }, colours: { field: "#d9ad3c", charge: "#b8403a" } }
+origin: { source: openswissworld, version: "0.1" }

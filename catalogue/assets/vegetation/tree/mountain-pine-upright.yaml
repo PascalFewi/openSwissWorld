@@ -1,0 +1,12 @@
+name: Mountain pine (upright)
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-conifer
+latin: Pinus mugo subsp. uncinata
+heightM: 9.0
+spread: 0.55
+base: 0.09
+colour: "#315d42"
+crown: { tiers: 10, droop: 0.05, profile: 0.6 }
+habitat: [tree line, Swiss National Park, bogs]
+origin: { source: gpt-chapter-04, version: "1.0", entry: "Mountain pine · upright" }

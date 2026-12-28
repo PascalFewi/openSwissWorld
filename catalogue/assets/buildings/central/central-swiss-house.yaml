@@ -1,0 +1,49 @@
+name: Central Swiss house
+kind: building
+extends: assets/buildings/generic/base-timber
+priority: P1
+region:
+  - central
+  - lucerne
+  - schwyz
+  - uri
+regionLabel: Central Switzerland
+era: traditional
+use:
+  - house
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e4d7c1"
+  accent: "#67564a"
+  timber: "#996440"
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.7
+    - 0.9
+openings:
+  bayM: 2.35
+  window:
+    part: parts/building/window-chalet
+    hood: true
+  pattern: paired
+preview:
+  width: 9.4
+  depth: 9.1
+  floors: 3
+  riseM: 4.1
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: central

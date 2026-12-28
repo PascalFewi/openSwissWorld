@@ -1,0 +1,12 @@
+name: Pair of door leaves
+kind: trim
+priority: P1
+family: generic
+element: door
+repeatMetres: null
+widthM: 1.4
+heightM: 2.2
+roughnessMean: 0.614
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: door, note: "texture layer 13 in the GPT library" }

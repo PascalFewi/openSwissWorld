@@ -1,0 +1,19 @@
+name: Mountain lake
+kind: water-surface
+priority: P1
+group: lakes
+form: still
+widthM: 64
+waves: 0.24
+flowMps: 0
+colour: "#207d8a"
+bedColour: "#a3ad92"
+shallowColour: "#5cb8b2"
+skyColour: "#b8d0e0"
+reflection: 1.2
+depthM: 8
+clarity: 1
+note: Clear shallows and mountain reflections (calm water, the bed visible further out).
+origin: { source: gpt-chapter-03, version: "1.0", entry: Mountain lake }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { rockWall: true, farTrees: 0.25 } }

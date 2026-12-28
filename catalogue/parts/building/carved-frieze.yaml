@@ -1,0 +1,15 @@
+name: Carved frieze
+kind: building-part
+priority: P2
+element: band
+style: carved
+at: eave
+heightM: 0.3
+cellM: 1
+colour: timber
+trim: materials/trims/generic/ornament-band
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: oberland
+  note: "kit: carved"

@@ -1,0 +1,10 @@
+name: Parking bays (white, parallel)
+kind: road-marking
+priority: P2
+marking: bays
+placement: side
+colour: "#eeebdf"
+widthM: 0.1
+bayM: 6
+depthM: 2
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Painted parking" }

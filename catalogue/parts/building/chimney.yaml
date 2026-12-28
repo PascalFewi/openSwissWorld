@@ -1,0 +1,13 @@
+name: Plastered chimney with hood
+kind: building-part
+priority: P1
+element: chimney
+style: plaster
+widthM: 0.6
+heightM: 1.1
+cap: hood
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts
+  note: "roof stack: plaster body, stone slab, iron hood"

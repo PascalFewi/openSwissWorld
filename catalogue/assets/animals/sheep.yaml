@@ -1,0 +1,25 @@
+name: Sheep
+kind: animal
+priority: P2
+species: sheep
+note: White or brownish fleece, hornless, a bulky body on thin legs.
+variation: 0.07
+size: { lengthM: 0.95, withersM: 0.72, widthM: 0.5, depthM: 0.52 }
+neck: { lengthM: 0.2, thicknessM: 0.11, angleDeg: 18 }
+head: { lengthM: 0.25, widthM: 0.12, depthM: 0.14, dropDeg: 72 }
+legs: { thicknessM: 0.03, hoofM: 0.04 }
+tail: { lengthM: 0.16, thicknessM: 0.04, angleDeg: 8 }
+ears: { lengthM: 0.1, angleDeg: -20 }
+horns: { type: none }
+coats:
+  - name: White
+    base: ["#e6e0d2", "#ddd5c4", "#e9e4d8"]
+    head: "#e2d9c8"
+    legs: "#d8cfbe"
+    muzzle: "#3a3330"
+  - name: Brown
+    base: "#7a6553"
+    muzzle: "#2a2420"
+poses: { grazing: 0.6, standing: 0.25, lying: 0.15 }
+idle: { periodS: 3, headDeg: 5, lookDeg: 12, tailDeg: 8 }
+origin: { source: openswissworld, version: "0.1" }

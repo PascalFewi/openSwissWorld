@@ -1,0 +1,63 @@
+name: Grisons stone house
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - grisons
+  - misox
+regionLabel: Grisons valleys
+era: traditional
+use:
+  - house
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#d7ccba"
+  accent: "#615f74"
+  timber: "#73503c"
+front: gable
+walls:
+  plinth:
+    heightM: 1
+    projectionM: 0.07
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/snow-guard
+  - part: parts/building/woodpile
+    chance: 0.3
+roof:
+  shape: gable
+  cover: materials/roof/stone-slabs
+  colours:
+    - "#77746e"
+    - "#6e6b66"
+    - "#83807a"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 2.87
+  window:
+    part: parts/building/window-sash
+    widthM: 0.8
+    heightM: 1.1
+    recessM:
+      - 0.25
+      - 0.35
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.5
+preview:
+  width: 8.6
+  depth: 8.2
+  floors: 2
+  riseM: 2.9
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: grisons

@@ -1,0 +1,15 @@
+name: Church tower with saddle roof
+kind: building-part
+priority: P1
+element: tower
+top: saddle
+widthM: 5.5
+heightM: 16
+topM: 4
+cross: true
+clock: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: Saddle roof

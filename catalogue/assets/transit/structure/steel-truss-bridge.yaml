@@ -1,0 +1,14 @@
+name: Steel rail bridge (through truss)
+kind: rail-structure
+structure: steel-truss-bridge
+priority: P1
+gaugeMm: 1435
+note: Through truss on stone abutments with cross bracing and deck beams.
+panelM: 4.25
+depthM: 6.1
+widthM: 4.64
+heightM: 7.4
+colour: "#40625c"
+stone: "#b8ad98"
+preview: { lengthM: 34, track: profiles/rail/standard-gauge }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: truss }

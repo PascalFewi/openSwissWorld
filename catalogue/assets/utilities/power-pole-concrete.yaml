@@ -1,0 +1,14 @@
+name: Power pole · concrete (medium voltage)
+kind: power-support
+priority: P1
+note: Spun-concrete pole, light grey, with a galvanised cross-arm and grey insulators.
+structure: pole
+heightM: 12
+pole: { material: concrete, colour: ["#a8a7a0", "#b3b1a9"], radiusBottomM: 0.17, radiusTopM: 0.12 }
+arms:
+  - { heightM: 11.2, phases: [-1.1, 1.1] }
+  - { heightM: 12, phases: [0] }
+braces: true
+insulator: { style: pin, lengthM: 0.26, colour: "#c9c4b6" }
+arm: { colour: "#8f979a" }
+origin: { source: openswissworld, version: "0.1" }

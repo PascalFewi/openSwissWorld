@@ -1,0 +1,16 @@
+name: Magic carpet
+kind: conveyor
+priority: P3
+note: Skiers' conveyor belt for beginners and children, lying on the snow in a low steel frame under an arched polycarbonate gallery.
+beltWidthM: 0.8
+frameWidthM: 1.3
+deckM: 0.18
+plateM: 1.6
+gallery: true
+galleryWidthM: 2.2
+galleryHeightM: 2.3
+ribSpacingM: 2.4
+galleryColour: "#dbe7ea"
+preview: { lengthM: 40, riseM: 5 }
+applies: { osm: "aerialway=magic_carpet" }
+origin: { source: openswissworld, version: "0.1" }

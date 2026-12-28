@@ -1,0 +1,44 @@
+name: Toggenburg house
+kind: building
+extends: assets/buildings/appenzell/appenzell-house
+priority: P3
+region:
+  - toggenburg
+  - appenzell
+regionLabel: Toggenburg
+era: traditional
+use:
+  - house
+  - farmhouse
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/honey
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#d6c7ae"
+  accent: "#585c4c"
+  timber: "#856046"
+roof:
+  shape: gable
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 0.54
+    - 0.74
+openings:
+  bayM: 2.9
+  pattern: paired
+preview:
+  width: 11.6
+  depth: 10.3
+  floors: 2
+  riseM: 3.6
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: toggenburg

@@ -1,0 +1,20 @@
+name: Avalanche gallery
+kind: avalanche-gallery
+priority: P1
+mountainSide: left
+hood:
+  clearWidthM: 7.96
+  clearHeightM: 5.53
+  wallM: 1
+  roofM: 0.74
+  segmentM: 4
+  arch: false
+  material: materials/wall/plaster
+  colour: "#ada899"
+  pillars: { alongM: 0.72, material: materials/wall/plaster, colour: "#ada899" }
+  lights: { everyM: 4, colour: "#fff5ce" }
+  cover: { surface: surfaces/ground/alpine-meadow, depthM: 0.6 }
+  floor: { surface: surfaces/road/worn-asphalt }
+applies: { "tlm.kunstbaute": [Galerie, Bruecke mit Galerie], "osm.covered": "yes" }
+previewScale: 0.6
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Avalanche gallery" }

@@ -1,0 +1,14 @@
+name: Flagpole with hanging banner
+kind: prop-fixture
+priority: P2
+form: flagpole
+flagType: banner
+note: A long municipal-style banner hanging from a crossbar; village festivals, inns, church squares.
+heightM: [7, 9]
+bannerWidthM: [0.7, 0.9]
+bannerLengthM: [2.8, 3.6]
+variants:
+  - { name: red and white, colours: { field: "#c9322b", charge: "#f4f2ea" } }
+  - { name: blue and white, colours: { field: "#2f5c86", charge: "#f4f2ea" } }
+  - { name: green and white, colours: { field: "#3f7a4a", charge: "#f4f2ea" } }
+origin: { source: openswissworld, version: "0.1" }

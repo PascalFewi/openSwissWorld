@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "material",
+  "title": "A tileable library material",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["repeatMetres", "maps"],
+  "properties": {
+    "kind": { "const": "material" },
+    "repeatMetres": { "type": "number", "exclusiveMinimum": 0, "description": "Size of one texture tile in metres" },
+    "roughnessMean": { "type": "number", "minimum": 0, "maximum": 1 },
+    "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+    "colour": { "type": "string", "description": "Default tint (hex or palette ID) when a user gives none" },
+    "usage": { "type": "array", "items": { "enum": ["wall", "roof", "ground", "road", "timber", "stone", "metal", "water", "vegetation", "detail"] } },
+    "uv": { "type": "string", "description": "How the texture is oriented (timber grain along V, roof rows down the slope…)" },
+    "variation": {
+      "type": "object",
+      "description": "How it varies in use: wear, dirt, colour shift",
+      "properties": {
+        "hueShift": { "type": "number" },
+        "lightness": { "type": "number" },
+        "dirt": { "type": "number" },
+        "wear": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "maps": {
+      "type": "object",
+      "required": ["base", "normal", "roughness"],
+      "properties": { "base": { "type": "string" }, "normal": { "type": "string" }, "roughness": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "source": { "type": "string", "description": "How the maps were made (generator script, photo, AI-assisted…)" }
+  },
+  "unevaluatedProperties": false
+}

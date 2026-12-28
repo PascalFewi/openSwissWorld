@@ -1,0 +1,17 @@
+name: Rack railway section
+kind: rail-ensemble
+priority: P3
+anchor: line
+side: both
+note: Electrified metre-gauge rack line on an alpine slope, with a rack train climbing.
+applies: { osm: "railway=narrow_gauge|rail, rack=*, electrified=contact_line" }
+bands:
+  - { from: 1.9, to: 8, surface: surfaces/ground/alpine-meadow }
+scatter:
+  - { asset: assets/nature/stones, band: [2, 8], per100m: 6 }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [3, 10], per100m: 10 }
+preview:
+  along: [profiles/rail/rack-railway-electrified]
+  vehicles:
+    - { vehicle: assets/transit/rail-vehicle/bob-rack-emu, speedKmh: 20 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: rack, note: "The GPT rack scene as a composition" }

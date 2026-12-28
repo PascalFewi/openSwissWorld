@@ -1,0 +1,20 @@
+name: Service road
+kind: road-profile
+priority: P1
+group: local-street
+widthM: 3.8
+lanes: 1
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#616469"
+gradePct: 1
+shoulder: { widthM: 0.49, surface: surfaces/road/gravel }
+verge: { widthM: 1.0, surface: surfaces/ground/meadow }
+junction: { markingClearM: 3.7 }
+clearance: { verticalM: 4.0, lateralM: 0.3, deckThicknessM: 0.5 }
+applies: { "osm.highway": service, "tlm.objektart": [Dienstzufahrt, Zufahrt] }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Service road" }
+preview:
+  scenery:
+    - { item: plot }
+    - { item: houses, sides: left, startM: 8, everyM: 21, setbackM: 4, widthM: 12, heightM: 6 }
+    - { item: trees, count: 155 }

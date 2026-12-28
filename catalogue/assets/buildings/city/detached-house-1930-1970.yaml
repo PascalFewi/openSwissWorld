@@ -1,0 +1,54 @@
+name: Detached house 1930–1970
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - all
+regionLabel: Swiss suburbs
+era: 1930-1970
+use:
+  - house
+palette:
+  facade: palettes/architecture/lime
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#eee1c8"
+  accent: "#526953"
+  timber: "#714b37"
+front: eave
+walls:
+  plinth:
+    heightM: 0.35
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/canopy-door
+  - part: parts/building/gutter
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.49
+    - 0.67
+openings:
+  bayM: 3.27
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.9
+preview:
+  width: 9.8
+  depth: 8.45
+  floors: 2
+  riseM: 2.89
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: postwar

@@ -1,0 +1,63 @@
+name: Apartment block 1950–1980
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - all
+regionLabel: Swiss suburbs
+era: 1950-1980
+use:
+  - apartment
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e4d9c4"
+  accent: "#658476"
+  timber: "#75533e"
+front: eave
+walls:
+  plinth:
+    heightM: 0.5
+kit:
+  - part: parts/building/chimney
+    count: 2
+  - part: parts/building/balcony-concrete
+    floors:
+      - 1
+      - 2
+      - 3
+    share: 0.3
+  - part: parts/building/gutter
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.47
+    - 0.63
+openings:
+  bayM: 3
+  window:
+    part: parts/building/window-sash
+    widthM: 1.2
+    heightM: 1.35
+  shutter:
+    part: parts/building/shutter-roller
+    chance: 0.8
+preview:
+  width: 24
+  depth: 10.5
+  floors: 4
+  riseM: 1.69
+  ridge: along
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: slab

@@ -1,0 +1,12 @@
+# Weather ported from GPT's sky presets [hour, cloud %, haze %, valley haze %].
+name: Cirrus
+kind: sky-weather
+priority: P1
+note: High cirrus streaks
+hour: 16
+cloud: 15
+haze: 22
+valley: 3
+clouds: cirrus
+farTerrain: sky/far-terrain/alpine-ridges
+origin: { source: gpt-chapter-01, version: "1.0", entry: sky preset Cirrus, note: Same values in chapter 10 }

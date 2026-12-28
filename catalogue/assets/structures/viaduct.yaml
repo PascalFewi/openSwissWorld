@@ -1,0 +1,13 @@
+name: Viaduct
+kind: bridge
+priority: P1
+form: arch
+heightM: 7.9
+maxSpanM: 400
+deck: { widthM: 7, thicknessM: 0.45, surface: surfaces/road/worn-asphalt, material: materials/wall/plaster, colour: "#ada899" }
+railing: { form: steel, heightM: 1.1, colour: "#313d42" }
+arch: { spans: 6, riseM: 6.6, material: materials/wall/plaster, colour: "#ada899" }
+abutments: { material: materials/wall/plaster, colour: "#ada899" }
+applies: { "osm.bridge": viaduct }
+previewScale: 0.5
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Viaduct" }

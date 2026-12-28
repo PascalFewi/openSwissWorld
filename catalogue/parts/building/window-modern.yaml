@@ -1,0 +1,19 @@
+name: Large modern window
+kind: building-part
+priority: P1
+element: window
+style: modern
+widthM: 1.5
+heightM: 1.55
+sillM: 0.55
+recessM:
+  - 0.1
+  - 0.14
+surround: none
+sill: metal
+frame: metal
+trim: materials/trims/generic/window-4
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#modern

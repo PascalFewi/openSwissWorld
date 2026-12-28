@@ -1,0 +1,23 @@
+name: Waterfall with plunge pool
+kind: ensemble
+priority: P2
+anchor: point
+applies: { "osm.natural": waterfall, "osm.waterway": waterfall }
+note: >-
+  The fall, its pool and the rock face behind it (surfaces/water/waterfall; +z, the fall faces
+  -z), boulders and spruce around.
+slots:
+  - { asset: surfaces/water/waterfall }
+scatter:
+  - { asset: assets/nature/boulder, band: [8, 14], count: 18, scale: [1.3, 3.2], spacing: 2.5, keepClear: [200, 340] }
+  - { asset: assets/nature/stones, band: [7, 10], count: 24, maxLod: 1, keepClear: [220, 320] }
+  - { asset: assets/vegetation/tree/norway-spruce, band: [14, 30], count: 16, spacing: 5, keepClear: [160, 20] }  # trees beside and behind; the front (−z) stays open as in GPT
+origin: { source: gpt-chapter-03, version: "1.0", entry: Waterfall }
+preview:
+  # Showroom only: GPT's road scene around the fall (assets/water/showroom-shore): the lens pool
+  # (GPT: 21 m wide, ±23 m) with the fall at GPT x = 16.5 facing the road, GPT's Rider view
+  # turned towards it. The ensemble is shown within 14 m (the road runs at 17.5 m).
+  ownGround: true
+  landM: 14
+  slots:
+    - { asset: assets/water/showroom-shore, at: { x: -3 }, inputs: { water: surfaces/water/small-lake, widthM: 21, small: 23, lineAtM: 16.5, lineY: -0.61, riderYaw: 1.01, riderPitch: 0.131, look: { colour: "#307779", waves: 0.62 } } }

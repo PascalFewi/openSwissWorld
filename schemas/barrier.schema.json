@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "barrier",
+  "title": "A linear barrier along a line anchor: guard rail, parapet, fence, wall, noise screen, snow fence",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "span": { "oneOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }] },
+    "lods": {
+      "type": "object",
+      "properties": { "minLod": { "type": "integer", "minimum": 0, "maximum": 3 }, "maxLod": { "type": "integer", "minimum": 0, "maximum": 3 } }
+    }
+  },
+  "properties": {
+    "kind": { "const": "barrier" },
+    "anchor": { "const": "line" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0, "description": "Nominal height: far level of detail and sizes" },
+    "offsetM": { "type": "number", "description": "Whole barrier, metres to the left of the line" },
+    "applies": { "type": "object", "description": "Mapped features this barrier is for (documentation for the pipeline)" },
+    "posts": {
+      "type": "array",
+      "description": "Parts repeated at a spacing along the line",
+      "items": {
+        "type": "object",
+        "required": ["part", "spacingM"],
+        "allOf": [{ "$ref": "#/$defs/lods" }],
+        "properties": {
+          "part": { "type": "string" },
+          "spacingM": { "type": "number", "exclusiveMinimum": 0 },
+          "offsetM": { "type": "number" },
+          "heightM": { "type": "number", "description": "Lift above the line (coping blocks on a wall)" },
+          "marginM": { "type": "number", "minimum": 0 },
+          "scaleY": { "$ref": "#/$defs/span" },
+          "jitterM": { "type": "number", "minimum": 0 },
+          "yawDeg": { "type": "number" },
+          "minLod": true,
+          "maxLod": true,
+          "note": { "type": "string" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "rails": {
+      "type": "array",
+      "description": "Parts with a section, swept along the line",
+      "items": {
+        "type": "object",
+        "required": ["part"],
+        "allOf": [{ "$ref": "#/$defs/lods" }],
+        "properties": {
+          "part": { "type": "string" },
+          "heightM": { "type": "number" },
+          "heightsM": { "type": "array", "items": { "type": "number" }, "minItems": 1 },
+          "offsetM": { "type": "number" },
+          "offsetPerM": { "type": "number", "description": "Extra offset per metre of height (leaning boards)" },
+          "beads": {
+            "type": "object",
+            "required": ["part", "everyM"],
+            "properties": { "part": { "type": "string" }, "everyM": { "type": "number", "exclusiveMinimum": 0 }, "maxLod": { "type": "integer", "minimum": 0, "maximum": 2 } },
+            "additionalProperties": false
+          },
+          "minLod": true,
+          "maxLod": true,
+          "note": { "type": "string" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "courses": {
+      "type": "object",
+      "description": "Masonry: courses of single stones of random length",
+      "required": ["count", "heightM", "lengthM", "depthM"],
+      "allOf": [{ "$ref": "roadside-part#/$defs/finish" }, { "$ref": "#/$defs/lods" }],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "heightM": { "type": "number", "exclusiveMinimum": 0 },
+        "lengthM": { "$ref": "#/$defs/span" },
+        "depthM": { "type": "number", "exclusiveMinimum": 0 },
+        "topDepthM": { "type": "number", "exclusiveMinimum": 0 },
+        "baseM": { "type": "number" },
+        "offsetM": { "type": "number" },
+        "jitterM": { "type": "number", "minimum": 0 },
+        "gapM": { "type": "number", "minimum": 0 }
+      },
+      "unevaluatedProperties": false
+    },
+    "lattice": {
+      "type": "object",
+      "description": "Chain-link mesh: thin wires rising diagonally in both directions",
+      "required": ["spacingM", "heightM", "runM"],
+      "allOf": [{ "$ref": "roadside-part#/$defs/finish" }, { "$ref": "#/$defs/lods" }],
+      "properties": {
+        "spacingM": { "type": "number", "exclusiveMinimum": 0.05 },
+        "heightM": { "type": "number", "exclusiveMinimum": 0 },
+        "runM": { "type": "number", "exclusiveMinimum": 0 },
+        "wireM": { "type": "number", "exclusiveMinimum": 0 },
+        "baseM": { "type": "number" },
+        "offsetM": { "type": "number" }
+      },
+      "unevaluatedProperties": false
+    },
+    "far": {
+      "type": "object",
+      "description": "Level 3: one vertical strip of this colour, or none",
+      "allOf": [{ "$ref": "roadside-part#/$defs/finish" }],
+      "properties": {
+        "mode": { "enum": ["strip", "none"] },
+        "heightM": { "type": "number", "exclusiveMinimum": 0 },
+        "offsetM": { "type": "number" }
+      },
+      "unevaluatedProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

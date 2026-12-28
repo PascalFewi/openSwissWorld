@@ -1,0 +1,43 @@
+name: Village church · Modern
+kind: building
+extends: assets/buildings/public/village-church
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - church
+palette:
+  facade: palettes/architecture/modern
+referenceColours:
+  facade: "#eee6d2"
+  accent: "#958572"
+  timber: "#785031"
+ornament: []
+kit:
+  - part: parts/building/campanile
+    previewOnly: true
+    at: corner
+    top: flat
+    material: plaster
+roof:
+  shape: shed
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+openings:
+  window:
+    part: parts/building/window-ribbon
+    heightM: 1
+    sillM: 5.8
+  pattern: ribbon
+  door:
+    part: parts/building/door-shop
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: church
+  note: "form: Modern"

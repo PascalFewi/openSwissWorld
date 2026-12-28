@@ -1,0 +1,14 @@
+name: Dry stone retaining wall
+kind: retaining-wall
+priority: P1
+form: dry-stone
+heightM: 2.5
+thicknessM: 1
+batterPct: 10
+courseM: 0.25
+stoneM: [0.3, 0.95]
+material: materials/stone/masonry
+colour: "#ada899"
+side: left
+applies: { "osm.barrier": retaining_wall, "osm.wall": dry_stone }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Dry stone" }

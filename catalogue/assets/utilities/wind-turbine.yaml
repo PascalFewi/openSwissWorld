@@ -1,0 +1,11 @@
+name: Wind turbine
+kind: wind-turbine
+priority: P3
+note: Three-bladed turbine on a tubular tower; the rotor turns slowly in update(seconds).
+hubHeightM: 95
+rotorDiameterM: 92
+blades: 3
+chordM: 3.4
+rpm: 13
+colour: "#e9ebe8"
+origin: { source: openswissworld, version: "0.1" }

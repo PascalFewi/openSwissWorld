@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Crops: Rapeseed).
+name: Rapeseed
+kind: ground-cover
+priority: P2
+group: Crops
+material: materials/ground/grass
+colour: "#daba33"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Crops · rapeseed"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: lattice
+    spacingM: [0.92, 0.365]
+    heightM: [0.986, 1.288]
+    cluster: { count: 6, spreadM: [0.74, 0.4] }
+    note: "Rows 0.92 m apart, clusters of stalks with ears"
+    parts:
+      - { shape: cone, size: [0.064, 1.137, 0.069], y: 0.534, colour: "#4c7437" }
+      - shape: box
+        size: [0.095, 0.181, 0.106]
+        y: 1.056
+        colour: "#f4d635"
+        shade: [0.77, 1.08]
+        tiltDeg: [-13.8, 13.8]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Rapeseed }

@@ -1,0 +1,11 @@
+name: Farm trailer
+kind: road-vehicle
+priority: P3
+form: trailer
+lengthM: 5
+widthM: 2.2
+deckM: 1.05
+axles: tandem
+colours: ["#6f7f3a", "#9c3b2f", "#5c6d74", "#8a8172"]
+trim: "#3a3c3d"
+origin: { source: openswissworld, version: "0.1" }

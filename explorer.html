@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>openSwissWorld · Explorer</title>
+    <link rel="stylesheet" href="/explorer/style.css" />
+  </head>
+  <body>
+    <div id="stage"></div>
+    <header id="bar">
+      <b>openSwissWorld Explorer</b>
+      <label>Area <select id="area"></select></label>
+      <button id="mode" title="Mode: map (M), fly (F), street (G)">Map</button>
+      <span id="speed" title="Fly mode: mouse wheel"></span>
+      <label title="Library ground materials near the camera"><input id="detail" type="checkbox" checked /> Ground detail</label>
+      <label>Detail
+        <select id="lodscale" title="Distance factor for the levels of detail">
+          <option value="0.5">low</option>
+          <option value="1" selected>normal</option>
+          <option value="2">high</option>
+        </select>
+      </label>
+      <button id="overview" title="Back to the overview (Home)">Overview</button>
+      <span id="area-note"></span>
+    </header>
+    <aside id="inspect" hidden>
+      <button id="inspect-close" title="Close">×</button>
+      <div id="inspect-body"></div>
+    </aside>
+    <aside id="help" hidden>
+      <button id="help-close" title="Close (H)">×</button>
+      <div id="help-body"></div>
+    </aside>
+    <aside id="legend" hidden></aside>
+    <div id="progress"></div>
+    <footer id="foot">
+      <span id="stats"></span>
+      <span class="keys">M map · F fly · G street · double-click glide · click inspect · B ground data · H help</span>
+      <span id="attribution"></span>
+    </footer>
+    <div id="loading">Loading the catalogue…</div>
+    <script type="module" src="/explorer/app.ts"></script>
+  </body>
+</html>

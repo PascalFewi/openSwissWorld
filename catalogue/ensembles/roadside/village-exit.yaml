@@ -1,0 +1,11 @@
+name: Village exit signs
+kind: ensemble
+priority: P2
+anchor: point
+applies: { placeBoundary: exit }
+note: Place-name exit sign and the 80 limit of the open road, on the right of the outgoing traffic.
+slots:
+  - { asset: assets/signs/village-exit, at: { x: -4.5, z: 0 } }
+  - { asset: assets/signs/speed-80, at: { x: -4.5, z: 3 }, when: { maxspeedChange: 80 } }
+sample: { maxspeedChange: 80 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Village exit, note: "composition implied by the study; not a GPT entry" }

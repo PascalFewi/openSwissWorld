@@ -1,0 +1,10 @@
+name: Track panel (rail segment)
+kind: rail-part
+shape: track-panel
+priority: P2
+gaugeMm: 1435
+lengthM: 12
+sleepers: concrete
+sleeperSpacingM: 0.6
+note: A short straight piece of track for buffer stops, sidings and showroom stands.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: standard, note: "straight stretch of track()" }

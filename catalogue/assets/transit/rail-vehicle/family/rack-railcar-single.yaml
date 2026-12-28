@@ -1,0 +1,17 @@
+name: Single rack railcar (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: rack-railcar-single
+service: rack
+gaugeMm: 800
+rack: true
+body: { widthM: 2.32 }
+nose: { shape: classic, lengthM: 0.89, exponent: 0.29 }
+bogie: { part: parts/rail/bogie-rack }
+formation:
+  - { type: cab, lengthM: 12, collector: true }
+livery:
+  cabBands: []
+gradePct: 48 # design gradient (data for the game); the showroom shows the car level like GPT
+origin: { source: gpt-chapter-09b, version: "2.1", entry: pilatus, note: "visual family 'pilatus'" }

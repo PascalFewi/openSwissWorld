@@ -1,0 +1,13 @@
+name: Boat slip
+kind: water-slipway
+priority: P3
+lengthM: 11
+widthM: 5
+slopeDeg: 7.5
+topM: 0.3
+ramp: { material: materials/wall/plaster, colour: "#9b9d96" }
+kerb: { material: materials/stone/masonry, colour: "#948e80" }
+note: Sloped launch ramp with submerged end. Line from the top of the ramp into the water.
+applies: { "osm.leisure": slipway }
+preview: { gptScene: { widthM: 42, waves: 0.26, flowMps: 0, colour: "#317685" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Boat slip }

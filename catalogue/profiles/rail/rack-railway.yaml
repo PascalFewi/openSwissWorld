@@ -1,0 +1,12 @@
+name: Rack railway (metre gauge, Abt rack)
+kind: rail-profile
+priority: P1
+gaugeMm: 1000
+electrified: false
+usage: rack
+note: A toothed double-bar rack between the running rails, for steep mountain lines.
+rail: { heightM: 0.15, headWidthM: 0.065 }
+sleepers: { type: steel, spacingM: 0.6, lengthM: 1.9, widthM: 0.24, heightM: 0.14 }
+ballast: { topWidthM: 2.5, shoulderM: 0.45, depthM: 0.3, colour: "#8d857b" }
+rack: { system: abt }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: rack }

@@ -1,0 +1,50 @@
+# Ground class ported from GPT chapter 01 (Crops: Maize).
+name: Maize
+kind: ground-cover
+priority: P2
+group: Crops
+material: materials/ground/grass
+colour: "#778f39"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Crops · maize"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: lattice
+    spacingM: [0.92, 0.365]
+    heightM: [1.853, 2.42]
+    yaw: 0
+    note: Single stalks with paired leaves
+    parts:
+      - { shape: cone, size: [0.04, 2.18, 0.04], y: 1.09, colour: "#4c7437" }
+      - shape: rock
+        size: [0.28, 0.081, 0.133]
+        x: -0.151
+        y: 0.85
+        colour: "#4c7437"
+        yawDeg: 29.796
+        tiltDeg: -30.369
+      - shape: rock
+        size: [0.28, 0.081, 0.133]
+        x: 0.151
+        y: 0.85
+        colour: "#4c7437"
+        yawDeg: 29.796
+        tiltDeg: 30.369
+      - shape: rock
+        size: [0.28, 0.081, 0.133]
+        x: -0.151
+        y: 1.395
+        colour: "#789840"
+        yawDeg: 59.592
+        tiltDeg: -30.369
+      - shape: rock
+        size: [0.28, 0.081, 0.133]
+        x: 0.151
+        y: 1.395
+        colour: "#789840"
+        yawDeg: 59.592
+        tiltDeg: 30.369
+      - { shape: cone, size: [0.065, 0.436, 0.063], y: 2.04, colour: "#c2ad60" }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Maize }

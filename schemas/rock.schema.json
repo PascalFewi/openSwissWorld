@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rock",
+  "title": "A boulder or a cluster of stones. Built by generators/vegetation/rock.ts",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["form", "sizeM", "colour"],
+  "properties": {
+    "kind": { "const": "rock" },
+    "form": { "enum": ["boulder", "stones"] },
+    "sizeM": { "type": "number", "exclusiveMinimum": 0, "description": "Diameter of a boulder, of the largest stone of a cluster" },
+    "heightRatio": { "type": "number", "minimum": 0.2, "maximum": 1.5, "description": "Height relative to the diameter" },
+    "count": { "type": "integer", "minimum": 1, "maximum": 40, "description": "Stones in a cluster" },
+    "patchM": { "type": "number", "exclusiveMinimum": 0, "description": "Size of a cluster" },
+    "colour": { "type": "string", "description": "Hex or palette ID" },
+    "moss": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of upward faces covered in moss" },
+    "mossColour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  },
+  "unevaluatedProperties": false
+}

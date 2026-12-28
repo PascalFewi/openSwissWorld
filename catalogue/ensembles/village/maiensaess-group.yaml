@@ -1,0 +1,19 @@
+name: Maiensäss group
+kind: ensemble
+priority: P2
+anchor: point
+note: "A cluster of seasonal huts and hay barns on a mountain meadow (Maiensäss, mayen, monti) between 1100 and 1900 m, with a trough and a few larches. The huts are mapped and built on their shells; this ensemble supplies the meadow props around a cluster point."
+applies: { osm: "place=isolated_dwelling / hamlet above 1100 m with several huts" }
+sample: { showroom: true }
+ground: surfaces/ground/alpine-meadow
+groundScale: 1
+slots:
+  - { asset: assets/buildings/agriculture/maiensaess-hut, at: { x: -8, z: -5 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/agriculture/maiensaess-hut, at: { x: 6, z: -8 }, yaw: 160, when: { showroom: true } }
+  - { asset: assets/buildings/agriculture/field-hay-barn, at: { x: 10, z: 7 }, yaw: 100, when: { showroom: true } }
+  - { asset: assets/props/fountain-trough, at: { x: -1, z: 2 }, yaw: 20 }
+  - { asset: assets/props/woodpile, at: { x: -12.5, z: -1 } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: -14, z: 8 } }
+  - { asset: assets/vegetation/tree/european-larch, at: { x: 16, z: -4 } }
+  - { asset: assets/props/bench-view, at: { x: 2, z: 9 } }
+origin: { source: openswissworld, version: "0.1" }

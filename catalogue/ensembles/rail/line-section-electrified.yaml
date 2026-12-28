@@ -1,0 +1,19 @@
+name: Electrified main line section
+kind: rail-ensemble
+priority: P2
+anchor: line
+side: both
+note: >-
+  Anchored on the track. Gravel service paths beside the ballast and signals;
+  in the showroom the catenary track with a regional train running along it.
+applies: { osm: "railway=rail, electrified=contact_line, gauge=1435" }
+bands:
+  - { from: 2.4, to: 3.4, surface: surfaces/ground/gravel }
+slots:
+  - { asset: assets/transit/station/main-signal, at: { along: 0.85, offset: -3.4 }, yaw: 90 }
+  - { asset: assets/transit/station/dwarf-signal, at: { along: 0.2, offset: 2.2 }, yaw: 90 }
+preview:
+  along: [profiles/rail/standard-gauge-electrified]
+  vehicles:
+    - { vehicle: assets/transit/rail-vehicle/generic-regional-train, speedKmh: 40 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: wire, note: "The GPT overhead line scene as a composition" }

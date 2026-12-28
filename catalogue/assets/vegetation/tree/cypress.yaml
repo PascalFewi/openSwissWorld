@@ -1,0 +1,13 @@
+name: Cypress
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-conifer
+latin: Cupressus sempervirens
+heightM: 15.0
+spread: 0.18
+base: 0.06
+colour: "#285438"
+crown: { shape: columnar, puffs: 16, puffSize: 0.5, flatten: 1.8, trunkShare: 0.8 }
+cards: { form: columns, outline: spindle }
+habitat: [Ticino, churchyards, gardens]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Cypress }

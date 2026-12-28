@@ -1,0 +1,52 @@
+name: Bunker exterior · Rock facade
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P3
+region:
+  - alpine
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - other
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#928b7e"
+  accent: "#5b6053"
+  timber: "#80583a"
+walls:
+  material: materials/ground/rock
+  colour: facade
+  plinth: false
+groundStoreyM: 3.25
+kit: []
+roof:
+  cover: materials/ground/grass
+  colours:
+    - "#7a8e54"
+  overhangM: 0.2
+  shape: flat
+openings:
+  bayM: 3.33
+  blankShare: 1
+  gate: false
+  door:
+    part: parts/building/door-house
+    leaf: metal
+    steps: 0
+preview:
+  width: 10
+  depth: 8
+  floors: 1
+  riseM: 1.96
+  eaveM: 3.25
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bunker
+  note: "form: Rock facade"

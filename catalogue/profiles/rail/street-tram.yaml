@@ -1,0 +1,17 @@
+name: Tram track in the street
+kind: rail-profile
+priority: P1
+gaugeMm: 1000
+electrified: true
+usage: street
+note: Grooved rails flush with the street surface, a sett band along the rails and a trolley wire on span wires.
+rail: { grooved: true, heightM: 0.18, headWidthM: 0.07 }
+embedding: { surface: setts, widthM: 2.4 }
+overhead:
+  style: trolley
+  mast: parts/rail/tram-pole
+  spacingM: 32
+  wireHeightM: 5.6
+  mastOffsetM: 4.6
+preview: { streetWidthM: 8 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: street }

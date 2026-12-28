@@ -1,0 +1,13 @@
+name: Pear
+kind: tree
+priority: P2
+extends: assets/vegetation/tree/base-fruit
+latin: Pyrus communis
+heightM: 7.0
+spread: 0.73
+base: 0.25
+colour: "#80a144"
+seasons: { autumn: "#b76427" }
+crown: { shape: oval }
+accent: { colour: "#c9c644", count: 30, sizeM: 0.063, note: pears }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Pear }

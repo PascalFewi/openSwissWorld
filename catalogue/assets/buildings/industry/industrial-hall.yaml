@@ -1,0 +1,43 @@
+name: Industrial hall
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - industrial
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a4afaf"
+  accent: "#3a5960"
+  timber: "#80583a"
+groundStoreyM: 7.8
+front: gable
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.38
+    - 0.52
+openings:
+  bayM: 5
+preview:
+  width: 25
+  depth: 16
+  floors: 1
+  riseM: 2.4
+  eaveM: 7.8
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: metalhall

@@ -1,0 +1,29 @@
+name: Station platform with shelter and signals
+kind: rail-ensemble
+priority: P2
+anchor: line
+note: >-
+  Anchored on the platform way. The platform follows it; the shelter, clock, lamps, name board,
+  benches and ticket machine stand on top; the station building stands behind; a main signal
+  stands at the platform end beside the track. The track and a stopped train are showroom only.
+applies: { osm: "railway=platform / public_transport=platform at a railway=station with standard gauge" }
+along:
+  - { id: assets/transit/station/platform }
+slots:
+  - { asset: assets/transit/platform-shelter, at: { along: 0.5, offset: 0.4 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/transit/station/platform-clock, at: { along: 0.3, offset: -0.2 }, yaw: along, lift: 1.1 }
+  - { asset: assets/transit/station/station-name-board, at: { along: 0.68, offset: 1.4 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/transit/station/platform-lamp, at: { along: 0.18, offset: 1.6 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/transit/station/platform-lamp, at: { along: 0.82, offset: 1.6 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/transit/station/ticket-machine, at: { along: 0.36, offset: 1.5 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/props/bench, at: { along: 0.25, offset: 1.0 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/props/bench, at: { along: 0.75, offset: 1.0 }, yaw: 180, lift: 1.1 }
+  - { asset: assets/props/waste-bin, at: { along: 0.6, offset: 1.7 }, lift: 1.1 }
+  - { asset: assets/transit/station/main-signal, at: { along: 0.96, offset: -6.1 }, yaw: 90 }
+  - { asset: assets/buildings/public/railway-station, at: { along: 0.5, offset: 14 }, yaw: 180 }
+preview:
+  along:
+    - { id: profiles/rail/standard-gauge-electrified, offset: -3.85 }
+  vehicles:
+    - { vehicle: assets/transit/rail-vehicle/sbb-regional-emu, offset: -3.85, startM: 72, stopped: true }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: platform, note: "The GPT platform scene as a composition" }

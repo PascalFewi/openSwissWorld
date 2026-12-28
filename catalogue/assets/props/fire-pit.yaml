@@ -1,0 +1,13 @@
+name: Fire pit
+kind: prop-furniture
+priority: P2
+form: fire-pit
+note: Public fire places (Feuerstelle) along trails and at forest edges, with a grill grate.
+applies: { osm: "leisure=firepit, amenity=bbq" }
+radiusM: [0.55, 0.75]
+grate: true
+variants:
+  - { name: stone ring, weight: 3, style: stone-ring }
+  - { name: steel bowl, weight: 1, style: steel-bowl }
+  - { name: stone ring without grate, weight: 1, style: stone-ring, grate: false }
+origin: { source: openswissworld, version: "0.1" }

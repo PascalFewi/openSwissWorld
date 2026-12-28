@@ -1,0 +1,17 @@
+name: Arch dam
+kind: water-barrier
+priority: P2
+form: arch-dam
+lengthM: 44
+archRiseM: 3.9
+heightM: 25
+crestM: 5.8  # GPT: crest slab 6 m above the water
+thicknessM: 2.3
+wall: { material: materials/wall/plaster, colour: "#8c8b82" }  # GPT #a7a69c on its darker rock layer, read as concrete boards
+deck: { material: materials/road/asphalt, colour: "#d4ccbb" }
+house: { material: materials/wall/plaster, colour: "#b7b3a3" }
+rail: { colour: "#344450" }
+note: Concrete barrier across a mountain basin. The mapped crest line (waterway=dam) wins over the showroom arch; reservoir on its left.
+applies: { "osm.waterway": dam }
+preview: { water: surfaces/water/lake, gptScene: { widthM: 39, waves: 0.37, flowMps: 0, colour: "#275669" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Dam }

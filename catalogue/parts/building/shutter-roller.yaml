@@ -1,0 +1,9 @@
+name: Roller shutter box
+kind: building-part
+priority: P1
+element: shutter
+style: roller
+note: "Post-war and modern houses: the box over the window."
+origin:
+  source: openswissworld
+  version: "0.1"

@@ -1,0 +1,12 @@
+name: Master palette · sky
+kind: palette
+priority: P1
+role: sky
+named:
+  zenith: "#70aae0"
+  horizon: "#dce9ed"
+  haze: "#cbdce6"
+  ridge: "#829bb1"
+  sun: "#fff1dc"
+  fill: "#c9deef"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#sky }

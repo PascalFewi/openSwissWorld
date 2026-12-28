@@ -1,0 +1,9 @@
+name: Telephone line
+kind: power-line
+priority: P3
+support: assets/utilities/telephone-pole
+spanM: 40
+sagRatio: 0.02
+wire: { colour: "#3a3c3d", radiusM: 0.008 }
+previewScale: 1
+origin: { source: openswissworld, version: "0.1" }

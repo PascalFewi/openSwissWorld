@@ -1,0 +1,23 @@
+name: Farm track grade 1 (paved)
+kind: road-profile
+priority: P1
+group: farm-track
+widthM: 3.2
+lanes: 1
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#616469"
+gradePct: 2
+trackGrade: 1
+shoulder: { widthM: 0.49, surface: surfaces/road/gravel }
+verge: { widthM: 1.0, surface: surfaces/ground/meadow }
+roadside:
+  - { asset: assets/roadside/timber-rail-fence, continuous: true, offsetM: 1.2, side: right, maxLod: 2 }
+junction: { markingClearM: 3.3 }
+applies: { "osm.highway": track, "osm.tracktype": grade1 }
+note: "Sealed farm access."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Grade 1 · Paved" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 14 }
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155, minDistM: 16 }

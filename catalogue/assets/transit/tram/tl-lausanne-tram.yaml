@@ -1,0 +1,23 @@
+name: Lausanne tram
+extends: assets/transit/tram/family/link-tram
+priority: P2
+operator: TL
+region: [lemanic]
+routes: "Lausanne – Renens"
+livery:
+  body: "#f3f4ef"
+  cab: "#1553a2"
+  doors: "#242e36"
+  accent: "#1553a2"
+  bands:
+    - { y: 1.022, heightM: 0.125, colour: accent }
+    - { y: 2.886, heightM: 0.167, colour: accent }
+formation:
+  - { type: cab, lengthM: 6.4 }
+  - { type: coach, lengthM: 5.75, collector: true }
+  - { type: coach, lengthM: 5.75 }
+  - { type: coach, lengthM: 5.75 }
+  - { type: coach, lengthM: 5.75 }
+  - { type: coach, lengthM: 5.75 }
+  - { type: cab, lengthM: 6.4 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch40, note: "GPT label: Lausanne · tl" }

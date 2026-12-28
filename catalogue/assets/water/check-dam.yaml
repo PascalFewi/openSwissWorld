@@ -1,0 +1,15 @@
+name: Geschiebesperre (check dam)
+kind: water-barrier
+priority: P2
+form: check-dam
+lengthM: 11.2
+notchWidthM: 4.4
+wingM: 1.2
+dropM: 2.2
+thicknessM: 0.9
+wall: { material: materials/stone/masonry, colour: "#948e80" }
+spill: { colour: "#508482", flowMps: 2.0, waves: 0.69, foam: 0.85 }
+note: One sediment barrier with wing walls and an overflow notch. A series of them is ensembles/water/check-dam-cascade.
+applies: { "osm.waterway": check_dam }
+preview: { water: surfaces/water/mountain-torrent, gptScene: { widthM: 10, waves: 0.69, flowMps: 2.0, colour: "#508482" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Geschiebesperre }

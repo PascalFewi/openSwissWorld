@@ -1,0 +1,11 @@
+name: House number
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.addr:housenumber: "*" }
+note: Plate on a facade; the origin is on the wall surface, the plate faces −Z.
+mount: none
+panels:
+  - { shape: rect, size: [0.23, 0.21], at: [0, 1.59, -0.012], depthM: 0.012, face: { design: house-number, value: { input: osm.addr:housenumber, placeholder: "17" } } }
+preview: { wall: true }
+origin: { source: gpt-chapter-07, version: "1.0", entry: House number }

@@ -1,0 +1,15 @@
+name: Church tower with onion dome
+kind: building-part
+priority: P1
+element: tower
+top: onion
+widthM: 5.5
+heightM: 18
+topM: 8
+cross: true
+clock: true
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: bell
+  note: Onion dome

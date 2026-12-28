@@ -1,0 +1,19 @@
+name: Architecture · oxide
+kind: palette
+priority: P1
+role: oxide
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#6a342d"
+  - "#37584d"
+  - "#6d4e33"
+  - "#6d3037"
+  - "#4e646a"
+  - "#855038"
+  - "#425043"
+  - "#594335"
+  - "#7d3b31"
+  - "#626249"
+  - "#4b3930"
+  - "#304a43"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#oxide }

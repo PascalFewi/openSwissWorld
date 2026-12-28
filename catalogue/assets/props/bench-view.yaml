@@ -1,0 +1,15 @@
+name: Bench with a view (rustic)
+kind: prop-furniture
+priority: P1
+form: log-bench
+note: A half log on stumps or stones, set where the view opens; hiking trails, alps, passes.
+applies: { osm: amenity=bench, urban: "alpine, rural" }
+lengthM: [1.8, 2.4]
+seatHeightM: 0.44
+logRadiusM: [0.15, 0.2]
+colours: { timber: palettes/architecture/aged }
+variants:
+  - { name: on stumps, weight: 2, legs: stump }
+  - { name: on stones, weight: 1, legs: stone }
+  - { name: with backrest, weight: 1, legs: stump, backrest: true }
+origin: { source: openswissworld, version: "0.1" }

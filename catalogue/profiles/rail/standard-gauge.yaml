@@ -1,0 +1,11 @@
+name: Standard gauge track
+kind: rail-profile
+priority: P1
+gaugeMm: 1435
+electrified: false
+usage: main
+note: Concrete sleepers with steel clips on a sloped ballast bed; rails with head, web and foot near.
+rail: { heightM: 0.172, headWidthM: 0.072 }
+sleepers: { type: concrete, spacingM: 0.6, lengthM: 2.6, widthM: 0.26, heightM: 0.2 }
+ballast: { topWidthM: 3.4, shoulderM: 0.6, depthM: 0.35, colour: "#928a80" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: standard }

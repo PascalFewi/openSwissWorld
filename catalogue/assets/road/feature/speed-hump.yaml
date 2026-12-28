@@ -1,0 +1,9 @@
+name: Speed hump
+kind: road-feature
+priority: P3
+feature: speed-hump
+lengthM: 3.7
+heightM: 0.12
+surface: surfaces/road/worn-asphalt
+applies: { "osm.traffic_calming": [hump, bump, table] }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Speed hump" }

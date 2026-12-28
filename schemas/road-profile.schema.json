@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-profile",
+  "title": "A road or path class: cross-section, markings, default surface, roadside (GPT 05A)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "widthM"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-profile"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "group": {
+      "enum": [
+        "through-road",
+        "local-street",
+        "farm-track",
+        "walking-cycling",
+        "trail",
+        "geometry"
+      ]
+    },
+    "widthM": {
+      "type": "number",
+      "description": "Carriageway or path width in metres (default when the data has no width)"
+    },
+    "lanes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Marked lanes in total (0 for paths)"
+    },
+    "oneway": {
+      "type": "boolean"
+    },
+    "trackGrade": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "OSM tracktype grade (surface condition), farm tracks only"
+    },
+    "surface": {
+      "type": "string",
+      "description": "Default road surface ID when the data has none"
+    },
+    "surfaceTint": {
+      "type": "string",
+      "description": "Colour of the carriageway for this class (hex), instead of the surface's own tint: GPT 05A drew most asphalt classes #616469"
+    },
+    "surfaceScale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Texture scale of the carriageway for this class, instead of the surface's own (GPT 05A layer repeat, e.g. trails at the gravel track's 1.45)"
+    },
+    "gradePct": {
+      "type": "number",
+      "description": "Typical longitudinal grade in percent, illustrated in the showroom; the game uses the terrain"
+    },
+    "speedKmh": {
+      "type": "number",
+      "description": "Typical speed limit, for the game's traffic and signs"
+    },
+    "edgeWiggleM": {
+      "type": "number",
+      "description": "Ragged edges for trails: amplitude in metres"
+    },
+    "markings": {
+      "type": "object",
+      "properties": {
+        "centre": {
+          "type": "string",
+          "description": "Marking ID on the centre line"
+        },
+        "edge": {
+          "type": "string",
+          "description": "Marking ID for edge lines"
+        },
+        "lane": {
+          "type": "string",
+          "description": "Marking ID between lanes of one direction"
+        },
+        "edgeInsetM": {
+          "type": "number",
+          "description": "Edge line distance from the carriageway edge"
+        },
+        "hardShoulderM": {
+          "type": "number",
+          "description": "Paved hard shoulder outside the edge line"
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "marking": {
+                "type": "string"
+              },
+              "offsetM": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "marking",
+              "offsetM"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Symbols painted at a lateral offset (cycle stencils)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "median": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        },
+        "widthM": {
+          "type": "number",
+          "description": "Central reserve width"
+        },
+        "heightM": {
+          "type": "number",
+          "description": "Barrier height"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Central reserve with a concrete barrier"
+    },
+    "shoulder": {
+      "type": "object",
+      "properties": {
+        "widthM": {
+          "type": "number",
+          "description": "Width each side"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "widthM"
+      ],
+      "additionalProperties": false
+    },
+    "kerb": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "string",
+          "description": "road-component ID (kerb, kerb and sidewalk)"
+        },
+        "sides": {
+          "enum": [
+            "both",
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false
+    },
+    "sidewalk": {
+      "type": "object",
+      "properties": {
+        "widthM": {
+          "type": "number",
+          "description": "Width of the kerb component's sidewalk strip"
+        },
+        "sides": {
+          "enum": [
+            "both",
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "widthM"
+      ],
+      "additionalProperties": false
+    },
+    "extras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "both",
+              "left",
+              "right"
+            ]
+          }
+        },
+        "required": [
+          "component"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Further components outside the kerb: cycle tracks, parking"
+    },
+    "verge": {
+      "type": "object",
+      "properties": {
+        "widthM": {
+          "type": "number",
+          "description": "Width each side"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "widthM"
+      ],
+      "additionalProperties": false
+    },
+    "ditch": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "string"
+        },
+        "sides": {
+          "enum": [
+            "both",
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "component"
+      ],
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "object",
+      "properties": {
+        "treadM": {
+          "type": "number",
+          "description": "Tread depth"
+        },
+        "riseM": {
+          "type": "number",
+          "description": "Riser height"
+        },
+        "flight": {
+          "type": "integer",
+          "description": "Risers per flight"
+        },
+        "landingTreads": {
+          "type": "integer",
+          "description": "Flat treads per landing"
+        },
+        "handrail": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "treadM",
+        "riseM",
+        "flight",
+        "landingTreads"
+      ],
+      "additionalProperties": false
+    },
+    "roadside": {
+      "type": "array",
+      "description": "Roadside assets placed along the road (other domains)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "everyM": {
+            "type": "number",
+            "description": "Spacing; omitted for continuous rows"
+          },
+          "offsetM": {
+            "type": "number",
+            "description": "Distance beyond the carriageway edge"
+          },
+          "side": {
+            "enum": [
+              "both",
+              "left",
+              "right"
+            ]
+          },
+          "continuous": {
+            "type": "boolean",
+            "description": "Built once along the offset line (guard rails, fences)"
+          },
+          "maxLod": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "junction": {
+      "type": "object",
+      "description": "For the game at junctions",
+      "properties": {
+        "markingClearM": {
+          "type": "number",
+          "description": "Markings stop this far from a junction node (GPT Bergün: 1.48 × half-width + 0.9)"
+        },
+        "cornerRadiusM": {
+          "type": "number",
+          "description": "Kerb radius at corners"
+        },
+        "giveWay": {
+          "type": "string",
+          "description": "Marking ID on minor arms"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clearance": {
+      "type": "object",
+      "description": "For grade separation and bridges",
+      "properties": {
+        "verticalM": {
+          "type": "number",
+          "description": "Free height a structure over this road must leave"
+        },
+        "lateralM": {
+          "type": "number",
+          "description": "Free width beside the carriageway"
+        },
+        "deckThicknessM": {
+          "type": "number",
+          "description": "Typical bridge deck thickness when this road crosses on a bridge"
+        }
+      },
+      "additionalProperties": false
+    },
+    "raiseM": {
+      "type": "number",
+      "description": "Walking surface height above the adjoining road (sidewalks), with kerb faces"
+    },
+    "tracks": {
+      "type": "object",
+      "description": "Wheel tracks and centre strip of farm tracks",
+      "properties": {
+        "gaugeM": {
+          "type": "number"
+        },
+        "widthM": {
+          "type": "number"
+        },
+        "colour": {
+          "type": "string"
+        },
+        "material": {
+          "type": "string"
+        },
+        "centre": {
+          "type": "object",
+          "properties": {
+            "widthM": {
+              "type": "number"
+            },
+            "colour": {
+              "type": "string"
+            },
+            "material": {
+              "type": "string"
+            },
+            "dashM": {
+              "type": "number"
+            },
+            "gapM": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "widthM"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gaugeM",
+        "widthM"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

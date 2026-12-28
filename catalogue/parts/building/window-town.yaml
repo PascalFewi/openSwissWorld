@@ -1,0 +1,21 @@
+name: Town window with stone casing
+kind: building-part
+priority: P1
+element: window
+style: sash
+widthM: 1
+heightM: 1.65
+sillM: 0.85
+recessM:
+  - 0.16
+  - 0.22
+surround: casing
+casing: stone
+surroundM: 0.12
+sill: stone
+trim: materials/trims/generic/window-6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#urban
+  note: Classic urban casing, 3.08 m storeys

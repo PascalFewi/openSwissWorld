@@ -1,0 +1,13 @@
+name: Articulated railcar with power module (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/regional-emu
+family: articulated-railcar
+nose: { centrePost: false }
+formation:
+  - { type: cab, lengthM: 16, collector: true }
+  - { type: motor-module, lengthM: 3.1 }
+  - { type: cab, lengthM: 16 }
+livery:
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: gtw, note: "visual family 'gtw'" }

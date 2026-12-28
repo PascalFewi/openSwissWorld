@@ -1,0 +1,67 @@
+name: Spycher granary
+kind: building
+extends: assets/buildings/generic/base-farm
+priority: P2
+region:
+  - emmental
+  - bernese-oberland
+  - central
+  - plateau-west
+regionLabel: Bern · Central Switzerland
+era: traditional
+use:
+  - barn
+  - shed
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#a8987f"
+  accent: "#784727"
+  timber: "#95603c"
+walls:
+  material: materials/timber/logs
+  colour: timber
+  upper: false
+  gable: false
+  raised:
+    heightM: 0.9
+    stones: true
+  plinth: false
+ornament:
+  - part: parts/building/carved-frieze
+kit:
+  - part: parts/building/balcony-carved
+    floors:
+      - 1
+    share: 0.9
+    flowers: false
+roof:
+  shape: gable
+  cover: materials/timber/shingles-scalloped
+  colours:
+    - "#826550"
+    - "#76604e"
+    - "#8a6d55"
+  overhangM:
+    - 1.2
+    - 1.45
+openings:
+  bayM: 3.35
+  door:
+    part: parts/building/door-house
+    steps: 0
+  shutter: false
+preview:
+  width: 6.7
+  depth: 5.86
+  floors: 2
+  riseM: 2.05
+  eaveM: 5.28
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: spycher

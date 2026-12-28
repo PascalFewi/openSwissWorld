@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-fixture",
+  "title": "Small things on a post or the pavement (generators/props/fixture.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "pole-sign",
+            "post-box",
+            "bin",
+            "bike-rack",
+            "bollard",
+            "hydrant",
+            "flagpole",
+            "telescope",
+            "info-board",
+            "parking-meter",
+            "alphorn",
+            "summit-marker",
+            "none"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height in metres"
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Width in metres"
+        },
+        "lengthM": {
+          "$ref": "#/$defs/span",
+          "description": "Length in metres"
+        },
+        "boardHeightM": {
+          "$ref": "#/$defs/span",
+          "description": "Information board height"
+        },
+        "signM": {
+          "$ref": "#/$defs/span",
+          "description": "Sign plate size"
+        },
+        "pictogram": {
+          "type": "string",
+          "description": "Generic pictogram (generators/props/pictograms.ts)"
+        },
+        "timetable": {
+          "type": "boolean",
+          "description": "Bus stop: timetable case"
+        },
+        "style": {
+          "type": "string",
+          "description": "Form-specific style: letter/parcel/farm/churn, round/box/dog, hoops/wheel, steel/stone/timber"
+        },
+        "onPost": {
+          "type": "boolean",
+          "description": "Letter box on a post (else on a base)"
+        },
+        "places": {
+          "$ref": "#/$defs/count",
+          "description": "Bike rack places"
+        },
+        "bikes": {
+          "$ref": "#/$defs/count",
+          "description": "Parked bikes"
+        },
+        "flagType": {
+          "enum": [
+            "flag",
+            "banner",
+            "none"
+          ],
+          "description": "Flagpole: a waving flag, a hanging banner or none"
+        },
+        "flag": {
+          "type": "object",
+          "description": "Flag cloth: generic designs only",
+          "properties": {
+            "design": {
+              "enum": [
+                "plain",
+                "swiss",
+                "split-h",
+                "split-v",
+                "quarters",
+                "band-h",
+                "band-v",
+                "cross-full"
+              ]
+            },
+            "widthM": {
+              "type": "number"
+            },
+            "heightM": {
+              "type": "number"
+            },
+            "waveM": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "bannerWidthM": {
+          "$ref": "#/$defs/span",
+          "description": "Banner width"
+        },
+        "bannerLengthM": {
+          "$ref": "#/$defs/span",
+          "description": "Banner length"
+        },
+        "roof": {
+          "type": "boolean",
+          "description": "Small roof over the board"
+        },
+        "cairn": {
+          "type": "boolean",
+          "description": "Summit marker: a stone cairn beside it"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "prop-fixture"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

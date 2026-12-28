@@ -1,0 +1,14 @@
+name: Thuja
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-conifer
+latin: Thuja occidentalis
+heightM: 6.0
+spread: 0.34
+base: 0.03
+colour: "#42744a"
+measuredWeight: 0.1
+crown: { tiers: 12, droop: 0, profile: 0.45 }
+cards: { form: columns, outline: taper }
+habitat: [gardens, cemeteries]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Thuja }

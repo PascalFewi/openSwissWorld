@@ -1,0 +1,16 @@
+name: Palm
+kind: tree
+priority: P3
+extends: assets/vegetation/tree/base-broadleaf
+latin: Trachycarpus fortunei
+heightM: 9.0
+spread: 0.52
+base: 0.69
+colour: "#478536"
+bark: "#5a4a3a"
+measuredWeight: 0.1
+crown: { shape: palm }
+cards: { form: palm }
+seasons: { winter: keep, spring: none }
+habitat: [Ticino, lake shores, gardens]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Palm }

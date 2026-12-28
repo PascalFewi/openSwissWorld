@@ -1,0 +1,11 @@
+name: Stone slabs and slate
+kind: material
+priority: P1
+repeatMetres: 2.7
+colour: "#77787a"
+usage: [roof]
+uv: Rows run across the slope; orientation from the face normal
+roughnessMean: 0.709
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: Synthesized by tools/materials/bake.py (periodic filters, tileable); no external image pack
+origin: { source: gpt-bergun, version: v3.5, entry: slate, note: "texture layer 4 in the GPT library" }

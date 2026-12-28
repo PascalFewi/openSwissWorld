@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "water-pier",
+  "title": "A timber pier on piles (jetty, finger pier). Line anchor from the shore end out; showroom: from the origin towards +z. y = 0 is the water level (generators/water/structures.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "finish": {
+      "type": "object",
+      "properties": {
+        "material": { "type": "string", "description": "Library material ID" },
+        "colour": { "type": "string", "description": "Hex or palette ID" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "water-pier" },
+    "lengthM": { "type": "number", "exclusiveMinimum": 0, "description": "Length without a mapped line" },
+    "widthM": { "type": "number", "exclusiveMinimum": 0 },
+    "deckM": { "type": "number", "description": "Deck top above the water" },
+    "pileSpacingM": { "type": "number", "exclusiveMinimum": 0 },
+    "plankM": { "type": "number", "exclusiveMinimum": 0, "description": "Plank pitch (level 0)" },
+    "frame": { "$ref": "#/$defs/finish" },
+    "deck": { "$ref": "#/$defs/finish" },
+    "piles": { "$ref": "#/$defs/finish" },
+    "applies": { "type": "object", "description": "Mapped features this is for (documentation)" }
+  },
+  "unevaluatedProperties": false
+}

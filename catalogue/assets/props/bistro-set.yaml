@@ -1,0 +1,13 @@
+name: Bistro table with two chairs
+kind: prop-furniture
+priority: P2
+form: garden-set
+note: Outdoor seating of cafés and restaurants (used by the shopfronts).
+style: metal
+round: true
+seats: 2
+variants:
+  - { name: dark green, colours: { frame: "#2f4a3f", top: "#2f4a3f" } }
+  - { name: graphite, colours: { frame: "#3b3f42", top: "#8c8f8d" } }
+  - { name: cream, colours: { frame: "#ddd6c4", top: "#ddd6c4" } }
+origin: { source: openswissworld, version: "0.1" }

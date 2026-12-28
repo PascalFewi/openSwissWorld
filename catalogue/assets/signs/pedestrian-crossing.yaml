@@ -1,0 +1,9 @@
+name: Pedestrian crossing
+kind: sign
+priority: P2
+anchor: point
+applies: { osm.highway: crossing, osm.crossing: [zebra, marked, uncontrolled] }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: rect, size: [0.83, 0.83], at: [0, 2.18], face: { design: pedestrian-crossing } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Pedestrian crossing }

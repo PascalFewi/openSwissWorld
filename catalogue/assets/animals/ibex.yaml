@@ -1,0 +1,22 @@
+name: Alpine ibex
+kind: animal
+priority: P3
+species: ibex
+note: Grey-brown male with long ridged horns, on rock and scree high up.
+variation: 0.07
+size: { lengthM: 1.15, withersM: 0.95, widthM: 0.42, depthM: 0.5 }
+neck: { lengthM: 0.3, thicknessM: 0.1, angleDeg: 35 }
+head: { lengthM: 0.3, widthM: 0.14, depthM: 0.16, dropDeg: 70 }
+legs: { thicknessM: 0.045, hoofM: 0.05 }
+tail: { lengthM: 0.1, thicknessM: 0.03, angleDeg: 30 }
+ears: { lengthM: 0.11, angleDeg: 10 }
+horns: { type: ridged, lengthM: 0.8, radiusM: 0.045, colour: "#5b5048" }
+beard: true
+coats:
+  - name: Ibex
+    base: ["#76695a", "#6c6052", "#807261"]
+    belly: "#b2a58f"
+    muzzle: "#3a332d"
+poses: { standing: 0.6, lying: 0.25, grazing: 0.15 }
+idle: { periodS: 3.2, headDeg: 4, lookDeg: 16, tailDeg: 6 }
+origin: { source: openswissworld, version: "0.1" }

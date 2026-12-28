@@ -1,0 +1,9 @@
+name: Single-arm pantograph
+kind: rail-part
+shape: collector
+priority: P2
+style: single-arm
+reachM: 1.25
+colour: "#b9412f"
+note: Base frame, lower and upper arm, collector head; the vehicle passes the reach to the wire.
+origin: { source: gpt-chapter-09b, version: "2.1", entry: pantograph block in model.ts }

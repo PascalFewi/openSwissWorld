@@ -1,0 +1,6 @@
+name: Ticket machine
+kind: rail-fixture
+fixture: ticket-machine
+priority: P3
+colour: "#c8ccc9"
+origin: { source: openswissworld, version: "1.0" }

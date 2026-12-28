@@ -1,0 +1,8 @@
+name: Coping stones
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.305, 0], [0.305, 0.116], [-0.305, 0.116], [-0.305, 0]]
+material: materials/stone/masonry
+colour: "#c6b7a1"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Pass parapet }

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "base",
+  "title": "Fields every catalogue entry has",
+  "type": "object",
+  "required": ["id", "kind", "name"],
+  "properties": {
+    "id": { "type": "string", "description": "Equal to the file path under catalogue/ (set automatically when left out)" },
+    "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Selects the generator and the schema schemas/<kind>.schema.json" },
+    "name": { "type": "string", "minLength": 1 },
+    "priority": { "enum": ["P1", "P2", "P3"] },
+    "abstract": { "type": "boolean", "description": "A base to extend; not shown or packed by itself" },
+    "extends": { "type": "string", "description": "ID of the parent entry" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "note": { "type": "string" },
+    "origin": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "description": "gpt-chapter-08, openswissworld, …" },
+        "version": { "type": "string" },
+        "entry": { "type": ["string", "number"] },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "preview": { "type": "object", "description": "Showroom-only settings: never used by the game" },
+    "previewScale": { "type": "number" },
+    "previewM": { "type": "number" }
+  }
+}

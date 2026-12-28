@@ -1,0 +1,9 @@
+name: Rubble wall body
+kind: roadside-part
+priority: P1
+role: rail
+note: Far stand-in for a dry stone wall built of single stones (barrier courses), 1.2 m high, narrowing upwards.
+section: [[0.3, 0], [0.21, 1.2], [-0.21, 1.2], [-0.3, 0]]
+material: materials/stone/masonry
+colour: "#a7a39a"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Dry stone wall }

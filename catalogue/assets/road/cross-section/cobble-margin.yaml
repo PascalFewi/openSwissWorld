@@ -1,0 +1,7 @@
+name: Cobble margin
+kind: road-component
+priority: P1
+strips:
+  - { name: margin, widthM: 1.4, topM: 0.012, surface: surfaces/road/stone-setts }
+note: Village streets without sidewalks; the setts also take the run-off.
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Village road", note: "band(W, W + 1.4, cobbles)" }

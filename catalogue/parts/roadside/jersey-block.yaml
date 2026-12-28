@@ -1,0 +1,12 @@
+name: Concrete barrier block
+kind: roadside-part
+priority: P1
+role: post
+note: >-
+  One 3 m precast block as in GPT's study: a 0.25 m wall 1.02 m high with a flared foot on both
+  sides. Blocks are set end to end; their shades differ a little.
+pieces:
+  - { shape: box, size: [0.25, 1.06, 2.98], at: [0, -0.04, 0], material: materials/wall/plaster, colour: "#a7a39a", variation: 0.12 }
+  - { shape: box, size: [0.18, 0.58, 2.98], at: [0.288, -0.087, 0], rotDeg: [0, 0, 24], material: materials/wall/plaster, colour: "#a7a39a", variation: 0.12 }
+  - { shape: box, size: [0.18, 0.58, 2.98], at: [-0.288, -0.087, 0], rotDeg: [0, 0, -24], material: materials/wall/plaster, colour: "#a7a39a", variation: 0.12 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Concrete barrier }

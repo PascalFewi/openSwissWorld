@@ -1,0 +1,11 @@
+name: Antenna mast · monopole
+kind: tower-mast
+priority: P2
+note: Tapered steel tube with one ring of sector panels, beside roads and railways.
+shaft: tube
+heightM: 25
+baseRadiusM: 0.45
+topRadiusM: 0.28
+colour: "#8f9799"
+antennas: { levels: [24], panelM: 1.4, dishes: 1 }
+origin: { source: openswissworld, version: "0.1" }

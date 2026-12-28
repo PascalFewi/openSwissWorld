@@ -1,0 +1,50 @@
+name: Neighbourhood supermarket
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P2
+region:
+  - all
+regionLabel: Swiss suburbs
+era: after-2000
+use:
+  - commercial
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#b3b6b0"
+  accent: "#9b512d"
+  timber: "#89623b"
+storeyM: 5.14
+groundStoreyM: 5.14
+kit:
+  - part: parts/building/canopy-shop
+roof:
+  shape: flat
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM: 0.18
+  parapetM: 0.6
+openings:
+  bayM: 3.22
+  ground: shop
+  shop:
+    part: parts/building/shop-window
+    heightM: 3.2
+  shutter: false
+  blankShare: 0.8
+preview:
+  width: 29
+  depth: 19
+  floors: 1
+  riseM: 0
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: market

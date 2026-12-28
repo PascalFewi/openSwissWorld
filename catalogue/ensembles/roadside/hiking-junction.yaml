@@ -1,0 +1,9 @@
+name: Hiking-trail junction
+kind: ensemble
+priority: P2
+anchor: point
+applies: { osm.information: guidepost, osm.hiking: "yes" }
+slots:
+  - { asset: assets/signs/hiking-fingerpost, at: { x: 0, z: 0 } }
+  - { asset: assets/signs/trail-marker-walking, at: { x: 2.5, z: 3 }, yaw: 90 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Hiking fingerposts, note: "composition; not a GPT entry" }

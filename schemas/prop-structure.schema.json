@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prop-structure",
+  "title": "Small structures: shelters, booths, crosses, shrines (generators/props/structure.ts)",
+  "allOf": [
+    {
+      "$ref": "base"
+    },
+    {
+      "$ref": "#/$defs/params"
+    }
+  ],
+  "$defs": {
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A number, or [min, max] picked by seed"
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ],
+      "description": "A whole number, or [min, max] picked by seed"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "bus-shelter",
+            "phone-booth",
+            "wayside-cross",
+            "shrine",
+            "memorial",
+            "honesty-stall"
+          ],
+          "description": "Which shape the generator builds"
+        },
+        "colours": {
+          "type": "object",
+          "description": "Colours by role (hex, list of hex, or palette ID picked by seed)",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          }
+        },
+        "widthM": {
+          "$ref": "#/$defs/span",
+          "description": "Width in metres"
+        },
+        "depthM": {
+          "$ref": "#/$defs/span",
+          "description": "Depth in metres"
+        },
+        "heightM": {
+          "$ref": "#/$defs/span",
+          "description": "Height in metres"
+        },
+        "style": {
+          "type": "string",
+          "description": "Form-specific style: glass/timber, timber/iron, stele/obelisk"
+        },
+        "crates": {
+          "$ref": "#/$defs/count",
+          "description": "Honesty stall: crates of produce"
+        },
+        "mix": {
+          "$ref": "#/$defs/count",
+          "description": "Offset into the produce colours"
+        },
+        "pictogram": {
+          "type": "string",
+          "description": "Generic pictogram on the board"
+        },
+        "flowers": {
+          "type": "boolean",
+          "description": "Memorial: flowers in front"
+        }
+      }
+    }
+  },
+  "required": [
+    "form"
+  ],
+  "properties": {
+    "kind": {
+      "const": "prop-structure"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped points this type is for (documentation for the pipeline): OSM tags"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Seeded variants: overrides of the parameters above, one picked per object by its seed",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/params"
+          }
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

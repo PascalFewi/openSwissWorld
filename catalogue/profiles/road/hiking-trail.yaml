@@ -1,0 +1,21 @@
+name: Hiking trail
+kind: road-profile
+priority: P1
+group: trail
+widthM: 1.25
+lanes: 0
+surface: surfaces/road/compacted-dirt
+surfaceTint: "#bc9868"
+surfaceScale: 1.45
+gradePct: 5
+edgeWiggleM: 0.12
+verge: { widthM: 0.6, surface: surfaces/ground/meadow }
+applies: { "osm.highway": path, "osm.sac_scale": hiking }
+note: "Fine earth and gravel through woodland (yellow waymarks: T1)."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Hiking trail" }
+preview:
+  route: { amplitudeM: 3.65, periodM: 8 }
+  scenery:
+    - { item: plot }
+    - { item: edges, rockEvery: 4, rockM: 0.5 }
+    - { item: trees, count: 155, spreadM: 12 }

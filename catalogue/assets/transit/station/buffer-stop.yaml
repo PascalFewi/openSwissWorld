@@ -1,0 +1,7 @@
+name: Buffer stop
+kind: rail-fixture
+fixture: buffer-stop
+priority: P2
+gaugeMm: 1435
+applies: { osm: "railway=buffer_stop" }
+origin: { source: openswissworld, version: "1.0" }

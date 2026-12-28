@@ -1,0 +1,50 @@
+name: Hospital
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - public
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/cool
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e1e6df"
+  accent: "#397476"
+  timber: "#785031"
+storeyM: 3.25
+kit:
+  - part: parts/building/canopy-door
+    posts: true
+    widthM: 6
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3.2
+  pattern: ribbon
+  window:
+    part: parts/building/window-ribbon
+  shutter: false
+preview:
+  width: 32
+  depth: 15
+  floors: 6
+  riseM: 0
+  eaveM: 19.6
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: hospital

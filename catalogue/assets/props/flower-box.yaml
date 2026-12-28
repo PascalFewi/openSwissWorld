@@ -1,0 +1,10 @@
+name: Flower trough
+kind: prop-furniture
+priority: P3
+form: flower-box
+note: Free-standing planter at the street, the fountain or the inn. Window boxes on houses are assets/vegetation/ground-plant/geranium-box.
+lengthM: [1.0, 1.6]
+variants:
+  - { name: "timber, geraniums", weight: 2, style: timber, colours: { flowers: ["#c8463b", "#d0503f", "#b8403a"] } }
+  - { name: "stone, mixed", weight: 1, style: stone, widthM: 0.5, colours: { flowers: ["#d86d8c", "#f1ede3", "#e0a33a"] } }
+origin: { source: openswissworld, version: "0.1" }

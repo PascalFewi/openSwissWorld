@@ -1,0 +1,29 @@
+# Ground class ported from GPT chapter 01 (Cultivation: Standard orchard).
+name: Standard orchard
+kind: ground-cover
+priority: P2
+group: Cultivation
+material: materials/ground/grass
+colour: "#95a849"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: High crowns over grass. Trees come from ensembles/ground/standard-orchard.
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0 }  # GPT: high-stem trees on an 8 × 9 m grid
+detail:
+  - type: scatter
+    per100m2: 60
+    heightM: [0.06, 0.28]
+    note: "Grass tufts, every eighth with a flower"
+    parts:
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: 21.8 }
+      - shape: rock
+        size: [0.042, 0.045, 0.042]
+        y: 0.17
+        colours: ["#f6f2dc", "#ffc621", "#b894de"]
+        chance: 0.125
+origin: { source: gpt-chapter-01, version: "1.0", entry: Standard orchard }

@@ -1,0 +1,27 @@
+name: Chairlift
+kind: lift
+system: chairlift
+priority: P2
+note: Four-seat chairs with lap bars and footrests circulating over tubular pylons.
+pylon: parts/rail/lift-pylon-tubular
+carrier: parts/rail/lift-chair
+terminal: parts/rail/lift-terminal-open
+ropeGaugeM: 4.9
+pylonHeightM: 10
+pylonSpacingM: 55
+terminalRopeM: 4
+sagRatio: 0.015
+carrierSpacingM: 20
+maxCarriers: 40
+speedMs: 4
+gradePct: 17
+liveryChoices:
+  - { body: "#325780", trim: "#eff2eb" }
+  - { body: "#bc392c", trim: "#f6f0e3" }
+  - { body: "#24695d", trim: "#f6e6be" }
+  - { body: "#da8c22", trim: "#273b44" }
+  - { body: "#863848", trim: "#e5d6bb" }
+  - { body: "#568596", trim: "#eee9db" }
+preview: { lengthM: 140, riseM: 24 }
+applies: { osm: "aerialway=chair_lift" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: chair }

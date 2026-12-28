@@ -1,0 +1,19 @@
+name: Road tunnel portal
+kind: tunnel-portal
+priority: P1
+use: road
+hood:
+  lengthM: 14
+  clearWidthM: 7.96
+  clearHeightM: 5.53
+  wallM: 1
+  roofM: 0.74
+  segmentM: 4
+  arch: true
+  material: materials/wall/plaster
+  colour: "#ada899"
+  lights: { everyM: 4, colour: "#fff5ce" }
+  floor: { surface: surfaces/road/worn-asphalt }
+face: { widthM: 63, heightM: 12, material: materials/ground/rock, colour: "#ada899" }
+applies: { "osm.tunnel": "yes", "tlm.kunstbaute": Tunnel }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Road portal" }

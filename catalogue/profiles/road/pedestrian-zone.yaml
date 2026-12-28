@@ -1,0 +1,20 @@
+name: Pedestrian zone
+kind: road-profile
+priority: P2
+group: local-street
+widthM: 9.0
+lanes: 0
+surface: surfaces/road/stone-setts
+surfaceTint: "#b3aa9b"
+gradePct: 0
+applies: { "osm.highway": pedestrian }
+note: "Broad paved promenade; trees and benches come from the street ensembles."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Pedestrian zone" }
+preview:
+  focusAtM: 110
+  scenery:
+    - { item: plot }
+    - { item: houses, everyM: 13, setbackM: 1.21, widthM: 10.7, heightM: 9 }
+    - { item: gutter }
+    - { item: planters, treeM: 6, benches: true }
+    - { item: trees, count: 155, offsetM: 13 }

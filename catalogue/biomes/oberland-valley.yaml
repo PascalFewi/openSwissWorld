@@ -1,0 +1,32 @@
+name: Bernese Oberland valley
+kind: biome
+priority: P2
+note: Green pre-alpine valleys with lush hay meadows, scattered fruit trees by the farms, spruce forest and alpine pastures
+applies: { region: [bernese-oberland, central, appenzell, toggenburg], elevationM: { min: 550, max: 2300 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 2900
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/timber, roofs: palettes/master/roofs, wood: palettes/master/wood }
+zones:
+  - name: Valley floor
+    elevationM: { min: 550, max: 1200 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.6 }
+      - { surface: surfaces/ground/pasture, share: 0.2 }
+      - { surface: surfaces/ground/orchard-standard, share: 0.05 }
+    ensembles: [ensembles/ground/meadow-flowering, ensembles/ground/standard-orchard]
+    trees: [assets/vegetation/tree/sycamore-maple, assets/vegetation/tree/lime, assets/vegetation/tree/apple]
+  - name: Spruce slopes
+    elevationM: { min: 1000, max: 1800 }
+    cover:
+      - { surface: surfaces/ground/pasture, share: 0.4 }
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.4 }
+      - { surface: surfaces/ground/slope-shady, share: 0.1 }
+    ensembles: [ensembles/ground/pasture-grazed]
+    trees: [assets/vegetation/tree/norway-spruce, assets/vegetation/tree/silver-fir, assets/vegetation/tree/sycamore-maple]
+  - name: Alps
+    elevationM: { min: 1700, max: 2300 }
+    cover:
+      - { surface: surfaces/ground/alpine-pasture, share: 0.7 }
+      - { surface: surfaces/ground/scree, share: 0.1 }
+    ensembles: [ensembles/alpine/alpine-pasture]
+origin: { source: openswissworld, version: "1.0" }

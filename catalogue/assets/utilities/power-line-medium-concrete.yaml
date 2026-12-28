@@ -1,0 +1,9 @@
+name: Power line · medium voltage (concrete poles)
+kind: power-line
+priority: P2
+support: assets/utilities/power-pole-concrete
+spanM: 75
+sagRatio: 0.022
+wire: { colour: "#5a6062", radiusM: 0.012 }
+previewScale: 2
+origin: { source: openswissworld, version: "0.1" }

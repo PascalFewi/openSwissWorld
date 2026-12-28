@@ -1,0 +1,12 @@
+name: Bus shelter
+kind: prop-structure
+priority: P1
+form: bus-shelter
+note: Open to the road (−Z); glass and steel in towns, timber in villages and the mountains.
+applies: { osm: "highway=bus_stop + shelter=yes, amenity=shelter + shelter_type=public_transport" }
+widthM: [3.0, 4.2]
+depthM: [1.4, 1.7]
+variants:
+  - { name: glass and steel, weight: 2, style: glass }
+  - { name: timber with tiled roof, weight: 2, style: timber, colours: { timber: palettes/architecture/timber, boards: palettes/architecture/aged } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,12 @@
+name: AB low-floor railcar
+extends: assets/transit/rail-vehicle/family/short-section-railcar
+priority: P2
+operator: AB
+region: [appenzell, plateau-east]
+routes: "St. Gallen – Appenzell – Trogen"
+livery:
+  body: "#d52431"
+  cab: "#d52431"
+  doors: "#f3f4ef"
+  accent: "#f3f4ef"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch21, note: "GPT label: Appenzeller · Tango" }

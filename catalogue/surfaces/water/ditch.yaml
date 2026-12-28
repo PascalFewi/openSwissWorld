@@ -1,0 +1,17 @@
+name: Ditch
+kind: water-surface
+priority: P2
+group: channels
+form: flowing
+widthM: 2
+waves: 0.08
+flowMps: 0.19
+colour: "#627757"
+bedColour: "#6b6a4a"
+shallowColour: "#6f8a62"
+depthM: 0.64
+clarity: 0.1
+note: Narrow grass-lined channel.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Ditch }
+# Showroom: GPT's road scene (assets/water/showroom-shore, GPT build() values for this type).
+preview: { scene: { start: 1.1, straight: true, edge: grass, reeds: true, reedBandM: 0.44, riderYaw: 0.31 } }

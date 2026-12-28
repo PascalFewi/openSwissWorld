@@ -1,0 +1,14 @@
+name: Harbour breakwater
+kind: water-quay
+priority: P3
+form: breakwater
+lengthM: 47
+widthM: 5
+topM: 0.6
+wall: { material: materials/stone/masonry, colour: "#948e80" }
+coping: { material: materials/road/cobbles, colour: "#c1b7a3" }
+armour: { material: materials/ground/rock, colour: "#948e80" }
+note: Rubble mole with a crown wall on the lake side (right of the line), a walkway and a harbour light at its end.
+applies: { "osm.man_made": [breakwater, groyne] }
+preview: { gptScene: { widthM: 60, waves: 0.18, flowMps: 0, colour: "#286775" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Harbour }

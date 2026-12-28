@@ -1,0 +1,65 @@
+domain: road-structures
+note: >
+  Ways flagged as bridge, tunnel or gallery → structure type. A bridge is decided once for all the
+  ways it carries (world/pipeline/bridges.py): its osm tags are those of its main way (the
+  longest that is not a path or tram track) plus the bridge tags of its OSM outline. Only consulted for ways that carry
+  osm.bridge, osm.tunnel or tlm.kunstbaute (GPT 05B README: bridge type and portal "need positive
+  source evidence or a separate inference rule"; this is that rule). The default is the plain
+  concrete beam bridge.
+input:
+  osm.tunnel: OSM tunnel (yes, avalanche_protector, culvert)
+  osm.bridge: OSM bridge (yes, viaduct, covered, aqueduct…)
+  "osm.bridge:structure": OSM bridge structure (arch, truss, suspension, beam) — to add to docs/DATA-INPUTS.md
+  osm.railway: OSM railway class, for rail tunnels and bridges
+  osm.highway: OSM highway class, for footbridges
+  tlm.kunstbaute: swissTLM3D structure (Bruecke, Gedeckte Bruecke, Tunnel, Galerie, Bruecke mit Galerie)
+  elevationM: Height above sea level (mountain footbridges)
+  lengthM: Length of the bridge way (m)
+  region: Landscape region (RhB stone viaducts)
+  heightM: Height of the structure below the deck (piers, abutments)
+  deckWidthM: Width of the deck (all the ways it carries)
+  carries: Classes of the ways on the bridge (highway or railway values)
+  ways: Number of mapped ways on the bridge
+  urban: Settlement density class (old stone bridges in town)
+rules:
+  - when: { "osm.tunnel": avalanche_protector }
+    then: assets/structures/avalanche-gallery
+  - when: { "tlm.kunstbaute": [Galerie, Bruecke mit Galerie] }
+    then: assets/structures/avalanche-gallery
+  - when: { "osm.tunnel": [yes, building_passage], "osm.railway": { exists: true } }
+    then: assets/structures/rail-portal
+  - when: { "osm.tunnel": [yes, building_passage] }
+    then: assets/structures/road-portal
+  - when: { "tlm.kunstbaute": Tunnel }
+    then: assets/structures/road-portal
+  - when: { "osm.bridge": covered }
+    then: assets/structures/covered-timber-bridge
+  - when: { "tlm.kunstbaute": Gedeckte Bruecke }
+    then: assets/structures/covered-timber-bridge
+  - when: { "osm.bridge:structure": suspension }
+    then: assets/structures/suspension-footbridge
+  - when: { "osm.bridge:structure": [truss, arch-truss] }
+    then: assets/structures/steel-truss-bridge
+  - when: { "osm.bridge": viaduct }
+    then: assets/structures/viaduct
+  - when: { "osm.bridge:structure": [arch, humpback] }
+    then: assets/structures/stone-arch-bridge
+  - when: { "osm.bridge:structure": [beam, girder, cantilever] }
+    then: assets/structures/concrete-beam-bridge
+    note: A mapped beam bridge stays one, also in a town centre
+  - when: { "osm.highway": [footway, path], elevationM: { min: 1500 } }
+    then: assets/structures/suspension-footbridge
+    note: Alpine footbridges over gorges are mostly suspension bridges
+  - when: { "osm.railway": { exists: true, not: tram }, lengthM: { max: 25 } }
+    then: assets/structures/concrete-beam-bridge
+    note: Short rail bridges (underpasses over a street or a stream) are concrete slabs or beams
+  - when: { "osm.railway": { exists: true, not: tram }, region: [grisons, engadin, val-muestair] }
+    then: assets/structures/stone-arch-bridge
+    note: RhB lines (Albula, Bernina, Engadin) cross valleys on stone arch viaducts
+  - when: { "osm.railway": { exists: true, not: tram } }
+    then: assets/structures/steel-truss-bridge
+    note: Tram tracks run on street bridges (the rules below), not on railway trusses
+  - when: { "osm.bridge": [yes], urban: town-centre }
+    then: assets/structures/stone-arch-bridge
+  - then: assets/structures/concrete-beam-bridge
+    note: Default

@@ -1,0 +1,21 @@
+# Season ported from GPT chapter 10 (season menu, study.js colours, snow lines).
+name: Autumn
+kind: sky-season
+priority: P3
+note: "Default snow line 2450 m (chapter 01 used 2650 m)"
+snowlineM: 2450
+hour: 15
+weather: sky/weather/summer-sun
+look:
+  grass: "#a99751"
+  leaf: "#b76c2f"
+  conifer: "#244f3e"
+  larch: "#c4781f"
+  flowers: false
+  bareBroadleaf: false
+  sunElevationFactor: 0.8
+origin:
+  source: gpt-chapter-10
+  version: "1.0"
+  entry: season Autumn
+  note: sunElevationFactor and larch colours are ours

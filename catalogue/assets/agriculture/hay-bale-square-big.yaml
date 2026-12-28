@@ -1,0 +1,11 @@
+name: Big square bales
+kind: farm-item
+priority: P2
+form: square-bale
+size: big
+note: Large rectangular bales stacked at the field edge or the barn.
+variants:
+  - { name: stack of two, weight: 2, layers: 2, perLayer: 1 }
+  - { name: stack of four, weight: 1, layers: 2, perLayer: 2 }
+  - { name: single, weight: 1, layers: 1, perLayer: 1 }
+origin: { source: openswissworld, version: "0.1" }

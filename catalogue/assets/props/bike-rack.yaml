@@ -1,0 +1,12 @@
+name: Bike rack
+kind: prop-fixture
+priority: P2
+form: bike-rack
+note: Hoops or a wheel rack; sometimes with parked bikes (generic, no brands).
+applies: { osm: amenity=bicycle_parking }
+places: [3, 6]
+variants:
+  - { name: "hoops, empty", weight: 2, style: hoops, bikes: 0 }
+  - { name: hoops with bikes, weight: 2, style: hoops, bikes: [1, 3] }
+  - { name: wheel rack with bikes, weight: 1, style: wheel, bikes: [1, 4] }
+origin: { source: openswissworld, version: "0.1" }

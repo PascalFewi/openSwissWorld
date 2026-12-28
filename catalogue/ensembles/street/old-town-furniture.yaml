@@ -1,0 +1,17 @@
+name: Old-town street furniture
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+note: "Along an old-town street (the line is the street centre): lanterns, benches, flower troughs, bins, bollards and the odd bike rack at the house fronts."
+applies: { osm: "highway=pedestrian, highway=living_street", urban: town-centre }
+ground: surfaces/ground/urban-square
+scatter:
+  - { asset: assets/props/street-lamp-old-town, band: [3.6, 4.0], per100m: 4, spacing: 18, yaw: along }
+  - { asset: assets/props/bench-park, band: [3.4, 3.6], per100m: 1.5, spacing: 12, yaw: along }
+  - { asset: assets/props/flower-box, band: [3.3, 3.6], per100m: 2, spacing: 8, yaw: along }
+  - { asset: assets/props/waste-bin, band: [3.5, 3.8], per100m: 1.5, spacing: 15 }
+  - { asset: assets/props/bollard, band: [3.0, 3.1], per100m: 5, spacing: 2.5 }
+  - { asset: assets/props/bike-rack, band: [3.4, 3.8], per100m: 0.6, spacing: 30, yaw: along, maxLod: 1 }
+  - { asset: assets/props/flagpole-banner, band: [4.0, 4.2], per100m: 0.5, spacing: 40, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

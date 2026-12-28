@@ -1,0 +1,16 @@
+name: MGB rack EMU
+extends: assets/transit/rail-vehicle/family/rack-emu
+priority: P3
+operator: MGB
+region: [valais, central]
+routes: "Goms, Zermatt, Andermatt"
+livery:
+  body: "#d3192c"
+  cab: "#d3192c"
+  doors: "#f4f3ea"
+  accent: "#f6f5ef"
+  roofTray: roof
+  bands: [{ y: 1.296, heightM: 0.171, colour: white }]
+  cabBands: [{ from: 0.28, to: 0.36, colour: white }]
+nose: { veeM: 0.219 }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch13, note: "GPT label: MGB · Komet" }

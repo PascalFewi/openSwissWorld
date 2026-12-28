@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "figure",
+  "title": "A simple low-poly person: pedestrian, hiker or other cyclist",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "figure" },
+    "activities": { "type": "object", "properties": { "stand": { "type": "number" }, "walk": { "type": "number" }, "cycle": { "type": "number" } }, "additionalProperties": false, "description": "Weights of the seeded activity" },
+    "bike": { "type": "string", "description": "Bike ID for cycling figures" },
+    "body": { "type": "object", "properties": { "heightM": { "type": "number" }, "heightSpreadM": { "type": "number", "description": "Seeded spread of the height" }, "build": { "type": "number", "description": "Girth factor" }, "skin": { "$ref": "#/$defs/colour" }, "hair": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "kit": { "type": "object", "properties": { "top": { "$ref": "#/$defs/colour" }, "accent": { "$ref": "#/$defs/colour", "description": "Chest band" }, "bottom": { "$ref": "#/$defs/colour" }, "socks": { "$ref": "#/$defs/colour" }, "shoes": { "$ref": "#/$defs/colour" }, "gloves": { "$ref": "#/$defs/colour" }, "sleeves": { "enum": ["short", "long"] }, "legs": { "enum": ["short", "long"] }, "helmet": { "type": "object", "properties": { "style": { "enum": ["none", "road", "mtb"] }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false }, "headwear": { "type": "object", "properties": { "style": { "enum": ["none", "cap", "hat"] }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false }, "backpack": { "$ref": "#/$defs/colour" }, "poles": { "type": "boolean" } }, "additionalProperties": false },
+    "walk": { "type": "object", "properties": { "periodS": { "type": "number" } }, "additionalProperties": false },
+    "ride": { "type": "object", "properties": { "cadenceRpm": { "type": "number" }, "speedKmh": { "type": "number" }, "reach": { "type": "number" }, "saddleFactor": { "type": "number" } }, "additionalProperties": false }
+  },
+  "unevaluatedProperties": false
+}

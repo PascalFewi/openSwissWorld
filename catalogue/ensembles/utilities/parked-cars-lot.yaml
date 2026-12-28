@@ -1,0 +1,9 @@
+name: Parking lot with cars
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/parking
+applies: { "osm.amenity": parking }
+scatter:
+  - { asset: assets/vehicles/car-parked, band: [2, 1000], per100m2: 1.6, spacing: 3.4, variants: 8, yaw: 0, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

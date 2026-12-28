@@ -1,0 +1,468 @@
+# Building type from GWR + swissBUILDINGS3D + OSM (docs/DATA-INPUTS.md § Buildings).
+# The result is built on the measured shell (anchor: building): the type supplies regional
+# character (materials, openings, ornament, kit), the shell supplies size and roof form.
+# Order: explicit OSM tags → special uses → farm buildings → houses by region and era → towns and
+# cities → modern stock → generic. First match wins.
+domain: buildings
+input:
+  use: Simplified GWR use (house, apartment, farmhouse, barn, stable, hotel, church, chapel, school, station, industrial, commercial, office, garage, shed, public, hut, greenhouse, silo, other)
+  year: Construction year (GWR GBAUJ or middle of GBAUP)
+  floors: Storeys above ground (GWR GASTW)
+  dwellings: Number of dwellings (GWR GANZWHG)
+  footprintM2: Footprint area of the shell
+  eaveM: Eave height of the shell above ground
+  ridgeM: Ridge height of the shell above ground
+  roof: Measured roof form (flat, gable, hip, half-hip, mansard, shed, complex)
+  roofPitchDeg: Mean roof pitch
+  roofMaterial: Measured roof material (tiles, stone, metal, flat, copper, shingles, unknown)
+  attached: Shares a wall with another building
+  osm.building: OSM building tag where mapped
+  osm.amenity: OSM amenity on the building
+  osm.shop: OSM shop on the building
+  osm.tourism: OSM tourism on the building
+  osm.historic: OSM historic on the building
+  osm.man_made: OSM man_made on the building
+  osm.power: OSM power on the building
+  osm.leisure: OSM leisure on the building
+  osm.aerialway: OSM aerialway on the building (station)
+  lift: The OSM aerialway=* of the ropeway whose end this building stands at (world/pipeline/lifts.py)
+  liftEnd: Which end of that ropeway (bottom, top)
+  osm.railway: OSM railway on the building (station)
+  osm.tower:type: OSM tower:type (observation, lookout)
+  osm.roof:shape: OSM roof:shape (onion on bell towers)
+  osm.ruins: OSM ruins=yes on castles
+  osm.landuse: OSM landuse around the building (cemetery)
+  osm.military: OSM military (bunker)
+  osm.craft: OSM craft (sawmill)
+  osm.sport: OSM sport (swimming)
+  osm.greenhouse: OSM greenhouse (tunnel)
+  osm.denomination: OSM denomination on churches
+  region: Region slug
+  canton: Canton code
+  urban: town-centre, village, suburb, rural, alpine
+  elevationM: Height above sea level
+  coversRail: Railways run through the building lengthwise (a roof over the tracks)
+rules:
+  # ── Roofs over ways: open on all sides, the measured roof on posts ──
+  - when: { osm.building: roof }
+    then: assets/buildings/generic/canopy
+  - when: { coversRail: true }
+    then: assets/buildings/generic/canopy
+    note: Station canopies and train sheds; the tracks run under them
+
+  # ── Explicit OSM tags: towers, sacred buildings ──
+  - when: { osm.man_made: tower, "osm.tower:type": [observation, lookout] }
+    then: assets/buildings/public/lookout-tower
+  - when: { osm.tourism: viewpoint, osm.building: tower }
+    then: assets/buildings/public/lookout-tower
+  - when: { osm.building: [bell_tower, campanile], region: [ticino] }
+    then: assets/buildings/public/ticino-campanile
+  - when: { osm.building: [bell_tower, campanile], "osm.roof:shape": onion }
+    then: assets/buildings/public/onion-dome-tower
+  - when: { osm.building: [bell_tower, campanile], roof: [gable, half-hip] }
+    then: assets/buildings/public/saddle-roof-tower
+  - when: { osm.building: [bell_tower, campanile] }
+    then: assets/buildings/public/church-tower
+  - when: { osm.historic: [castle, fort], osm.ruins: "yes" }
+    then: assets/buildings/public/castle-ruin
+  - when: { osm.building: ruins }
+    then: assets/buildings/public/castle-ruin
+  - when: { osm.historic: [castle, fort], footprintM2: { max: 150 } }
+    then: assets/buildings/public/fortified-tower
+  - when: { osm.historic: [castle, manor, fort] }
+    then: assets/buildings/public/castle
+  - when: { osm.historic: tower }
+    then: assets/buildings/public/fortified-tower
+  - when: { osm.amenity: monastery }
+    then: assets/buildings/public/monastery
+  - when: { osm.building: [monastery, convent] }
+    then: assets/buildings/public/monastery
+
+  # ── Churches and chapels (OSM or GWR use) ──
+  - when: { use: [church, chapel], osm.building: [chapel, church], footprintM2: { max: 18 } }
+    then: assets/buildings/public/wayside-chapel
+  - when: { use: [chapel, church], osm.landuse: cemetery }
+    then: assets/buildings/public/cemetery-chapel
+  - when: { use: chapel, osm.amenity: grave_yard }
+    then: assets/buildings/public/cemetery-chapel
+  - when: { use: [chapel, church], footprintM2: { max: 18 } }
+    then: assets/buildings/public/wayside-chapel
+  - when: { use: chapel }
+    then: assets/buildings/public/village-chapel
+  - when: { osm.building: chapel }
+    then: assets/buildings/public/village-chapel
+  - when: { use: church, footprintM2: { max: 140 }, eaveM: { min: 12 } }
+    then: assets/buildings/public/church-tower
+    note: A tall compact shell mapped as part of a church is the tower
+  - when: { use: church, year: { min: 1945 } }
+    then: assets/buildings/public/church-modern
+  - when: { use: church, osm.denomination: [catholic, roman_catholic, christ_catholic], year: { min: 1650, max: 1800 } }
+    then: assets/buildings/public/church-baroque
+  - when: { use: church, osm.denomination: [catholic, roman_catholic] }
+    then: assets/buildings/public/church-catholic
+  - when: { use: church, region: [ticino, central], year: { min: 1650, max: 1800 } }
+    then: assets/buildings/public/church-baroque
+  - when: { use: church, region: [ticino, central, valais] }
+    then: assets/buildings/public/church-catholic
+  - when: { use: church }
+    then: assets/buildings/public/village-church
+  - when: { osm.amenity: place_of_worship }
+    then: assets/buildings/public/village-church
+
+  # ── Stations ──
+  # The measured building at the end of a mapped ropeway is its station (on its own footprint).
+  # Surface lifts (T-bar, platter, rope tow) and material ropeways keep a plain building: their
+  # drive hut or shed.
+  - when: { lift: [cable_car, gondola, mixed_lift, chair_lift], liftEnd: top }
+    then: assets/buildings/industry/cable-car-mountain-station
+  - when: { lift: [cable_car, gondola, mixed_lift, chair_lift] }
+    then: assets/buildings/industry/cable-car-valley-station
+  - when: { osm.aerialway: station, elevationM: { min: 1500 } }
+    then: assets/buildings/industry/cable-car-mountain-station
+  - when: { osm.aerialway: station }
+    then: assets/buildings/industry/cable-car-valley-station
+  - when: { use: station, osm.railway: station, footprintM2: { min: 1200 } }
+    then: assets/buildings/public/station-city
+  - when: { use: station, urban: [town-centre], footprintM2: { min: 1200 } }
+    then: assets/buildings/public/station-city
+  - when: { use: station, elevationM: { min: 1200 } }
+    then: assets/buildings/public/mountain-railway-station
+  - when: { use: station, urban: [town-centre, suburb] }
+    then: assets/buildings/public/station-town
+  - when: { use: station, footprintM2: { min: 260 } }
+    then: assets/buildings/public/station-town
+  - when: { use: station }
+    then: assets/buildings/public/railway-station
+  - when: { osm.building: train_station }
+    then: assets/buildings/public/railway-station
+
+  # ── Hotels, huts, hospices ──
+  - when: { use: hotel, osm.tourism: alpine_hut }
+    then: assets/buildings/public/mountain-hut
+  - when: { osm.tourism: alpine_hut }
+    then: assets/buildings/public/mountain-hut
+  - when: { use: [hotel, public], osm.tourism: hostel, elevationM: { min: 1800 } }
+    then: assets/buildings/public/pass-hospice
+  - when: { use: [hotel, hut], elevationM: { min: 2000 } }
+    then: assets/buildings/public/mountain-hut
+  - when: { use: hotel, year: { min: 1850, max: 1930 }, floors: { min: 4 } }
+    then: assets/buildings/public/grand-hotel
+  - when: { use: hotel, year: { min: 1970 }, floors: { min: 4 } }
+    then: assets/buildings/public/modern-hotel
+  - when: { use: hotel, year: { min: 1960 }, region: [bernese-oberland, valais, grisons, engadin, central] }
+    then: assets/buildings/city/chalet-holiday-flats
+  - when: { use: hotel, year: { min: 1970 } }
+    then: assets/buildings/public/modern-hotel
+  - when: { use: hotel }
+    then: assets/buildings/public/village-inn
+  - when: { osm.amenity: [restaurant, pub], year: { max: 1930 } }
+    then: assets/buildings/public/village-inn
+
+  # ── Schools, civic, health, sport ──
+  - when: { use: school, year: { max: 1950 } }
+    then: assets/buildings/public/school-historic
+  - when: { use: school }
+    then: assets/buildings/public/school-modern
+  - when: { osm.amenity: townhall }
+    then: assets/buildings/public/town-hall
+  - when: { osm.amenity: post_office }
+    then: assets/buildings/public/post-office
+  - when: { osm.amenity: fire_station }
+    then: assets/buildings/public/fire-station
+  - when: { osm.amenity: [hospital, clinic], footprintM2: { min: 600 } }
+    then: assets/buildings/public/hospital
+  - when: { osm.building: hospital }
+    then: assets/buildings/public/hospital
+  - when: { osm.tourism: museum }
+    then: assets/buildings/public/museum
+  - when: { osm.leisure: ice_rink }
+    then: assets/buildings/public/ice-rink
+  - when: { osm.leisure: [swimming_pool, water_park, sports_centre], osm.sport: swimming }
+    then: assets/buildings/public/swimming-pool
+  - when: { osm.leisure: [sports_hall, sports_centre] }
+    then: assets/buildings/public/sports-hall
+  - when: { osm.building: [sports_hall, grandstand] }
+    then: assets/buildings/public/sports-hall
+  - when: { use: public, year: { max: 1930 }, floors: { min: 3 } }
+    then: assets/buildings/public/town-hall
+  - when: { use: public, footprintM2: { min: 1500 } }
+    then: assets/buildings/public/hospital
+  - when: { use: public, roof: flat, footprintM2: { min: 700 } }
+    then: assets/buildings/public/sports-hall
+  - when: { use: public, year: { max: 1960 } }
+    then: assets/buildings/public/post-office
+  - when: { use: public }
+    then: assets/buildings/public/museum
+
+  # ── Utilities and infrastructure ──
+  - when: { osm.power: [plant, generator] }
+    then: assets/buildings/industry/power-station
+  - when: { osm.power: substation }
+    then: assets/buildings/industry/substation
+  - when: { osm.man_made: [reservoir_covered, water_works] }
+    then: assets/buildings/industry/water-reservoir
+  - when: { osm.military: bunker, region: [bernese-oberland, valais, grisons, engadin, central, ticino] }
+    then: assets/buildings/industry/bunker-chalet
+  - when: { osm.military: bunker }
+    then: assets/buildings/industry/bunker-rock
+  - when: { osm.building: bunker }
+    then: assets/buildings/industry/bunker-rock
+  - when: { osm.amenity: fuel }
+    then: assets/buildings/industry/petrol-station
+  - when: { osm.amenity: parking, floors: { min: 2 } }
+    then: assets/buildings/industry/parking-garage
+  - when: { osm.building: parking }
+    then: assets/buildings/industry/parking-garage
+  - when: { osm.building: carport }
+    then: assets/buildings/industry/carport
+  - when: { osm.building: boathouse }
+    then: assets/buildings/industry/boathouse
+  - when: { osm.craft: sawmill }
+    then: assets/buildings/industry/sawmill
+  - when: { osm.shop: car_repair }
+    then: assets/buildings/industry/vehicle-workshop
+
+  # ── Shops and offices ──
+  - when: { osm.shop: [mall, department_store] }
+    then: assets/buildings/city/shopping-centre
+  - when: { osm.shop: supermarket, footprintM2: { min: 4000 } }
+    then: assets/buildings/city/shopping-centre
+  - when: { osm.shop: supermarket, attached: false }
+    then: assets/buildings/city/supermarket
+  - when: { osm.building: retail, footprintM2: { min: 4000 } }
+    then: assets/buildings/city/shopping-centre
+  - when: { osm.building: [retail, supermarket], footprintM2: { min: 600 } }
+    then: assets/buildings/city/supermarket
+  - when: { use: commercial, roof: flat, floors: { max: 2 }, footprintM2: { min: 4000 } }
+    then: assets/buildings/city/shopping-centre
+  - when: { use: commercial, roof: flat, floors: { max: 2 }, footprintM2: { min: 700 } }
+    then: assets/buildings/city/supermarket
+  - when: { use: office, year: { min: 1980 } }
+    then: assets/buildings/city/glass-office
+  - when: { use: office, year: { min: 1900, max: 1960 } }
+    then: assets/buildings/city/office-old
+  - when: { use: office, urban: town-centre, year: { max: 1900 } }
+    then: assets/buildings/oldtown/old-town-row-house
+  - when: { use: office }
+    then: assets/buildings/city/commercial-street-block
+  - when: { use: commercial, region: [jura, plateau-east, plateau-west, emmental], urban: [village, rural], floors: { max: 2 }, year: { max: 1960 } }
+    then: assets/buildings/agriculture/cheese-dairy
+    note: Village dairies (Käserei) are mapped as commercial
+
+  # ── Industry ──
+  - when: { use: garage, footprintM2: { max: 60 }, roof: [flat, shed] }
+    then: assets/buildings/industry/carport
+  - when: { use: garage, footprintM2: { max: 80 } }
+    then: assets/buildings/industry/garage
+  - when: { use: garage, floors: { min: 2 } }
+    then: assets/buildings/industry/parking-garage
+  - when: { use: garage, year: { min: 1960 }, footprintM2: { min: 200 } }
+    then: assets/buildings/public/fire-station
+    note: Large gated halls in villages; fire stations are usually OSM-tagged and caught above
+  - when: { use: garage }
+    then: assets/buildings/industry/vehicle-workshop
+  - when: { use: industrial, year: { max: 1930 }, roof: [shed, complex] }
+    then: assets/buildings/industry/brick-factory
+  - when: { use: industrial, year: { max: 1930 }, eaveM: { min: 8 } }
+    then: assets/buildings/industry/power-station
+  - when: { use: industrial, year: { max: 1930 } }
+    then: assets/buildings/industry/brick-factory
+  - when: { use: industrial, footprintM2: { min: 3000 }, roof: flat }
+    then: assets/buildings/industry/logistics-warehouse
+  - when: { use: industrial, footprintM2: { max: 40 } }
+    then: assets/buildings/industry/substation
+  - when: { use: industrial, roof: flat, footprintM2: { max: 600 } }
+    then: assets/buildings/industry/vehicle-workshop
+  - when: { use: industrial, urban: [rural, alpine], roofMaterial: shingles }
+    then: assets/buildings/industry/sawmill
+  - when: { use: industrial, urban: [rural, alpine], year: { max: 1970 } }
+    then: assets/buildings/industry/sawmill
+  - when: { use: industrial }
+    then: assets/buildings/industry/industrial-hall
+
+  # ── Agriculture ──
+  - when: { use: greenhouse, roof: [flat, shed], roofMaterial: [unknown] }
+    then: assets/buildings/agriculture/polytunnel
+  - when: { osm.greenhouse: tunnel }
+    then: assets/buildings/agriculture/polytunnel
+  - when: { use: greenhouse }
+    then: assets/buildings/agriculture/greenhouse
+  - when: { use: silo, roof: flat }
+    then: assets/buildings/agriculture/bunker-silo
+  - when: { use: silo }
+    then: assets/buildings/agriculture/tower-silo
+  - when: { use: [barn, shed], region: valais, footprintM2: { max: 60 }, year: { max: 1900 } }
+    then: assets/buildings/valais/raccard
+  - when: { use: [barn, shed], region: [emmental, bernese-oberland, central, plateau-west], footprintM2: { max: 60 }, year: { max: 1900 } }
+    then: assets/buildings/agriculture/spycher
+  - when: { use: [hut, stable], elevationM: { min: 1700 } }
+    then: assets/buildings/agriculture/alp-hut
+  - when: { use: [hut, barn], elevationM: { min: 1100 }, footprintM2: { max: 80 }, region: [grisons, valais, engadin, ticino, val-muestair] }
+    then: assets/buildings/agriculture/maiensaess-hut
+  - when: { use: [hut, barn, house], region: [ticino], urban: [rural, alpine], footprintM2: { max: 90 } }
+    then: assets/buildings/ticino/rustico
+  - when: { use: stable, year: { min: 1980 } }
+    then: assets/buildings/agriculture/loose-housing-stable
+  - when: { use: [barn, stable], footprintM2: { min: 600 }, year: { min: 1970 } }
+    then: assets/buildings/agriculture/loose-housing-stable
+  - when: { use: [shed, barn], year: { min: 1960 }, roofMaterial: metal }
+    then: assets/buildings/agriculture/machine-shed
+  - when: { use: barn, urban: [rural, alpine], footprintM2: { max: 50 } }
+    then: assets/buildings/agriculture/field-hay-barn
+  - when: { use: [barn, stable] }
+    then: assets/buildings/agriculture/timber-barn
+  - when: { use: hut }
+    then: assets/buildings/agriculture/maiensaess-hut
+
+  # ── Small outbuildings ──
+  - when: { use: shed, footprintM2: { max: 8 } }
+    then: assets/buildings/industry/tool-shed
+  - when: { use: shed, urban: [suburb, village, town-centre], footprintM2: { max: 30 } }
+    then: assets/buildings/industry/garden-house
+  - when: { use: shed, osm.building: boathouse }
+    then: assets/buildings/industry/boathouse
+  - when: { use: shed }
+    then: assets/buildings/agriculture/machine-shed
+
+  # ── Farmhouses by region ──
+  - when: { use: farmhouse, region: [engadin, val-muestair], year: { max: 1700 } }
+    then: assets/buildings/engadin/old-engadin-house
+  - when: { use: farmhouse, region: [engadin, val-muestair] }
+    then: assets/buildings/engadin/engadin-house
+  - when: { use: farmhouse, region: emmental, roof: [hip, half-hip, complex] }
+    then: assets/buildings/plateau/emmental-farmhouse
+  - when: { use: farmhouse, region: [emmental, plateau-west], roof: half-hip }
+    then: assets/buildings/plateau/ruendi-farmhouse
+  - when: { use: farmhouse, region: [emmental, plateau-west], canton: BE, footprintM2: { min: 300 } }
+    then: assets/buildings/plateau/emmental-farmhouse
+  - when: { use: farmhouse, region: [plateau-west, lemanic], canton: [VD, FR, GE] }
+    then: assets/buildings/lemanic/vaud-stone-farmhouse
+  - when: { use: farmhouse, region: [lavaux] }
+    then: assets/buildings/lemanic/winegrower-house
+  - when: { use: farmhouse, region: jura }
+    then: assets/buildings/jura/jura-farmhouse
+  - when: { use: farmhouse, region: [appenzell] }
+    then: assets/buildings/appenzell/appenzell-house
+  - when: { use: farmhouse, region: [toggenburg] }
+    then: assets/buildings/appenzell/toggenburg-house
+  - when: { use: farmhouse, region: [plateau-east], canton: [ZH, TG, SH], year: { max: 1900 } }
+    then: assets/buildings/plateau/riegelhaus
+  - when: { use: farmhouse, region: [valais, grisons], elevationM: { min: 1500 } }
+    then: assets/buildings/grisons/walser-house
+  - when: { use: farmhouse, region: [simmental, saanenland] }
+    then: assets/buildings/oberland/simmental-chalet
+  - when: { use: farmhouse, region: [bernese-oberland, central], year: { max: 1950 } }
+    then: assets/buildings/oberland/oberland-chalet
+  - when: { use: farmhouse, region: [ticino] }
+    then: assets/buildings/ticino/rustico
+  - when: { use: farmhouse }
+    then: assets/buildings/agriculture/farmhouse-with-barn
+
+  # ── Traditional houses by region (built before 1930) ──
+  - when: { use: [house, apartment], region: [engadin, val-muestair], year: { max: 1700 } }
+    then: assets/buildings/engadin/old-engadin-house
+  - when: { use: [house, apartment], region: [engadin, val-muestair], year: { max: 1930 } }
+    then: assets/buildings/engadin/engadin-house
+  - when: { use: [house, apartment], region: [grisons, valais, ticino], elevationM: { min: 1500 }, roofMaterial: [stone, shingles], year: { max: 1930 } }
+    then: assets/buildings/grisons/walser-house
+  - when: { use: [house, apartment], region: grisons, year: { max: 1930 } }
+    then: assets/buildings/grisons/grisons-stone-house
+  - when: { use: [house, apartment], region: valais, elevationM: { max: 700 }, year: { max: 1930 } }
+    then: assets/buildings/lemanic/winegrower-house
+  - when: { use: [house, apartment], region: valais, year: { max: 1930 } }
+    then: assets/buildings/valais/valais-timber-house
+  - when: { use: [house, apartment], region: [simmental, saanenland], year: { max: 1930 } }
+    then: assets/buildings/oberland/simmental-chalet
+  - when: { use: [house, apartment], region: bernese-oberland, year: { max: 1930 } }
+    then: assets/buildings/oberland/oberland-chalet
+  - when: { use: [house, apartment], region: emmental, year: { max: 1930 }, roof: [hip, complex] }
+    then: assets/buildings/plateau/emmental-farmhouse
+  - when: { use: [house, apartment], region: central, year: { max: 1930 }, urban: [village, rural, alpine] }
+    then: assets/buildings/central/central-swiss-house
+  - when: { use: [house, apartment], region: appenzell, year: { max: 1930 } }
+    then: assets/buildings/appenzell/appenzell-house
+  - when: { use: [house, apartment], region: toggenburg, year: { max: 1930 } }
+    then: assets/buildings/appenzell/toggenburg-house
+  - when: { use: [house, apartment], region: jura, year: { max: 1930 }, urban: [village, rural] }
+    then: assets/buildings/jura/jura-farmhouse
+  - when: { use: [house, apartment], region: [lavaux, lake-biel], year: { max: 1930 } }
+    then: assets/buildings/lemanic/winegrower-house
+  - when: { use: [house, apartment], region: [geneva, lemanic], year: { max: 1930 }, roof: [mansard, hip] }
+    then: assets/buildings/lemanic/lake-geneva-house
+  - when: { use: [house, apartment], region: [lemanic, plateau-west], year: { max: 1930 }, urban: [village, rural] }
+    then: assets/buildings/lemanic/vaud-stone-farmhouse
+  - when: { use: [house, apartment], region: [ticino, misox], urban: [rural, alpine], year: { max: 1930 } }
+    then: assets/buildings/ticino/rustico
+  - when: { use: [house, apartment], region: [ticino, misox], year: { max: 1930 } }
+    then: assets/buildings/ticino/ticino-village-house
+  - when: { use: [house, apartment], region: basel, urban: town-centre, year: { max: 1930 } }
+    then: assets/buildings/basel/basel-townhouse
+  - when: { use: [house, apartment], region: basel, year: { max: 1850 } }
+    then: assets/buildings/basel/basel-timber-house
+  - when: { use: [house, apartment], region: [plateau-east, zurich-city], year: { max: 1850 }, urban: [village, rural] }
+    then: assets/buildings/plateau/riegelhaus
+  - when: { use: [house, apartment], region: [plateau-west, emmental], year: { max: 1850 }, roof: half-hip }
+    then: assets/buildings/plateau/ruendi-farmhouse
+
+  # ── Old towns ──
+  - when: { use: [house, apartment, commercial], urban: town-centre, region: [bern-city], year: { max: 1850 } }
+    then: assets/buildings/oldtown/arcade-house
+  - when: { use: [house, apartment, commercial], urban: town-centre, region: [plateau-east], canton: [SH, SG, AR, TG], year: { max: 1850 } }
+    then: assets/buildings/oldtown/bay-window-house
+  - when: { use: [house, apartment, commercial], urban: town-centre, year: { max: 1850 } }
+    then: assets/buildings/oldtown/old-town-row-house
+  - when: { use: [apartment, commercial], urban: town-centre, year: { max: 1930 }, floors: { min: 4 } }
+    then: assets/buildings/city/grunderzeit-block
+  - when: { use: commercial, year: { max: 1930 } }
+    then: assets/buildings/oldtown/old-town-row-house
+  - when: { use: commercial }
+    then: assets/buildings/city/commercial-street-block
+
+  # ── 1850–1930 suburbs and villas ──
+  - when: { use: apartment, year: { min: 1850, max: 1930 }, floors: { min: 4 } }
+    then: assets/buildings/city/grunderzeit-block
+  - when: { use: house, year: { min: 1890, max: 1930 }, roof: [half-hip, complex] }
+    then: assets/buildings/city/heimatstil-villa
+  - when: { use: house, year: { min: 1850, max: 1930 }, footprintM2: { min: 140 } }
+    then: assets/buildings/city/villa
+  - when: { use: [house, apartment], year: { max: 1930 }, region: [bernese-oberland, valais, grisons, central] }
+    then: assets/buildings/oberland/oberland-chalet
+
+  # ── 1930–2000 ──
+  - when: { use: house, attached: true, year: { min: 1930 } }
+    then: assets/buildings/city/terraced-houses
+  - when: { use: apartment, floors: { min: 9 } }
+    then: assets/buildings/city/estate-high-rise
+  - when: { use: apartment, year: { min: 1945, max: 1985 }, floors: { min: 3 } }
+    then: assets/buildings/city/apartment-block-1950-1980
+  - when: { use: [apartment, house], year: { min: 1960 }, region: [bernese-oberland, valais, grisons, engadin, central], elevationM: { min: 900 }, roof: [gable, half-hip] }
+    then: assets/buildings/city/chalet-holiday-flats
+  - when: { use: apartment, year: { min: 1985 } }
+    then: assets/buildings/city/modern-apartments
+  - when: { use: house, year: { min: 2000 }, roof: flat }
+    then: assets/buildings/city/modern-cube-house
+  - when: { use: house, year: { min: 1930, max: 1970 } }
+    then: assets/buildings/city/detached-house-1930-1970
+  - when: { use: house, year: { min: 1970, max: 2000 } }
+    then: assets/buildings/city/detached-house-1970-2000
+  - when: { use: house, roof: flat, year: { min: 1990 } }
+    then: assets/buildings/city/modern-cube-house
+  - when: { use: house, year: { min: 2000 } }
+    then: assets/buildings/city/detached-house-1970-2000
+  - when: { use: apartment, year: { min: 1930 } }
+    then: assets/buildings/city/apartment-block-1950-1980
+
+  # ── Missing year: guess from the shell ──
+  - when: { use: [house, apartment], roof: flat, floors: { min: 3 } }
+    then: assets/buildings/city/modern-apartments
+  - when: { use: [house], roof: flat }
+    then: assets/buildings/city/modern-cube-house
+  - when: { use: apartment }
+    then: assets/buildings/city/apartment-block-1950-1980
+  - when: { use: house }
+    then: assets/buildings/city/detached-house-1930-1970
+  - when: { use: other, footprintM2: { max: 12 } }
+    then: assets/buildings/industry/tool-shed
+
+  - then: assets/buildings/generic/fallback
+    note: Anything else (unknown use, missing data)

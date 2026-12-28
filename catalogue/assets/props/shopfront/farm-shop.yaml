@@ -1,0 +1,15 @@
+name: Shopfront · farm shop
+extends: assets/props/shopfront/generic
+priority: P2
+shop: farm
+applies: { osm: shop=farm }
+pictogram: churn
+display: true
+signYM: 2.7
+colours: { sign: "#6e4a32", ink: "#f1ead6", accent: "#b8443a", awning: "#3f6b45" }
+outdoor:
+  - { asset: assets/agriculture/milk-churns, x: 1.6, z: -0.6 }
+variants:
+  - { name: timber brown }
+  - { name: green sign, colours: { sign: "#3f6b45", awning: "#6e4a32" } }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rail-profile",
+  "title": "A track cross-section drawn along a mapped railway line: ballast or street embedding, sleepers, rails, rack, overhead line",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["gaugeMm"],
+  "properties": {
+    "kind": { "const": "rail-profile" },
+    "gaugeMm": { "type": "number", "minimum": 500, "maximum": 1700, "description": "Track gauge in millimetres (1435 standard, 1000 metre, 800 rack lines)" },
+    "electrified": { "type": "boolean", "description": "Metadata: the profile includes an overhead line" },
+    "usage": { "type": "string", "description": "Metadata: main, branch, siding, street, rack, funicular…" },
+    "rail": {
+      "type": "object",
+      "properties": {
+        "heightM": { "type": "number" },
+        "headWidthM": { "type": "number" },
+        "colour": { "type": "string" },
+        "grooved": { "type": "boolean", "description": "Grooved tram rail flush with the street (top of rail at y = 0)" }
+      },
+      "additionalProperties": false
+    },
+    "sleepers": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["concrete", "timber", "steel", "none"] },
+        "spacingM": { "type": "number", "exclusiveMinimum": 0.2 },
+        "lengthM": { "type": "number" },
+        "widthM": { "type": "number" },
+        "heightM": { "type": "number" },
+        "colour": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "ballast": {
+      "type": "object",
+      "properties": {
+        "topWidthM": { "type": "number" },
+        "shoulderM": { "type": "number" },
+        "depthM": { "type": "number", "description": "Height of the ballast bed above the formation" },
+        "colour": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "embedding": {
+      "type": "object",
+      "description": "Track set into a street or lawn instead of ballast",
+      "properties": {
+        "surface": { "enum": ["asphalt", "setts", "grass", "concrete"] },
+        "widthM": { "type": "number" },
+        "colour": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "rack": {
+      "type": "object",
+      "properties": {
+        "system": { "enum": ["abt", "strub", "riggenbach", "locher"] },
+        "colour": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "haulageRope": { "type": "boolean", "description": "Funicular: a haulage rope on rollers between the rails" },
+    "overhead": {
+      "type": "object",
+      "properties": {
+        "style": { "enum": ["catenary", "trolley"], "description": "Catenary with messenger and droppers, or a single trolley wire on span wires (trams)" },
+        "mast": { "type": "string", "description": "Mast part ID (parts/rail/…)" },
+        "spacingM": { "type": "number", "exclusiveMinimum": 5 },
+        "wireHeightM": { "type": "number", "description": "Contact wire above the top of rail" },
+        "mastOffsetM": { "type": "number", "description": "Mast from the track centre" },
+        "systemHeightM": { "type": "number", "description": "Contact wire to messenger at the mast" },
+        "sides": { "enum": ["one", "both"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

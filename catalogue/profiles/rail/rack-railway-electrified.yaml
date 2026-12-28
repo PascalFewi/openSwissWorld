@@ -1,0 +1,7 @@
+name: Rack railway with overhead line (metre gauge)
+extends: profiles/rail/rack-railway
+priority: P1
+electrified: true
+note: Electrified metre-gauge rack sections (Brünig, Furka-Oberalp, Bernese Oberland).
+overhead: { style: catenary, mast: parts/rail/catenary-mast, spacingM: 45, wireHeightM: 5.0, mastOffsetM: 2.2, systemHeightM: 1.0 }
+origin: { source: openswissworld, version: "1.0", note: "GPT chapter 09A rack track plus the overhead line of entry wire" }

@@ -1,0 +1,11 @@
+name: Shore pebbles
+kind: surface
+priority: P2
+group: shore
+material: materials/road/gravel
+colour: "#b5a999"
+scale: 0.7
+roughness: 0.8
+reliefM: 0.05
+note: Pebble gradient along the waterline of gravel shores.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Gravel shore, note: "edge strip colour, texture layer 7 (gravel)" }

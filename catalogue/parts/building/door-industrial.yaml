@@ -1,0 +1,16 @@
+name: Industrial gate
+kind: building-part
+priority: P1
+element: door
+style: garage
+widthM: 4.2
+heightM: 4.2
+recessM:
+  - 0.1
+  - 0.14
+leaf: accent
+steps: 0
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#industry gate

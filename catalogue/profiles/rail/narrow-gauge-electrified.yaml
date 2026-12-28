@@ -1,0 +1,14 @@
+name: Narrow gauge track with overhead line
+extends: profiles/rail/narrow-gauge
+priority: P1
+electrified: true
+note: Metre gauge with steel masts and a lighter catenary (Graubünden, Bernese Oberland, Valais lines).
+sleepers: { type: steel, spacingM: 0.66, lengthM: 1.8, widthM: 0.24, heightM: 0.12 }
+overhead:
+  style: catenary
+  mast: parts/rail/catenary-mast
+  spacingM: 50
+  wireHeightM: 5.0
+  mastOffsetM: 2.2
+  systemHeightM: 1.0
+origin: { source: openswissworld, version: "1.0", note: "GPT chapter 09A narrow track plus the overhead line of entry wire" }

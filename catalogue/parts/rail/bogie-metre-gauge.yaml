@@ -1,0 +1,7 @@
+name: Metre-gauge bogie
+extends: parts/rail/bogie-passenger
+priority: P2
+gaugeMm: 1000
+wheelRadiusM: 0.36
+wheelbaseM: 2.1
+origin: { source: gpt-chapter-09b, version: "2.1", entry: bogie loop in model.ts, note: "wheel radius for gauges under 1200 mm" }

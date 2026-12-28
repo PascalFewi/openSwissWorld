@@ -1,0 +1,25 @@
+# Ground class ported from GPT chapter 01 (Slope studies: Summer ski piste).
+name: Summer ski piste
+kind: ground-cover
+priority: P3
+group: Slope studies
+material: materials/ground/grass
+colour: "#9bb55b"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Slope studies · summer ski piste. The cleared strip through forest is ensembles/alpine/summer-ski-piste."
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  slope: 0.31
+  trees:
+    - { count: 110, heightM: [7, 19], pine: 1, clearing: { z: 0, halfWidthM: 11, amplitudeM: 3, wavelengthM: 30 } }
+detail:
+  - type: scatter
+    per100m2: 120
+    heightM: [0.06, 0.28]
+    note: Grass tufts
+    parts:
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: 21.8 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Summer ski piste }

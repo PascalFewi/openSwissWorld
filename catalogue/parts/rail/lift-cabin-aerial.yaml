@@ -1,0 +1,11 @@
+name: Aerial tramway cabin
+kind: rail-part
+shape: carrier
+priority: P2
+style: aerial-cabin
+lengthM: 6.27
+widthM: 2.99
+heightM: 2.88
+hangerM: 3.36
+note: A large glazed cabin under a carriage on twin track ropes; colours come from the lift.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: aerial }

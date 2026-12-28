@@ -1,0 +1,17 @@
+name: Stone quay edge
+kind: water-quay
+priority: P2
+form: quay
+lengthM: 10
+topM: 0.65
+footM: -1.6
+thicknessM: 1.16
+railing: true
+bollardSpacingM: 6
+wall: { material: materials/stone/masonry, colour: "#948e80" }
+coping: { material: materials/stone/masonry, colour: "#c1b7a3" }
+rail: { colour: "#344450" }
+note: Masonry edge, bollards and railings. Line = the water edge, land on the left. Without a line a 10 m segment, used in rows by shore ensembles.
+applies: { "osm.man_made": quay }
+preview: { gptScene: { widthM: 49, waves: 0.41, flowMps: 0, colour: "#32687b" } }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Stone quay }

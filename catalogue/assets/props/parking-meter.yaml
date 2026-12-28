@@ -1,0 +1,6 @@
+name: Parking meter
+kind: prop-fixture
+priority: P3
+form: parking-meter
+applies: { osm: "amenity=vending_machine + vending=parking_tickets" }
+origin: { source: openswissworld, version: "0.1" }

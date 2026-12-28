@@ -1,0 +1,25 @@
+# Road vehicles: parked cars on parking areas and along streets, farm machines at farmyards,
+# and the bus type for a bus route. First match wins.
+domain: life-vehicles
+input:
+  osm.amenity: OSM amenity (parking)
+  osm.landuse: OSM landuse (farmyard)
+  osm.highway: OSM highway class of a street
+  route: Timetable route of a bus trip (GTFS), metadata only
+  urban: Settlement density class (town-centre, village, suburb, rural, alpine)
+  elevationM: Height above sea level
+rules:
+  - when: { "osm.amenity": parking }
+    then: ensembles/utilities/parked-cars-lot
+  - when: { "osm.landuse": farmyard }
+    then: ensembles/utilities/tractor-field-gate
+    note: A tractor and trailer standing near the farm
+  - when: { "osm.highway": [residential, living_street], urban: [town-centre, village, suburb] }
+    then: ensembles/utilities/parked-car-row
+  - when: { route: { exists: true }, urban: [town-centre, suburb] }
+    then: assets/vehicles/city-bus
+  - when: { route: { exists: true } }
+    then: assets/vehicles/mountain-bus
+    note: Regional and mountain routes outside towns
+  - then: assets/vehicles/car-parked
+    note: The pipeline only asks this table for parking, farmyards, streets and bus trips

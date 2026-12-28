@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-feature",
+  "title": "A feature at a point of a road: speed hump, island, manhole, bus bay, level crossing, cattle grid (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "feature"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-feature"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this is for (documentation for the pipeline): OSM tags, TLM classes"
+    },
+    "feature": {
+      "enum": [
+        "speed-hump",
+        "refuge-island",
+        "manhole",
+        "bus-bay",
+        "level-crossing",
+        "cattle-grid"
+      ]
+    },
+    "lengthM": {
+      "type": "number",
+      "description": "Along the road"
+    },
+    "widthM": {
+      "type": "number",
+      "description": "Across the road"
+    },
+    "heightM": {
+      "type": "number"
+    },
+    "roadWidthM": {
+      "type": "number",
+      "description": "Carriageway width assumed when the data has none"
+    },
+    "surface": {
+      "type": "string"
+    },
+    "colour": {
+      "type": "string"
+    },
+    "postColour": {
+      "type": "string"
+    },
+    "kerb": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        }
+      },
+      "additionalProperties": false
+    },
+    "panels": {
+      "type": "object",
+      "properties": {
+        "material": {
+          "type": "string",
+          "description": "Library material ID"
+        },
+        "colour": {
+          "type": "string",
+          "description": "Hex or palette ID"
+        }
+      },
+      "additionalProperties": false
+    },
+    "radiusM": {
+      "type": "number",
+      "description": "Manhole cover radius"
+    },
+    "laneOffsetM": {
+      "type": "number",
+      "description": "Manhole offset from the centre line"
+    },
+    "taperM": {
+      "type": "number",
+      "description": "Bus bay taper length"
+    },
+    "zigzagM": {
+      "type": "number",
+      "description": "Bus bay zigzag pitch"
+    },
+    "gaugeM": {
+      "type": "number",
+      "description": "Track gauge"
+    },
+    "bandM": {
+      "type": "number",
+      "description": "Width of the track band along the road"
+    },
+    "trackLengthM": {
+      "type": "number",
+      "description": "Showroom track length"
+    },
+    "barPitchM": {
+      "type": "number",
+      "description": "Cattle grid bar spacing"
+    }
+  },
+  "unevaluatedProperties": false
+}

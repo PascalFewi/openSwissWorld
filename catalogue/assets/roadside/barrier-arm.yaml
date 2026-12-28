@@ -1,0 +1,13 @@
+name: Barrier arm
+kind: roadside-object
+priority: P2
+anchor: point
+applies: { osm.barrier: lift_gate }
+note: Red and white lift barrier of forest and alp roads, 4.6 m arm resting on a fork post.
+pieces:
+  - { shape: box, size: [0.35, 1.0, 0.33], at: [-2.3, 0, 0], colour: "#c83d32", roughness: 0.5 }
+  - { shape: box, size: [0.12, 0.92, 0.12], at: [2.3, 0, 0], colour: "#c83d32", roughness: 0.5 }
+  - { shape: box, size: [0.1, 4.75, 0.08], at: [-2.35, 0.97, 0], rotDeg: [0, 0, -90], stripes: { colours: ["#c83d32", "#f8f6e9"], count: 11 }, roughness: 0.5 }
+  - { shape: box, size: [0.45, 0.06, 0.4], at: [-2.3, 0, 0], colour: "#a7a39a", maxLod: 1 }
+preview: { placement: side }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Barrier arm }

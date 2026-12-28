@@ -1,0 +1,12 @@
+name: Telephone pole
+kind: power-support
+priority: P3
+note: Slim timber pole with two small white insulators for overhead telephone or lighting cables.
+structure: pole
+heightM: 7.5
+pole: { material: timber, colour: ["#6b5341", "#7a6350"], radiusBottomM: 0.11, radiusTopM: 0.08 }
+arms:
+  - { heightM: 7.2, phases: [-0.25, 0.25] }
+insulator: { style: pin, lengthM: 0.08, colour: "#e8e4da" }
+arm: { colour: "#5d5a55" }
+origin: { source: openswissworld, version: "0.1" }

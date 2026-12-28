@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rail-ensemble",
+  "title": "A rail composition: the generic ensemble fields plus things built along the anchor and showroom vehicles. See generators/transit/ensemble.ts",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "anchor"
+  ],
+  "$defs": {
+    "when": {
+      "type": "object",
+      "description": "Conditions on data inputs, as in rules/"
+    },
+    "span": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "alongItem": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "number",
+              "description": "Sideways from the anchor line, positive to the left"
+            },
+            "lift": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "rail-ensemble"
+    },
+    "anchor": {
+      "enum": [
+        "point",
+        "line",
+        "area",
+        "path"
+      ]
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right",
+        "both"
+      ]
+    },
+    "sample": {
+      "type": "object"
+    },
+    "ground": {
+      "type": "string"
+    },
+    "groundScale": {
+      "type": "number"
+    },
+    "applies": {
+      "type": "object",
+      "description": "What mapped features this composition is for (documentation for the pipeline)"
+    },
+    "along": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/alongItem"
+      },
+      "description": "Built with the ensemble's own line (always), optionally offset sideways"
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "surface"
+        ],
+        "properties": {
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "blendM": {
+            "type": "number"
+          },
+          "lift": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scatter": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "ensemble": {
+            "type": "string"
+          },
+          "band": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "per100m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "per100m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scale": {
+            "$ref": "#/$defs/span"
+          },
+          "spacing": {
+            "type": "number",
+            "minimum": 0
+          },
+          "variants": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "yaw": {
+            "oneOf": [
+              {
+                "enum": [
+                  "random",
+                  "along",
+                  "across"
+                ]
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "avoid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "when": {
+            "$ref": "#/$defs/when"
+          },
+          "maxLod": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "lift": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "asset"
+            ]
+          },
+          {
+            "required": [
+              "ensemble"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "ensemble": {
+            "type": "string"
+          },
+          "at": {
+            "type": "object",
+            "properties": {
+              "along": {
+                "type": "number"
+              },
+              "alongM": {
+                "type": "number"
+              },
+              "offset": {
+                "type": "number"
+              },
+              "x": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "yaw": {
+            "oneOf": [
+              {
+                "enum": [
+                  "along",
+                  "across"
+                ]
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "scale": {
+            "type": "number"
+          },
+          "when": {
+            "$ref": "#/$defs/when"
+          },
+          "lift": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "asset"
+            ]
+          },
+          {
+            "required": [
+              "ensemble"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "preview": {
+      "type": "object",
+      "description": "Showroom only: track and lifts along the default line, vehicles running on it",
+      "properties": {
+        "along": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/alongItem"
+          }
+        },
+        "vehicles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "vehicle"
+            ],
+            "properties": {
+              "vehicle": {
+                "type": "string"
+              },
+              "speedKmh": {
+                "type": "number"
+              },
+              "startM": {
+                "type": "number"
+              },
+              "stopped": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "number",
+                "description": "Track offset from the anchor line"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

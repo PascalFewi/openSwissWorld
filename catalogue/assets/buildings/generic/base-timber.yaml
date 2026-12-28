@@ -1,0 +1,35 @@
+name: Timber house base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Log and timber houses of the Alps and Prealps: timber walls on a stone base, wide eaves."
+walls:
+  material: materials/timber/logs
+  colour: timber
+  plinth:
+    heightM: 0.7
+    projectionM: 0.06
+front: gable
+roof:
+  overhangM:
+    - 0.8
+    - 1.2
+  soffit: timber
+  fascia: timber
+openings:
+  window:
+    part: parts/building/window-chalet
+  shutter:
+    part: parts/building/shutter-swing
+    chance: 0.5
+  bayM: 2.4
+ornament:
+  - part: parts/building/log-corners
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/snow-guard
+  - part: parts/building/gutter
+  - part: parts/building/flower-box
+    chance: 0.45
+  - part: parts/building/woodpile
+    chance: 0.3

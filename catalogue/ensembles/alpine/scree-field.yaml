@@ -1,0 +1,13 @@
+# Scree with boulders: GPT's scree study drew 4,000 angular stones; the large ones are
+# separate boulder assets here, the small ones stay in the ground class detail.
+name: Scree field with boulders
+kind: ensemble
+priority: P1
+anchor: area
+ground: surfaces/ground/scree
+applies: { landcover: "scree (rules/ground.yaml: surfaces/ground/scree)" }
+scatter:
+  - { asset: assets/nature/boulder, per100m2: 1.2, scale: [0.5, 2.2], spacing: 2.5 }
+  - { asset: assets/nature/stones, per100m2: 4, scale: [0.7, 1.4] }
+  - { asset: assets/vegetation/ground-plant/alpine-flowers, band: [0, 4], per100m2: 1.5, maxLod: 1, note: Cushion plants at the edge }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Scree, note: Made explicit from the showroom scatter }

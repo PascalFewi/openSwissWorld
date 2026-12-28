@@ -1,0 +1,37 @@
+name: Engadin valley floor
+kind: biome
+priority: P1
+note: Wide high valley with hay meadows, larch and stone pine forest on the slopes, alpine pastures above (Bergün and Upper Engadin look)
+applies: { region: [engadin, val-muestair, grisons], elevationM: { min: 1300, max: 2600 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 2950
+palettes: { ground: palettes/master/ground, vegetation: palettes/master/vegetation, walls: palettes/architecture/lime, roofs: palettes/master/roofs, stone: palettes/master/stone }
+zones:
+  - name: Valley floor
+    elevationM: { min: 1300, max: 1900 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.5 }
+      - { surface: surfaces/ground/pasture, share: 0.25 }
+      - { surface: surfaces/ground/gravel, share: 0.05 }
+      - { surface: surfaces/ground/courtyard, share: 0.05 }
+    ensembles: [ensembles/ground/meadow-flowering, ensembles/ground/pasture-grazed]
+    trees: [assets/vegetation/tree/european-larch, assets/vegetation/tree/norway-spruce, assets/vegetation/tree/birch]
+    buildings: [assets/buildings/engadin/engadin-house, assets/buildings/agriculture/timber-barn]
+  - name: Larch and stone pine slopes
+    elevationM: { min: 1700, max: 2200 }
+    cover:
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.6 }
+      - { surface: surfaces/ground/slope-sunny, share: 0.2 }
+      - { surface: surfaces/ground/slope-shady, share: 0.1 }
+    landcover: { forest: surfaces/ground/forest-floor-conifer }
+    trees: [assets/vegetation/tree/european-larch, assets/vegetation/tree/swiss-stone-pine, assets/vegetation/tree/norway-spruce]
+    shrubs: [assets/vegetation/shrub/juniper, assets/vegetation/shrub/alpine-rose]
+  - name: Alpine pastures
+    elevationM: { min: 2100, max: 2600 }
+    cover:
+      - { surface: surfaces/ground/alpine-pasture, share: 0.6 }
+      - { surface: surfaces/ground/scree, share: 0.2 }
+      - { surface: surfaces/ground/rock, share: 0.1 }
+    ensembles: [ensembles/alpine/alpine-pasture, ensembles/alpine/rock-outcrop]
+    shrubs: [assets/vegetation/shrub/alpine-rose, assets/vegetation/shrub/juniper]
+origin: { source: openswissworld, version: "1.0", note: "From GPT chapter 01 studies and the Bergün v3.5 baseline" }

@@ -1,0 +1,40 @@
+name: Farm building base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Barns, huts and farm buildings: masonry base, timber cladding, few openings."
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+walls:
+  material: materials/stone/masonry
+  colour: stone
+  upper:
+    material: materials/timber/logs
+    colour: timber
+    fromFloor: 1
+  gable:
+    material: materials/timber/planks
+    colour: timber
+  plinth:
+    heightM: 0.3
+    projectionM: 0.04
+front: gable
+roof:
+  overhangM:
+    - 0.7
+    - 1
+  fascia: timber
+openings:
+  window:
+    part: parts/building/window-stone-small
+  shutter:
+    part: parts/building/shutter-plank
+    chance: 0.3
+  door:
+    part: parts/building/door-barn
+  pattern: sparse
+  bayM: 3.2
+  gableWindows: false
+kit: []

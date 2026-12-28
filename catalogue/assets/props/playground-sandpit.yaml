@@ -1,0 +1,6 @@
+name: Sandpit
+kind: prop-furniture
+priority: P3
+form: sandpit
+widthM: [2.0, 3.0]
+origin: { source: openswissworld, version: "0.1" }

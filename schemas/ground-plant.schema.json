@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ground-plant",
+  "title": "A small patch of ground plants (grass, flowers, ferns, reeds, nettles) or a window box. Built by generators/vegetation/ground-plant.ts",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["style", "heightM", "colour"],
+  "properties": {
+    "kind": { "const": "ground-plant" },
+    "style": { "enum": ["tufts", "tall-grass", "flowers", "ferns", "reeds", "nettles", "window-box"] },
+    "latin": { "type": "string" },
+    "heightM": { "type": "number", "exclusiveMinimum": 0 },
+    "patchM": { "type": "number", "exclusiveMinimum": 0, "description": "Size of the patch (window box: its length)" },
+    "colour": { "type": "string", "description": "Leaf colour (hex or palette ID)" },
+    "blooms": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "Flower colours; a patch uses two, picked by seed" },
+    "heads": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Seed heads, catkins" },
+    "planter": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Window box colour" },
+    "habitat": { "type": "array", "items": { "type": "string" } }
+  },
+  "unevaluatedProperties": false
+}

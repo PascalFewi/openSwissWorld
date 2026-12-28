@@ -1,0 +1,13 @@
+name: Standard gauge track with overhead line
+extends: profiles/rail/standard-gauge
+priority: P1
+electrified: true
+note: Steel masts with cantilevers and ceramic insulators, a sagging messenger, droppers and the contact wire (15 kV catenary).
+overhead:
+  style: catenary
+  mast: parts/rail/catenary-mast
+  spacingM: 55
+  wireHeightM: 5.3
+  mastOffsetM: 2.6
+  systemHeightM: 1.2
+origin: { source: gpt-chapter-09a, version: "1.0", entry: wire }

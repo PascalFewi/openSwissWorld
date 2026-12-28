@@ -1,0 +1,38 @@
+# Ground class ported from GPT chapter 01 (Grassland: Alpine meadow).
+name: Alpine meadow
+kind: ground-cover
+priority: P1
+group: Grassland
+material: materials/ground/grass
+colour: "#a5aa59"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.18
+note: "Short grass, alpine flowers and exposed stone"
+response: { rock: slope, rockFromSlopeDeg: [29, 52], snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 120
+    heightM: [0.06, 0.28]
+    note: "Grass tufts, every eighth with a flower"
+    parts:
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: -21.8 }
+      - { shape: cone, size: [0.019, 0.17, 0.014], y: 0.075, colour: "#89a649", shade: [0.56, 1.56], tiltDeg: 21.8 }
+      - shape: rock
+        size: [0.042, 0.045, 0.042]
+        y: 0.17
+        colours: ["#f6f2dc", "#ffc621", "#b894de"]
+        chance: 0.125
+  - type: scatter
+    per100m2: 3
+    sizeM: [0.033, 0.223]
+    sizePower: 2
+    note: Exposed stones
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Alpine meadow }

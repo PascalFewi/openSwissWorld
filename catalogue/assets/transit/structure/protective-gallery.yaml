@@ -1,0 +1,11 @@
+name: Protective gallery (rail)
+kind: rail-structure
+structure: protective-gallery
+priority: P1
+gaugeMm: 1000
+note: Concrete roof on an uphill retaining wall and open downhill piers, covered with earth; against avalanches and rockfall.
+bayM: 3.4
+heightM: 6.05
+widthM: 5.2
+preview: { lengthM: 27, track: profiles/rail/narrow-gauge }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: gallery }

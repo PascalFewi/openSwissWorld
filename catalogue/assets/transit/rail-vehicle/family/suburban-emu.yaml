@@ -1,0 +1,14 @@
+name: Suburban metre-gauge EMU (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: suburban-emu
+service: metro
+nose: { shape: rounded, lengthM: 2.32, exponent: 0.72 }
+formation:
+  - { type: cab, lengthM: 14, collector: true }
+  - { type: coach, lengthM: 14 }
+  - { type: cab, lengthM: 14 }
+livery:
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: metro, note: "visual family 'metro'" }

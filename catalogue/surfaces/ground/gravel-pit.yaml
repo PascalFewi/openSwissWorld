@@ -1,0 +1,35 @@
+# Ground class ported from GPT chapter 01 (Extraction: Gravel pit).
+name: Gravel pit
+kind: ground-cover
+priority: P2
+group: Extraction
+material: materials/road/gravel
+colour: "#ba9e7c"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+note: "Extraction · gravel pit"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: terraces
+    count: 7
+    stepM: 4
+    riseM: 2.795
+    baseM: -0.975
+    colour: "#ba9e7c"
+    material: materials/ground/rock
+    area: { x: [-0.1, 0.5] }
+    note: Stepped working benches
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 0.643]
+    sizePower: 2
+    note: "Stones and boulders, mostly small"
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Gravel pit }

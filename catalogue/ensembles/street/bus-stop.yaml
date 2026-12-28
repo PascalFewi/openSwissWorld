@@ -1,0 +1,14 @@
+name: Bus stop with shelter
+kind: ensemble
+priority: P1
+anchor: point
+note: "Point at the stop pole on the kerb; heading = towards the road. Shelter behind the pole (its bench inside), a bin and an extra bench."
+applies: { osm: "highway=bus_stop + shelter=yes" }
+ground: surfaces/ground/urban-square
+groundScale: 0.4
+slots:
+  - { asset: assets/props/bus-stop-pole, at: { x: 2.4, z: -0.3 } }
+  - { asset: assets/props/bus-shelter, at: { x: 0, z: 1.4 } }
+  - { asset: assets/props/waste-bin, at: { x: -2.6, z: 0.4 } }
+  - { asset: assets/props/bench-park, at: { x: -4.6, z: 1.2 } }
+origin: { source: openswissworld, version: "0.1" }

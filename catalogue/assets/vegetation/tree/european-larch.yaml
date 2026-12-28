@@ -1,0 +1,15 @@
+name: European larch
+kind: tree
+priority: P1
+extends: assets/vegetation/tree/base-conifer
+latin: Larix decidua
+heightM: 21.0
+spread: 0.43
+base: 0.22
+colour: "#80a844"
+bark: "#7a5a44"
+crown: { tiers: 12, droop: 0.14, profile: 0.9, open: 0.6 }
+cards: { lift: -0.14 }
+seasons: { autumn: "#c89d42", winter: bare, winterColour: "#8a7a5c", spring: "#a2c94f" }
+habitat: [subalpine, larch meadows, Engadin, Valais]
+origin: { source: gpt-chapter-04, version: "1.0", entry: European larch }

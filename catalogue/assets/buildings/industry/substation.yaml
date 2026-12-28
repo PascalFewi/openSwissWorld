@@ -1,0 +1,38 @@
+name: Power station · Substation
+kind: building
+extends: assets/buildings/industry/power-station
+priority: P2
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - industrial
+referenceColours:
+  facade: "#bfb8a6"
+  accent: "#486a64"
+  timber: "#80583a"
+groundStoreyM: 4
+ornament: []
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  parapetM: 0.3
+openings:
+  pattern: sparse
+  window:
+    part: parts/building/window-stone-small
+preview:
+  width: 12
+  depth: 8
+  floors: 1
+  eaveM: 4
+  riseM: 0
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: energy
+  note: "form: Substation"

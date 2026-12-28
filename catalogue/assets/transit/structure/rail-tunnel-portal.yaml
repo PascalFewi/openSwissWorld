@@ -1,0 +1,13 @@
+name: Rail tunnel portal
+kind: rail-structure
+structure: tunnel-portal
+priority: P1
+gaugeMm: 1435
+note: Stone portal with voussoirs, quoins and a coping; on a tunnel way a portal stands at each end.
+boreRadiusM: 2.33
+springingM: 3.48
+widthM: 8.22
+heightM: 6.7
+stone: "#b8ad98"
+preview: { track: profiles/rail/standard-gauge }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: tunnel }

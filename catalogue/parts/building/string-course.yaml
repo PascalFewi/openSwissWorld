@@ -1,0 +1,13 @@
+name: String course
+kind: building-part
+priority: P1
+element: band
+style: string
+at: floors
+heightM: 0.16
+projectionM: 0.06
+colour: stone
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#urban

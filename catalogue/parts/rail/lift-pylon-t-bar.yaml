@@ -1,0 +1,7 @@
+name: T-bar lift post
+extends: parts/rail/lift-pylon-tubular
+priority: P2
+heightM: 5
+ropeGaugeM: 2.9
+radiusM: 0.19
+origin: { source: gpt-chapter-09a, version: "1.0", entry: drag }

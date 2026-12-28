@@ -1,0 +1,12 @@
+name: Dead tree
+kind: tree
+priority: P3
+leaf: none
+heightM: 12.0
+spread: 0.8
+base: 0.26
+colour: "#76604a"
+wood: "#b8a68a"
+crown: { shape: bare, branches: 6 }
+cards: { form: masses, bare: true }
+origin: { source: gpt-chapter-04, version: "1.0", entry: Dead tree }

@@ -1,0 +1,29 @@
+name: Geschiebesperren cascade
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+sample: { widthM: 10, gradePct: 15 }
+applies: { "osm.waterway": check_dam }
+note: >-
+  Stepped sediment barriers on a torrent, 9 m apart (GPT scene 19). Line = the torrent's centre
+  line in the flow direction. The water stays at one level, as in GPT; real cascades step down.
+slots:
+  - { asset: assets/water/check-dam, at: { alongM: 22 }, yaw: across }
+  - { asset: assets/water/check-dam, at: { alongM: 31 }, yaw: across }
+  - { asset: assets/water/check-dam, at: { alongM: 40 }, yaw: across }
+  - { asset: assets/water/check-dam, at: { alongM: 49 }, yaw: across }
+bands:
+  - { from: 5, to: 8, surface: surfaces/water/river-gravel, blendM: 1.0 }
+scatter:
+  - { asset: assets/nature/boulder, band: [5, 10], per100m: 25, scale: [0.6, 2] }
+  - { asset: assets/vegetation/tree/norway-spruce, band: [9, 22], per100m: 5, spacing: 5 }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Geschiebesperre }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 8 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 8
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/mountain-torrent, widthM: 10, centred: true, look: { colour: "#508482", waves: 0.69, flowMps: 2 } } }

@@ -1,0 +1,33 @@
+name: Modern building base
+abstract: true
+extends: assets/buildings/generic/base
+note: "Post-1970 and contemporary buildings: large windows, flat or low roofs, no ornament."
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/trim
+walls:
+  plinth: false
+roof:
+  shape: flat
+  cover: materials/road/gravel
+  colours:
+    - "#8f8a82"
+    - "#9a948a"
+  overhangM:
+    - 0.1
+    - 0.2
+  parapetM: 0.35
+  fascia: light
+  soffit: light
+openings:
+  window:
+    part: parts/building/window-modern
+  shutter:
+    part: parts/building/shutter-roller
+    chance: 0.5
+  door:
+    part: parts/building/door-shop
+  bayM: 3
+kit:
+  - part: parts/building/chimney-flue
+    count: 1

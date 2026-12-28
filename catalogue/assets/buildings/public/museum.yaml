@@ -1,0 +1,55 @@
+name: Museum
+kind: building
+extends: assets/buildings/generic/base-modern
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: modern
+use:
+  - public
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#c2ae98"
+  accent: "#5c6362"
+  timber: "#785031"
+walls:
+  material: materials/stone/masonry
+  colour: facade
+storeyM: 4
+kit:
+  - part: parts/building/canopy-door
+    widthM: 5
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.41
+    - 0.55
+openings:
+  bayM: 3.83
+  pattern: sparse
+  shutter: false
+  blankShare: 0.6
+  window:
+    part: parts/building/window-modern
+    widthM: 2.4
+    heightM: 2
+preview:
+  width: 23
+  depth: 15
+  floors: 2
+  riseM: 0
+  eaveM: 8.1
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: museum

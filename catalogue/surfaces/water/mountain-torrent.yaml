@@ -1,0 +1,15 @@
+name: Mountain torrent
+kind: water-surface
+priority: P1
+group: rivers
+form: flowing
+widthM: 9
+waves: 0.89
+flowMps: 2.8
+colour: "#419796"
+bedColour: "#9a968a"
+depthM: 2.9
+foam: 0.45  # GPT: froth stripes 0–0.7 across the channel, about 0.45 on average
+clarity: 0.6
+note: Broken white water around boulders. The boulders and banks are ensembles/water/mountain-torrent.
+origin: { source: gpt-chapter-03, version: "1.0", entry: Mountain torrent }

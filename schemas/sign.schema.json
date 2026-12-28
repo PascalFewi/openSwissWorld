@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sign",
+  "title": "A sign or signal: posts and panels with procedurally drawn faces (no trademarks, no baked-in real names)",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "text": {
+      "description": "Fixed text, or a data input with a placeholder (real place and street names are runtime only; placeholders are GPT's fictional names)",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        {
+          "type": "object",
+          "required": ["input", "placeholder"],
+          "properties": {
+            "input": { "type": "string", "description": "Data input path, e.g. osm.name" },
+            "placeholder": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Text for the showroom and missing data: one, or fictional names the seed picks from" },
+            "format": { "enum": ["metres"] }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "face": {
+      "type": "object",
+      "required": ["design"],
+      "properties": {
+        "design": {
+          "enum": ["milestone", "place-name", "speed-limit", "zone", "give-way", "stop", "priority-road", "pedestrian-crossing", "direction", "pass-summit", "warning", "tunnel", "lights-on", "hiking-finger", "trail-marker", "cycle-route", "street-name", "house-number", "info-board", "local-map", "blank"]
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "value": { "$ref": "#/$defs/text" },
+        "altitude": { "$ref": "#/$defs/text" },
+        "time": { "$ref": "#/$defs/text" },
+        "exit": { "type": "boolean" },
+        "end": { "type": "boolean" },
+        "symbol": { "enum": ["gradient", "hairpins", "cattle", "falling-rocks", "ice"] },
+        "background": { "type": "string", "description": "Named sign colour (blue, white, green, …) or hex" },
+        "foreground": { "type": "string" },
+        "direction": { "enum": ["left", "right"] },
+        "tip": { "enum": ["none", "mountain", "alpine"] },
+        "style": { "enum": ["walking", "mountain", "alpine"] }
+      },
+      "additionalProperties": false
+    },
+    "panel": {
+      "type": "object",
+      "required": ["size"],
+      "properties": {
+        "shape": { "enum": ["rect", "circle", "triangle", "triangle-down", "octagon", "diamond", "arrow-right", "arrow-left"] },
+        "size": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Width, height in metres" },
+        "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 3, "description": "Centre [x, y] or [x, y, z]; z defaults to in front of the posts" },
+        "face": { "$ref": "#/$defs/face" },
+        "colour": { "type": "string", "description": "Plain colour when there is no face (signal lenses)" },
+        "emissive": { "type": "string" },
+        "yawDeg": { "type": "number" },
+        "depthM": { "type": "number", "exclusiveMinimum": 0 },
+        "back": { "type": "string" },
+        "minLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "maxLod": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "kind": { "const": "sign" },
+    "anchor": { "const": "point" },
+    "applies": { "type": "object", "description": "Mapped features this sign is for (documentation for the pipeline)" },
+    "mount": {
+      "oneOf": [
+        { "const": "none" },
+        {
+          "type": "object",
+          "properties": {
+            "posts": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "spacingM": { "type": "number", "exclusiveMinimum": 0 },
+            "heightM": { "type": "number", "exclusiveMinimum": 0 },
+            "diameterM": { "type": "number", "exclusiveMinimum": 0 },
+            "colour": { "type": "string" },
+            "metalness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "material": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "panels": { "type": "array", "items": { "$ref": "#/$defs/panel" } },
+    "pieces": { "$ref": "roadside-part#/$defs/pieces" }
+  },
+  "unevaluatedProperties": false
+}

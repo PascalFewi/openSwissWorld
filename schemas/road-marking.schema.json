@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "road-marking",
+  "title": "A road marking in the Swiss manner: paint parameters (GPT 05B)",
+  "allOf": [
+    {
+      "$ref": "base"
+    }
+  ],
+  "required": [
+    "marking"
+  ],
+  "properties": {
+    "kind": {
+      "const": "road-marking"
+    },
+    "marking": {
+      "enum": [
+        "line",
+        "double",
+        "crossing",
+        "transverse",
+        "triangles",
+        "symbol",
+        "bays"
+      ]
+    },
+    "placement": {
+      "enum": [
+        "centre",
+        "edge",
+        "lane",
+        "across",
+        "side"
+      ],
+      "description": "Where the showroom shows it"
+    },
+    "colour": {
+      "type": "string",
+      "description": "Paint colour: white #eeebdf, yellow #f2bd2c, blue"
+    },
+    "colours": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Bays: colours in turn (white, blue zone, yellow)"
+    },
+    "widthM": {
+      "type": "number",
+      "description": "Stroke width"
+    },
+    "dashM": {
+      "type": "number",
+      "description": "Dash length (0 or omitted: solid)"
+    },
+    "gapM": {
+      "type": "number",
+      "description": "Gap between dashes or stripes"
+    },
+    "separationM": {
+      "type": "number",
+      "description": "Double line: centre distance"
+    },
+    "insetM": {
+      "type": "number",
+      "description": "Edge line distance from the edge"
+    },
+    "stripeM": {
+      "type": "number",
+      "description": "Crossing stripe width"
+    },
+    "lengthM": {
+      "type": "number",
+      "description": "Crossing stripe length along the road; arrow length"
+    },
+    "baseM": {
+      "type": "number",
+      "description": "Give-way triangle base"
+    },
+    "heightM": {
+      "type": "number",
+      "description": "Give-way triangle height"
+    },
+    "pitchM": {
+      "type": "number",
+      "description": "Give-way triangle spacing"
+    },
+    "symbol": {
+      "enum": [
+        "arrow",
+        "cycle",
+        "bus"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "description": "Generic word for lettering (no names)"
+    },
+    "cellM": {
+      "type": "number",
+      "description": "Letter cell width"
+    },
+    "rowM": {
+      "type": "number",
+      "description": "Letter row height"
+    },
+    "everyM": {
+      "type": "number",
+      "description": "Symbol spacing along a lane"
+    },
+    "bayM": {
+      "type": "number",
+      "description": "Parking bay length"
+    },
+    "depthM": {
+      "type": "number",
+      "description": "Parking bay depth"
+    }
+  },
+  "unevaluatedProperties": false
+}

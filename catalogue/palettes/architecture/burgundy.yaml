@@ -1,0 +1,19 @@
+name: Architecture · burgundy
+kind: palette
+priority: P1
+role: burgundy
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#682838"
+  - "#743033"
+  - "#563337"
+  - "#8c3c39"
+  - "#592431"
+  - "#823042"
+  - "#63362e"
+  - "#692936"
+  - "#894637"
+  - "#784049"
+  - "#522632"
+  - "#753436"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#burgundy }

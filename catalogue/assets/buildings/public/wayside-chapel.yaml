@@ -1,0 +1,30 @@
+name: Wayside chapel · Wayside chapel
+kind: building
+extends: assets/buildings/public/village-chapel
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - chapel
+referenceColours:
+  facade: "#f6eddb"
+  accent: "#944630"
+  timber: "#785031"
+kit: []
+openings:
+  blankShare: 0.7
+  door:
+    part: parts/building/door-arched
+    widthM: 1.2
+    heightM: 2.2
+    steps: 0
+preview:
+  width: 3.73
+  depth: 4.6
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: chapel
+  note: "form: Wayside chapel"

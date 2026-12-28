@@ -1,0 +1,14 @@
+name: Grass track
+kind: road-surface
+priority: P1
+group: grass
+paved: false
+material: materials/ground/grass
+scale: 1.93
+colour: "#879c51"
+aerialWeight: 0.6
+shading:
+  wheelPaths: { offsetsM: [-0.87, 0.87], widthM: 0.48, colour: "#95845f", material: materials/road/gravel, scale: 0.16 }
+preview: { widthM: 3.3 }
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Grass track" }

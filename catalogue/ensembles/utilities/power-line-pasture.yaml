@@ -1,0 +1,15 @@
+name: Power line crossing a pasture
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/pasture
+previewScale: 5
+note: >-
+  A showroom composition: a high-voltage line over a grazed field. In the game, the line is its
+  own mapped feature (rules/life.yaml) and the herd comes from rules/life-animals.yaml.
+slots:
+  - { asset: assets/utilities/power-line-high-voltage, at: { x: 0, z: 0 } }
+scatter:
+  - { asset: assets/animals/cow, count: 10, spacing: 6, variants: 6, maxLod: 2 }
+  - { asset: assets/nature/boulder, per100m2: 0.02, spacing: 10 }
+origin: { source: openswissworld, version: "0.1" }

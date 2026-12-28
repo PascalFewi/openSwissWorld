@@ -1,0 +1,12 @@
+name: Gabion wall
+kind: retaining-wall
+priority: P1
+form: gabion
+heightM: 3
+thicknessM: 1
+basketM: 1
+material: materials/road/cobbles
+colour: "#867963"
+side: left
+applies: { "osm.barrier": retaining_wall, "osm.wall": gabion }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Gabions" }

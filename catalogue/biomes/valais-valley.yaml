@@ -1,0 +1,32 @@
+name: Valais valley
+kind: biome
+priority: P2
+note: Dry Rhone valley with vineyards on the sunny side, intensive orchards and vegetables on the floor, larch meadows and alps above
+applies: { region: [valais], elevationM: { min: 400, max: 2600 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 3100
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/aged, roofs: palettes/architecture/stone, wood: palettes/master/wood }
+zones:
+  - name: Rhone plain
+    elevationM: { min: 400, max: 600 }
+    cover:
+      - { surface: surfaces/ground/orchard-intensive, share: 0.35 }
+      - { surface: surfaces/ground/field-vegetables, share: 0.2 }
+      - { surface: surfaces/ground/meadow, share: 0.2 }
+    landcover: { orchard: surfaces/ground/orchard-intensive }
+    trees: [assets/vegetation/tree/poplar, assets/vegetation/tree/willow]
+  - name: Vineyard slopes
+    elevationM: { min: 450, max: 1100 }
+    cover:
+      - { surface: surfaces/ground/vineyard, share: 0.7 }
+      - { surface: surfaces/ground/slope-sunny, share: 0.2 }
+      - { surface: surfaces/ground/scrub, share: 0.1 }
+  - name: Larch meadows and alps
+    elevationM: { min: 1100, max: 2600 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.4 }
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.3 }
+      - { surface: surfaces/ground/alpine-pasture, share: 0.3 }
+    ensembles: [ensembles/ground/meadow-flowering, ensembles/alpine/alpine-pasture]
+    trees: [assets/vegetation/tree/european-larch, assets/vegetation/tree/scots-pine, assets/vegetation/tree/swiss-stone-pine]
+origin: { source: openswissworld, version: "1.0" }

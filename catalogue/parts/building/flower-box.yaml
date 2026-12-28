@@ -1,0 +1,10 @@
+name: Flower box
+kind: building-part
+priority: P2
+element: flower-box
+lengthM: 1.1
+note: Placed under upper-floor windows by chance (kit item chance).
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: world/trim.ts#flowers

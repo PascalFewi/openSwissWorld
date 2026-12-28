@@ -1,0 +1,15 @@
+name: Concrete barrier section
+kind: roadside-part
+priority: P1
+role: rail
+note: New-Jersey style profile, 0.6 m at the base, 1.0 m high. Swept as one continuous body.
+section:
+  - [0.3, 0]
+  - [0.22, 0.25]
+  - [0.12, 1.0]
+  - [-0.12, 1.0]
+  - [-0.22, 0.25]
+  - [-0.3, 0]
+material: materials/wall/plaster
+colour: "#a7a39a"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Concrete barrier }

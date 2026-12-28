@@ -1,0 +1,13 @@
+name: Bus bay
+kind: road-feature
+priority: P3
+feature: bus-bay
+lengthM: 17
+widthM: 2.5
+taperM: 6
+zigzagM: 1
+colour: "#f2bd2c"
+surface: surfaces/road/worn-asphalt
+applies: { "osm.highway": bus_stop, "osm.bus_bay": [both, left, right] }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Bus bay" }
+preview: { riderM: 2.1 }

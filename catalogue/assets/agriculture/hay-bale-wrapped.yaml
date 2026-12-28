@@ -1,0 +1,13 @@
+name: Wrapped round bale (silage)
+kind: farm-item
+priority: P2
+form: round-bale
+wrapped: true
+note: Silage bales in film; white is the most common, then green and black.
+radiusM: [0.6, 0.65]
+widthM: [1.2, 1.25]
+variants:
+  - { name: white, weight: 5, colours: { film: "#e6e8e3" } }
+  - { name: green, weight: 2, colours: { film: "#5a7352" } }
+  - { name: black, weight: 1, colours: { film: "#2d2f30" } }
+origin: { source: openswissworld, version: "0.1" }

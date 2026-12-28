@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lift",
+  "title": "An aerial ropeway along a mapped line: terminals, pylons, ropes and moving carriers",
+  "allOf": [{ "$ref": "base" }],
+  "required": ["system"],
+  "properties": {
+    "kind": { "const": "lift" },
+    "system": { "enum": ["aerial-tramway", "gondola", "chairlift", "t-bar", "material-ropeway"] },
+    "operator": { "type": "string", "description": "Metadata only" },
+    "pylon": { "type": "string", "description": "Pylon part ID" },
+    "carrier": { "type": "string", "description": "Carrier part ID" },
+    "terminal": { "type": "string", "description": "Terminal part ID (both ends)" },
+    "ropeGaugeM": { "type": "number", "description": "Distance between the up and down lines" },
+    "pylonHeightM": { "type": "number" },
+    "pylonSpacingM": { "type": "number", "exclusiveMinimum": 10 },
+    "terminalRopeM": { "type": "number", "description": "Rope height at the terminals" },
+    "sagRatio": { "type": "number", "minimum": 0, "maximum": 0.1 },
+    "carrierSpacingM": { "type": "number" },
+    "maxCarriers": { "type": "integer", "minimum": 2 },
+    "speedMs": { "type": "number" },
+    "gradePct": { "type": "number", "description": "Showroom rise when preview.riseM is not given" },
+    "applies": { "type": "object", "description": "Documentation: OSM tags this lift is for" },
+    "livery": {
+      "type": "object",
+      "properties": { "body": { "type": "string" }, "trim": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "liveryChoices": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "body": { "type": "string" }, "trim": { "type": "string" } }, "additionalProperties": false }
+    }
+  },
+  "unevaluatedProperties": false
+}

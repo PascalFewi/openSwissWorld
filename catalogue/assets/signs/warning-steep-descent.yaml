@@ -1,0 +1,9 @@
+name: "Warning: steep descent"
+kind: sign
+priority: P3
+anchor: point
+applies: { osm.hazard: [steep_incline, slope] }
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: triangle, size: [0.9, 0.83], at: [0, 2.18], face: { design: warning, symbol: gradient, text: "12%" } }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Steep descent }

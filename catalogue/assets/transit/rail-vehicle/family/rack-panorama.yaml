@@ -1,0 +1,15 @@
+name: Rack panorama railcar pair (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/rail-vehicle/family/metre-gauge-emu
+family: rack-panorama
+service: rack
+rack: true
+nose: { shape: rounded, lengthM: 2.32, exponent: 0.72 }
+bogie: { part: parts/rail/bogie-rack }
+formation:
+  - { type: cab, lengthM: 16, panorama: true, collector: true }
+  - { type: cab, lengthM: 16, panorama: true }
+livery:
+  cabBands: []
+origin: { source: gpt-chapter-09b, version: "2.1", entry: polaris, note: "visual family 'polaris'" }

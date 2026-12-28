@@ -1,0 +1,9 @@
+name: Log
+kind: deadwood
+priority: P3
+form: log
+diameterM: 0.45
+lengthM: 4.0
+bark: "#6b4d35"
+wood: "#c8a070"
+origin: { source: openswissworld, version: "1.0", note: "Not designed by GPT; listed in docs/SHARED-IDS.md" }

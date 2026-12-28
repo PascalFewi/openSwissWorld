@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sky-weather",
+  "title": "A weather: cloud cover, haze, valley haze, cloud type and precipitation (GPT's sky presets). Shown with the summer season at its default hour.",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "sky-weather" },
+    "farTerrain": { "type": "string", "description": "ID of a far-terrain entry drawn in the backdrop when this weather is shown on its own" },
+    "hour": { "type": "number", "minimum": 0, "maximum": 24, "description": "Default hour when a preset does not set one" },
+    "cloud": { "type": "number", "minimum": 0, "maximum": 100, "description": "Cloud cover in percent" },
+    "haze": { "type": "number", "minimum": 0, "maximum": 100, "description": "Distance haze in percent" },
+    "valley": { "type": "number", "minimum": 0, "maximum": 100, "description": "Low-lying valley haze in percent" },
+    "clouds": { "enum": ["cumulus", "cirrus"], "description": "Cloud shape in the dome" },
+    "wetness": { "type": "number", "minimum": 0, "maximum": 1, "description": "Wet surfaces: darker and glossier" },
+    "nightLights": { "type": "boolean" },
+    "season": { "type": "string", "description": "Season used when this weather is shown alone" },
+    "precipitation": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["rain", "snow"] },
+        "particles": { "type": "integer", "minimum": 0, "maximum": 20000 },
+        "sizeM": { "type": "number" },
+        "opacity": { "type": "number" },
+        "fallMps": { "type": "number" },
+        "driftMps": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

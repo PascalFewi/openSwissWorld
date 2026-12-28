@@ -1,0 +1,15 @@
+name: Shopfront · kiosk
+extends: assets/props/shopfront/generic
+priority: P2
+shop: kiosk
+applies: { osm: "shop=kiosk, shop=newsagent" }
+pictogram: newspaper
+widthM: [2.0, 2.6]
+awning: false
+colours: { sign: "#2f5c86", ink: "#f4f2ea", accent: "#c98a3a" }
+outdoor:
+  - { asset: assets/props/waste-bin, x: 1.4, z: -0.6 }
+variants:
+  - { name: blue }
+  - { name: red, colours: { sign: "#8a3b32" } }
+origin: { source: openswissworld, version: "0.1" }

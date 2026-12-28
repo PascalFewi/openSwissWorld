@@ -1,0 +1,16 @@
+name: Honesty stall at the road
+kind: ensemble
+priority: P2
+anchor: point
+note: "Self-service farm stand (Selbstbedienung) at the road: the stall, milk churns, flowers, a couple of bales behind."
+applies: { osm: "shop=farm + self_service=yes" }
+ground: surfaces/ground/meadow
+groundScale: 0.5
+slots:
+  - { asset: assets/props/honesty-stall, at: { x: 0, z: 0 } }
+  - { asset: assets/agriculture/milk-churns, at: { x: 2.2, z: 0.2 } }
+  - { asset: assets/props/flower-box, at: { x: -2, z: -0.2 } }
+  - { asset: assets/props/farm-mailbox, at: { x: -3.5, z: -0.6 } }
+scatter:
+  - { asset: assets/agriculture/hay-bale-wrapped, band: [5, 9], count: 2, spacing: 2, maxLod: 2 }
+origin: { source: openswissworld, version: "0.1" }

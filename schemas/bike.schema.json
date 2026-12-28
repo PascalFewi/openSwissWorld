@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bike",
+  "title": "A bicycle from frame geometry (stack, reach, angles), wheels, bars and extras",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": { "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }], "description": "Hex, list of hex (picked by seed) or palette ID" } },
+  "properties": {
+    "kind": { "const": "bike" },
+    "style": { "enum": ["road", "gravel", "mountain", "city", "e-bike"] },
+    "wheel": { "type": "object", "properties": { "diameterM": { "type": "number" }, "tyreM": { "type": "number" }, "rimDepthM": { "type": "number" }, "spokes": { "type": "integer" } }, "additionalProperties": false },
+    "frame": { "type": "object", "properties": { "stackM": { "type": "number" }, "reachM": { "type": "number" }, "headAngleDeg": { "type": "number" }, "seatAngleDeg": { "type": "number" }, "headTubeM": { "type": "number" }, "seatTubeM": { "type": "number" }, "chainstayM": { "type": "number" }, "bbDropM": { "type": "number" }, "rakeM": { "type": "number" }, "tubeM": { "type": "number" }, "topTube": { "enum": ["level", "sloping", "step-through"] } }, "additionalProperties": false },
+    "fork": { "enum": ["rigid", "suspension"] },
+    "bar": { "type": "object", "properties": { "type": { "enum": ["drop", "flat", "riser", "swept"] }, "widthM": { "type": "number" }, "stemM": { "type": "number" }, "riseM": { "type": "number" }, "spacersM": { "type": "number" }, "flareM": { "type": "number" } }, "additionalProperties": false },
+    "saddle": { "type": "object", "properties": { "widthM": { "type": "number" }, "colour": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "saddleHeightM": { "type": "number", "description": "Bottom bracket to saddle top along the seat tube (riders set their own)" },
+    "drivetrain": { "type": "object", "properties": { "crankM": { "type": "number" }, "chainringM": { "type": "number" }, "qFactorM": { "type": "number" } }, "additionalProperties": false },
+    "extras": { "type": "object", "properties": { "fenders": { "type": "boolean" }, "rack": { "type": "boolean" }, "chainGuard": { "type": "boolean" }, "kickstand": { "type": "boolean" }, "lights": { "type": "boolean" }, "battery": { "enum": ["none", "downtube", "rear"] }, "motor": { "enum": ["none", "mid", "hub"] } }, "additionalProperties": false },
+    "colours": { "type": "object", "properties": { "frame": { "$ref": "#/$defs/colour" }, "accent": { "$ref": "#/$defs/colour" }, "parts": { "$ref": "#/$defs/colour" }, "tyre": { "$ref": "#/$defs/colour" }, "rim": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "showroom": { "type": "object", "properties": { "cadenceRpm": { "type": "number" }, "speedKmh": { "type": "number" } }, "additionalProperties": false, "description": "Motion of the bike alone in update(seconds)" }
+  },
+  "unevaluatedProperties": false
+}

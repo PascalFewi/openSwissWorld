@@ -1,0 +1,10 @@
+name: Master palette · stone
+kind: palette
+priority: P1
+role: stone
+named:
+  rock: "#99968c"
+  cliff: "#807f7a"
+  snow: "#f6f8fb"
+  plinth: "#b1a89b"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#stone }

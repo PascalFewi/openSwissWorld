@@ -1,0 +1,12 @@
+name: German high-speed train
+extends: assets/transit/rail-vehicle/family/high-speed-international
+priority: P2
+operator: DB
+region: [basel, plateau-east, plateau-west, bern-city, bernese-oberland]
+routes: "ICE Basel – Zürich / Bern – Interlaken"
+livery:
+  body: "#f3f4ef"
+  cab: "#f3f4ef"
+  doors: "#f3f4ef"
+  accent: "#d52431"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch05, note: "GPT label: DB · ICE" }

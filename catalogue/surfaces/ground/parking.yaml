@@ -1,0 +1,16 @@
+# Ground class ported from GPT chapter 01 (Built ground: Parking).
+name: Parking
+kind: ground-cover
+priority: P1
+group: Built ground
+material: materials/road/asphalt
+colour: "#777b7e"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.06
+reliefM: 0.05
+note: "Built ground · parking"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - { type: markings, layout: parking }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Parking }

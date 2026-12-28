@@ -1,0 +1,11 @@
+name: Platform shelter
+kind: rail-fixture
+fixture: shelter
+priority: P2
+note: Glazed steel waiting shelter with timber benches and waste bins.
+lengthM: 12.75
+depthM: 4.02
+heightM: 3.65
+colour: "#32605b"
+preview: { platform: assets/transit/station/platform, track: profiles/rail/standard-gauge, lamp: assets/transit/station/platform-lamp, clock: true, lengthM: 27 }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: platform }

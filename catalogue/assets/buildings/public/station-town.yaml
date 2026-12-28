@@ -1,0 +1,42 @@
+name: Railway station · Town station
+kind: building
+extends: assets/buildings/public/railway-station
+priority: P1
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - station
+referenceColours:
+  facade: "#f1dcb2"
+  accent: "#436453"
+  timber: "#785031"
+walls:
+  gable: false
+ornament:
+  - part: parts/building/string-course
+kit:
+  - part: parts/building/chimney
+    count: 2
+  - part: parts/building/clock
+    on: front
+  - part: parts/building/canopy-shop
+    style: door
+    depthM: 2.2
+    posts: true
+roof:
+  shape: hip
+  overhangM:
+    - 1.2
+    - 1.5
+preview:
+  width: 23
+  depth: 10
+  floors: 3
+  eaveM: 10.56
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: station
+  note: "form: Town station"

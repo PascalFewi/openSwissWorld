@@ -1,0 +1,9 @@
+name: Bus lane
+kind: road-component
+priority: P3
+strips:
+  - { name: lane, widthM: 3.0, topM: 0.0, surface: surfaces/road/worn-asphalt }
+markings:
+  - { marking: assets/road/marking/bus-lane-line, atM: 0 }
+  - { marking: assets/road/marking/bus-lettering, atM: 1.5 }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Bus lane" }

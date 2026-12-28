@@ -1,0 +1,10 @@
+name: Passenger bogie
+kind: rail-part
+shape: bogie
+priority: P2
+style: passenger
+gaugeMm: 1435
+wheelRadiusM: 0.43
+wheelbaseM: 2.5
+note: Two-axle bogie with wheel discs, hubs and springs; the vehicle passes its gauge.
+origin: { source: gpt-chapter-09b, version: "2.1", entry: bogie loop in model.ts }

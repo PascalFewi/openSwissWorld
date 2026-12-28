@@ -1,0 +1,8 @@
+name: Tall verge grass
+kind: ground-plant
+priority: P1
+style: tall-grass
+heightM: 1.0
+patchM: 1.0
+colour: "#b5ac54"
+origin: { source: gpt-chapter-04, version: "1.0", entry: Tall verge grass }

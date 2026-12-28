@@ -1,0 +1,11 @@
+name: Overhead line mast
+kind: rail-part
+shape: mast
+priority: P1
+style: h-beam
+colour: "#777e7e"
+reachM: 2.6
+wireHeightM: 5.85
+systemHeightM: 1.2
+note: Steel mast on a concrete foundation, cantilever tube, brace, registration arm and insulators.
+origin: { source: gpt-chapter-09a, version: "1.0", entry: wire }

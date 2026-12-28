@@ -1,0 +1,16 @@
+name: Commuter on an e-bike
+kind: figure
+priority: P3
+note: Everyday rider in normal clothes on an e-bike, upright.
+activities: { cycle: 1 }
+bike: assets/rider/bike/e-bike
+body: { heightM: 1.72, heightSpreadM: 0.12, build: 1, skin: ["#e3b48f", "#c9956f", "#a87454", "#7a5238", "#f0c9a8"], hair: ["#4a3426", "#2a211c", "#7a5a3a", "#b8a07a", "#8a8682"] }
+kit:
+  top: ["#5b6b7a", "#8a4a3a", "#3f5a48", "#c9a24a", "#2d2f33"]
+  bottom: ["#3a4250", "#2d2f33", "#7a7468"]
+  shoes: ["#3a2e26", "#2b2c2e"]
+  sleeves: long
+  legs: long
+  helmet: { style: mtb, colour: ["#2b2c2e", "#d8d6cf", "#3f6e8c"] }
+ride: { cadenceRpm: 65, speedKmh: 22, reach: 0.95 }
+origin: { source: openswissworld, version: "0.1" }

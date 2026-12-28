@@ -1,0 +1,8 @@
+name: Steel tube rail
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.02, -0.02], [0.02, 0.02], [-0.02, 0.02], [-0.02, -0.02]]
+colour: "#859599"
+metalness: 0.25
+origin: { source: gpt-chapter-06, version: "1.0", entry: Chain mesh }

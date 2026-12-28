@@ -1,0 +1,53 @@
+name: Bay-window house
+kind: building
+extends: assets/buildings/generic/base-urban
+priority: P3
+region:
+  - schaffhausen
+  - st-gallen
+  - plateau-east
+regionLabel: Schaffhausen · St. Gallen
+era: pre-1850
+use:
+  - house
+  - apartment
+palette:
+  facade: palettes/architecture/town
+  accent: palettes/architecture/shutter
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#f3dba7"
+  accent: "#544f40"
+  timber: "#794430"
+front: gable
+ornament:
+  - part: parts/building/string-course
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/bay-window
+  - part: parts/building/gutter
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.31
+    - 0.41
+openings:
+  bayM: 2.83
+preview:
+  width: 8.5
+  depth: 11
+  floors: 4
+  riseM: 4.2
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: erker

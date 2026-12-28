@@ -1,0 +1,17 @@
+name: City bus
+kind: road-vehicle
+priority: P2
+note: Low-floor city bus in a plain generic colour with a dark band; no livery.
+form: bus
+lengthM: 12
+widthM: 2.55
+heightM: 3.0
+clearanceM: 0.25
+wheelbaseM: 5.9
+wheelRadiusM: 0.48
+tyreM: 0.3
+profile: { hood: 0, screen: 0.02, roof: 0.96, rear: 0.01, belt: 0.33 }
+sideGlass: band
+colours: ["#3f6f8f", "#6e8fa3", "#b6463c", "#4b7a5a", "#d8d6cf"]
+band: "#2e3134"
+origin: { source: openswissworld, version: "0.1" }

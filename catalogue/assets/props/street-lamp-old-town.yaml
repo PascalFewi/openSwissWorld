@@ -1,0 +1,12 @@
+name: Street lamp (old town lantern)
+kind: prop-lamp
+priority: P1
+form: lantern
+note: Cast-iron post with a four-sided lantern; old towns and village squares.
+applies: { osm: highway=street_lamp, urban: town-centre }
+heightM: [3.6, 4.2]
+variants:
+  - { name: dark green, weight: 2, colours: { pole: "#2f3a37" } }
+  - { name: black, weight: 2, colours: { pole: "#272a2b" } }
+  - { name: twin arms, weight: 1, arms: true, colours: { pole: "#2f3a37" } }
+origin: { source: openswissworld, version: "0.1" }

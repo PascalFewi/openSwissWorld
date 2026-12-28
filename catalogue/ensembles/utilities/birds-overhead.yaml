@@ -1,0 +1,9 @@
+name: Birds overhead
+kind: ensemble
+priority: P3
+anchor: area
+note: "The default of the animal rules: a raptor circling high up, now and then a crow on the ground."
+scatter:
+  - { asset: assets/animals/raptor-circling, count: 1, variants: 1 }
+  - { asset: assets/animals/crow, per100m2: 0.08, spacing: 3, variants: 3, maxLod: 1 }
+origin: { source: openswissworld, version: "0.1" }

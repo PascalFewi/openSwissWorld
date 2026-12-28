@@ -1,0 +1,9 @@
+name: Motor mower
+kind: road-vehicle
+priority: P3
+note: Two-wheeled walk-behind mower with a cutter bar, for steep slopes.
+form: mower
+wheelRadiusM: 0.33
+cutterM: 1.9
+colours: ["#b83a2c", "#d0a22a", "#4f7a3a"]
+origin: { source: openswissworld, version: "0.1" }

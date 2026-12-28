@@ -1,0 +1,65 @@
+name: Castle and keep · Castle
+kind: building
+extends: assets/buildings/generic/base-public
+priority: P3
+region:
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - public
+  - other
+palette:
+  facade: palettes/architecture/stone
+  accent: palettes/architecture/oxide
+  timber: palettes/architecture/larch
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#b6aa92"
+  accent: "#775143"
+  timber: "#785031"
+walls:
+  material: materials/stone/masonry
+  colour: facade
+storeyM: 3.3
+kit:
+  - part: parts/building/saddle-tower
+    previewOnly: true
+    at: corner
+    cross: false
+    clock: false
+    material: stone
+    heightM: 20
+roof:
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.41
+    - 0.55
+  shape: hip
+openings:
+  bayM: 3.83
+  window:
+    part: parts/building/window-stone-small
+    widthM: 0.8
+    heightM: 1.2
+  door:
+    part: parts/building/door-arched
+  shutter: false
+  blankShare: 0.3
+preview:
+  width: 23
+  depth: 17
+  floors: 3
+  riseM: 4
+  eaveM: 10
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: castle
+  note: "form: Castle"

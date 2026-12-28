@@ -1,0 +1,27 @@
+# Ground class ported from GPT chapter 01 (Forest and rock: Glacier).
+name: Glacier
+kind: ground-cover
+priority: P2
+group: Forest and rock
+material: materials/ground/rock
+colour: "#b2d6df"
+scale: 1.022
+repeatM: 4.6
+aerialWeight: 0.18
+note: Ice fractures and snow patches
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 6
+    note: Ice blocks and seracs
+    parts:
+      - shape: rock
+        size: [[1, 5], [0.05, 1.5], 1]
+        colour: "#badbe6"
+        yawDeg: random
+  - type: scatter
+    per100m2: 1.6
+    note: Crevasses
+    parts:
+      - { shape: box, size: [5, 0.09, 0.22], y: 0.03, colour: "#53829a", yawDeg: random }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Glacier }

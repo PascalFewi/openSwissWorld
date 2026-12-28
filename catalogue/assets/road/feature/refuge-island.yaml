@@ -1,0 +1,11 @@
+name: Refuge island
+kind: road-feature
+priority: P3
+feature: refuge-island
+lengthM: 7
+widthM: 1.25
+heightM: 0.18
+kerb: { material: materials/road/cobbles, colour: "#ada899" }
+postColour: "#f2bd2c"
+applies: { "osm.crossing:island": "yes", "osm.traffic_calming": island }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Refuge island" }

@@ -1,0 +1,8 @@
+name: Engadin fence slat
+kind: roadside-part
+priority: P1
+role: picket
+note: Rough larch slat of the Engadin slatted fence; heights vary per slat (scaleY in the barrier).
+pieces:
+  - { shape: box, size: [0.053, 1.39, 0.134], at: [0, 0, 0], material: materials/timber/planks, colour: "#825838", variation: 0.2 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Engadin slats }

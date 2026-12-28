@@ -1,0 +1,10 @@
+name: Dashed centre line
+kind: road-marking
+priority: P1
+marking: line
+placement: centre
+colour: "#eeebdf"
+widthM: 0.13
+dashM: 3
+gapM: 4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Dashed centre" }

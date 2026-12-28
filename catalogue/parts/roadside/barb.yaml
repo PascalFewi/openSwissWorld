@@ -1,0 +1,9 @@
+name: Wire barb
+kind: roadside-part
+priority: P3
+role: detail
+note: Small X of two crossing barbs in the plane of the fence, as in GPT's study (every 0.31 m).
+pieces:
+  - { shape: beam, from: [0, -0.039, -0.033], to: [0, 0.039, 0.033], size: [0.009, 0.009], colour: "#26313a", metalness: 0.2, roughness: 0.5 }
+  - { shape: beam, from: [0, 0.039, -0.033], to: [0, -0.039, 0.033], size: [0.009, 0.009], colour: "#26313a", metalness: 0.2, roughness: 0.5 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Barbed wire }

@@ -1,0 +1,20 @@
+# Ground class ported from GPT chapter 01 (Built ground: Schoolyard).
+name: Schoolyard
+kind: ground-cover
+priority: P1
+group: Built ground
+material: materials/road/asphalt
+colour: "#aaa89b"
+scale: 1.931
+repeatM: 2.8
+aerialWeight: 0.06
+reliefM: 0.05
+note: "Built ground · schoolyard"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview:
+  trees:
+    - { grid: [8, 9], heightM: [4, 8], pine: 0, area: { x: [0.2, 0.5] } }
+  benches: { x: -0.47, spacingM: 11 }
+detail:
+  - { type: markings, layout: schoolyard }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Schoolyard }

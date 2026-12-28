@@ -1,0 +1,24 @@
+name: Rocky shore
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+sample: { shore: rock }
+applies: { shore: rock }
+note: Irregular outcrops along the waterline, pines behind. Line = waterline, land on the left.
+bands:
+  - { from: 0, to: 4, surface: surfaces/ground/rock, blendM: 1.5 }
+scatter:
+  - { asset: assets/nature/boulder, band: [-2.5, 5], per100m: 25, scale: [0.8, 2.6] }
+  - { asset: assets/nature/boulder, band: [3, 9], per100m: 6, scale: [2, 4], spacing: 4 }
+  - { asset: assets/vegetation/shrub/generic-bush, band: [4, 10], per100m: 3 }
+  - { asset: assets/vegetation/tree/scots-pine, band: [6, 20], per100m: 3, spacing: 6, avoid: [road, building, path] }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Rocky shore }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 3 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 3
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/lake, widthM: 58, rockWall: true, shoreRocks: 1.77, look: { colour: "#22687c", waves: 0.64 } } }

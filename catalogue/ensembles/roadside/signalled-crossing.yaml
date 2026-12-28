@@ -1,0 +1,12 @@
+name: Signalled pedestrian crossing
+kind: ensemble
+priority: P2
+anchor: point
+applies: { osm.highway: crossing, osm.crossing: traffic_signals }
+note: Crossing signs and traffic lights on both sides of a road running along z, each facing its traffic.
+slots:
+  - { asset: assets/signs/pedestrian-crossing, at: { x: -4.5, z: -2 } }
+  - { asset: assets/signs/pedestrian-crossing, at: { x: 4.5, z: 2 }, yaw: 180 }
+  - { asset: assets/signs/traffic-lights, at: { x: -4.2, z: 1.5 } }
+  - { asset: assets/signs/traffic-lights, at: { x: 4.2, z: -1.5 }, yaw: 180 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Pedestrian crossing, note: "composition; not a GPT entry" }

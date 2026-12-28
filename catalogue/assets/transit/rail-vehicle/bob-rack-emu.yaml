@@ -1,0 +1,12 @@
+name: BOB rack EMU
+extends: assets/transit/rail-vehicle/family/rack-emu
+priority: P3
+operator: BOB
+region: [bernese-oberland]
+routes: "Interlaken Ost – Lauterbrunnen / Grindelwald"
+livery:
+  body: "#173459"
+  cab: "#f9c627"
+  doors: "#f9c627"
+  accent: "#f9c627"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch15, note: "GPT label: BOB · Oberland" }

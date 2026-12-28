@@ -1,0 +1,9 @@
+name: Alpine flowers
+kind: ground-plant
+priority: P2
+style: flowers
+heightM: 0.28
+patchM: 0.8
+colour: "#70883c"
+blooms: ["#966ac2", "#6c63cc", "#f6f2dc", "#de488a"]
+origin: { source: gpt-chapter-04, version: "1.0", entry: Alpine flowers }

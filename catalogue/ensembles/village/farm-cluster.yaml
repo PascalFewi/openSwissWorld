@@ -1,0 +1,20 @@
+name: Farm cluster
+kind: ensemble
+priority: P1
+anchor: point
+note: "A plateau farmstead: the farmhouse with its attached barn, a free-standing timber barn, a granary (Spycher) and the orchard behind. Buildings are mapped; the farmyard props come from ensembles/farm/farmyard on the yard polygon. This composition shows the typical arrangement in the showroom and gives the pipeline a fruit-tree group and woodpile for farm points without a mapped yard."
+applies: { osm: "landuse=farmyard (showroom) or a farmhouse point without a yard" }
+sample: { showroom: true }
+ground: surfaces/ground/courtyard
+groundScale: 2
+slots:
+  - { asset: assets/buildings/agriculture/farmhouse-with-barn, at: { x: -4, z: -10 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/agriculture/timber-barn, at: { x: 15, z: 6 }, yaw: 90, when: { showroom: true } }
+  - { asset: assets/buildings/agriculture/spycher, at: { x: -14, z: 9 }, when: { showroom: true } }
+  - { asset: assets/props/fountain-trough, at: { x: 2, z: -2 } }
+  - { asset: assets/props/woodpile, at: { x: -12, z: -3 }, yaw: 90 }
+  - { asset: assets/vegetation/tree/apple, at: { x: -2, z: 14 } }
+  - { asset: assets/vegetation/tree/pear, at: { x: 5, z: 17 } }
+  - { asset: assets/vegetation/tree/walnut, at: { x: 6, z: 2 }, when: { region: [plateau-west, plateau-east, emmental, jura, lemanic] } }
+  - { asset: assets/props/farm-mailbox, at: { x: 8, z: -8 } }
+origin: { source: openswissworld, version: "0.1" }

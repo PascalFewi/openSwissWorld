@@ -1,0 +1,20 @@
+name: School forecourt
+kind: ensemble
+priority: P3
+anchor: point
+note: "In front of a school building: bike racks full of bikes, benches, a flag, a lamp, a bin and a couple of play pieces."
+applies: { osm: amenity=school }
+ground: surfaces/ground/urban-square
+groundScale: 1
+slots:
+  - { asset: assets/props/bike-rack, at: { x: -6, z: 0 } }
+  - { asset: assets/props/bike-rack, at: { x: -6, z: 1.6 } }
+  - { asset: assets/props/bench-park, at: { x: 2, z: 2 }, yaw: 180 }
+  - { asset: assets/props/bench-park, at: { x: 5, z: 2 }, yaw: 180 }
+  - { asset: assets/props/waste-bin, at: { x: 3.5, z: 2.6 } }
+  - { asset: assets/props/flagpole, at: { x: 0, z: 4 } }
+  - { asset: assets/props/street-lamp-modern, at: { x: -2, z: -3 } }
+  - { asset: assets/props/playground-swing, at: { x: 9, z: 6 } }
+  - { asset: assets/props/playground-seesaw, at: { x: 9, z: 1 } }
+  - { asset: assets/props/flower-box, at: { x: -2, z: 3.5 } }
+origin: { source: openswissworld, version: "0.1" }

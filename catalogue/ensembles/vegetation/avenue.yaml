@@ -1,0 +1,13 @@
+# Avenue (OSM natural=tree_row along a road, denotation=avenue): regular trees on both sides.
+# Lime north of the Alps, plane trees in Ticino and around Lake Geneva.
+name: Avenue
+kind: ensemble
+priority: P2
+anchor: line
+side: both
+applies: { osm: [natural=tree_row, denotation=avenue] }
+scatter:
+  - { asset: assets/vegetation/tree/lime, band: [4.5, 5.5], per100m: 10, spacing: 9, scale: [0.6, 0.9], when: { region: { not: [ticino, lemanic, lavaux, geneva] } } }
+  - { asset: assets/vegetation/tree/plane, band: [4.5, 5.5], per100m: 10, spacing: 9, scale: [0.6, 0.9], when: { region: [ticino, lemanic, lavaux, geneva] } }
+  - { asset: assets/vegetation/ground-plant/grass-tufts, band: [3.5, 6.5], per100m: 30, maxLod: 1 }
+origin: { source: openswissworld, version: "1.0", note: "GPT assign.mjs habitat avenue: lime, poplar, plane" }

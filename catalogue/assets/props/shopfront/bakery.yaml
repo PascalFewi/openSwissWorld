@@ -1,0 +1,13 @@
+name: Shopfront · bakery
+extends: assets/props/shopfront/generic
+priority: P2
+shop: bakery
+applies: { osm: shop=bakery }
+pictogram: bread
+blade: true
+bladeStyle: wrought
+colours: { sign: "#6e4a32", ink: "#f1ead6", accent: "#c98a3a", awning: "#c9a66b", blade: "#efe6cf", bladeInk: "#8a5a32" }
+variants:
+  - { name: "brown sign, striped awning", colours: { awning2: "#efe8d6" } }
+  - { name: cream sign, colours: { sign: "#efe6cf", ink: "#6e4a32", awning: "#8a5a32" } }
+origin: { source: openswissworld, version: "0.1" }

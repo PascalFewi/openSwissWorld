@@ -1,0 +1,10 @@
+name: Drinking water tap
+kind: prop-fountain
+priority: P3
+form: tap
+note: Small drinking fountains in towns, parks and stations.
+applies: { osm: amenity=drinking_water, urban: "town-centre, suburb" }
+variants:
+  - { name: cast post, weight: 2, style: cast }
+  - { name: steel pillar, weight: 1, style: steel, heightM: 1.05 }
+origin: { source: openswissworld, version: "0.1" }

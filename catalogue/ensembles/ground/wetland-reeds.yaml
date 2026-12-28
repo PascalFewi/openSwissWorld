@@ -1,0 +1,12 @@
+name: Wetland with reeds and willows
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/wetland
+applies: { landcover: "wetland (rules/ground.yaml: surfaces/ground/wetland)" }
+scatter:
+  - { asset: assets/vegetation/ground-plant/reeds, per100m2: 6, maxLod: 1 }
+  - { asset: assets/vegetation/tree/willow, band: [0, 6], per100m2: 0.2, spacing: 8 }
+  - { asset: assets/vegetation/tree/alder, band: [0, 6], per100m2: 0.15, spacing: 8 }
+  - { asset: assets/vegetation/tree/birch, band: [6, 1000], per100m2: 0.05, spacing: 10 }
+origin: { source: gpt-chapter-01, version: "1.0", entry: Wetland }

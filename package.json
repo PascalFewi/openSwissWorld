@@ -1,0 +1,34 @@
+{
+  "name": "open-swiss-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rule-based designs for a 3D Switzerland generated from open data: materials, plants, buildings, props, vehicles, compositions and the rules that place them.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "validate": "node scripts/validate.ts",
+    "test": "node --test --test-reporter=dot \"tests/**/*.test.ts\"",
+    "pack": "node scripts/pack.ts",
+    "offline": "vite build && node scripts/offline.ts",
+    "check": "npm run typecheck && npm run validate && npm test"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.187.0",
+    "ajv": "^8.17.0",
+    "pngjs": "^7.0.0",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0"
+  }
+}

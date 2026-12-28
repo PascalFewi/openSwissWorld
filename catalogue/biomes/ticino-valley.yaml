@@ -1,0 +1,33 @@
+name: Ticino valley
+kind: biome
+priority: P2
+note: Southern valleys with chestnut woods, small meadows and gardens around stone villages, larch and spruce higher up
+applies: { region: [ticino], elevationM: { min: 190, max: 2200 } }
+sky: sky/presets/summer-afternoon
+snowlineM: 3000
+palettes: { ground: palettes/master/ground, walls: palettes/architecture/south, roofs: palettes/architecture/stone, stone: palettes/master/stone }
+zones:
+  - name: Valley floor
+    elevationM: { min: 190, max: 600 }
+    cover:
+      - { surface: surfaces/ground/meadow, share: 0.4 }
+      - { surface: surfaces/ground/garden, share: 0.2 }
+      - { surface: surfaces/ground/vineyard, share: 0.1 }
+      - { surface: surfaces/ground/gravel, share: 0.1 }
+    ensembles: [ensembles/ground/meadow-flowering]
+    trees: [assets/vegetation/tree/walnut, assets/vegetation/tree/lime, assets/vegetation/tree/plane]
+  - name: Chestnut slopes
+    elevationM: { min: 400, max: 1100 }
+    cover:
+      - { surface: surfaces/ground/forest-floor-broadleaf, share: 0.7 }
+      - { surface: surfaces/ground/slope-sunny, share: 0.2 }
+    landcover: { forest: surfaces/ground/forest-floor-broadleaf }
+    trees: [assets/vegetation/tree/sweet-chestnut, assets/vegetation/tree/birch, assets/vegetation/tree/beech]
+  - name: Montane forest and alps
+    elevationM: { min: 1100, max: 2200 }
+    cover:
+      - { surface: surfaces/ground/forest-floor-conifer, share: 0.5 }
+      - { surface: surfaces/ground/alpine-pasture, share: 0.3 }
+    ensembles: [ensembles/alpine/alpine-pasture]
+    trees: [assets/vegetation/tree/european-larch, assets/vegetation/tree/norway-spruce]
+origin: { source: openswissworld, version: "1.0" }

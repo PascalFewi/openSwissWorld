@@ -1,0 +1,7 @@
+name: Cycle symbol (white, cycleways)
+kind: road-marking
+priority: P3
+extends: assets/road/marking/cycle-stencil
+colour: "#eeebdf"
+everyM: 23
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Cycleway", note: "white symbols every 23 m" }

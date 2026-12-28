@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "building-study",
+  "title": "Showroom only: building types on measured-style footprints, to check how GPT's model is fitted to real plans (generators/buildings/study.ts)",
+  "allOf": [{ "$ref": "base" }],
+  "properties": {
+    "kind": { "const": "building-study" },
+    "plots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "at", "footprint", "eaveM", "ridgeM"],
+        "properties": {
+          "type": { "type": "string", "description": "Building type ID" },
+          "seed": { "type": "integer" },
+          "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Plot origin, metres east and north" },
+          "footprint": {
+            "type": "array",
+            "minItems": 3,
+            "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+            "description": "Footprint ring, metres east and north of `at`, counter-clockwise"
+          },
+          "eaveM": { "type": "number", "exclusiveMinimum": 0 },
+          "ridgeM": { "type": "number", "exclusiveMinimum": 0 },
+          "roof": { "enum": ["flat", "gable", "hip", "half-hip", "mansard", "shed", "complex"] },
+          "ridgeDeg": { "type": "number", "description": "Ridge direction, degrees from east towards north" },
+          "frontBearingDeg": { "type": "number", "description": "Street front, degrees from north, clockwise" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,10 @@
+name: Generic conifer
+kind: tree
+priority: P1
+extends: assets/vegetation/tree/base-conifer
+heightM: 17.0
+spread: 0.46
+base: 0.16
+colour: "#345d41"
+note: "Fallback when only \"conifer\" is known."
+origin: { source: gpt-chapter-04, version: "1.0", entry: Generic conifer }

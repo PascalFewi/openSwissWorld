@@ -1,0 +1,12 @@
+name: Cow herd · Hérens
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/pasture
+previewScale: 1.4
+applies: { landcover: "pasture in the Valais, middle altitudes (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/animals/cow-herens, count: 9, spacing: 4, variants: 6, maxLod: 2, note: One herd per pasture; poses and coats vary by seed }
+slots:
+  - { asset: assets/agriculture/cattle-trough, at: { x: 10, z: -6 }, yaw: 20 }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,11 @@
+name: Horses in a paddock
+kind: ensemble
+priority: P3
+anchor: area
+ground: surfaces/ground/pasture
+applies: { "osm.leisure": horse_riding }
+scatter:
+  - { asset: assets/animals/horse, count: 3, spacing: 6, variants: 3, maxLod: 2 }
+slots:
+  - { asset: assets/agriculture/cattle-trough, at: { x: 0, z: 8 } }
+origin: { source: openswissworld, version: "0.1" }

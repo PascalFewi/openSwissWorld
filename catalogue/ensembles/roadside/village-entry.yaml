@@ -1,0 +1,11 @@
+name: Village entry signs
+kind: ensemble
+priority: P2
+anchor: point
+applies: { placeBoundary: entry, note: "a road entering a place polygon; heading = direction of travel" }
+note: Place-name sign with the general 50 limit beside it, on the right of the incoming traffic (travelling +z).
+slots:
+  - { asset: assets/signs/village-entry, at: { x: -4.5, z: 0 } }
+  - { asset: assets/signs/speed-50, at: { x: -4.5, z: 3 }, when: { maxspeedChange: 50 } }
+sample: { maxspeedChange: 50 }
+origin: { source: gpt-chapter-07, version: "1.0", entry: Village entry, note: "composition implied by the study; not a GPT entry" }

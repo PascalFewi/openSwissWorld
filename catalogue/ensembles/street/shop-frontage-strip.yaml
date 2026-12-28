@@ -1,0 +1,18 @@
+name: Shop frontage strip
+kind: ensemble
+priority: P2
+anchor: line
+side: left
+note: "A row of shops along one side of a street (the line is the street centre, shop walls 6 m to the left). Mostly for the showroom; in the game each shop comes from its own OSM point through rules/pois.yaml."
+ground: surfaces/ground/urban-square
+slots:
+  - { ensemble: ensembles/pois/shop-bakery, at: { along: 0.15, offset: 6 }, yaw: 180 }
+  - { ensemble: ensembles/pois/shop-cafe, at: { along: 0.3, offset: 6 }, yaw: 180 }
+  - { ensemble: ensembles/pois/shop-pharmacy, at: { along: 0.45, offset: 6 }, yaw: 180 }
+  - { ensemble: ensembles/pois/shop-butcher, at: { along: 0.6, offset: 6 }, yaw: 180 }
+  - { ensemble: ensembles/pois/shop-kiosk, at: { along: 0.75, offset: 6 }, yaw: 180 }
+  - { ensemble: ensembles/pois/shop-bike, at: { along: 0.9, offset: 6 }, yaw: 180 }
+scatter:
+  - { asset: assets/props/street-lamp-old-town, band: [3.6, 4], per100m: 4, spacing: 18, yaw: along }
+  - { asset: assets/props/bollard, band: [3.0, 3.1], per100m: 4, spacing: 3 }
+origin: { source: openswissworld, version: "0.1" }

@@ -1,0 +1,21 @@
+# Season ported from GPT chapter 10 (season menu, study.js colours, snow lines).
+name: Summer
+kind: sky-season
+priority: P1
+note: "Default snow line 3000 m (chapter 01 used 2950 m)"
+snowlineM: 3000
+hour: 15
+weather: sky/weather/summer-sun
+look:
+  grass: "#829b49"
+  leaf: "#537e36"
+  conifer: "#244f3e"
+  larch: "#4f7a3c"
+  flowers: true
+  bareBroadleaf: false
+  sunElevationFactor: 1
+origin:
+  source: gpt-chapter-10
+  version: "1.0"
+  entry: season Summer
+  note: sunElevationFactor and larch colours are ours

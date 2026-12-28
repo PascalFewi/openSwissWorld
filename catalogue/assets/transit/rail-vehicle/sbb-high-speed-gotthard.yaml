@@ -1,0 +1,12 @@
+name: SBB high-speed train (Gotthard)
+extends: assets/transit/rail-vehicle/family/high-speed
+priority: P2
+operator: SBB
+region: [central, ticino]
+routes: "EC and IC through the Gotthard base tunnel"
+livery:
+  body: "#f5f6f3"
+  cab: "#da1e2c"
+  doors: "#d1222b"
+  accent: "#ce2533"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch03, note: "GPT label: SBB · Giruno" }

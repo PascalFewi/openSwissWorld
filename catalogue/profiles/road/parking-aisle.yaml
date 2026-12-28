@@ -1,0 +1,20 @@
+name: Parking aisle
+kind: road-profile
+priority: P1
+group: local-street
+widthM: 6.0
+lanes: 2
+surface: surfaces/road/worn-asphalt
+surfaceTint: "#616469"
+gradePct: 0
+extras:
+  - { component: assets/road/cross-section/perpendicular-parking, side: both }
+junction: { markingClearM: 5.3 }
+applies: { "osm.highway": service, "osm.service": parking_aisle }
+note: "Marked perpendicular bays on both sides."
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Parking aisle" }
+preview:
+  scenery:
+    - { item: plot }
+    - { item: cars, offsetM: 5.82 }
+    - { item: trees, count: 155, nearM: 9 }

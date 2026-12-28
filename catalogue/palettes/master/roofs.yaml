@@ -1,0 +1,10 @@
+name: Master palette · roofs
+kind: palette
+priority: P1
+role: roofs
+named:
+  tile: "#996d55"
+  slab: "#777573"
+  zinc: "#899399"
+  copper: "#688b7e"
+origin: { source: gpt-bergun, version: v3.5, entry: docs/palette.json#roofs }

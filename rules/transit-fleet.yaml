@@ -1,0 +1,120 @@
+# Rolling stock for trips placed on the track. The game takes operator and route category from
+# the timetable (GTFS agency and route_short_name / route_desc), the gauge and rack from the OSM
+# way the trip runs on, and the region from the municipality. First match wins.
+# Gauge compatibility: every rule that names a vehicle tests gaugeMm in a range that contains the
+# vehicle's gauge (tests/transit.test.ts checks this), so a narrow-gauge train is never put on
+# standard-gauge track. Operator names are metadata only; the artwork carries no logos.
+domain: transit-fleet
+input:
+  operator: GTFS agency short name (SBB, BLS, RhB, MGB, VBZ, …)
+  route: Route category (S, R, RE, IR, IC, ICN, EC, ICE, PE, GEX, BEX, GPX) or freight / heritage from the pipeline
+  gaugeMm: Gauge of the way in millimetres (OSM gauge=*); the pipeline fills 1435 for railway=rail and 1000 for railway=narrow_gauge when untagged
+  osm.railway: OSM railway=* of the way (rail, narrow_gauge, tram, light_rail, funicular)
+  osm.rack: OSM rack=* of the way
+  region: Region slug from the municipality
+  canton: Canton code from the municipality
+rules:
+  # Funiculars and trams first: their track decides the vehicle more than the operator.
+  - when: { osm.railway: funicular, gaugeMm: { min: 600, max: 1600 } }
+    then: assets/transit/rail-vehicle/generic-funicular
+  - when: { osm.railway: tram, route: heritage, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/generic-heritage-tram
+  - when: { osm.railway: tram, operator: VBZ, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/vbz-tram
+  - when: { osm.railway: tram, operator: VBG, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/vbg-glattal-tram
+  - when: { osm.railway: tram, operator: AVA, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/ava-limmattal-tram
+  - when: { osm.railway: tram, operator: BVB, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/bvb-basel-tram
+  - when: { osm.railway: tram, operator: BLT, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/blt-tango-tram
+  - when: { osm.railway: tram, operator: [BERNMOBIL, BM], gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/bernmobil-tram
+  - when: { osm.railway: tram, operator: TPG, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/tpg-geneva-tram
+  - when: { osm.railway: tram, operator: [TRN, transN], gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/trn-littorail
+  - when: { osm.railway: tram, operator: TL, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/tl-lausanne-tram
+  - when: { osm.railway: tram, gaugeMm: { max: 1100 } }
+    then: assets/transit/tram/generic-modern-tram
+
+  # Narrow-gauge and mountain operators.
+  - when: { operator: RhB, route: [PE, GEX, BEX], gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/rhb-panorama-train
+  - when: { operator: RhB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rhb-allegra
+  - when: { operator: MGB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/mgb-rack-emu
+  - when: { operator: ZB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/zb-rack-emu
+  - when: { operator: BOB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/bob-rack-emu
+  - when: { operator: WAB, gaugeMm: { min: 750, max: 850 } }
+    then: assets/transit/rail-vehicle/wab-rack-railcar
+  - when: { operator: JB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/jb-rack-railcar
+  - when: { operator: MOB, route: [PE, GPX], gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/mob-panoramic-express
+  - when: { operator: MOB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/mob-regional-railcar
+  - when: { operator: RBS, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/rbs-suburban-emu
+  - when: { operator: AB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/ab-low-floor-railcar
+  - when: { operator: [RIGI, RB], canton: SZ, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/rigi-arth-rack-train
+    note: The Arth side of the mountain lies in canton Schwyz
+  - when: { operator: [RIGI, RB], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/rigi-vitznau-rack-train
+  - when: { operator: PB, gaugeMm: { min: 750, max: 850 } }
+    then: assets/transit/rail-vehicle/pilatus-rack-car
+  - when: { operator: GGB, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/ggb-rack-panorama
+  - when: { operator: CJ, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/cj-regional-railcar
+  - when: { operator: FW, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/fw-regional-railcar
+  - when: { operator: [FART, SSIF], gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/fart-centovalli-panorama
+  - when: { operator: MVR, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/mvr-rack-railcar
+  - when: { operator: BLT, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/blt-waldenburg-railcar
+    note: Waldenburgerbahn, BLT's railway line (its trams are matched above)
+
+  # Standard-gauge operators.
+  - when: { route: freight, operator: [SBB, SBB Cargo, BLS Cargo], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/sbb-freight-train
+  - when: { operator: SBB, route: [EC, IC], region: [ticino, central], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/sbb-high-speed-gotthard
+  - when: { operator: SBB, route: [EC, IC, ICN, IR, IRE], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/sbb-double-deck-intercity
+  - when: { operator: SBB, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/sbb-regional-emu
+  - when: { operator: [DB, DB Fernverkehr], route: ICE, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/db-high-speed
+  - when: { operator: BLS, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/bls-regional-emu
+  - when: { operator: SOB, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/sob-interregio-emu
+  - when: { operator: THURBO, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/thurbo-articulated-railcar
+  - when: { operator: TILO, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/tilo-regional-emu
+  - when: { operator: [LEX, Léman Express], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/leman-express-emu
+  - when: { operator: TPF, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/tpf-regional-emu
+
+  # Generic stock for any other operator.
+  - when: { osm.rack: { exists: true, not: ["no"] }, gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/generic-rack-train
+  - when: { gaugeMm: { min: 900, max: 1100 } }
+    then: assets/transit/rail-vehicle/generic-narrow-gauge-railcar
+  - when: { route: [EC, IC, ICN, IR, IRE, ICE, TGV], gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/generic-intercity-train
+  - when: { route: freight, gaugeMm: { min: 1400, max: 1450 } }
+    then: assets/transit/rail-vehicle/generic-freight-train
+  - then: assets/transit/rail-vehicle/generic-regional-train

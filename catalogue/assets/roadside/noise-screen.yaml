@@ -1,0 +1,14 @@
+name: Noise screen
+kind: barrier
+priority: P3
+anchor: line
+applies: { osm.barrier: noise_barrier }
+heightM: 3.4
+posts:
+  - { part: parts/roadside/noise-post, spacingM: 3 }
+rails:
+  - { part: parts/roadside/noise-panel-concrete, heightsM: [0, 0.28, 0.56] }
+  - { part: parts/roadside/noise-panel-absorber, heightsM: [0.84, 1.12, 1.4, 1.68, 1.96, 2.24] }
+  - { part: parts/roadside/noise-panel-glass, heightsM: [2.52, 2.8, 3.08] }
+far: { colour: "#698a79", heightM: 3.35 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Noise screen }

@@ -1,0 +1,9 @@
+name: Noise-screen concrete board
+kind: roadside-part
+priority: P3
+role: rail
+note: One 0.27 m concrete board of the plinth; three are stacked at the foot of the screen.
+section: [[0.056, 0], [0.056, 0.268], [-0.056, 0.268], [-0.056, 0]]
+material: materials/wall/plaster
+colour: "#a7a39a"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Noise screen }

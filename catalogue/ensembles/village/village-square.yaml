@@ -1,0 +1,23 @@
+name: Village square
+kind: ensemble
+priority: P1
+anchor: point
+note: "The heart of a Swiss village: a fountain on a small square with the church, the inn (Gasthaus) and the post office around it, a lime tree with a bench. The buildings are mapped and built on their shells; here they appear only in the showroom (sample input showroom). In the world the pipeline places the props at the mapped square (place=square or the open space between church and inn)."
+applies: { osm: "place=square, or highway=pedestrian area beside amenity=place_of_worship" }
+sample: { showroom: true }
+ground: surfaces/ground/urban-square
+groundScale: 1.5
+slots:
+  - { asset: assets/buildings/public/village-church, at: { x: 0, z: -24 }, yaw: 180, when: { showroom: true } }
+  - { asset: assets/buildings/public/village-inn, at: { x: 17, z: 2 }, yaw: 90, when: { showroom: true } }
+  - { asset: assets/buildings/public/post-office, at: { x: -16, z: 3 }, yaw: -90, when: { showroom: true } }
+  - { asset: assets/buildings/generic/fallback, at: { x: 0, z: 19 }, when: { showroom: true }, note: stands in for an ordinary village house }
+  - { asset: assets/props/town-fountain, at: { x: 0, z: 0 } }
+  - { asset: assets/vegetation/tree/lime, at: { x: -7, z: -8 } }
+  - { asset: assets/props/bench, at: { x: -7, z: -5.5 }, yaw: 180 }
+  - { asset: assets/props/street-lamp, at: { x: 6, z: -6 } }
+  - { asset: assets/props/street-lamp, at: { x: -6, z: 7 } }
+  - { asset: assets/props/letter-box, at: { x: -8.3, z: 4 }, yaw: -90 }
+  - { asset: assets/props/flower-box, at: { x: 2.5, z: 2.5 } }
+  - { asset: assets/props/information-board, at: { x: 8, z: 6 }, yaw: 0 }
+origin: { source: openswissworld, version: "0.1" }

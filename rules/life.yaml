@@ -1,0 +1,63 @@
+# Utilities and infrastructure: mapped power, telecom and service features → utility types.
+# Lines (osm.power=line/minor_line, osm.man_made=pipeline) get line kinds; points get assets;
+# a transformer gets the village-edge ensemble. Animals: life-animals.yaml. Vehicles:
+# life-vehicles.yaml.
+domain: life
+input:
+  osm.power: OSM power tag of the feature (line, minor_line, tower, pole, transformer, substation, …)
+  osm.man_made: OSM man_made tag (mast, communications_tower, utility_pole, pipeline, …)
+  osm.aerialway: OSM aerialway tag (station for lift stations)
+  osm.amenity: OSM amenity tag (recycling)
+  osm.barrier: OSM barrier tag (border_control)
+  region: Region slug from the municipality
+  urban: Settlement density class (town-centre, village, suburb, rural, alpine)
+  elevationM: Height above sea level
+rules:
+  # Lines
+  - when: { "osm.power": line }
+    then: assets/utilities/power-line-high-voltage
+    note: Voltage is not in the inputs yet; every transmission line gets the two-level pylons
+  - when: { "osm.power": minor_line, region: [plateau-east, plateau-west, zurich-city, bern-city, basel, geneva, lemanic] }
+    then: assets/utilities/power-line-medium-concrete
+    note: Concrete poles are more common on the Plateau and around towns
+  - when: { "osm.power": minor_line }
+    then: assets/utilities/power-line-medium-voltage
+  - when: { "osm.man_made": pipeline, urban: [rural, alpine] }
+    then: assets/utilities/penstock
+    note: Above-ground pipelines in the mountains are almost always penstocks
+
+  # Supports (where towers and poles are mapped as points)
+  - when: { "osm.power": tower }
+    then: assets/utilities/pylon-high-voltage
+  - when: { "osm.power": pole, region: [plateau-east, plateau-west, zurich-city, bern-city, basel, geneva, lemanic] }
+    then: assets/utilities/power-pole-concrete
+  - when: { "osm.power": pole }
+    then: assets/utilities/power-pole-wood
+  - when: { "osm.man_made": utility_pole }
+    then: assets/utilities/telephone-pole
+
+  # Stations and service buildings
+  - when: { "osm.power": [transformer, substation], urban: [village, rural, suburb] }
+    then: ensembles/utilities/transformer-village-edge
+  - when: { "osm.power": [transformer, substation] }
+    then: assets/utilities/transformer-kiosk
+  - when: { "osm.man_made": communications_tower }
+    then: assets/utilities/radio-tower
+  - when: { "osm.man_made": [mast, tower], urban: [town-centre, suburb] }
+    then: assets/utilities/antenna-monopole
+  - when: { "osm.man_made": mast }
+    then: assets/utilities/antenna-mast
+  - when: { "osm.man_made": snow_cannon, elevationM: { min: 1500 } }
+    then: assets/utilities/snow-lance
+  - when: { "osm.man_made": snow_cannon }
+    then: assets/utilities/snow-cannon
+  - when: { "osm.aerialway": station }
+    then: assets/utilities/ski-lift-hut
+  - when: { "osm.barrier": border_control }
+    then: ensembles/utilities/border-crossing
+  - when: { "osm.amenity": recycling }
+    then: assets/utilities/recycling-station
+
+  # Default: an unrecognised utility point still gets a plausible, small support.
+  - then: assets/utilities/power-pole-wood
+    note: The pipeline only asks this table for power, telecom and service features

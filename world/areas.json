@@ -1,0 +1,30 @@
+{
+  "note": "Sample areas for the Explorer, one per catalogue region. centre: LV95 east/north of the middle of the square; sizeM: side length. region/canton: what every feature of the area gets (the areas are small enough to lie in one region). Areas with \"set\": \"audit\" are spread over Switzerland to check the rules where the sample areas do not reach (python -m pipeline.audit).",
+  "areas": [
+    { "id": "bergun", "name": "Bergün/Bravuogn GR", "region": "grisons", "canton": "GR", "centre": [2776700, 1166850], "sizeM": 1600, "note": "Albula valley village, RhB Albula line, larch and spruce forest" },
+    { "id": "guarda", "name": "Guarda GR (Lower Engadin)", "region": "engadin", "canton": "GR", "centre": [2807145, 1184073], "sizeM": 1600, "note": "Engadin village with sgraffito houses on a terrace above the Inn" },
+    { "id": "appenzell", "name": "Appenzell AI", "region": "appenzell", "canton": "AI", "centre": [2748942, 1244107], "sizeM": 1600, "note": "Village centre with painted wooden houses, scattered farms" },
+    { "id": "trubschachen", "name": "Trubschachen BE (Emmental)", "region": "emmental", "canton": "BE", "centre": [2631028, 1196903], "sizeM": 1600, "note": "Emmental farms with large hipped roofs on green hills" },
+    { "id": "wengen", "name": "Wengen BE (Bernese Oberland)", "region": "bernese-oberland", "canton": "BE", "centre": [2636957, 1161640], "sizeM": 1600, "note": "Car-free resort, chalets and hotels, Wengernalp rack railway" },
+    { "id": "evolene", "name": "Evolène VS", "region": "valais", "canton": "VS", "centre": [2604357, 1106835], "sizeM": 1600, "note": "Val d'Hérens village with dark timber houses on stone bases" },
+    { "id": "epesses", "name": "Epesses/Cully VD (Lavaux)", "region": "lavaux", "canton": "VD", "centre": [2546976, 1149310], "sizeM": 1600, "note": "Terraced vineyards down to Lake Geneva, winegrower villages" },
+    { "id": "lavertezzo", "name": "Lavertezzo TI (Verzasca)", "region": "ticino", "canton": "TI", "centre": [2707818, 1124024], "sizeM": 1600, "note": "Stone houses and rustici by the Verzasca, chestnut forest" },
+    { "id": "saignelegier", "name": "Saignelégier JU (Franches-Montagnes)", "region": "jura", "canton": "JU", "centre": [2566798, 1233770], "sizeM": 1600, "note": "Jura farms and wooded pastures on the high plateau" },
+    { "id": "zurich", "name": "Zürich old town ZH", "region": "zurich-city", "canton": "ZH", "centre": [2683331, 1247604], "sizeM": 1000, "note": "Niederdorf old town, Limmat, tram lines and city blocks" },
+    { "id": "brusio", "name": "Brusio GR (Bernina line)", "region": "grisons", "canton": "GR", "centre": [2806990, 1126630], "sizeM": 1600, "note": "Spiral viaduct of the Bernina line (7 % adhesion), Val Poschiavo", "set": "audit" },
+    { "id": "filisur", "name": "Filisur GR (Landwasser viaduct)", "region": "grisons", "canton": "GR", "centre": [2771160, 1172300], "sizeM": 1600, "note": "RhB Albula line on the Landwasser viaduct into a tunnel portal", "set": "audit" },
+    { "id": "wassen", "name": "Wassen UR (Gotthard)", "region": "central", "canton": "UR", "centre": [2688730, 1173520], "sizeM": 1600, "note": "Gotthard line loops and tunnels, A2 motorway and the old pass road", "set": "audit" },
+    { "id": "airolo", "name": "Airolo TI", "region": "ticino", "canton": "TI", "centre": [2689870, 1153690], "sizeM": 1600, "note": "Gotthard motorway and rail tunnel portals, steep valley", "set": "audit" },
+    { "id": "bellinzona", "name": "Bellinzona TI", "region": "ticino", "canton": "TI", "centre": [2722300, 1117180], "sizeM": 1600, "note": "Town with the A2 motorway, rail station and river Ticino bridges", "set": "audit" },
+    { "id": "brig", "name": "Brig VS", "region": "valais", "canton": "VS", "centre": [2642310, 1129660], "sizeM": 1600, "note": "Rail hub (Simplon, MGB rack), bridges over the Saltina and Rhone", "set": "audit" },
+    { "id": "zermatt", "name": "Zermatt VS", "region": "valais", "canton": "VS", "centre": [2623960, 1096710], "sizeM": 1600, "note": "Car-free resort, Gornergrat rack railway, steep alleys", "set": "audit" },
+    { "id": "alpnachstad", "name": "Alpnachstad OW (Pilatus)", "region": "central", "canton": "OW", "centre": [2663850, 1200830], "sizeM": 1600, "note": "Pilatus rack railway (48 %), lake shore road and rail", "set": "audit" },
+    { "id": "st-ursanne", "name": "Saint-Ursanne JU", "region": "jura", "canton": "JU", "centre": [2578540, 1246000], "sizeM": 1600, "note": "Medieval town on the Doubs, stone bridge, rail viaduct", "set": "audit" },
+    { "id": "twann", "name": "Twann BE (Lake Biel)", "region": "lake-biel", "canton": "BE", "centre": [2578620, 1216040], "sizeM": 1600, "note": "Vineyard village squeezed between lake, rail and road", "set": "audit" },
+    { "id": "lausanne", "name": "Lausanne VD", "region": "lemanic", "canton": "VD", "centre": [2537870, 1152070], "sizeM": 1600, "note": "Steep city centre, bridges over valleys, metro m2", "set": "audit" },
+    { "id": "geneva", "name": "Genève Cornavin GE", "region": "geneva", "canton": "GE", "centre": [2499930, 1118450], "sizeM": 1600, "note": "City centre, main station, tram network, Rhône bridges", "set": "audit" },
+    { "id": "basel", "name": "Basel BS", "region": "basel", "canton": "BS", "centre": [2611770, 1267270], "sizeM": 1600, "note": "Rail yards at Basel SBB, Rhine bridges, trams", "set": "audit" },
+    { "id": "bern-wankdorf", "name": "Bern Wankdorf BE", "region": "bern-city", "canton": "BE", "centre": [2602010, 1201440], "sizeM": 1600, "note": "Motorway interchange, rail flyovers, stadium", "set": "audit" },
+    { "id": "winterthur", "name": "Winterthur ZH", "region": "plateau-east", "canton": "ZH", "centre": [2696850, 1261820], "sizeM": 1600, "note": "Rail junction town with underpasses and level crossings", "set": "audit" }
+  ]
+}

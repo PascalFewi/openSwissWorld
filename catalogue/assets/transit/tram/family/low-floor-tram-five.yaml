@@ -1,0 +1,15 @@
+name: Low-floor articulated tram, five sections (family)
+kind: rail-vehicle
+abstract: true
+extends: assets/transit/tram/family/low-floor-tram
+family: low-floor-tram-five
+nose: { shape: rounded, lengthM: 1.15, exponent: 0.91 }
+formation:
+  - { type: cab, lengthM: 7.2 }
+  - { type: coach, lengthM: 6.55, collector: true }
+  - { type: coach, lengthM: 6.55 }
+  - { type: coach, lengthM: 6.55 }
+  - { type: cab, lengthM: 7.2 }
+livery:
+  cabBands: [{ from: 0.16, to: 0.28, colour: accent }]
+origin: { source: gpt-chapter-09b, version: "2.1", entry: cobra, note: "visual family 'cobra'" }

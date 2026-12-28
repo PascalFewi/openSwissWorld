@@ -1,0 +1,11 @@
+name: Wayside cross
+kind: prop-structure
+priority: P2
+form: wayside-cross
+note: Timber cross with a little roof (central and eastern Switzerland, Valais) or an iron cross on a stone plinth.
+applies: { osm: historic=wayside_cross }
+heightM: [2.8, 3.6]
+variants:
+  - { name: timber with roof, weight: 3, style: timber }
+  - { name: iron on a plinth, weight: 1, style: iron }
+origin: { source: openswissworld, version: "0.1" }

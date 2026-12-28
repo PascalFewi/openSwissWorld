@@ -1,0 +1,12 @@
+name: BLT regional tram
+extends: assets/transit/tram/family/six-section-tram
+priority: P2
+operator: BLT
+region: [basel]
+routes: "Basel region tram lines"
+livery:
+  body: "#f9c627"
+  cab: "#f9c627"
+  doors: "#242e36"
+  accent: "#d52431"
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch36, note: "GPT label: Baselland · BLT" }

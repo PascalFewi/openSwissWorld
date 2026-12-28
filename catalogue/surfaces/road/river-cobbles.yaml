@@ -1,0 +1,14 @@
+name: River cobbles
+kind: road-surface
+priority: P2
+group: paving
+paved: true
+material: materials/stone/masonry
+colour: "#736a60"
+scale: 0.95
+roughness: 0.7
+shading:
+  pattern: { type: cobbles, rowM: 0.14, unitM: [0.13, 0.22], jointM: 0.02, jointColour: "#4f4a42", bond: random, colour: "#ada899", variation: 0.71 }
+note: GPT drew each cobble as a small dome; so does the showroom.
+previewScale: 0.4
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "River cobbles" }

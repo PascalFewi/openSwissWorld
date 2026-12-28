@@ -1,0 +1,15 @@
+name: Generic modern tram
+extends: assets/transit/tram/family/low-floor-tram
+priority: P2
+note: Three articulated sections with low entrances and large windows; the default tram.
+nose: { shape: tram, lengthM: 1.31, exponent: 0.82 }
+formation:
+  - { type: cab, lengthM: 9 }
+  - { type: coach, lengthM: 8.35, collector: true }
+  - { type: cab, lengthM: 9 }
+liveryChoices:
+  - { body: "#24695d", cab: "#24695d", doors: "#f6e6be", accent: "#f6e6be" }
+  - { body: "#bc392c", cab: "#bc392c", doors: "#f6f0e3", accent: "#f6f0e3" }
+  - { body: "#325780", cab: "#325780", doors: "#eff2eb", accent: "#eff2eb" }
+  - { body: "#568596", cab: "#568596", doors: "#eee9db", accent: "#eee9db" }
+origin: { source: gpt-chapter-09a, version: "1.0", entry: tram }

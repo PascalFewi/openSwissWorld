@@ -1,0 +1,16 @@
+name: Garage door
+kind: building-part
+priority: P1
+element: door
+style: garage
+widthM: 2.5
+heightM: 2.15
+recessM:
+  - 0.08
+  - 0.12
+leaf: light
+steps: 0
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: garage-small

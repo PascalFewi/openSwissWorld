@@ -1,0 +1,10 @@
+name: Milk churns
+kind: farm-item
+priority: P3
+form: milk-churns
+note: A few churns on a bench at the road, as they used to wait for the collection.
+count: [2, 4]
+variants:
+  - { name: on a bench, weight: 2, bench: true }
+  - { name: on the ground, weight: 1, bench: false }
+origin: { source: openswissworld, version: "0.1" }

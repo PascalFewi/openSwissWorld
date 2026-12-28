@@ -1,0 +1,9 @@
+name: Snow guard
+kind: building-part
+priority: P1
+element: snow-guard
+insetM: 0.8
+origin:
+  source: openswissworld
+  version: "0.1"
+  note: Bar on brackets above the eaves of alpine roofs

@@ -1,0 +1,13 @@
+name: Timber framing
+kind: building-part
+priority: P1
+element: timber-frame
+beamM: 0.16
+spacingM: 1.2
+fromFloor: 0
+colour: timber
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: riegel
+  note: "kit: frame"

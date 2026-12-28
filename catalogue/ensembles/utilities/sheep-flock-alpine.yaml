@@ -1,0 +1,11 @@
+name: Sheep flock on an alpine meadow
+kind: ensemble
+priority: P2
+anchor: area
+ground: surfaces/ground/alpine-meadow
+previewScale: 1.4
+applies: { landcover: "alpine meadow and pasture from 1,900 m (rules/life-animals.yaml)" }
+scatter:
+  - { asset: assets/animals/sheep, count: 18, spacing: 2, variants: 6, maxLod: 2, note: Sheep keep close together }
+  - { asset: assets/nature/stones, per100m2: 1 }
+origin: { source: openswissworld, version: "0.1" }

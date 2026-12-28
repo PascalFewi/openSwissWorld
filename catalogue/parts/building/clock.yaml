@@ -1,0 +1,10 @@
+name: Clock face
+kind: building-part
+priority: P2
+element: clock
+radiusM: 0.7
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#clock
+  note: decorative clock faces on towers, stations and town halls

@@ -1,0 +1,9 @@
+name: Solar field · ground
+kind: solar-field
+priority: P3
+note: Rows of low tables tilted to the south, on a mapped area.
+rows: { spacingM: 6, panelDepthM: 3.4, tiltDeg: 25, heightM: 0.7, tableM: 10 }
+marginM: 2
+panelColour: "#2b3440"
+frameColour: "#9aa0a1"
+origin: { source: openswissworld, version: "0.1" }

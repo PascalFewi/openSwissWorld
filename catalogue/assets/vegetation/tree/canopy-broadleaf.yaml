@@ -1,0 +1,7 @@
+name: "Canopy stand-in, broadleaf"
+kind: tree
+priority: P1
+extends: assets/vegetation/tree/generic-broadleaf
+minLod: 2
+note: "Always built at a far level: fills ensembles/forest/distant-canopy cheaply. The generic scatter has no per-row level offset."
+origin: { source: openswissworld, version: "1.0", note: "Stand-in for the trees of the GPT study \"Distant canopy\"" }

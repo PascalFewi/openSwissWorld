@@ -1,0 +1,17 @@
+name: Ridge turret
+kind: building-part
+priority: P2
+element: tower
+top: spire
+widthM: 1.6
+heightM: 2
+topM: 3
+cross: false
+clock: false
+at: front
+insetM: 2
+note: Small bell turret for chapels, schools and town halls (showroom placement).
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: chapel

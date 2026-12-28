@@ -1,0 +1,19 @@
+name: Architecture · aged
+kind: palette
+priority: P1
+role: aged
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#a49a87"
+  - "#b4a083"
+  - "#c7b395"
+  - "#9c9789"
+  - "#bcaf96"
+  - "#a6917b"
+  - "#c4b89f"
+  - "#a49f93"
+  - "#b8a391"
+  - "#948979"
+  - "#c4b495"
+  - "#a59b80"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#aged }

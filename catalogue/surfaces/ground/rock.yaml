@@ -1,0 +1,28 @@
+# Ground class ported from GPT chapter 01 (Forest and rock: Rock face).
+name: Rock face
+kind: ground-cover
+priority: P1
+group: Forest and rock
+material: materials/ground/rock
+colour: "#948f85"
+scale: 1.022
+repeatM: 4.6
+aerialWeight: 0.18
+note: Exposed fractured rock
+response: { rock: always, snow: true, wet: true, sunnyBrightness: 0.08 }
+preview: { slope: 1.6, sizeM: [30, 48] }
+detail:
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 3.6]
+    area: { x: [-0.3, 0.5] }  # GPT: blocks grow away from the road, rand² · min(0.76 x, 3.6)
+    sizePower: 2
+    note: Fractured blocks
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Rock face }

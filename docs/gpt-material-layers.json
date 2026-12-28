@@ -1,0 +1,18 @@
+{
+ "0": "materials/wall/plaster",
+ "1": "materials/timber/planks",
+ "2": "materials/stone/masonry",
+ "3": "materials/roof/clay-tiles",
+ "4": "materials/roof/stone-slabs",
+ "5": "materials/metal/standing-seam",
+ "6": "materials/road/asphalt",
+ "7": "materials/road/gravel",
+ "8": "materials/road/cobbles",
+ "9": "materials/ground/grass",
+ "10": "materials/ground/rock",
+ "11": "materials/trims/generic/window-4",
+ "12": "materials/trims/generic/window-6",
+ "13": "materials/trims/generic/door-pair",
+ "14": "materials/trims/generic/shutter-louvred",
+ "15": "materials/trims/generic/ornament-band"
+}

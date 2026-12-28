@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bird",
+  "title": "A small low-poly bird: circling high above its anchor, or on the ground",
+  "allOf": [{ "$ref": "base" }],
+  "$defs": {
+    "colour": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 }] },
+    "span": { "oneOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }] }
+  },
+  "properties": {
+    "kind": { "const": "bird" },
+    "species": { "type": "string" },
+    "mode": { "enum": ["circling", "ground"] },
+    "size": { "type": "object", "properties": { "lengthM": { "type": "number" }, "wingspanM": { "type": "number" }, "bodyM": { "type": "number", "description": "Body radius" }, "legsM": { "type": "number" }, "headScale": { "type": "number" }, "beakM": { "type": "number" }, "tailM": { "type": "number" } }, "additionalProperties": false },
+    "plump": { "type": "number", "description": "Body girth factor (chickens)" },
+    "comb": { "type": "boolean" },
+    "colours": { "type": "object", "properties": { "body": { "$ref": "#/$defs/colour" }, "wing": { "$ref": "#/$defs/colour" }, "head": { "$ref": "#/$defs/colour" }, "beak": { "$ref": "#/$defs/colour" }, "legs": { "$ref": "#/$defs/colour" }, "comb": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+    "circle": { "type": "object", "properties": { "radiusM": { "$ref": "#/$defs/span" }, "heightM": { "$ref": "#/$defs/span" }, "periodS": { "type": "number" } }, "additionalProperties": false },
+    "flap": { "type": "object", "properties": { "periodS": { "type": "number" }, "degrees": { "type": "number" } }, "additionalProperties": false },
+    "peck": { "type": "object", "properties": { "periodS": { "type": "number" } }, "additionalProperties": false }
+  },
+  "unevaluatedProperties": false
+}

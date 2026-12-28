@@ -1,0 +1,22 @@
+# Light study ported from GPT chapter 10 (Light studies: Snow by lamplight).
+name: Snow by lamplight
+kind: sky-preset
+priority: P3
+group: Light studies
+note: Winter night snowfall under street lamps
+season: sky/seasons/winter
+weather: sky/weather/snowfall
+hour: 21
+snowlineM: 800
+sampleElevationM: 1250
+clearance: cleared
+nightLights: true
+farTerrain: sky/far-terrain/alpine-ridges
+response:
+  snowCover: 1
+  snowRampM: 150
+  wetDarken: 0
+  wetGloss: 0
+  upFacing: [0.03, 0.45]
+  trackOffsetsM: [0.79, 2.31]
+origin: { source: gpt-chapter-10, version: "1.0", entry: Snow by lamplight }

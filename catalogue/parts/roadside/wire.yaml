@@ -1,0 +1,9 @@
+name: Fence wire
+kind: roadside-part
+priority: P1
+role: rail
+section: [[0.007, -0.007], [0.007, 0.007], [-0.007, 0.007], [-0.007, -0.007]]
+colour: "#26313a"
+metalness: 0.2
+roughness: 0.5
+origin: { source: gpt-chapter-06, version: "1.0", entry: Barbed wire }

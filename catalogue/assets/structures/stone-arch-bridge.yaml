@@ -1,0 +1,12 @@
+name: Stone arch bridge
+kind: bridge
+priority: P1
+form: arch
+heightM: 7.9
+maxSpanM: 60
+deck: { widthM: 7, thicknessM: 0.45, surface: surfaces/road/worn-asphalt, material: materials/stone/masonry, colour: "#aa9077" }
+railing: { form: parapet, heightM: 0.9, material: materials/stone/masonry, colour: "#aa9077" }
+arch: { spans: 3, riseM: 6.6, material: materials/stone/masonry, colour: "#aa9077" }
+abutments: { material: materials/stone/masonry, colour: "#aa9077" }
+previewScale: 0.5
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Stone arch", note: "railing: GPT used steel rails; a stone parapet suits the masonry" }

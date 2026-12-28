@@ -1,0 +1,17 @@
+name: Pass road through an avalanche gallery
+kind: road-ensemble
+priority: P1
+anchor: line
+side: both
+road: profiles/road/pass-road
+structures:
+  - { asset: assets/structures/avalanche-gallery, from: 0.3, to: 0.7 }
+  - { asset: assets/structures/rockfall-net, from: 0.72, to: 0.95, offsetM: 9, side: left }
+  - { asset: assets/structures/stone-parapet, from: 0.0, to: 0.28, offsetM: 4.2, side: right }
+bands:
+  - { from: 4.9, to: 14, surface: surfaces/ground/scree }
+scatter:
+  - { asset: assets/roadside/snow-pole, band: [3.9, 4.0], per100m: 4, yaw: along, variants: 1 }
+  - { asset: assets/nature/stones, band: [5, 12], per100m: 6, maxLod: 1 }
+applies: { "tlm.kunstbaute": Galerie }
+origin: { source: gpt-chapter-05b, version: "1.1", entry: "Avalanche gallery" }

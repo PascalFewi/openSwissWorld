@@ -1,0 +1,9 @@
+name: Gutter and downpipe
+kind: building-part
+priority: P1
+element: gutter
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: 00-Bergun world/architecture.ts
+  note: gutters on long level eaves, downpipe to the ground

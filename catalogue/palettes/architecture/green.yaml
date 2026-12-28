@@ -1,0 +1,19 @@
+name: Architecture · green
+kind: palette
+priority: P1
+role: green
+note: Twelve slots; slot 0 is the reference scheme. Picked per building by its seed.
+colours:
+  - "#2b5347"
+  - "#3a5746"
+  - "#355452"
+  - "#455d4b"
+  - "#254237"
+  - "#3c6353"
+  - "#435749"
+  - "#315b50"
+  - "#324944"
+  - "#3f5c5b"
+  - "#496853"
+  - "#214e44"
+origin: { source: gpt-chapter-08, version: "3.11", entry: palettes.json#green }

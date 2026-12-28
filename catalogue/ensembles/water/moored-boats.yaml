@@ -1,0 +1,27 @@
+name: Moored boats at a pier
+kind: ensemble
+priority: P3
+anchor: line
+side: left
+note: >-
+  Small sailboats along a timber pier (GPT scene 23): a jetty from the shore and four boats on
+  each side, bows to the pier. Line = the waterline, land on the left.
+slots:
+  - { asset: assets/water/jetty, at: { alongM: 40, offset: 0 }, yaw: along }
+  - { asset: assets/water/sailboat, at: { alongM: 44.06, offset: -4 }, yaw: 90 }
+  - { asset: assets/water/sailboat, at: { alongM: 44.06, offset: -7.5 }, yaw: 90 }
+  - { asset: assets/water/sailboat, at: { alongM: 44.06, offset: -11 }, yaw: 90 }
+  - { asset: assets/water/sailboat, at: { alongM: 44.06, offset: -14.5 }, yaw: 90 }
+  - { asset: assets/water/sailboat, at: { alongM: 35.94, offset: -4 }, yaw: 270 }
+  - { asset: assets/water/sailboat, at: { alongM: 35.94, offset: -7.5 }, yaw: 270 }
+  - { asset: assets/water/sailboat, at: { alongM: 35.94, offset: -11 }, yaw: 270 }
+  - { asset: assets/water/sailboat, at: { alongM: 35.94, offset: -14.5 }, yaw: 270 }
+origin: { source: gpt-chapter-03, version: "1.0", entry: Moored boats }
+preview:
+  # Showroom only: GPT's road scene (assets/water/showroom-shore, GPT build() values); the
+  # road runs 1 m from the line, so the ensemble is shown up to there. The game takes the
+  # water from rules/water.yaml.
+  ownGround: true
+  landM: 1
+  slots:
+    - { asset: assets/water/showroom-shore, follow: true, inputs: { water: surfaces/water/small-lake, widthM: 49, start: 1, hard: true, look: { colour: "#22677b", waves: 0.23 } } }

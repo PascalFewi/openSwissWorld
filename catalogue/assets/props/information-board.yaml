@@ -1,0 +1,11 @@
+name: Information board
+kind: prop-fixture
+priority: P3
+form: info-board
+note: Timber board with a generic map (no real place, no text) and an info symbol.
+applies: { osm: "tourism=information + information=board, tourism=information + information=map" }
+widthM: [1.2, 1.8]
+variants:
+  - { name: with roof, weight: 2, roof: true }
+  - { name: plain, weight: 1, roof: false }
+origin: { source: openswissworld, version: "0.1" }

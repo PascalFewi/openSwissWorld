@@ -1,0 +1,49 @@
+name: Cable car station · Valley station
+kind: building
+extends: assets/buildings/generic/base-industry
+priority: P2
+region:
+  - alpine
+  - all
+regionLabel: Switzerland
+era: mixed
+use:
+  - station
+palette:
+  facade: palettes/architecture/metal
+  accent: palettes/architecture/paint
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#bbb8aa"
+  accent: "#99442e"
+  timber: "#80583a"
+groundStoreyM: 8.5
+front: gable
+roof:
+  cover: materials/metal/standing-seam
+  colours:
+    - "#717d7b"
+    - "#7d8789"
+    - "#66706f"
+  overhangM:
+    - 0.5
+    - 0.7
+openings:
+  bayM: 3.2
+  window:
+    part: parts/building/window-ribbon
+    sillM: 4.5
+  pattern: ribbon
+preview:
+  width: 16
+  depth: 19
+  floors: 2
+  riseM: 1.98
+  eaveM: 8.5
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: lift
+  note: "form: Valley station"

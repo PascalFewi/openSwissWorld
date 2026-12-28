@@ -1,0 +1,33 @@
+# Ground class ported from GPT chapter 01 (Built ground: Construction).
+name: Construction
+kind: ground-cover
+priority: P3
+group: Built ground
+material: materials/road/gravel
+colour: "#b39064"
+scale: 1.455
+repeatM: 2.4
+aerialWeight: 0.18
+note: "Built ground · construction"
+response: { rock: never, snow: true, wet: true, sunnyBrightness: 0.08 }
+detail:
+  - type: scatter
+    per100m2: 1.2
+    note: Spoil heaps and barrier posts
+    parts:
+      - { shape: cone, size: [3, 2.6, 3], y: 1.2, colour: "#70513d" }
+      - { shape: box, size: [0.16, 0.92, 0.16], x: 3.5, y: 0.45, colour: "#eb7228" }
+      - { shape: box, size: [0.17, 0.15, 0.17], x: 3.5, y: 0.71, colour: "#f6f2dc" }
+  - type: scatter
+    per100m2: 27
+    sizeM: [0.033, 0.643]
+    sizePower: 2
+    note: "Stones and boulders, mostly small"
+    parts:
+      - shape: rock
+        size: [1, [0.47, 1.47], 0.81]
+        colour: "#948e80"
+        shade: [0.65, 1.22]
+        yawDeg: random
+        tiltDeg: [0, 57]
+origin: { source: gpt-chapter-01, version: "1.0", entry: Construction }

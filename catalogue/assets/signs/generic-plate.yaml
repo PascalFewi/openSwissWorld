@@ -1,0 +1,11 @@
+name: Generic sign plate
+kind: sign
+priority: P3
+anchor: point
+note: >-
+  Neutral blue plate without symbol: the default for mapped signs this library has no design
+  for yet, so a sign stands where the data says one is, without a wrong meaning.
+mount: { posts: 1, diameterM: 0.076 }
+panels:
+  - { shape: rect, size: [0.6, 0.6], at: [0, 2.1], face: { design: blank, background: blue, foreground: white } }
+origin: { source: openswissworld, version: "1.0", note: "default of rules/signs.yaml" }

@@ -1,0 +1,8 @@
+name: Snow pole
+kind: roadside-object
+priority: P2
+anchor: point
+note: Orange and black striped pole marking the road edge for snow ploughs on passes.
+pieces:
+  - { shape: cylinder, size: [0.041, 2.9], at: [0, 0, 0], segments: 6, stripes: { colours: ["#ff7113", "#26313a"], count: 6 }, roughness: 0.6 }
+origin: { source: gpt-chapter-06, version: "1.0", entry: Snow poles }

@@ -1,0 +1,63 @@
+name: Detached house 1970–2000
+kind: building
+extends: assets/buildings/generic/base
+priority: P1
+region:
+  - all
+regionLabel: Swiss suburbs
+era: 1970-2000
+use:
+  - house
+palette:
+  facade: palettes/architecture/modern
+  accent: palettes/architecture/trim
+  timber: palettes/architecture/timber
+  stone: palettes/architecture/base-stone
+referenceColours:
+  facade: "#e2d9ba"
+  accent: "#775944"
+  timber: "#603c29"
+front: gable
+walls:
+  plinth:
+    heightM: 0.3
+kit:
+  - part: parts/building/chimney
+    count: 1
+  - part: parts/building/balcony-timber
+    floors:
+      - 1
+    share: 0.6
+    chance: 0.6
+    flowers: false
+  - part: parts/building/gutter
+roof:
+  shape: gable
+  cover: materials/roof/clay-tiles
+  colours:
+    - "#a3593c"
+    - "#9e5133"
+    - "#915039"
+    - "#794431"
+  overhangM:
+    - 0.9
+    - 1.2
+openings:
+  bayM: 3.08
+  window:
+    part: parts/building/window-modern
+    widthM: 1.3
+    heightM: 1.35
+  shutter:
+    part: parts/building/shutter-roller
+    chance: 0.8
+preview:
+  width: 12.3
+  depth: 9
+  floors: 2
+  riseM: 1.98
+  ridge: across
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: seventies

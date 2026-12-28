@@ -1,0 +1,25 @@
+name: Motorway ramp
+kind: road-profile
+priority: P2
+group: through-road
+widthM: 5.5
+lanes: 1
+oneway: true
+surface: surfaces/road/new-asphalt
+surfaceTint: "#616469"
+gradePct: 2
+speedKmh: 80
+markings: { edge: assets/road/marking/edge-lines, edgeInsetM: 0.62 }
+shoulder: { widthM: 0.49, surface: surfaces/road/gravel }
+verge: { widthM: 1.5, surface: surfaces/ground/meadow }
+roadside:
+  - { asset: assets/roadside/steel-guard-rail, continuous: true, offsetM: 0.18, maxLod: 2 }
+junction: { markingClearM: 5.0 }
+clearance: { verticalM: 4.5, lateralM: 0.5, deckThicknessM: 1.2 }
+applies: { "osm.highway": motorway_link, "tlm.objektart": [Ausfahrt, Einfahrt] }
+origin: { source: gpt-chapter-05a, version: "1.0", entry: "Motorway ramp" }
+preview:
+  route: { amplitudeM: 19, periodM: 36 }
+  scenery:
+    - { item: plot }
+    - { item: trees, count: 155 }

@@ -1,0 +1,9 @@
+name: Noise-screen absorber board
+kind: roadside-part
+priority: P3
+role: rail
+note: One 0.27 m green timber absorber board; six are stacked above the plinth.
+section: [[0.056, 0], [0.056, 0.268], [-0.056, 0.268], [-0.056, 0]]
+material: materials/timber/planks
+colour: "#698a79"
+origin: { source: gpt-chapter-06, version: "1.0", entry: Noise screen }

@@ -1,0 +1,20 @@
+name: FART Centovalli panorama railcar
+extends: assets/transit/rail-vehicle/family/rack-emu
+priority: P2
+operator: FART
+region: [ticino]
+routes: "Locarno – Domodossola"
+livery:
+  body: "#f3f4ef"
+  cab: "#1553a2"
+  doors: "#1553a2"
+  accent: "#1553a2"
+  bands: [{ y: 1.15, heightM: 0.721, colour: accent }]
+service: mountain
+rack: false
+bogie: { part: parts/rail/bogie-metre-gauge }
+formation:
+  - { type: cab, lengthM: 14, panorama: true, collector: true }
+  - { type: coach, lengthM: 14, panorama: true }
+  - { type: cab, lengthM: 14, panorama: true }
+origin: { source: gpt-chapter-09b, version: "2.1", entry: ch30, note: "GPT label: Centovalli · Panorama" }

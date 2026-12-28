@@ -1,0 +1,18 @@
+name: Barn door
+kind: building-part
+priority: P1
+element: door
+style: barn
+widthM: 2.4
+heightM: 2.4
+recessM:
+  - 0.06
+  - 0.1
+frame: timber
+leaf: timber
+steps: 0
+trim: materials/trims/generic/door-pair
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts#gate

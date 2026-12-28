@@ -1,0 +1,13 @@
+name: Painted band
+kind: building-part
+priority: P1
+element: band
+style: painted
+at: floors
+heightM: 0.18
+colour: light
+origin:
+  source: gpt-chapter-08
+  version: "3.11"
+  entry: model.ts
+  note: "has('bands'): band under each floor line"
