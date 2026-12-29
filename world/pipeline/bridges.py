@@ -25,6 +25,15 @@ terrain) still has the bridges, so:
    sinks into the slab (ways a little higher read as kerbs). ways.py writes it as a `bridges`
    feature, from which one structure is built. The ways keep their own heights: levelling them
    across bent their profiles and approaches (audit: sharp, kinked, floating).
+5. What stands under it (docs/domains/infrastructure.md part 2): the openings the structure must
+   leave free (ways below, rivers and lakes, lower decks; each with the deepest the structure may
+   reach there: deck minus the level below minus FREE_M), and its supports: abutments at both ends
+   and the fewest piers that keep every span within SPAN_MAX_M, placed outside every opening
+   (`place_supports`; wide water gets river piers; an opening under the whole structure is one it
+   runs along, and piers stand in it). `piece_inputs` writes them on the feature;
+   the bridge generator draws exactly that layout.
+6. Footbridges: a bridge that carries only pedestrian ways gets the `foot` family (spans up to
+   30 m, ramps at raised ends in the generator). One over nothing found is kept and counted.
 
 Only the surface tiles under bridges are downloaded (`Surface`).
 """
@@ -45,8 +54,31 @@ from .fetch import download_all, mosaic, stac_assets
 from .junctions import key
 from .terrain import Grid
 
-#: Lowest deck surface above the ground of the way below (m): clearance plus the deck itself.
-CLEARANCE_M = {"road": 4.2, "minor": 3.6, "path": 3.0, "rail": 5.5, "river": 2.0, "stream": 1.0}
+#: Free height under a structure over a crossed feature (m; docs/domains/infrastructure.md 2.1):
+#: SN 640 201 for roads, the contact line for railways, freeboard over water. A lower bridge deck
+#: ("deck") needs the room of a footway at least.
+FREE_M = {"road": 4.5, "minor": 4.0, "path": 2.5, "rail": 5.5, "tram": 4.8, "river": 1.5, "stream": 0.8, "deck": 2.5}
+#: The thinnest structure over an opening: a slab (m).
+SLAB_M = 0.4
+#: Lowest deck surface above the ground of the way below (m): the free height plus the slab.
+CLEARANCE_M = {k: round(v + SLAB_M, 2) for k, v in FREE_M.items()}
+#: Room kept free of piers beside a crossed feature (m): beyond the carriageway or water edge; for
+#: railways and tram lines from the track centre (the impact zone of UIC 777-2 plus a pier).
+LATERAL_M = {"road": 1.5, "minor": 1.0, "path": 0.5, "rail": 3.5, "tram": 3.0, "river": 1.0, "stream": 0.5, "deck": 0.5}
+#: Longest span between supports (m) by what the bridge carries: the economic range of beam and
+#: arch bridges. An opening wider than this keeps one span (the type must carry it), except water,
+#: which gets river piers.
+SPAN_MAX_M = {"road": 40.0, "rail": 30.0, "foot": 30.0}
+#: Half the thickness of a pier along the axis, and the shortest span next to an abutment (m).
+PIER_HALF_M = 0.6
+END_SPAN_M = 4.0
+#: The water level is read on the water between these distances from the deck strip (m).
+WATER_LEVEL_M = (3.0, 20.0)
+#: A crossed feature is under the deck only where the deck is at least this much above it (m).
+UNDER_M = 1.0
+#: Pedestrian ways: a bridge carrying only these is a footbridge (docs/domains/infrastructure.md
+#: 2.6); one that crosses nothing found is kept (the way on it is drawn) and counted.
+PEDESTRIAN = {"footway", "path", "steps", "pedestrian", "bridleway"}
 #: Steepest grade a deck or an approach ramps at (rise per metre).
 GRADE = {"road": 0.08, "minor": 0.10, "path": 0.12, "rail": 0.035, "tram": 0.06, "river": 0.0, "stream": 0.0}
 #: Surface-model sampling: step along the deck, running median window (samples).
@@ -169,6 +201,111 @@ def measured_deck(pts: np.ndarray, half: float, ground: np.ndarray, dsm: Sampler
     return np.maximum(deck, ground)
 
 
+def deck_strip(xy: np.ndarray, first: float, second: float):
+    """The deck strip of a bridge axis: `first` m to shapely's right of the axis, `second` m to its
+    left (in the world's local frame, where z points south, the real left is shapely's right; in
+    LV95 they agree)."""
+    from shapely.geometry import Polygon
+
+    ls = LineString(xy)
+    try:
+        strip = Polygon(np.vstack([np.asarray(ls.offset_curve(-first).coords), np.asarray(ls.offset_curve(second).coords)[::-1]])).buffer(0)
+    except (NotImplementedError, ValueError):
+        strip = None
+    if strip is None or strip.is_empty or strip.area <= 0:
+        strip = ls.buffer(max(first, second), cap_style="flat")
+    return strip
+
+
+def family_of(carries: list[str], foot: bool) -> str:
+    """SPAN_MAX_M family of a bridge from the classes it carries (highway or railway values)."""
+    if any(c in RAILWAYS for c in carries):
+        return "rail"
+    return "foot" if foot else "road"
+
+
+#: Railway classes that make a bridge a railway bridge (not tram).
+RAILWAYS = {"rail", "narrow_gauge", "light_rail", "funicular", "rack", "preserved", "monorail", "subway"}
+
+
+def _pedestrian(tags: dict) -> bool:
+    """A pedestrian way (not drawn in the world unless bicycles may use it)."""
+    return tags.get("highway") in PEDESTRIAN and tags.get("bicycle") not in ("yes", "designated")
+
+
+def place_supports(length: float, openings: list[tuple[float, float, bool]], span_max: float,
+                   step: float = 0.5) -> list[float]:
+    """Stations of the supports along a bridge (docs/domains/infrastructure.md 2.2): both ends
+    (abutments) and the fewest piers that keep every span within `span_max`, never inside an
+    opening (from, to, water) unless it is water wider than `span_max` (river piers); among those,
+    the spans closest to equal. An opening wider than `span_max` that is not water keeps one span."""
+    if length <= 0:
+        return [0.0, 0.0]
+    blocked = [(a - PIER_HALF_M, b + PIER_HALF_M) for a, b, water in openings if not (water and b - a > span_max)]
+    cand = [0.0]
+    for x in np.arange(END_SPAN_M, length - END_SPAN_M + 1e-9, step):
+        if not any(a < x < b for a, b in blocked):
+            cand.append(float(x))
+    # Edges of blocked stretches are candidates too (the piers right beside an opening).
+    for a, b in blocked:
+        for x in (a, b):
+            if END_SPAN_M <= x <= length - END_SPAN_M:
+                cand.append(float(x))
+    cand = sorted(set(cand + [length]))
+    k = len(cand)
+    spans = max(1, int(np.ceil(length / span_max)))
+    ideal = length / spans
+    # Shortest path: (piers, unevenness) per candidate.
+    best = [(np.inf, np.inf)] * k
+    prev = [-1] * k
+    best[0] = (0, 0.0)
+    for j in range(1, k):
+        for i in range(j - 1, -1, -1):
+            span = cand[j] - cand[i]
+            # A span may exceed span_max only across a stretch with no candidate inside.
+            if span > span_max and i != j - 1:
+                break
+            if best[i][0] == np.inf:
+                continue
+            cost = (best[i][0] + (0 if j == k - 1 else 1), best[i][1] + (span - ideal) ** 2)
+            if cost < best[j]:
+                best[j], prev[j] = cost, i
+    out, j = [], k - 1
+    while j >= 0:
+        out.append(round(cand[j], 2))
+        j = prev[j]
+    return out[::-1]
+
+
+def piece_inputs(g: dict, piece: np.ndarray) -> dict:
+    """The structure inputs of a bridge (point 5) for a piece of its axis (clipped to the area),
+    in metres along the piece: supports (abutments at the axis ends), openings, depth of the
+    ground below the deck every 2 m, the longest span and opening."""
+    axis = g["axis"]
+    s_full = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(axis, axis=0), axis=1))])
+    total = float(s_full[-1])
+    ls = LineString(axis)
+    s0 = float(ls.project(Point(piece[0])))
+    length = float(np.sum(np.linalg.norm(np.diff(piece, axis=0), axis=1)))
+    s1 = s0 + length
+    sup = [round(x - s0, 2) for x in g.get("supports", []) if s0 + 0.01 < x < s1 - 0.01]
+    out: dict = {
+        "supportsM": [0.0] + sup + [round(length, 2)],
+        "abutments": [s0 < 0.5, s1 > total - 0.5],
+        "openings": [[round(max(a, s0) - s0, 2), round(min(b, s1) - s0, 2), d, k]
+                     for a, b, d, k, _ in g.get("openings", []) if b > s0 and a < s1],
+        "depthStepM": 2.0,
+        "depthM": [round(float(x), 2) for x in np.interp(np.append(np.arange(s0, s1, 2.0), s1), s_full, g["depth"])] if "depth" in g else [],
+        "members": g["members"],
+    }
+    supports = g.get("supports", [0.0, total])
+    out["spanM"] = round(float(np.max(np.diff(supports))) if len(supports) > 1 else total, 1)
+    out["clearSpanM"] = round(g.get("clearSpan", max((b - a for a, b, *_ in g.get("openings", [])), default=0.0)), 1)
+    if g.get("foot"):
+        out["footbridge"] = True
+    return out
+
+
 def _layer(tags: dict) -> int:
     try:
         return int(float(tags.get("layer", 0)))
@@ -181,8 +318,13 @@ class Decks:
 
     def __init__(self, lines: list[dict], kind_of: Callable[[dict], tuple[str, float] | None], dtm: Grid,
                  clip, dsm: Surface | None, stats: Counter, curve_of: Callable[[dict], float] | None = None,
-                 outlines: list[tuple[int, object, dict]] = ()):
-        """`outlines`: OSM bridge outlines (man_made=bridge) as (id, polygon in LV95, tags)."""
+                 outlines: list[tuple[int, object, dict]] = (), water_areas: list = ()):
+        """`outlines`: OSM bridge outlines (man_made=bridge) as (id, polygon in LV95, tags);
+        `water_areas`: water polygons (LV95; rivers and lakes) the bridges may cross."""
+        self.dtm = dtm
+        self.water_areas = [w for w in water_areas if not w.is_empty]
+        self.under: list = []
+        self.member_keys: dict[int, set] = {}
         self.profiles: dict[int, tuple[LineString, np.ndarray, np.ndarray]] = {}
         self.pins: dict[tuple[int, int], float] = {}
         self.grades: dict[tuple[int, int], float] = {}
@@ -204,6 +346,8 @@ class Decks:
         bounds = [tuple(LineString(line).buffer(half + 3).bounds) for _, line, (_, half) in bridges if LineString(line).intersects(clip)]
         sample = dsm.sampler(bounds) if dsm is not None else None
         under_lines = [(LineString(line), cls, uhalf) for _, line, (cls, uhalf) in under]
+        #: Ways below (not on a bridge) with their vertex keys: openings (point 5).
+        self.under = [(u, cls, uhalf, {key(v) for v in line}) for (u, cls, uhalf), (_, line, _) in zip(under_lines, under)]
         from shapely import STRtree
 
         tree = STRtree([u for u, _, _ in under_lines]) if under_lines else None
@@ -215,6 +359,8 @@ class Decks:
         decks_of = [(LineString(line).buffer(h + 1.0), _layer(item["tags"])) for item, line, (_, h) in bridges]
         over_tree = STRtree([g for g, _ in decks_of])
         measured: list = []
+        for item, line, _ in bridges:
+            self.member_keys[item["id"]] = {key(v) for v in line}
         for bi, (item, line, (cls, half)) in enumerate(bridges):
             ls = LineString(line)
             if not ls.intersects(clip):
@@ -272,6 +418,7 @@ class Decks:
                 self.pins[k] = max(self.pins.get(k, h), h)
         self._group([(item, line, cls, half) for item, line, cls, half, *_ in measured if item["id"] in self.profiles],
                     list(outlines), stats)
+        self._structures(stats)
 
     def _group(self, members: list[tuple[dict, np.ndarray, str, float]], outlines: list, stats: Counter) -> None:
         """Point 4 of the module docstring: groups, their axes, deck heights and extents."""
@@ -369,13 +516,21 @@ class Decks:
 
         axis_member = min(members, key=rank)
         axis = np.asarray(self.profiles[axis_member[0]["id"]][0].coords, float)
-        # Extend the axis straight over members that reach past its ends.
+        # Extend the axis straight over members that reach past its ends, but only by the points
+        # that lie beside it (within the deck's extent): a pavement fanning out into a street is
+        # not deck (docs/domains/infrastructure.md 2.5).
         all_pts = np.vstack([_profile(np.asarray(self.profiles[m[0]["id"]][0].coords), STEP_M)[1] for m in members])
         if len(members) > 1:
+            lm0, rm0 = self._extents(LineString(axis), members)
             for end, nxt, at_start in ((0, 1, True), (-1, -2, False)):
                 u = axis[end] - axis[nxt]
                 u = u / max(np.linalg.norm(u), 1e-9)
-                ext = float(min(AXIS_EXTEND_M, max(0.0, np.max((all_pts - axis[end]) @ u))))
+                rel = all_pts - axis[end]
+                o = u[0] * rel[:, 1] - u[1] * rel[:, 0]  # positive left of the outward direction
+                # Outward from the start the left side is the axis' right side.
+                lo, hi = (-lm0 - 1.0, rm0 + 1.0) if at_start else (-rm0 - 1.0, lm0 + 1.0)
+                beside = (o >= lo) & (o <= hi)
+                ext = float(min(AXIS_EXTEND_M, max(0.0, np.max(rel[beside] @ u)))) if beside.any() else 0.0
                 if ext > 0.5:
                     tip = axis[end] + u * ext
                     axis = np.vstack([tip, axis]) if at_start else np.vstack([axis, tip])
@@ -413,8 +568,8 @@ class Decks:
             pad = np.concatenate([[h[0]] * (k // 2), h, [h[-1]] * (k // 2)])
             h = np.minimum(np.mean(np.lib.stride_tricks.sliding_window_view(pad, k), axis=1), h + 0.05) - 0.05
         # Robust extents: members that fan out at the ends do not widen the whole deck.
-        lm = float(np.percentile(np.concatenate(left), 90)) if left else 2.0
-        rm = float(np.percentile(np.concatenate(right), 90)) if right else 2.0
+        # Members that fan out past the ends do not widen the whole deck.
+        lm, rm = self._extents(ax_ls, members)
         if outline is not None:
             lo, ro = self._outline_extent(ax_ls, outline[1])
             if lo is not None:
@@ -426,6 +581,7 @@ class Decks:
             "id": outline[0] if outline is not None else min(m[0]["id"] for m in members),
             "outline": outline is not None,
             "members": [m[0]["id"] for m in members],
+            "memberTags": [m[0]["tags"] for m in members],
             "tags": {**main, **({k: v for k, v in outline[2].items() if k.startswith("bridge") or k in ("name", "covered")} if outline is not None else {})},
             "carries": sorted({m[0]["tags"].get("railway") or m[0]["tags"].get("highway") or "way" for m in members}),
             "axis": pts_ax,
@@ -433,6 +589,27 @@ class Decks:
             "leftM": round(lm, 2),
             "rightM": round(rm, 2),
         }
+
+    def _extents(self, ax_ls: LineString, members: list[tuple]) -> tuple[float, float]:
+        """Robust extents (90th percentile) of the members' decks left and right of an axis."""
+        left, right = [], []
+        for item, line, cls, half in members:
+            ls = self.profiles[item["id"]][0]
+            _, pts = _profile(np.asarray(ls.coords), STEP_M)
+            t = shapely.line_locate_point(ax_ls, shapely.points(pts))
+            q0 = shapely.get_coordinates(shapely.line_interpolate_point(ax_ls, np.maximum(t - 0.5, 0)))
+            q1 = shapely.get_coordinates(shapely.line_interpolate_point(ax_ls, np.minimum(t + 0.5, ax_ls.length)))
+            on = shapely.get_coordinates(shapely.line_interpolate_point(ax_ls, t))
+            d = q1 - q0
+            d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+            o = d[:, 0] * (pts[:, 1] - on[:, 1]) - d[:, 1] * (pts[:, 0] - on[:, 0])
+            within = (t > 0.5) & (t < ax_ls.length - 0.5)  # beside the axis, not past its ends
+            if within.any():
+                left.append(o[within] + half)
+                right.append(half - o[within])
+        if not left:
+            return 2.0, 2.0
+        return float(np.percentile(np.concatenate(left), 90)), float(np.percentile(np.concatenate(right), 90))
 
     @staticmethod
     def _outline_extent(axis: LineString, poly) -> tuple[float | None, float | None]:
@@ -459,6 +636,146 @@ class Decks:
             return None, None
         return float(np.median(lefts)), float(np.median(rights))
 
+
+    def _structures(self, stats: Counter) -> None:
+        """Point 5 of the module docstring: openings, supports and the ground under every bridge
+        (point 6: footbridges)."""
+        from shapely import STRtree
+
+        tree = STRtree([u for u, *_ in self.under]) if self.under else None
+        decks = [(gi, g) for gi, g in enumerate(self.groups)]
+        kept = []
+        for gi, g in decks:
+            openings = self._openings(g, tree)
+            foot = all(_pedestrian(t) for t in g["memberTags"])
+            family = family_of([t.get("railway") or t.get("highway") or "way" for t in g["memberTags"]], foot)
+            if foot and not openings:
+                stats["bridges:footbridgeOverNothing"] += 1
+            length = float(np.sum(np.linalg.norm(np.diff(g["axis"], axis=0), axis=1)))
+            # An opening under the whole structure: it runs along the feature (a boardwalk over a
+            # river bank, a deck above a parallel street), not across it; piers stand in it.
+            along = [o for o in openings if o[0] <= 0.5 and o[1] >= length - 0.5]
+            if along:
+                stats["bridges:along"] += 1
+            crossing = [o for o in openings if o not in along]
+            supports = place_supports(length, [(a, b, water) for a, b, _, _, water in crossing], SPAN_MAX_M[family])
+            g["clearSpan"] = max((b - a for a, b, *_ in crossing), default=0.0)
+            ground = self.dtm.sample(g["axis"][:, 0], g["axis"][:, 1])
+            g["openings"] = openings
+            g["supports"] = supports
+            g["depth"] = np.maximum(g["heights"] - ground, 0.0)
+            g["family"] = family
+            g["foot"] = foot
+            for a, b, *_ in crossing:
+                if a <= 0.5 or b >= length - 0.5:
+                    stats["bridges:endInOpening"] += 1
+            stats["bridges:openings"] += len(openings)
+            stats["bridges:piers"] += max(0, len(supports) - 2)
+            kept.append(g)
+        self.groups = kept
+
+    def _openings(self, g: dict, tree) -> list[tuple[float, float, float, str, bool]]:
+        """Intervals along the axis that stay free (point 5): (from, to, the deepest the structure
+        may reach below the deck there, kinds, water)."""
+        axis, deck = g["axis"], g["heights"]
+        n = len(axis)
+        if n < 2:
+            return []
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(axis, axis=0), axis=1))])
+        d = np.gradient(axis, axis=0)
+        d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+        nl = np.column_stack([-d[:, 1], d[:, 0]])
+        left, right = g["leftM"], g["rightM"]
+        cuts = shapely.linestrings(np.stack([axis - nl * right, axis + nl * left], axis=1))
+        strip = LineString(axis).buffer(max(left, right), cap_style="flat")
+        ground = self.dtm.sample(axis[:, 0], axis[:, 1])
+        mine = set().union(*(self.member_keys.get(m, set()) for m in g["members"]))
+        limit = np.full(n, np.inf)
+        kinds: list[set] = [set() for _ in range(n)]
+        hit_any = np.zeros(n, bool)
+
+        def mark(core: np.ndarray, hit: np.ndarray, level, kind: str) -> None:
+            """`core`: stations whose cross-section meets the feature itself; `hit`: within its
+            lateral clearance. A feature passes under only where the deck is well above it at the
+            core (at least the free height, or 2 m): a way at grade beside an abutment or meeting
+            the deck end is an approach, not an opening. The free height is measured from the
+            feature's own level: beside it (the lateral clearance) from the level at the nearest
+            station over it, not from a cut slope or a bank rising beside it."""
+            level = np.broadcast_to(np.asarray(level, float), (n,))
+            on = np.flatnonzero(core)
+            if not len(on):
+                return
+            nearest = on[np.clip(np.searchsorted(on, np.arange(n)), 0, len(on) - 1)]
+            before = on[np.clip(np.searchsorted(on, np.arange(n)) - 1, 0, len(on) - 1)]
+            nearest = np.where(np.abs(before - np.arange(n)) < np.abs(nearest - np.arange(n)), before, nearest)
+            level = np.where(core, level, level[nearest])
+            room = deck - level
+            if not (core & (room >= min(FREE_M[kind], 2.0))).any():
+                return
+            hit = hit & (room >= UNDER_M)
+            np.minimum(limit, np.where(hit, room - FREE_M[kind], np.inf), out=limit)
+            for i in np.flatnonzero(hit):
+                kinds[i].add(kind)
+            hit_any[:] |= hit
+
+        ring = strip.buffer(WATER_LEVEL_M[1]).difference(strip.buffer(WATER_LEVEL_M[0]))
+        for j in (tree.query(strip) if tree is not None else []):
+            u, cls, uhalf, keys = self.under[int(j)]
+            if keys & mine:
+                continue  # an approach, or a way meeting the bridge at its end
+            if not u.intersects(strip):
+                continue  # beside the bridge, not under it
+            reach = LATERAL_M.get(cls, 1.0) if cls in ("rail", "tram") else uhalf + LATERAL_M.get(cls, 1.0)
+            level = ground
+            if cls in ("river", "stream"):
+                level = self._water_level(u.intersection(ring), ground)
+            mark(shapely.intersects(cuts, u), shapely.intersects(cuts, u.buffer(reach)), level, cls)
+        for w in self.water_areas:
+            if w.intersects(strip):
+                level = self._water_level(w.intersection(ring), ground)
+                mark(shapely.intersects(cuts, w), shapely.intersects(cuts, w.buffer(LATERAL_M["river"])), level, "river")
+        # Lower bridge decks crossing below (stacked interchanges).
+        for other in self.groups:
+            if other is g or not LineString(other["axis"]).intersects(strip):
+                continue
+            o_ls = LineString(other["axis"])
+            o_s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(other["axis"], axis=0), axis=1))])
+            core = shapely.intersects(cuts, o_ls.buffer(max(other["leftM"], other["rightM"])))
+            if not core.any():
+                continue
+            hit = shapely.intersects(cuts, o_ls.buffer(max(other["leftM"], other["rightM"]) + LATERAL_M["deck"]))
+            t = shapely.line_locate_point(o_ls, shapely.points(axis))
+            mark(core, hit, np.interp(t, o_s, other["heights"]), "deck")
+        out = []
+        idx = np.flatnonzero(hit_any)
+        if not len(idx):
+            return out
+        breaks = np.flatnonzero(np.diff(idx) > 1)
+        for a, b in zip(np.concatenate([[0], breaks + 1]), np.concatenate([breaks, [len(idx) - 1]])):
+            i0, i1 = int(idx[a]), int(idx[b])
+            ks = set().union(*kinds[i0:i1 + 1])
+            water = ks <= {"river", "stream"}
+            out.append((round(float(s[i0]) - 0.5, 2), round(float(s[i1]) + 0.5, 2),
+                        round(float(np.min(limit[i0:i1 + 1])), 2), "+".join(sorted(ks)), water))
+        return out
+
+    def _water_level(self, near, ground: np.ndarray) -> np.ndarray | float:
+        """The water level beside a bridge: the terrain model (which has the water surface) on the
+        water just up- and downstream of the deck (WATER_LEVEL_M), a low percentile; under the
+        deck itself the terrain is interpolated between the banks and says nothing."""
+        if near is None or near.is_empty:
+            return ground
+        if near.geom_type in ("LineString", "MultiLineString"):
+            pts = np.vstack([np.asarray(g.coords)[:, :2] for g in getattr(near, "geoms", [near]) if not g.is_empty])
+        else:
+            x0, y0, x1, y1 = near.bounds
+            xs, ys = np.meshgrid(np.arange(x0, x1, 1.0), np.arange(y0, y1, 1.0))
+            xs, ys = xs.ravel(), ys.ravel()
+            inside = shapely.contains_xy(near, xs, ys)
+            pts = np.column_stack([xs[inside], ys[inside]])
+        if len(pts) < 2:
+            return ground
+        return min(float(np.percentile(self.dtm.sample(pts[:, 0], pts[:, 1]), 20)), float(np.min(ground)))
 
     def vertex_heights(self, lines: list[dict]) -> dict[tuple[int, int], float]:
         """Deck height at every vertex of every bridge way (for junction nodes on a deck)."""

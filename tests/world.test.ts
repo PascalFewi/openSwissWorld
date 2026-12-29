@@ -192,7 +192,8 @@ test('a bridge gets one structure, decided from its main way', () => {
   });
   const out = placeFeatures(doc([
     bridge('br:1', { railway: 'narrow_gauge', bridge: 'yes' }, 12),
-    bridge('br:2', { railway: 'narrow_gauge', bridge: 'yes' }, 120),
+    // A viaduct whose piers stand every 20 m (spanM, world/pipeline/bridges.py): stone arches.
+    bridge('br:2', { railway: 'narrow_gauge', bridge: 'yes' }, 120, { spanM: 20 }),
     bridge('br:3', { highway: 'residential', bridge: 'yes' }, 30),
     // A town bridge with tram tracks: a street bridge, not a railway truss.
     bridge('br:4', { railway: 'tram', bridge: 'yes' }, 80, { carries: ['tram'] }),

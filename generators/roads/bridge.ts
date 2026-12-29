@@ -11,6 +11,12 @@
  * edges, one set of piers. The
  * showroom uses a 40 m gently curved line, a river below and short approach roads.
  *
+ * A mapped bridge carries its layout (world/pipeline/bridges.py, ./bridge-layout.ts): supports
+ * placed outside every opening, the free height over each opening, the ground below the deck.
+ * Piers stand only on those supports and reach the local ground; abutments sit behind the deck
+ * ends; nothing solid comes lower than an opening's free height; an arch span that cannot clear
+ * its openings is a beam span (docs/domains/infrastructure.md part 2).
+ *
  *   form: beam | arch | truss | covered | suspension
  */
 import * as THREE from 'three';
@@ -18,6 +24,7 @@ import type { Entry } from '../../core/catalogue.ts';
 import type { Generator, Lod } from '../../core/generator.ts';
 import { Kit, lineOf, Materials, num, PAINT, Path, rect, sizeOf, STEP, type Sheet } from './common.ts';
 import { bankFaces, showroomRoad } from './structure-study.ts';
+import { bridgeLayout, intrados, type Layout } from './bridge-layout.ts';
 import { plot05b, Study } from './study.ts';
 
 type Spec = { material?: string; colour?: string; [k: string]: unknown };
@@ -148,6 +155,83 @@ function suspension(sheet: Sheet, b: Bridge, path: Path, half: number, lod: Lod)
   }
 }
 
+/** A point `d` metres beyond an end of the path (end 0: before the start), and the outward heading. */
+function beyond(path: Path, end: 0 | 1, d: number): { x: number; z: number; dir: [number, number] } {
+  const L = path.length;
+  const a = path.at(end ? L : 0), b = path.at(end ? Math.max(0, L - 1) : Math.min(L, 1));
+  const dx = a[0] - b[0], dz = a[2] - b[2], l = Math.hypot(dx, dz) || 1;
+  const dir: [number, number] = [dx / l, dz / l];
+  return { x: a[0] + dir[0] * d, z: a[2] + dir[1] * d, dir };
+}
+
+/** Everything below the deck of a mapped bridge, from its layout. */
+function mappedStructure(kit: Kit, mats: Materials, b: Bridge, path: Path, half: number, layout: Layout, lod: Lod, footbridge: boolean): void {
+  const L = path.length, step = STEP[lod]!;
+  const thick = b.deck.thicknessM ?? 0.52;
+  const deckMat = kit.sheet(mats.part(b.deck, 'materials/wall/plaster', '#ada899'));
+  const pierMat = kit.sheet(mats.part(b.form === 'arch' ? b.arch : b.piers, b.form === 'arch' ? 'materials/stone/masonry' : 'materials/wall/plaster', b.form === 'arch' ? '#aa9077' : '#ada899'));
+  const masonry = b.form === 'arch' ? kit.sheet(mats.part(b.arch, 'materials/stone/masonry', '#aa9077')) : pierMat;
+  const girderMat = kit.sheet(mats.part(b.girders ?? b.piers, 'materials/wall/plaster', '#ada899'));
+  const girderDepth = b.form === 'beam' ? (b.girders?.depthM ?? 1) : b.form === 'arch' ? 0.8 : 0;
+  // Per span: the slab (thinner where an opening leaves less), girders, or the arch.
+  const soffit: number[] = [];
+  for (const sp of layout.spans) {
+    const t = Math.max(0.25, Math.min(thick, sp.limit));
+    deckMat.sweep(path, rect(-half - 0.25, half + 0.25, -t, 0), sp.from, sp.to, step);
+    if (sp.arch) {
+      const slices = Math.max(2, Math.ceil(((sp.to - sp.from) * [3, 1, 0.4, 0.1][lod]!)));
+      for (let i = 0; i < slices; i++) {
+        const s0 = sp.from + ((sp.to - sp.from) * i) / slices, s1 = sp.from + ((sp.to - sp.from) * (i + 1)) / slices;
+        const sm = (s0 + s1) / 2;
+        const d = Math.min(intrados(sp, sm), layout.depth(sm) + 0.5);
+        if (d > t + 0.02) masonry.sweep(path, rect(-half, half, -d, -t), s0, s1 + 0.002, s1 - s0);
+      }
+      soffit.push(sp.springing ?? t);
+      continue;
+    }
+    const g = Math.min(girderDepth, sp.limit - t);
+    if (g >= 0.15 && lod <= 2) {
+      for (const k of [-1, 1]) girderMat.sweep(path, rect(k * half * 0.76 - 0.29, k * half * 0.76 + 0.29, -t - g, -t), sp.from, sp.to, step);
+    }
+    soffit.push(t + Math.max(0, g >= 0.15 ? g : 0));
+  }
+  // Piers on the inner supports, from below the local ground to the structure above.
+  if (b.form !== 'suspension') {
+    const inner = layout.supports.slice(1, -1);
+    inner.forEach((s, j) => {
+      const top = Math.min(soffit[j] ?? thick, soffit[j + 1] ?? thick);
+      const bottom = layout.depth(s) + 1;
+      if (bottom <= top) return;
+      // Clear of the openings beside it (2 x the pipeline's pier half width at least).
+      const room = Math.min(...layout.openings.map((o) => (s < o.from ? o.from - s : s > o.to ? s - o.to : 0)), Infinity);
+      const spanNear = Math.min(s - (layout.supports[j] ?? 0), (layout.supports[j + 2] ?? L) - s);
+      const along = Math.max(0.6, Math.min(b.form === 'arch' ? Math.max(1.2, spanNear / 8) : (b.piers?.widthM ?? 1.2), 2 * room));
+      if (b.form === 'arch' || lod >= 2) pierMat.block(path, s, 0, -bottom, along, 2 * half, bottom - top);
+      else for (const o of [-half * 0.65, half * 0.65]) pierMat.block(path, s, o, -bottom, along, along, bottom - top);
+    });
+  }
+  // Abutments: bank seats behind the deck ends, into the embankment (never into the span).
+  const abut = kit.sheet(mats.part(b.abutments, 'materials/stone/masonry', '#ada899'));
+  for (const end of [0, 1] as const) {
+    if (!layout.abutments[end]) continue;
+    const s = end ? L : 0;
+    const d = layout.depth(s);
+    const c = beyond(path, end, 0.9);
+    const y = path.at(s)[1];
+    const yaw = Math.atan2(-c.dir[1], c.dir[0]);
+    abut.box(c.x, y - d - 1, c.z, 1.8, Math.max(0.2, d + 1 - thick), 2 * half + 0.5, yaw);
+    // A footbridge without its path: a ramp down to the ground beyond a raised end.
+    if (footbridge && d > 0.5) {
+      const run = Math.min(25, d / 0.12);
+      const r0 = beyond(path, end, 0), r1 = beyond(path, end, run);
+      const ramp = new Path([[r0.x, r0.z], [r1.x, r1.z]], (u) => y - (d * u) / run);
+      deckMat.sweep(ramp, rect(-half, half, -0.3, 0), 0, ramp.length, Math.max(1, step));
+      kit.sheet(mats.surface(b.deck.surface, 'materials/road/asphalt', '#595e64')).band(ramp, -half, half, 0.005, 0, ramp.length, Math.max(1, step));
+      railing(kit, mats, b, ramp, half, lod);
+    }
+  }
+}
+
 export const bridge: Generator = {
   kind: 'bridge',
   anchor: 'line',
@@ -175,10 +259,25 @@ export const bridge: Generator = {
     const step = STEP[lod]!;
 
     // Deck: slab and the running surface on top.
+    const layout = mapped ? bridgeLayout(ctx.inputs, L, b.form) : null;
     const deck = kit.sheet(mats.part(b.deck, 'materials/wall/plaster', '#ada899'));
-    deck.sweep(path, rect(-half - 0.25, half + 0.25, -thick, 0), 0, L, step);
+    if (!layout) deck.sweep(path, rect(-half - 0.25, half + 0.25, -thick, 0), 0, L, step);
     kit.sheet(mats.surface(b.deck.surface, 'materials/road/asphalt', '#595e64')).band(path, -half, half, 0.005, 0, L, step);
     railing(kit, mats, b, path, half, lod);
+    if (layout) {
+      // A mapped bridge: the pipeline's layout below the deck; truss, roof or cables above it.
+      mappedStructure(kit, mats, b, path, half, layout, lod, ctx.inputs.footbridge === true);
+      if (b.form === 'truss' || b.form === 'covered') {
+        const steel = b.form === 'covered' ? kit.sheet(mats.part(b.truss, 'materials/timber/planks', '#805537')) : kit.sheet(mats.plain(b.truss?.colour ?? '#38706b', 0.5, 0.5));
+        truss(steel, b, path, half, lod);
+        if (b.form === 'covered') covered(kit, mats, b, path, half, lod);
+      } else if (b.form === 'suspension') {
+        suspension(kit.sheet(mats.plain(b.cables?.colour ?? PAINT.dark, 0.5, 0.5)), b, path, half, lod);
+      }
+      const g = new THREE.Group();
+      g.add(kit.build(entry.id));
+      return { object: g, size: sizeOf(g) };
+    }
 
     // Abutments at both ends (GPT: 8 m deep blocks).
     const abut = kit.sheet(mats.part(b.abutments, 'materials/stone/masonry', '#ada899'));

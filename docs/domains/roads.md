@@ -135,7 +135,11 @@ slots to the generic generator. Children that do not exist yet are skipped in th
 - `rules/road-surface.yaml`: OSM surface (+ smoothness for asphalt condition), track grade, TLM
   `belagsart`, aerial `surfaceGuess`, class defaults, default worn asphalt.
 - `rules/road-structures.yaml`: tunnel / gallery / bridge type from `osm.tunnel`, `osm.bridge`,
-  `osm.bridge:structure`, `tlm.kunstbaute`, railway, elevation; default concrete beam bridge.
+  `osm.bridge:structure`, `tlm.kunstbaute`, railway, elevation, and the measured layout
+  (`spanM`, `clearSpanM`, `footbridge`; docs/domains/infrastructure.md part 2); default concrete
+  beam bridge. A mapped bridge (`bridge.ts`) draws the pipeline's layout: piers only on its
+  supports, outside every opening, arches that clear their openings (else beam spans), abutments
+  behind the deck ends, ramps at the raised ends of a footbridge.
 
 Inputs used that `docs/DATA-INPUTS.md` does not list yet: `osm.junction`, `osm.service`,
 `osm.footway`, `osm.sac_scale`, `osm.bicycle`, `osm.bridge:structure` (and in `applies:` notes

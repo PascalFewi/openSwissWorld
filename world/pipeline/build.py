@@ -80,7 +80,7 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
     t_feats, t_unplaced, t_stats = trees.extract(area, cache, dtm, base_m, air, clear, lc.at, urban, forests)
     step("trees", json.dumps(t_stats))
     p_feats, p_unplaced, p_stats = points.extract(area, osm_data, dtm, base_m, urban, lifts.station_polygons(area, b_feats), lifts.station_ends(osm_data, dtm, area),
-                                                 points.footprints_of(area, b_feats))
+                                                 points.footprints_of(area, b_feats), points.Decks(area, base_m, osm_data, w_feats))
     step("points", json.dumps(p_stats))
     l_feats, l_unplaced, l_stats = lifts.extract(area, osm_data, dtm, base_m, b_feats)
     step("lifts", json.dumps(l_stats))

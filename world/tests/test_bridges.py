@@ -143,6 +143,7 @@ class OneBridge(unittest.TestCase):
             groups = {tuple(sorted(g["members"])) for g in d.groups}
             self.assertIn((10, 11, 12, 13), groups, outline)
             self.assertIn((14,), groups)
+            # The footbridge crosses nothing: kept and counted (docs/domains/infrastructure.md 2.6).
             self.assertIn((15,), groups)
 
     def test_structure_lies_under_every_way(self):
@@ -176,3 +177,78 @@ class OneBridge(unittest.TestCase):
         outlines = [(1, box(58, 96, 142, 102.6), {}), (2, box(58, 102.8, 142, 108), {})]
         d = bridges.Decks([a, b], kind_of, flat(), CLIP, None, Counter(), outlines=outlines)
         self.assertEqual(len(d.groups), 2)
+
+
+class Structure(unittest.TestCase):
+    """docs/domains/infrastructure.md part 2: openings, supports, footbridges, footprint."""
+
+    def test_no_pier_in_a_short_crossing(self):
+        self.assertEqual(bridges.place_supports(30.0, [(12.0, 18.0, False)], 40.0), [0.0, 30.0])
+
+    def test_piers_stay_out_of_openings(self):
+        sup = bridges.place_supports(100.0, [(35.0, 45.0, False), (60.0, 64.0, False)], 40.0)
+        self.assertEqual(sup[0], 0.0)
+        self.assertEqual(sup[-1], 100.0)
+        self.assertTrue(all(b - a <= 40.0 + 1e-6 for a, b in zip(sup, sup[1:])))
+        for p in sup[1:-1]:
+            self.assertFalse(35.0 - bridges.PIER_HALF_M < p < 45.0 + bridges.PIER_HALF_M)
+            self.assertFalse(60.0 - bridges.PIER_HALF_M < p < 64.0 + bridges.PIER_HALF_M)
+
+    def test_river_piers_in_wide_water_only(self):
+        sup = bridges.place_supports(200.0, [(20.0, 180.0, True)], 40.0)
+        self.assertTrue(any(20 < p < 180 for p in sup))
+        self.assertTrue(all(b - a <= 40.0 + 1e-6 for a, b in zip(sup, sup[1:])))
+        # A wide road or rail opening keeps one span (the type must carry it).
+        sup = bridges.place_supports(80.0, [(10.0, 70.0, False)], 40.0)
+        self.assertFalse(any(10 < p < 70 for p in sup))
+
+    def test_rail_bridge_over_a_street(self):
+        d, _ = decks(None)
+        g = d.groups[0]
+        self.assertEqual(len(g["openings"]), 1)
+        a, b, depth, kind, water = g["openings"][0]
+        self.assertEqual(kind, "road")
+        self.assertLess(a, 20 - 2.4 - 1.0)
+        self.assertGreater(b, 20 + 2.4 + 1.0)
+        self.assertGreaterEqual(depth, -1e-6)  # the deck was raised: a slab fits
+        for p in g["supports"][1:-1]:
+            self.assertFalse(a < p < b)
+        self.assertEqual(g["family"], "rail")
+        inputs = bridges.piece_inputs(g, g["axis"])
+        self.assertEqual(inputs["abutments"], [True, True])
+        self.assertLessEqual(inputs["spanM"], bridges.SPAN_MAX_M["rail"])
+
+    def test_footbridges_over_nothing_are_counted(self):
+        over = {"id": 31, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[90.0, 100.0], [110.0, 100.0]]}
+        nothing = {"id": 32, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[20.0, 30.0], [40.0, 30.0]]}
+        street = {"id": 33, "tags": {"highway": "residential"}, "line": [[100.0, 60.0], [100.0, 140.0]]}
+        stats = Counter()
+        d = bridges.Decks([over, nothing, street], kind_of, flat(), CLIP, None, stats)
+        self.assertEqual(sorted(g["members"] for g in d.groups), [[31], [32]])
+        self.assertTrue(all(g["foot"] for g in d.groups))
+        over_g = next(g for g in d.groups if g["members"] == [31])
+        self.assertEqual(len(over_g["openings"]), 1)
+        self.assertEqual(stats["bridges:footbridgeOverNothing"], 1)
+
+    def test_axis_is_not_extended_over_a_pavement_fanning_out(self):
+        road = {"id": 41, "tags": {"highway": "tertiary", "bridge": "yes"}, "line": [[60.0, 100.0], [140.0, 100.0]]}
+        # The pavement runs beside the road, then turns away north-east 30 m past the bridge end.
+        pave = {"id": 42, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[60.0, 104.0], [140.0, 104.0], [165.0, 125.0]]}
+        d = bridges.Decks([road, pave], kind_of, flat(), CLIP, None, Counter())
+        g = next(g for g in d.groups if 41 in g["members"])
+        self.assertLess(float(np.max(g["axis"][:, 0])), 146.0)
+
+
+class Along(unittest.TestCase):
+    def test_a_boardwalk_along_a_river_gets_piers(self):
+        """An opening under the whole structure is one it runs along (2.2): piers stand in it,
+        and it is no clear span."""
+        walk = {"id": 51, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[40.0, 100.0], [160.0, 100.0]]}
+        river = box(20, 94, 180, 106)
+        surface = Stub(lambda e, n: np.where((np.abs(n - 100) < 1.5) & (e > 40) & (e < 160), GROUND + 3, GROUND))
+        stats = Counter()
+        d = bridges.Decks([walk], kind_of, flat(), CLIP, surface, stats, water_areas=[river])
+        g = d.groups[0]
+        self.assertEqual(stats["bridges:along"], 1, (g["openings"], stats))
+        self.assertGreater(len(g["supports"]), 2)
+        self.assertEqual(bridges.piece_inputs(g, g["axis"])["clearSpanM"], 0.0)

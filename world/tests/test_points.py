@@ -61,3 +61,33 @@ class OntoFacade(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OnDeck(unittest.TestCase):
+    """docs/domains/infrastructure.md 2.7: a prop on a bridge stands on the deck."""
+
+    def setUp(self):
+        from types import SimpleNamespace
+
+        # A bridge 8 m above the ground along n = 0 from e = 0 to 40 (deck 4 m either side), the
+        # origin at (0, 0), base height 0; a street passes under it at e = 30.
+        area = SimpleNamespace(origin=(0.0, 0.0))
+        deck = {"domain": "bridges", "at": [0.0, 8.0, 0.0], "line": [[0, 0, 0], [40, 0, 0]],
+                "inputs": {"deckLeftM": 4.0, "deckRightM": 4.0}}
+        osm = {"lines": [
+            {"tags": {"highway": "residential", "bridge": "yes"}, "line": [[0.0, 0.0], [20.0, 0.0], [40.0, 0.0]]},
+            {"tags": {"highway": "residential"}, "line": [[30.0, -50.0], [30.0, 50.0]]},
+        ]}
+        self.decks = points.Decks(area, 0.0, osm, [deck])
+
+    def test_bench_on_the_deck(self):
+        self.assertEqual(self.decks.height(10.0, 2.0, 0.0, {"amenity": "bench"}, None), ("deck", 8.0))
+
+    def test_node_of_the_bridge_way(self):
+        self.assertEqual(self.decks.height(20.0, 0.0, 0.0, {}, points.key((20.0, 0.0))), ("deck", 8.0))
+
+    def test_bus_stop_on_the_street_below(self):
+        self.assertEqual(self.decks.height(31.0, 1.0, 0.0, {"highway": "bus_stop"}, None), ("under", 0.0))
+
+    def test_beside_the_bridge(self):
+        self.assertEqual(self.decks.height(10.0, 6.0, 0.0, {}, None), ("ground", 0.0))

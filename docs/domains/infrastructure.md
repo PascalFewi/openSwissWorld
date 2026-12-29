@@ -191,9 +191,6 @@ deck ends and abutments) and `terrain:buried` / `terrain:floating`.
 
 ## 2. Bridges
 
-*Status: specified; `bridges.py` and the bridge generator follow these rules from the next
-change. Until then piers are spaced evenly along the structure, as before.*
-
 A bridge is one structure per real bridge. This is the existing grouping in `bridges.py`: an OSM
 outline, or decks side by side. Its axis, deck heights and extents are as before. The new rules
 decide what stands below the deck. The pipeline decides; the generator (`generators/roads/bridge.ts`)
@@ -211,17 +208,20 @@ stay free, together with the free height it needs:
 | service, track | carriageway + 1.0 m | 4.00 m |
 | path, footway, cycleway | width + 0.5 m | 2.50 m |
 | railway, standard gauge | track centre ± 3.5 m (impact zone of 3.0 m + pier) | 5.50 m (contact line) |
-| metre gauge, tram | track centre ± 3.0 m | 4.80 m |
+| tram | track centre ± 3.0 m | 4.80 m |
 | river, canal (line or water area) | water width + 1.0 m bank each side | 1.5 m above the water level |
 | stream, ditch | width + 0.5 m | 0.8 m above the water level |
 | a lower bridge deck | its deck + 0.5 m | — |
 
-Overlapping intervals merge. The gap between two carriageways (a motorway median) stays a
+Metre-gauge lines count as railways here. The free height is measured from the crossed
+feature's own level (the ground over it, or the water level read beside the bridge); in the
+lateral clearance beside it, from the level at the nearest station over the feature, not from a
+cut slope or a bank rising beside it. Overlapping intervals merge. The gap between two carriageways (a motorway median) stays a
 possible pier place if it is wider than a pier plus both clearances.
 
 `CLEARANCE_M` in `bridges.py` (the lowest deck **surface** above the way below) is the free height
 plus the thinnest structure, a 0.4 m slab: road 4.9, minor 4.4, path 2.9, rail 5.9, tram 5.2,
-river 1.9, stream 1.2. A measured deck that is lower is raised (as before, along a vertical crest),
+river 1.9, stream 1.2, a lower deck 2.9 (`FREE_M`, `SLAB_M`). A measured deck that is lower is raised (as before, along a vertical crest),
 so a slab always fits.
 
 ### 2.2 Supports: abutments and piers
@@ -229,8 +229,8 @@ so a slab always fits.
 - **Abutments** stand at the two ends of the structure, outside every opening. An abutment is a
   bank seat that reaches **behind** the deck end into the embankment, never forwards into the
   span. If an OSM bridge ends inside an opening (a bridge mapped too short), the abutment still
-  stays behind the end. The audit reports such an end (`bridges:endInOpening`), because it is a
-  data error, not a pier site.
+  stays behind the end. The build counts such an end (`bridges:endInOpening`; the audit
+  `bridges:end-in-opening`), because it is a data error, not a pier site.
 - **Piers** are placed only outside openings. Supports are placed as few as possible:
   - every span is at most `SPAN_MAX`: 40 m for roads, 30 m for railways and footbridges (*ours*,
     the economic range of beam and arch bridges);
@@ -240,8 +240,14 @@ so a slab always fits.
   - An opening that is road or rail and too wide for one span (a whole rail yard) keeps one span.
     The structure type then has to carry it (2.4).
   - Within the free stretches, piers go as close as possible to an equal division.
-- **Pier height** is the local ground under the deck (the measured ground profile, `groundM`), not
-  the deepest point of the bridge.
+  - An opening under the whole structure is a feature the structure runs **along**, not across
+    (a boardwalk over a river bank, a deck above a parallel street): piers stand in it, and it is
+    no clear span for the type (`bridges:along`).
+- **Pier height** is the local ground under the deck (the ground profile every 2 m, `depthM`),
+  not the deepest point of the bridge.
+- The feature carries the layout (`bridges.piece_inputs`): `supportsM`, `abutments`, `openings`
+  (from, to, the deepest the structure may reach below the deck, kinds), `depthM`, `spanM`,
+  `clearSpanM`, `members`, and `footbridge` for a footbridge.
 - A bridge whose structure is no longer than `SPAN_MAX` and crosses one opening has no pier.
 
 ### 2.3 Never closed underneath
@@ -266,16 +272,18 @@ so a slab always fits.
 - `spanM`: the longest span after supports are placed;
 - `clearSpanM`: the longest opening.
 
-The span limits per type follow the span ranges above:
+The rules use them where the form depends on the span:
 
-- stone arch only when `spanM` ≤ 30;
-- concrete beam up to 50 m;
-- longer spans are a steel truss for railways, or a concrete beam (box girder) for roads up to
-  150 m;
-- footbridges longer than 60 m that span one opening are suspension bridges.
+- an inferred stone arch (RhB lines, old-town bridges) only when `spanM` ≤ 30 m; a longer one is
+  a steel truss (railways) or a concrete beam (roads);
+- a footbridge (`footbridge`) over one opening longer than 60 m (`clearSpanM`) is a suspension
+  bridge.
 
-Mapped `bridge:structure` and `bridge=covered` still win. A mapped arch with a span that is too
-long keeps its arches; the generator builds the spans that cannot clear as beams (2.3).
+Mapped `bridge:structure`, `bridge=covered` and `bridge=viaduct` still win. A mapped arch keeps
+its arches; the generator builds the spans that cannot clear their openings as beams (2.3).
+
+The audit's span limit per form (`bridges:span`): arch 40 m, covered timber 60 m, beam and truss
+150 m, suspension 300 m.
 
 ### 2.5 Construction stays on the footprint
 
@@ -289,16 +297,16 @@ long keeps its arches; the generator builds the spans that cannot clear as beams
 
 ### 2.6 Footbridges
 
-Another worker switches off pedestrian ways (footway, path, steps, pedestrian, except
-bicycle-allowed ones). A bridge that carries only such ways:
+Pedestrian ways on the ground are painted, not modelled (rules/roads.yaml), but a way on a bridge
+is still drawn with its profile. A bridge that carries only pedestrian ways (footway, path, steps,
+pedestrian, bridleway, unless bicycles may use them) is a footbridge (`footbridge`; spans up to
+30 m):
 
-- **is kept** when it crosses something (an opening: water, a road or a railway). The structure
-  draws its own walking surface and its railings, so it reads as a complete footbridge even
-  without the path. The crossing is a landmark the world needs (a river footbridge in a town, a
-  gorge bridge in the Alps).
-- **is dropped** when it crosses nothing (`bridges:footbridgeDropped`): boardwalks, raised paths,
-  bridges mapped over a culvert or a ditch narrower than 2 m. Without its path such a structure
-  is a slab lying in a meadow.
+- it is kept when it crosses something (an opening: water, a road or a railway); the crossing is
+  a landmark the world needs (a river footbridge in a town, a gorge bridge in the Alps);
+- it is also kept when nothing below it is found (`bridges:footbridgeOverNothing`, counted):
+  boardwalks, raised paths, bridges over a culvert or a ditch the data does not show. Its way is
+  drawn on it, so dropping the structure would leave the way floating.
 
 A kept footbridge has a deck with its walking surface and railings. Where an end stands above the
 ground (more than 0.5 m), a ramp continues the deck down to the ground at no more than 12 %, with
@@ -306,6 +314,16 @@ the same surface and railings, so no deck ends in mid-air.
 
 On a mixed bridge (a carriageway with pavements), the footway members still count for the deck
 width, so the pavements are part of the one deck.
+
+### 2.7 Props on bridges
+
+A point feature (a bench, a bin, a flagpole, a lamp) mapped inside a deck strip stands on the deck:
+it takes the deck height there (`points.Decks`). The exception is a prop under a high deck: where
+the deck is at least 4 m above the ground and a road or railway (not on a bridge) passes within
+3 m, the prop stands on the ground under the bridge (a bus stop under a viaduct), unless it is a
+node of the bridge way or mapped with `layer` ≥ 1. Where the deck is less than 0.3 m above the
+ground (its ends), the prop stays on the ground. Before, every prop took the terrain height, so
+props on decks were sunk under them or poked through them.
 
 ## 3. Validation
 
@@ -317,10 +335,11 @@ width, so the pavements are part of the one deck.
 | `align:tight` | 1.3 | tighter than `R_min` / 1.25 but not below the floor, outside hairpins (counted, not failed) |
 | `align:kinked` | 1.2 | at a node where two ways continue (rail and tram: also a turnout and the through arm), the direction changes by more than a curve of `R_floor` turns over 4 m either side |
 | `align:offset` | 1.2, 1.3 | a drawn line lies further from its OSM line than 2.5 `tol` + 0.25 m (between `tol` + 0.25 m and that: `align:widened`, counted; a street moved by `facades.py` between its facades: `align:offset-facades`, counted) |
-| `bridges:pier-in-opening` | 2.2 | a pier station lies inside an opening |
+| `bridges:pier-in-opening` | 2.2 | a pier station lies inside an opening (river piers in water wider than `SPAN_MAX` are counted as `bridges:river-piers`; an opening under the whole structure as `bridges:along`) |
 | `bridges:closed` | 2.1, 2.3 | the free height over an opening is less than its requirement, even for the slab alone |
-| `bridges:off-footprint` | 2.5 | the structure's deck strip leaves the member ways' footprint (+1 m) by more than 5 % of its area, or a support lies outside the deck |
-| `bridges:span` | 2.2, 2.4 | a span is longer than the chosen type allows |
+| `bridges:off-footprint` | 2.5 | the structure's deck strip leaves the footprint of the ways on bridges (+1 m) and its OSM outline (+0.5 m) by more than 5 % of its area |
+| `bridges:span` | 2.2, 2.4 | a span is longer than the chosen type's form allows |
+| `bridges:prop-off-deck` | 2.7 | a point feature inside a deck strip stands more than 0.3 m off the deck surface (not under a high deck beside a way: `bridges:prop-under-deck`, counted) |
 | `clearance` | 2.1 | as before, against the new `CLEARANCE_M` |
 | `curvature`, `grade`, `joints`, `terrain`, `buildings` | 1.4 | unchanged |
 
@@ -330,6 +349,8 @@ There are unit tests per rule:
   corridor-limited corner, a building beside a corner, the floor widening the corridor, a short
   piece between two switches, a footway following a moved vertex, the radius measure;
 - `world/tests/test_bridges.py`: openings, pier placement, river piers, footbridges, axis
-  extension;
+  extension, a boardwalk along a river;
+- `world/tests/test_points.py`: props on a deck, on a bridge way's node, under a high deck beside
+  a street, beside a bridge;
 - `tests/roads.test.ts`: the generator draws the pipeline's supports, and an arch span that
   cannot clear becomes a beam.

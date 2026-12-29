@@ -302,8 +302,14 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
         for item in osm_data["areas"] if item["tags"].get("man_made") == "bridge"
         for poly in item["polygons"] if len(poly[0]) >= 4
     ]
+    # Water a bridge may cross (its openings, bridges.py point 5).
+    water_areas = [
+        Polygon(poly[0], [h for h in poly[1:] if len(h) >= 4]).buffer(0)
+        for item in osm_data["areas"] if rivers_.is_water_area(item["tags"])
+        for poly in item["polygons"] if len(poly[0]) >= 4
+    ]
     decks_ = bridges_.Decks(osm_data["lines"], kind_of, dtm, clip, surface, stats,
-                            lambda t: profiles_.CURVE_R_M.get(profile_class(t) or "road", 150.0), outlines)
+                            lambda t: profiles_.CURVE_R_M.get(profile_class(t) or "road", 150.0), outlines, water_areas)
     net.heights.update(decks_.vertex_heights(osm_data["lines"]))
     # Railways and carriageways: one smooth profile along each line (profiles.py); junction
     # nodes take the fitted heights.
@@ -524,6 +530,7 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
             inputs["deckWidthM"] = round(g["leftM"] + g["rightM"], 1)
             inputs["carries"] = g["carries"]
             inputs["ways"] = len(g["members"])
+            inputs.update(bridges_.piece_inputs(g, piece))
             at, rel = local(piece, h)
             feats.append({
                 "fid": fid,

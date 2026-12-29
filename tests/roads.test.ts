@@ -11,6 +11,8 @@ import { measure } from '../core/registry.ts';
 import { disposeGeometries } from '../core/geometry.ts';
 import type { Vec2 } from '../core/generator.ts';
 import { nodeBuilder, ROOT } from '../scripts/node-catalogue.ts';
+import { bridgeLayout, intrados } from '../generators/roads/bridge-layout.ts';
+import * as THREE from 'three';
 
 const builder = await nodeBuilder();
 const catalogue = builder.catalogue;
@@ -220,4 +222,50 @@ test('roads: a mapped way draws the surface the rules decided', async () => {
   assert.equal(setts.surfaceTint, undefined, 'the class tint belongs to its own surface');
   assert.equal((withSurface(village, { surface: own }) as unknown as Record<string, unknown>).surface, own);
   assert.equal(withSurface(village, {}), village);
+});
+
+test('roads: a mapped bridge keeps its openings free (docs/domains/infrastructure.md 2.3)', () => {
+  const depth = Array.from({ length: 31 }, () => 6);
+  const inputs = { lengthM: 60, supportsM: [0, 30, 60], openings: [[10, 20, 1.0, 'road']], depthM: depth, depthStepM: 2, abutments: [true, true], deckLeftM: 4, deckRightM: 4 };
+  // A beam span over the opening: girders only as deep as the free height allows.
+  const beam = bridgeLayout(inputs, 60, 'beam')!;
+  assert.deepEqual(beam.supports, [0, 30, 60]);
+  assert.equal(beam.spans[0]!.limit, 1.0);
+  // An arch that cannot clear the opening is a beam span; one that can stays an arch.
+  assert.equal(bridgeLayout(inputs, 60, 'arch')!.spans[0]!.arch, false);
+  assert.equal(bridgeLayout(inputs, 60, 'arch')!.spans[1]!.arch, true);
+  const deep = bridgeLayout({ ...inputs, openings: [[13, 17, 4.0, 'path']] }, 60, 'arch')!;
+  assert.equal(deep.spans[0]!.arch, true);
+  assert.ok(intrados(deep.spans[0]!, 13) <= 4.0);
+  for (const id of ['assets/structures/concrete-beam-bridge', 'assets/structures/stone-arch-bridge', 'assets/structures/steel-truss-bridge']) {
+    const built = builder.build(id, { seed: 1, lod: 0, anchor: { type: 'line', points: [[0, 0], [60, 0]] }, inputs });
+    let lowOver = Infinity, pier = 0, before = 0;
+    built.object.updateMatrixWorld(true);
+    built.object.traverse((o) => {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+      const pos = g?.getAttribute('position');
+      if (!pos) return;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.x > 10.05 && v.x < 19.95) lowOver = Math.min(lowOver, v.y);
+        if (Math.abs(v.x - 30) < 2.5 && v.y < -6) pier++;
+        if (v.x > 0.05 && v.x < 9.95 && v.y < -2.5) before++;
+      }
+    });
+    assert.ok(lowOver >= -1.0 - 1e-3, `${id}: structure reaches ${lowOver} over the opening (limit -1.0)`);
+    assert.ok(pier > 0, `${id}: no pier on the support at 30 m`);
+    // The abutment stands behind the deck end, not in the span (an arch springs there, a beam does not).
+    if (!id.includes('arch')) assert.equal(before, 0, `${id}: something solid under the first span`);
+    disposeGeometries(built.object);
+  }
+});
+
+test('roads: bridge types follow their spans', () => {
+  const t = table('road-structures.yaml');
+  assert.equal(pick(t, { osm: { railway: 'rail', bridge: 'yes' }, region: 'grisons', lengthM: 120, spanM: 24 }), 'assets/structures/stone-arch-bridge');
+  assert.equal(pick(t, { osm: { railway: 'rail', bridge: 'yes' }, region: 'grisons', lengthM: 120, spanM: 60 }), 'assets/structures/steel-truss-bridge');
+  assert.equal(pick(t, { osm: { highway: 'tertiary', bridge: 'yes' }, urban: 'town-centre', spanM: 45 }), 'assets/structures/concrete-beam-bridge');
+  assert.equal(pick(t, { osm: { highway: 'tertiary', bridge: 'yes' }, urban: 'town-centre', spanM: 20 }), 'assets/structures/stone-arch-bridge');
+  assert.equal(pick(t, { osm: { highway: 'footway', bridge: 'yes' }, footbridge: true, clearSpanM: 80, elevationM: 400 }), 'assets/structures/suspension-footbridge');
 });
