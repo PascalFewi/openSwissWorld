@@ -117,17 +117,32 @@ export function paintGroundWays(photo: HTMLCanvasElement, sizeM: number, ways: G
   if (!ways.length) return;
   const ctx = photo.getContext('2d')!;
   const px = photo.width / sizeM;
-  ctx.save();
-  ctx.filter = `blur(${Math.max(0.5, 0.25 * px)}px)`;
+  // The ways are stroked sharp on a layer of their own, which is then blurred onto the photo in
+  // one pass. (A canvas filter applies to every draw call: with the blur set while stroking, a
+  // town's thousands of ways meant thousands of full-size blur passes, enough for the GPU to
+  // reset and the WebGL context to be lost: a black scene.)
+  const layer = document.createElement('canvas');
+  layer.width = photo.width;
+  layer.height = photo.height;
+  const lctx = layer.getContext('2d')!;
   for (const [alpha, unbound] of [[0.9, false], [0.45, true]] as const) {
-    ctx.globalAlpha = alpha;
-    strokeGroundWays(ctx, px, sizeM, ways, (w) => {
+    lctx.clearRect(0, 0, layer.width, layer.height);
+    let any = false;
+    strokeGroundWays(lctx, px, sizeM, ways, (w) => {
       const e = catalogue.has(w.surface) ? (catalogue.get(w.surface) as unknown as Record<string, unknown>) : undefined;
       const loose = e?.group === 'unbound' || e?.group === 'grass';
-      return loose === unbound && typeof e?.colour === 'string' ? e.colour : null;
+      const ok = loose === unbound && typeof e?.colour === 'string';
+      any ||= ok;
+      return ok ? (e!.colour as string) : null;
     });
+    if (!any) continue;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.filter = `blur(${Math.max(0.5, 0.25 * px)}px)`;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
   }
-  ctx.restore();
+  layer.width = 0;
 }
 
 /** Per pixel of an S × S grid (row 0 north): `value` of the ground way there (1–255), 0 none. */
