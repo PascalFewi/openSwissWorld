@@ -270,7 +270,8 @@ export function placeFeatures(doc: FeaturesDoc, tables: RuleTable[], options: Pl
         const w = Number(f.inputs.widthM) || GROUND_WAY_WIDTH[String(osm.highway)] || 1.5;
         groundWays.push({ fid: f.fid, surface: s.id, widthM: Math.round(w * 10) / 10, at: f.at, points: f.line.map(([x, , z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10] as Vec2) });
       }
-      add(f, 'roads', d, s ? [{ ...s.rule, id: s.id }] : undefined);
+      // The generator draws the decided surface (generators/roads/profile.ts `withSurface`).
+      add(s ? { ...f, inputs: { ...f.inputs, surface: s.id } } : f, 'roads', d, s ? [{ ...s.rule, id: s.id }] : undefined);
     } else if (f.domain === 'points') {
       // POIs first; when that gives "none", the props table decides.
       if (NONE.has(d.id)) {

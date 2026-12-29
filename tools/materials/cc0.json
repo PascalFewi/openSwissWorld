@@ -1,0 +1,12 @@
+{
+  "note": "CC0 photo-scanned materials imported by tools/materials/import_cc0.py into the shared library (256 px layers). Source: ambientCG (https://ambientcg.com), licence CC0 1.0. sizeM is the real size of one tile of the source.",
+  "materials": [
+    { "id": "materials/road/asphalt-aggregate", "name": "Asphalt, aggregate (scanned)", "source": "Asphalt015", "sizeM": 1.6, "colour": "#5f6064", "usage": ["road"], "normal": 1.4, "roughness": 0.86 },
+    { "id": "materials/road/granite-setts", "name": "Granite setts (scanned)", "source": "PavingStones070", "sizeM": 1.15, "colour": "#8f8a82", "usage": ["road", "ground"], "normal": 1.2, "roughness": 0.78 },
+    { "id": "materials/road/gravel-road", "name": "Road gravel (scanned)", "source": "Gravel022", "sizeM": 1.5, "colour": "#a29a8c", "usage": ["road", "ground"], "normal": 1.2, "chroma": 0.35, "roughness": 0.9 },
+    { "id": "materials/road/dirt-path", "name": "Stony dirt path (scanned)", "source": "Ground081", "sizeM": 2.0, "colour": "#8e7a5e", "usage": ["road", "ground"], "normal": 1.2, "roughness": 0.92 },
+    { "id": "materials/ground/forest-floor", "name": "Forest floor (scanned)", "source": "Ground085", "sizeM": 2.0, "colour": "#5e4a36", "usage": ["ground"], "normal": 1.2, "roughness": 0.95 },
+    { "id": "materials/ground/meadow-grass", "name": "Meadow grass (scanned)", "source": "Grass004", "sizeM": 1.4, "colour": "#5f7a3a", "usage": ["ground", "vegetation"], "normal": 1.0, "roughness": 0.95 },
+    { "id": "materials/ground/rock-face", "name": "Rock face (scanned)", "source": "Rock030", "sizeM": 3.0, "colour": "#8a867e", "usage": ["ground"], "normal": 1.2, "roughness": 0.85 }
+  ]
+}

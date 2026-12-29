@@ -69,11 +69,19 @@ of the showroom one (docs/EXPLORER.md, "Junctions").
 
 **Surfaces carry shader parameters.** `road-surface` = library material + tint + `shading`
 (wear, age, dust, wheel paths, centre strip, patches, cracks, chips, paving pattern, rails). GPT
-drew these as geometry; the showroom still does (at LOD 0, fine overlays; LOD 0–1 wheel paths
-and grass centres; LOD 2–3 the plain material). The game should read the same numbers in its
-road shader (Bergün `WAYS_FRAGMENT` already does wear/dust/age for asphalt). Library materials
-used: asphalt, gravel (also at 0.33 and 0.16 scale for fine gravel and compacted dirt, GPT
-layers 70/71), cobbles, grass, rock, masonry, plaster (concrete), planks.
+drew these as geometry; the showroom swatches still do (at LOD 0, fine overlays; LOD 0–1 wheel
+paths and grass centres; LOD 2–3 the plain material). On a profile the road shader reads the
+same numbers (core/materials.ts `ROAD_GLSL`, parameters from `roadLook()` in
+generators/roads/common.ts): the carriageway band carries its lateral coordinate in `uv`, and the
+shader draws darkened, polished wheel paths (lighter compacted ruts on gravel, polished tops on
+setts), oil in the lane centres, repair patches with a dark seam, a crack network fading with
+distance, dirt in the joints of paving, dust towards the edges and, without a kerb, a ragged edge
+onto the verge; markings are worn paint (`PAINT_WEAR`). Verges know their distance from the road
+(`spill` uv) and the terrain shader throws a little grit onto them. The mapped way draws the
+surface the rules decided (`inputs.surface`, `withSurface()`: `surface=sett` is setts, not the
+class's asphalt), and so does its junction patch. Library materials used: the scanned CC0
+asphalt aggregate, granite setts, road gravel and stony dirt (tools/materials/cc0.json) for
+asphalt, setts and cobbles, gravel and dirt; grass, rock, masonry, plaster (concrete), planks.
 
 **Bridges and galleries follow a `line` anchor.** The deck or roof spans the whole line; the deck
 top is at the line's height (y = 0), so the road surface continues; piers, arches and abutments

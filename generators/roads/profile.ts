@@ -102,7 +102,8 @@ function drawCarriageway(kit: Kit, mats: Materials, ctx: BuildContext, p: Profil
   const raise = p.raiseM ?? 0;
   drawTracks(kit, mats, p, path, lod);
   if (!wiggle || lod > 1) {
-    drawSurface(kit, mats, p.surface, surfaceEntry, path, -half, half, raise, lod, 0, path.length, p.surfaceTint, p.surfaceScale, true);
+    // Without a kerb the edge crumbles onto the shoulder or verge (the road shader's ragged edge).
+    drawSurface(kit, mats, p.surface, surfaceEntry, path, -half, half, raise, lod, 0, path.length, p.surfaceTint, p.surfaceScale, true, !p.kerb && !raise && lod <= 1);
     if (raise > 0) for (const k of [-1, 1]) kit.sheet(mats.lib('materials/road/cobbles', '#bbb7ac')).sweep(path, rect(k * half - 0.12, k * half + 0.12, -0.05, raise + 0.01), 0, path.length, STEP[lod]!);
     return;
   }
@@ -177,6 +178,7 @@ export type SideReach = { left?: Array<[number, number, number]>; right?: Array<
  * that, and the sides (sidewalk, verge…) only what is left on each side (`sideBudget`).
  */
 export function mappedProfile(entry: Entry, inputs: Record<string, unknown>): { entry: Entry; sideBudget?: number } {
+  entry = withSurface(entry, inputs);
   const w = Number(inputs.widthM);
   const base = Number((entry as Record<string, unknown>).widthM);
   if (!(w > 0) || !(base > 0)) return { entry };
@@ -185,6 +187,21 @@ export function mappedProfile(entry: Entry, inputs: Record<string, unknown>): { 
     return { entry: { ...entry, widthM: carriage } as Entry, sideBudget: Math.max(0, (w - carriage) / 2) };
   }
   return { entry: { ...entry, widthM: w } as Entry };
+}
+
+/**
+ * The running surface the rules decided for a mapped way (`inputs.surface`, from
+ * rules/road-surface.yaml: a mapped `surface=sett` is setts, not the class's asphalt). The
+ * profile's own tint is its class colour for its own surface: kept when the decision is that
+ * surface, dropped (the decided surface's colour) when it is another. The profile's texture scale
+ * belonged to the showroom textures and is dropped.
+ */
+export function withSurface(entry: Entry, inputs: Record<string, unknown>): Entry {
+  const s = inputs.surface;
+  const p = entry as unknown as Profile;
+  if (typeof s !== 'string' || !s.startsWith('surfaces/road/') || p.steps) return entry;
+  if (s === p.surface) return p.surfaceScale === undefined ? entry : ({ ...entry, surfaceScale: undefined } as Entry);
+  return { ...entry, surface: s, surfaceTint: undefined, surfaceScale: undefined } as Entry;
 }
 
 /** Everything beside the carriageway on one side between s0 and s1, within `budget` of the edge. Returns the outer offset reached. */
@@ -220,7 +237,8 @@ function drawSide(kit: Kit, mats: Materials, ctx: BuildContext, p: Profile, path
   for (const extra of p.extras ?? []) if (!component(extra)) return o;
   if (p.verge) {
     const w = Math.min(p.verge.widthM, room());
-    if (w >= 0.2) kit.sheet(mats.surface(p.verge.surface, 'materials/ground/grass', '#879c51')).band(path, side * o, side * (o + w), -0.03, s0, s1, step);
+    // `spill`: the verge knows how far it is from the road (dust and gravel thrown onto it).
+    if (w >= 0.2) kit.sheet(mats.surface(p.verge.surface, 'materials/ground/grass', '#879c51')).band(path, side * o, side * (o + w), -0.03, s0, s1, step, 'spill');
     if (w < p.verge.widthM) return o + Math.max(0, w);
     o += w;
   }

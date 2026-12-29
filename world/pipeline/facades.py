@@ -91,6 +91,23 @@ class Facades:
         # Only moved (a facade on one side, room on the other): the street keeps its own profile.
         return moved, (round(new_w, 1) if new_w < width - 0.05 else None)
 
+    def facing(self, pts: np.ndarray, normal: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray]:
+        """Free distance from each point along its normal to the first building (inf if none) and
+        that building's index in `polys` (-1 if none)."""
+        dist = np.full(len(pts), np.inf)
+        which = np.full(len(pts), -1)
+        if self.tree is None:
+            return dist, which
+        rays = shapely.linestrings(np.stack([pts, pts + normal * reach], axis=1))
+        ri, pi = self.tree.query(rays, predicate="intersects")
+        if len(ri):
+            hit = shapely.intersection(rays[ri], self.polys[pi])
+            d = shapely.distance(shapely.points(pts[ri]), hit)
+            for r, p, dd in zip(ri, pi, d):
+                if dd < dist[r]:
+                    dist[r], which[r] = dd, p
+        return dist, which
+
     def _free(self, pts: np.ndarray, normal: np.ndarray, reach: float) -> np.ndarray:
         """Free distance from each point along its normal to the first building (inf if none)."""
         rays = shapely.linestrings(np.stack([pts, pts + normal * reach], axis=1))

@@ -1,0 +1,11 @@
+name: Meadow grass (scanned)
+kind: material
+priority: P1
+repeatMetres: 1.4
+colour: "#5f7a3a"
+usage: [ground, vegetation]
+uv: Horizontal metres
+roughnessMean: 0.950
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "ambientCG Grass004 (CC0 1.0, https://ambientcg.com/a/Grass004), converted by tools/materials/import_cc0.py"
+origin: { source: ambientcg, entry: Grass004, note: CC0 1.0 photo-scanned material }

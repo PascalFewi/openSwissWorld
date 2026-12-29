@@ -3,8 +3,8 @@ kind: road-surface
 priority: P1
 group: unbound
 paved: false
-material: materials/road/gravel
-scale: 1.45
+material: materials/road/gravel-road
+scale: 1
 colour: "#ada18d"
 roughness: 0.92
 aerialWeight: 0.5

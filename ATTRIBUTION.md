@@ -6,8 +6,11 @@
   transit and season designs were produced with an AI design agent (GPT) from the openHomeCycling
   design brief, delivered as "openHomeCycling Chapters 01–10", and restructured here. Each
   ported entry records its source chapter and version in `origin`.
-- The material textures were synthesized procedurally (`tools/materials/bake.py`); no external
-  image packs are used.
+- The material textures were synthesized procedurally (`tools/materials/bake.py` and the Node
+  generators in `tools/materials/`), except seven photo-scanned ground and road materials from
+  ambientCG (https://ambientcg.com, CC0 1.0: Asphalt015, PavingStones070, Gravel022, Ground081,
+  Ground085, Grass004, Rock030), converted by `tools/materials/import_cc0.py`; each one's
+  `material.yaml` and `tools/materials/cc0.json` record the source asset.
 - Props, agriculture, animals, utilities, vehicles and the rider were designed in this
   repository (`origin.source: openswissworld`).
 

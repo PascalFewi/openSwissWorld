@@ -107,7 +107,7 @@ function symbol(sheet: Sheet, path: Path, s: number, o: number, entry: Entry, fa
 /** Lays one marking entry onto a path. */
 export function paintMarking(kit: Kit, mats: Materials, entry: Entry, path: Path, opts: PaintOptions): void {
   const colour = String(entry.colour ?? PAINT.white);
-  const sheet = kit.sheet(mats.plain(colour, 0.6));
+  const sheet = kit.sheet(mats.paint(colour));
   const y = (opts.y ?? 0) + PAINT_LIFT;
   const step = STEP[opts.lod]!;
   const w = num(entry.widthM, 0.12);
@@ -163,7 +163,7 @@ export function paintMarking(kit: Kit, mats: Materials, entry: Entry, path: Path
       const side = Math.sign(opts.offset) || 1;
       let j = 0;
       for (let s = s0; s + bay <= s1; s += bay, j++) {
-        const c = kit.sheet(mats.plain(colours[j % colours.length]!, 0.6));
+        const c = kit.sheet(mats.paint(colours[j % colours.length]!));
         c.band(path, opts.offset, opts.offset + side * depth, y, s, s + w, w);
         c.band(path, opts.offset + side * (depth - w / 2), opts.offset + side * (depth + w / 2), y, s, s + bay, Math.min(step, bay));
       }

@@ -3,9 +3,9 @@ name: Urban square
 kind: ground-cover
 priority: P1
 group: Built ground
-material: materials/road/cobbles
+material: materials/road/granite-setts
 colour: "#b8b0a1"
-scale: 1.111
+scale: 1
 repeatM: 2
 aerialWeight: 0.06
 note: "Built ground · square. Trees, benches and fountains come from ensembles; GPT planted one tree row."

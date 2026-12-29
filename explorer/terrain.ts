@@ -125,6 +125,8 @@ export const OPEN_STRIDE = 20;
 const BLOOM = 12;
 const GROUND_GLSL = /* glsl */ `
 uniform highp sampler2DArray oswColour;
+uniform highp sampler2DArray oswNormal;
+vec2 oswGroundRelief = vec2(0.);
 uniform sampler2D uLc, uInfo, uOverlay;
 uniform float uLayers, uHalf, uDetail, uTexel, uGrass, uGrain, uOverlayOn, uBloom;
 uniform vec4 uOpen[${OPEN_SLOTS * 5}];
@@ -148,6 +150,11 @@ float oswGroundGrain(vec2 p, vec2 dx, vec2 dy, float l) {
   vec4 i = oswGroundInfo(l);
   vec3 c = textureGrad(oswColour, vec3(p * i.r, l), dx * i.r, dy * i.r).rgb;
   return dot(c, vec3(.2126, .7152, .0722)) / i.g - 1.;
+}
+// Tangent-space relief (x east, y north) of a library layer at p, weighted.
+void oswGroundBump(vec2 p, vec2 dx, vec2 dy, float l, float w) {
+  float r = oswGroundInfo(l).r;
+  oswGroundRelief += w * (textureGrad(oswNormal, vec3(p * r, l), dx * r, dy * r).xy * 2. - 1.);
 }
 `;
 
@@ -214,15 +221,55 @@ const GROUND_FRAGMENT = /* glsl */ `
       float wv = veg * lit;
       float wh = (1. - veg) * grey * (1. - warm) * lit * (1. - .7 * smoothstep(.75, .92, lum));
       float L = floor(lcv.r * 255. + .5) - 1.;
-      float hard = (L < 0. || oswGroundInfo(L).b > .5) ? uGrain : L;
+      vec4 li = L < 0. ? vec4(0.) : oswGroundInfo(L);
+      float hard = (L < 0. || li.b > .5) ? uGrain : L;
+      // A natural floor (forest floor, rock) is what lies under whatever the photo shows there
+      // (crowns, shrubs): its grain for vegetation pixels too.
+      float soft = li.a > .5 ? L : uGrass;
       const mat2 R = mat2(.799, .602, -.602, .799);
       vec2 q = R * gp * .57 + vec2(17.3, 5.1), qx = R * dpx * .57, qy = R * dpy * .57;
+      // A third, slow-varying blend between the two samples: no tile shows twice the same way.
+      float mixer = smoothstep(.3, .7, oswNoise(gp / 9. + 3.7));
       float d = 0.;
-      if (wv > .01 && uGrass >= 0.) d += wv * (.6 * oswGroundGrain(gp, dpx, dpy, uGrass) + .4 * oswGroundGrain(q, qx, qy, uGrass));
-      if (wh > .01 && hard >= 0.) d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
-      diffuseColor.rgb *= 1. + near * clamp(1.6 * d, -.22, .22);
+      if (wv > .01 && soft >= 0.) {
+        d += wv * mix(.65 * oswGroundGrain(gp, dpx, dpy, soft) + .35 * oswGroundGrain(q, qx, qy, soft), oswGroundGrain(q, qx, qy, soft), .5 * mixer);
+        oswGroundBump(gp, dpx, dpy, soft, wv * .6);
+        oswGroundBump(q, qx, qy, soft, wv * .4);
+      }
+      if (wh > .01 && hard >= 0.) {
+        d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
+        oswGroundBump(gp, dpx, dpy, hard, wh);
+      }
+      // Close up the photo has nothing left to say: the grain takes over more of the contrast.
+      float amp = mix(.4, .22, smoothstep(6., 45., dist));
+      diffuseColor.rgb *= 1. + near * clamp(1.8 * d, -amp, amp);
+      // Patches finer than the photo's pixel (0.5–6 m): drier and lusher grass, darker and
+      // lighter stains on hard ground. The texture grain alone averages out at grazing angles.
+      float pa = .5 * oswNoise(gp / 1.7 + 9.1) + .35 * oswNoise(gp / 5.3 + 1.3) + .15 * oswNoise(gp / .6) - .5;
+      float pb = oswNoise(gp / 3.1 + 21.7) - .5;
+      vec3 lush = vec3(.82, 1.02, .86), dry = vec3(1.2, 1.08, .74);
+      vec3 vt = pa > 0. ? mix(vec3(1.), dry, min(1., pa * 2.6)) : mix(vec3(1.), lush, min(1., -pa * 2.6));
+      vt *= 1. + .25 * pb;
+      diffuseColor.rgb *= mix(vec3(1.), vt, near * wv * .9);
+      diffuseColor.rgb *= 1. + near * wh * (.3 * pa + .15 * pb);
+      oswGroundRelief *= near * (1. - smoothstep(20., 70., dist));
     }
   }
+}`;
+
+/**
+ * Verges beside a road (bands with `spill` uv, generators/roads/common.ts): dust and grit thrown
+ * off the road, over a ragged line 0.3–1.1 m wide, in the hard grain, before the ground detail.
+ * Runs before GROUND_FRAGMENT (inserted right after the map lookup) so the grain still applies.
+ */
+const SPILL_FRAGMENT = /* glsl */ `
+if (vOswSpill < -.5) {
+  float sd = -vOswSpill - 1.;
+  vec2 sp = vGroundWorld.xz;
+  float reach = .3 + .8 * oswNoise(sp * .9 + 5.) + .2 * oswNoise(sp * 4.1);
+  float spill = 1. - smoothstep(.0, reach, sd);
+  vec3 grit = vec3(.2, .18, .145) * (.8 + .4 * oswNoise(sp * 3.3));
+  diffuseColor.rgb = mix(diffuseColor.rgb, grit, .55 * spill);
 }`;
 
 /** Terrain chunks with the draped aerial image and the ground detail. */
@@ -292,6 +339,7 @@ export function buildTerrain(
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, {
         oswColour: kit.uniforms.oswColour,
+        oswNormal: kit.uniforms.oswNormal,
         uLc: { value: lc },
         uInfo: { value: info },
         uOverlay: { value: over },
@@ -307,17 +355,26 @@ export function buildTerrain(
         uOpenMask: { value: openMask },
       });
       shader.vertexShader = 'varying vec3 vGroundWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      shader.fragmentShader = GROUND_GLSL + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + GROUND_FRAGMENT);
+      shader.fragmentShader =
+        GROUND_GLSL +
+        shader.fragmentShader
+          .replace('#include <map_fragment>', '#include <map_fragment>\n' + GROUND_FRAGMENT)
+          // The grain's relief tilts the normal (texture u = world x, v = world z), near only.
+          .replace(
+            '#include <normal_fragment_maps>',
+            '#include <normal_fragment_maps>\nif (dot(oswGroundRelief, oswGroundRelief) > 1e-6) normal = normalize(normal + .9 * (mat3(viewMatrix) * vec3(oswGroundRelief.x, 0., oswGroundRelief.y)));',
+          );
     };
-    material.customProgramCacheKey = () => 'osw-explorer-ground-3';
+    material.customProgramCacheKey = () => 'osw-explorer-ground-4';
     // The drape: the same shading, the photo looked up by world position instead of the uv.
     const terrainCompile = material.onBeforeCompile;
     drape.onBeforeCompile = (shader, renderer) => {
       terrainCompile.call(material, shader, renderer);
       shader.uniforms.uDrapeHalf = { value: field.half };
-      shader.vertexShader = drapeVertex(shader.vertexShader);
+      shader.vertexShader = 'varying float vOswSpill;\n' + drapeVertex(shader.vertexShader).replace('#include <project_vertex>', '#include <project_vertex>\nvOswSpill = uv.x;');
+      shader.fragmentShader = 'varying float vOswSpill;\n' + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + SPILL_FRAGMENT);
     };
-    drape.customProgramCacheKey = () => 'osw-explorer-drape-3';
+    drape.customProgramCacheKey = () => 'osw-explorer-drape-4';
   }
   const group = new THREE.Group();
   group.name = 'terrain';

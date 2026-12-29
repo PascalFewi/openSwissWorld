@@ -197,3 +197,27 @@ test('roads: profiles fit their shared widths and the junction clearance formula
     if (j?.markingClearM !== undefined) assert.ok(Math.abs(j.markingClearM - (1.48 * w / 2 + 0.9)) < 0.11, `${e.id}: clearance`);
   }
 });
+
+test('roads: the road shader reads the surface entry (kind, wear, joints), none for other surfaces', async () => {
+  const { roadLook } = await import('../generators/roads/common.ts');
+  const asphalt = roadLook(catalogue.get('surfaces/road/worn-asphalt'), true)!;
+  assert.equal(asphalt.kind, 0);
+  assert.equal(asphalt.ragged, true);
+  assert.ok(asphalt.patches > 0, 'old asphalt gets some patches');
+  const setts = roadLook(catalogue.get('surfaces/road/stone-setts'), true)!;
+  assert.equal(setts.kind, 1);
+  assert.ok(setts.joints > 0);
+  assert.equal(setts.ragged, false, 'paving has a laid edge');
+  assert.equal(roadLook(catalogue.get('surfaces/ground/meadow')), null);
+});
+
+test('roads: a mapped way draws the surface the rules decided', async () => {
+  const { withSurface } = await import('../generators/roads/profile.ts');
+  const village = catalogue.get('profiles/road/village-road');
+  const own = (village as unknown as { surface: string }).surface;
+  const setts = withSurface(village, { surface: 'surfaces/road/stone-setts' }) as unknown as Record<string, unknown>;
+  assert.equal(setts.surface, 'surfaces/road/stone-setts');
+  assert.equal(setts.surfaceTint, undefined, 'the class tint belongs to its own surface');
+  assert.equal((withSurface(village, { surface: own }) as unknown as Record<string, unknown>).surface, own);
+  assert.equal(withSurface(village, {}), village);
+});

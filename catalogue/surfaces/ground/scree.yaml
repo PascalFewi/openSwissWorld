@@ -3,9 +3,9 @@ name: Scree
 kind: ground-cover
 priority: P1
 group: Forest and rock
-material: materials/road/gravel
+material: materials/road/gravel-road
 colour: "#aaa394"
-scale: 1.455
+scale: 2.5
 repeatM: 2.4
 aerialWeight: 0.18
 preview: { slope: 0.32 }

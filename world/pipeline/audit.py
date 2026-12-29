@@ -16,6 +16,10 @@ across Switzerland instead of at the place someone looked.
 - buildings: no building stands in a drawn road or railway (its centre line widened by its width;
   bridges and tunnels excluded). A conflict is an overlap of more than 2 m² and 5 % of the
   footprint; reported per way class.
+- street: in a drawn road (not a path, bridge or tunnel) and between its edge and the facades along
+  it (the street space, where the pavement or forecourt is drawn), the built terrain does not rise
+  more than STREET_BANK_M above the road (it would show through); 4 m or more of it is
+  `street:through` (in the road) or `street:bank` (beside it, up to the facades).
 
 Ways the rules do not model (rules/roads.yaml `none`: pedestrian ways; absent from
 placements.json) are left out, unless --all-ways.
@@ -43,6 +47,9 @@ PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
 BURIED_M = 3.0
 FLOATING_M = 6.0
 PORTAL_REACH_M = 150.0
+#: Terrain more than this above the road, in the road or the street space up to the facades, shows
+#: through the road or the pavement (m).
+STREET_BANK_M = 0.3
 
 
 def _lines(area: str):
@@ -170,7 +177,99 @@ def audit(area: str, all_ways: bool = False) -> tuple[Counter, list[tuple]]:
                     worst.append(("joints", round(jump, 3), fa["fid"], fb["fid"], ca, round(node[0] / 100, 1), round(node[1] / 100, 1)))
     _road_building_conflicts(area, lines, stats, worst)
     _terrain(area, lines, stats, worst)
+    _street_space(area, lines, stats, worst)
     return stats, worst
+
+
+def _carved(area: str):
+    """The terrain as built (after carving, out/<area>/terrain.bin): height (local, m) at local
+    x, z, bilinear between the nodes."""
+    m = json.loads((OUT / area / "manifest.json").read_text(encoding="utf-8"))
+    t = m["terrain"]
+    q = np.frombuffer((OUT / area / t["file"]).read_bytes(), dtype="<u2").reshape(t["rows"], t["cols"])
+    h = q.astype(np.float64) * t["scaleM"] + t["minM"] - m["baseM"]
+    x0 = m["bounds"]["e0"] - m["origin"]["e"]
+    z0 = -(m["bounds"]["n1"] - m["origin"]["n"])
+    step = t["stepM"]
+
+    def sample(x: np.ndarray, z: np.ndarray) -> np.ndarray:
+        c = np.clip((x - x0) / step, 0, t["cols"] - 1.001)
+        r = np.clip((z - z0) / step, 0, t["rows"] - 1.001)
+        c0, r0 = c.astype(int), r.astype(int)
+        fc, fr = c - c0, r - r0
+        top = h[r0, c0] * (1 - fc) + h[r0, c0 + 1] * fc
+        bot = h[r0 + 1, c0] * (1 - fc) + h[r0 + 1, c0 + 1] * fc
+        return top * (1 - fr) + bot * fr
+
+    return sample
+
+
+def _street_space(area: str, lines, stats: Counter, worst: list) -> None:
+    """The street space: between a drawn road's edge and the facades along it (where the pavement,
+    gutter or forecourt is drawn), the built terrain may not rise more than STREET_BANK_M above
+    the road. Measured every 2 m on both sides where a facade is within STREET_SPACE_M of the
+    edge; a road with 4 m or more of bank is `street:bank`."""
+    from shapely.geometry import Polygon
+
+    from .facades import Facades
+    from .ways import DEFAULT_WIDTH, STREET_SPACE_M
+
+    if not (OUT / area / "terrain.bin").exists():
+        return
+    doc = json.loads((OUT / area / "features.json").read_text(encoding="utf-8"))
+    feats = doc["features"] if isinstance(doc, dict) else doc
+    polys = []
+    for f in feats:
+        fp = (f.get("anchor") or {}).get("footprint")
+        if f["domain"] != "buildings" or not fp or len(fp) < 3:
+            continue
+        ax, _, az = f["at"]
+        g = Polygon([(ax + x, az + z) for x, z in fp])
+        if g.is_valid and g.area > 0:
+            polys.append(g)
+    if not polys:
+        return
+    facades = Facades(polys)
+    sample = _carved(area)
+    for f, p in lines:
+        osm = f["inputs"].get("osm", {})
+        hw = osm.get("highway")
+        if f["domain"] != "roads" or hw in PATHS or f.get("bridge") or osm.get("tunnel") not in (None, "no"):
+            continue
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1))])
+        if s[-1] < 6:
+            continue
+        t = np.arange(1.0, s[-1] - 1.0, 2.0)
+        pts = np.column_stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])])
+        h = np.interp(t, s, p[:, 2])
+        d = np.gradient(pts, axis=0)
+        d /= np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+        left = np.column_stack([-d[:, 1], d[:, 0]])
+        half = (f["inputs"].get("widthM") or DEFAULT_WIDTH.get(hw, 4.0)) / 2
+        bank = np.zeros(len(pts), bool)
+        for side in (left, -left):
+            free = facades._free(pts, side, half + STREET_SPACE_M)
+            near = np.isfinite(free) & (free > half + 0.5)
+            if not near.any():
+                continue
+            free = np.where(near, free, half + 0.5)
+            # Across the street space, 0.25 m from the edge to 0.25 m short of the facade.
+            for k in np.linspace(0, 1, 4):
+                off = half + 0.25 + k * np.maximum(free - half - 0.5, 0)
+                q = pts + side * off[:, None]
+                bank |= near & (sample(q[:, 0], q[:, 1]) - h > STREET_BANK_M)
+        # The road itself: the terrain may not rise through the carriageway.
+        through = np.zeros(len(pts), bool)
+        for k in (-0.8, -0.4, 0.0, 0.4, 0.8):
+            q = pts + left * (k * half)
+            through |= sample(q[:, 0], q[:, 1]) - h > STREET_BANK_M
+        for name, hit in (("through", through), ("bank", bank & ~through)):
+            if hit.sum() * 2 >= 4:
+                stats[f"street:{name}"] += 1
+                i = int(np.argmax(hit))
+                worst.append(("street", int(hit.sum() * 2), name, f["fid"], hw, round(float(pts[i, 0]), 1), round(float(pts[i, 1]), 1)))
+        if (through | bank).sum() * 2 < 4:
+            stats["street:ok"] += 1
 
 
 def _road_building_conflicts(area: str, lines, stats: Counter, worst: list) -> None:
@@ -287,7 +386,7 @@ def main() -> int:
         stats, worst = audit(area, args.all_ways)
         print(f"{area}: " + ", ".join(f"{k} {v}" for k, v in sorted(stats.items())))
         failed |= any(w for w in worst)
-        for kind in ("clearance", "curvature", "grade", "joints", "buildings", "terrain"):
+        for kind in ("clearance", "curvature", "grade", "joints", "buildings", "terrain", "street"):
             rows = sorted((w for w in worst if w[0] == kind), key=lambda w: w[1] if kind in ("clearance", "terrain") else -w[1])
             for w in rows[: args.worst]:
                 print("   ", *w)

@@ -3,9 +3,9 @@ name: Courtyard
 kind: ground-cover
 priority: P1
 group: Built ground
-material: materials/road/cobbles
+material: materials/road/granite-setts
 colour: "#acaa9c"
-scale: 1.111
+scale: 1
 repeatM: 2
 aerialWeight: 0.06
 note: "Built ground · courtyard"

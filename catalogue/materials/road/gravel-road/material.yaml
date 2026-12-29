@@ -1,0 +1,11 @@
+name: Road gravel (scanned)
+kind: material
+priority: P1
+repeatMetres: 1.5
+colour: "#a29a8c"
+usage: [road, ground]
+uv: Horizontal metres
+roughnessMean: 0.900
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "ambientCG Gravel022 (CC0 1.0, https://ambientcg.com/a/Gravel022), converted by tools/materials/import_cc0.py"
+origin: { source: ambientcg, entry: Gravel022, note: CC0 1.0 photo-scanned material }

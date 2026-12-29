@@ -1,0 +1,11 @@
+name: Asphalt, aggregate (scanned)
+kind: material
+priority: P1
+repeatMetres: 1.6
+colour: "#5f6064"
+usage: [road]
+uv: Horizontal metres
+roughnessMean: 0.860
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "ambientCG Asphalt015 (CC0 1.0, https://ambientcg.com/a/Asphalt015), converted by tools/materials/import_cc0.py"
+origin: { source: ambientcg, entry: Asphalt015, note: CC0 1.0 photo-scanned material }

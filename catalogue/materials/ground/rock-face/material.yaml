@@ -1,0 +1,11 @@
+name: Rock face (scanned)
+kind: material
+priority: P1
+repeatMetres: 3.0
+colour: "#8a867e"
+usage: [ground]
+uv: Horizontal metres
+roughnessMean: 0.850
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "ambientCG Rock030 (CC0 1.0, https://ambientcg.com/a/Rock030), converted by tools/materials/import_cc0.py"
+origin: { source: ambientcg, entry: Rock030, note: CC0 1.0 photo-scanned material }

@@ -3,9 +3,9 @@ name: Moraine
 kind: ground-cover
 priority: P2
 group: Forest and rock
-material: materials/road/gravel
+material: materials/road/gravel-road
 colour: "#8c8377"
-scale: 1.455
+scale: 2
 repeatM: 2.4
 aerialWeight: 0.18
 note: Unsorted glacial debris

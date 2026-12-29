@@ -525,9 +525,16 @@ class Explorer {
         for (let p = 0; p < n; p++) sum += 0.2126 * lib.data[o + p * 4]! + 0.7152 * lib.data[o + p * 4 + 1]! + 0.0722 * lib.data[o + p * 4 + 2]!;
         mean = Math.max(0.05, sum / n / 255);
       }
-      info.set([1 / (Number(e.repeatMetres) || 2), mean, ((e.usage as string[] | undefined) ?? []).includes('vegetation') ? 1 : 0, 0], l * 4);
+      // a: a natural floor (ground, not road, not vegetation: forest floor, rock), whose grain the
+      // terrain uses under vegetation pixels too (explorer/terrain.ts).
+      const usage = (e.usage as string[] | undefined) ?? [];
+      const floor = usage.includes('ground') && !usage.includes('road') && !usage.includes('vegetation') ? 1 : 0;
+      info.set([1 / (Number(e.repeatMetres) || 2), mean, usage.includes('vegetation') ? 1 : 0, floor], l * 4);
     }
-    return { layers, slots, open, size: lc.width, info, grass: this.kit.layer('materials/ground/grass'), grain: this.kit.layer('materials/road/asphalt') };
+    // The scanned meadow grass and asphalt (tools/materials/cc0.json) are the grains where the
+    // land cover gives no material of its own; the synthesized ones if they are missing.
+    const pick = (a: string, b: string) => (this.kit.layer(a) >= 0 ? this.kit.layer(a) : this.kit.layer(b));
+    return { layers, slots, open, size: lc.width, info, grass: pick('materials/ground/meadow-grass', 'materials/ground/grass'), grain: pick('materials/road/asphalt-aggregate', 'materials/road/asphalt') };
   }
 
   /** Cycles the ground view (key B): aerial → land-cover classes → ground surfaces. */

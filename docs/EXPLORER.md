@@ -130,8 +130,13 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
 
 - **Terrain**: swissALTI3D at 2 m, as 8×8 chunks with skirts, the SWISSIMAGE aerial draped on it.
   Road and rail corridors are carved into the terrain by the pipeline, river beds lowered, lakes flat (see [Rivers](#rivers)).
+  Where facades line a street (within 6 m of its edge), the ground from the edge to the facades
+  is carved flat at the road's height (the street space: pavements and forecourts), never below
+  the facing building's lowest ground. The ground between the arms of a junction (the patch
+  disc and the corner rays) is a filler: it never takes a node under a way's own carriageway or
+  shoulder, so at a hairpin or a narrow junction no other height shows through the road.
 - **Ground detail**: the aerial image is the ground colour; near the camera a fine grain only
-  modulates its brightness (normalised to the material's mean, at most ±22 %), so it never
+  modulates its brightness (normalised to the material's mean, at most ±22–40 %), so it never
   contradicts the photo:
   - the shader classifies each aerial pixel: vegetation (excess green) gets the grass grain; grey,
     unsaturated ground gets the hard material of the land cover under it (asphalt, gravel, rock,
@@ -143,9 +148,18 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     ground (`place=square` → urban-square). The coarse `urban` land cover is a whole village or
     quarter (roofs, streets, yards, lawns), so it maps to `surfaces/ground/settlement`, which has
     no pattern (GPT gave it square and courtyard cobbles, which drew bricks over lawns and roofs);
-  - each grain is two samples (the material at its scale plus a fine grain at 0.57× rotated 37°),
-    so the tile repeat does not show; it fades where the screen pixel footprint reaches the
-    aerial pixel size (the photo has the detail there) and beyond 90–180 m.
+  - each grain is two samples (the material at its scale plus a fine grain at 0.57× rotated 37°,
+    blended by a slow 9 m noise), so the tile repeat does not show; it fades where the screen
+    pixel footprint reaches the aerial pixel size (the photo has the detail there) and beyond
+    90–180 m. Close up (under 6 m) the grain may take up to ±40 % (±22 % from 45 m), and the
+    material's normal map tilts the terrain normal (within 20–70 m), so meadow, gravel and rock
+    are not a flat print at bike height;
+  - vegetation pixels get the meadow grass grain (the scanned CC0 meadow, tools/materials/cc0.json),
+    except where the land cover is a natural floor (a ground material that is not road or
+    vegetation: forest floor under forest, rock face on rock), which lies under the crowns and
+    shrubs the photo shows; grey pixels on vegetation cover get the scanned asphalt grain;
+  - patches finer than the photo's pixel (0.5–6 m noise): drier and lusher grass, darker and
+    lighter stains on hard ground.
 - **Ground near roads and open land** (explorer/ortho.ts, terrain.ts, meadow.ts):
   - the aerial image loses the ways the scene draws itself: the catalogue cross-section of every
     road and rail line (plus 0.8 m, soft edge) and every junction patch is cut out and filled from
@@ -354,7 +368,10 @@ Paths and street trams keep their own heights (paths follow the terrain, trams t
   except within 150 m of a tunnel portal (a cutting, a gallery); lines more than 6 m above it are
   counted (`terrain:floating`), not failed (ramps on structures OSM does not tag);
 - `buildings`: no building standing in a road or railway (its drawn width), counted per class
-  (`buildings:in-<class>`); canopies and passages are exempt (see Streets between buildings).
+  (`buildings:in-<class>`); canopies and passages are exempt (see Streets between buildings);
+- `street`: the built terrain rises no more than 0.3 m above a drawn road, in the carriageway
+  (`street:through`, the terrain showing through the road) or between its edge and the facades
+  along it (`street:bank`, through the pavement); counted when 4 m or more of the road is affected.
 
 Ways the rules do not model (`none` in rules/roads.yaml: pedestrian ways; not in
 placements.json) are left out of every check; `--all-ways` checks them too.

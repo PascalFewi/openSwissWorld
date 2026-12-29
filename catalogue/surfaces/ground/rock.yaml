@@ -3,9 +3,9 @@ name: Rock face
 kind: ground-cover
 priority: P1
 group: Forest and rock
-material: materials/ground/rock
+material: materials/ground/rock-face
 colour: "#948f85"
-scale: 1.022
+scale: 1
 repeatM: 4.6
 aerialWeight: 0.18
 note: Exposed fractured rock

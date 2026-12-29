@@ -61,7 +61,12 @@ test('surfaces/ground: all 53 GPT chapter 01 studies are ported', () => {
   const gpt = JSON.parse(readFileSync(join(ROOT, 'docs/gpt-material-layers.json'), 'utf8')) as Record<string, string>;
   const ported = [...catalogue.entries.values()].filter((e) => e.origin?.source === 'gpt-chapter-01' && e.id.startsWith('surfaces/ground/'));
   assert.equal(ported.length, 53);
-  for (const e of ported) assert.ok(Object.values(gpt).includes(e.material as string), `${e.id} uses a library material`);
+  // GPT's library layers, or the scanned CC0 materials that replace some of them.
+  const cc0 = (JSON.parse(readFileSync(join(ROOT, 'tools/materials/cc0.json'), 'utf8')) as { materials: Array<{ id: string }> }).materials.map((m) => m.id);
+  for (const e of ported) {
+    assert.ok(Object.values(gpt).includes(e.material as string) || cc0.includes(e.material as string), `${e.id} uses a library material`);
+    assert.ok(catalogue.has(e.material as string), `${e.id}: ${e.material} exists`);
+  }
 });
 
 test('surfaces/ground: shared environment IDs exist', () => {
