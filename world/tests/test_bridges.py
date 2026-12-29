@@ -218,6 +218,26 @@ class Structure(unittest.TestCase):
         self.assertEqual(inputs["abutments"], [True, True])
         self.assertLessEqual(inputs["spanM"], bridges.SPAN_MAX_M["rail"])
 
+    def test_a_street_square_between_stations_is_an_opening(self):
+        # The street crosses square to the axis half way between two cross-sections.
+        street = dict(STREET, line=[[100.5, 60.0], [100.5, 140.0]])
+        d = bridges.Decks([RAIL, street, APPROACH], kind_of, flat(), CLIP, None, Counter())
+        g = d.groups[0]
+        self.assertEqual(len(g["openings"]), 1)
+        a, b = g["openings"][0][:2]
+        self.assertLess(a, 20.5 - 2.4)
+        self.assertGreater(b, 20.5 + 2.4)
+        for p in g["supports"][1:-1]:
+            self.assertFalse(a < p < b)
+
+    def test_no_abutment_in_an_opening_at_the_end(self):
+        # A street passes under the east end of the deck: no abutment stands in it.
+        street = dict(STREET, line=[[118.0, 60.0], [118.0, 140.0]])
+        d = bridges.Decks([RAIL, street, APPROACH], kind_of, flat(), CLIP, None, Counter())
+        g = d.groups[0]
+        self.assertGreater(g["openings"][0][1], 40.0 - 0.5)
+        self.assertEqual(bridges.piece_inputs(g, g["axis"])["abutments"], [True, False])
+
     def test_footbridges_over_nothing_are_counted(self):
         over = {"id": 31, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[90.0, 100.0], [110.0, 100.0]]}
         nothing = {"id": 32, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[20.0, 30.0], [40.0, 30.0]]}

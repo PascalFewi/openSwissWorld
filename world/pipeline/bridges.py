@@ -293,9 +293,15 @@ def piece_inputs(g: dict, piece: np.ndarray) -> dict:
     length = float(np.sum(np.linalg.norm(np.diff(piece, axis=0), axis=1)))
     s1 = s0 + length
     sup = [round(x - s0, 2) for x in g.get("supports", []) if s0 + 0.01 < x < s1 - 0.01]
+
+    def end_open(at: float) -> bool:
+        return any(a - 0.5 <= at <= b + 0.5 and not (a <= 0.5 and b >= total - 0.5) and not water
+                   for a, b, _, _, water in g.get("openings", []))
     out: dict = {
         "supportsM": [0.0] + sup + [round(length, 2)],
-        "abutments": [s0 < 0.5, s1 > total - 0.5],
+        # No abutment at an end inside an opening (a bridge mapped too short: the bank seat would
+        # stand in the way below); an opening it runs along does not count.
+        "abutments": [s0 < 0.5 and not end_open(0.0), s1 > total - 0.5 and not end_open(total)],
         "openings": [[round(max(a, s0) - s0, 2), round(min(b, s1) - s0, 2), d, k] + (["data-limited"] if (a, b) in g.get("limited", ()) else [])
                      for a, b, d, k, _ in g.get("openings", []) if b > s0 and a < s1],
         "depthStepM": 2.0,
@@ -734,6 +740,7 @@ class Decks:
             hit_any[:] |= hit
 
         ring = strip.buffer(WATER_LEVEL_M[1]).difference(strip.buffer(WATER_LEVEL_M[0]))
+        half_gap = float(np.max(np.diff(s))) / 2 + 0.01
         for j in (tree.query(strip) if tree is not None else []):
             u, cls, uhalf, keys, wid = self.under[int(j)]
             if keys & mine:
@@ -747,7 +754,9 @@ class Decks:
                 # The way's drawn height under each station (its first profile fit).
                 on_u = shapely.get_coordinates(shapely.line_interpolate_point(u, shapely.line_locate_point(u, shapely.points(axis))))
                 level = self._level_below(wid, on_u)
-            mark(shapely.intersects(cuts, u), shapely.intersects(cuts, u.buffer(reach)), level, cls)
+            # A way square to the axis runs parallel to the cross-sections: between two of them it
+            # meets none. Half a station's spacing either side, it meets the nearest.
+            mark(shapely.intersects(cuts, u.buffer(half_gap)), shapely.intersects(cuts, u.buffer(max(reach, half_gap))), level, cls)
         for w in self.water_areas:
             if w.intersects(strip):
                 level = self._water_level(w.intersection(ring), ground)

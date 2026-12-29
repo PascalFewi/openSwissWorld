@@ -39,6 +39,9 @@ from .junctions import key
 STEP_M = 2.0
 #: A curve below the floor this near a line's end is the end tangent's doing (1.2, point 2).
 END_M = 3 * STEP_M
+#: Share of the joint deflection the audit allows (4 m of a floor curve each side) that an end
+#: tangent may turn towards the line's own direction before it is released altogether.
+JOINT_EASE = 0.8
 #: Two arms continue each other (a through route) when they turn by less than this (degrees).
 THROUGH_DEG = 60.0
 #: A turnout leaves on the through tangent when within this angle of it (degrees).
@@ -228,6 +231,14 @@ def sharp_ends(line: np.ndarray, cls: str, r_floor: float) -> tuple[bool, bool]:
     return bool((bad & (sv <= END_M)).any()), bool((bad & (sv >= s[-1] - END_M)).any())
 
 
+def rotate_towards(t: np.ndarray, d: np.ndarray, most: float) -> np.ndarray:
+    """Unit vector `t` turned towards `d` by their angle, at most `most` radians."""
+    a = math.atan2(t[0] * d[1] - t[1] * d[0], float(t @ d))
+    a = max(-most, min(most, a))
+    c, s_ = math.cos(a), math.sin(a)
+    return np.array([c * t[0] - s_ * t[1], s_ * t[0] + c * t[1]])
+
+
 def _dilate(mask: np.ndarray, r: int) -> np.ndarray:
     return np.convolve(mask.astype(float), np.ones(2 * r + 1), "full")[r:r + len(mask)] > 0
 
@@ -282,23 +293,33 @@ def _solve(w: np.ndarray, c: np.ndarray, target: np.ndarray, fixed: np.ndarray,
     return z
 
 
-def _pin_terms(m: int, h: float, pins: list[tuple[float, np.ndarray]]) -> tuple[np.ndarray, np.ndarray]:
+def _pin_terms(m: int, h: float, pins: list[tuple[float, np.ndarray]]) -> tuple[np.ndarray, np.ndarray, set[int]]:
     """Band and right-hand side of PIN_W |(1 - f) p_i + f p_i+1 - P|^2 for every pin (s, P): a node
     P at arc length s, on the chord between samples i and i + 1 (variables i + 1 and i + 2; the
-    first variable is the ghost)."""
+    first variable is the ghost). One pin per chord: two nodes on one chord (a tram running
+    through the nodes of the street it lies in, half a metre apart) would force the chord through
+    both, and the centimetres of their mapping into a zig-zag of the samples around them. The
+    other nodes on that chord go onto the fitted line (centimetres from where they were mapped).
+    Returns the band, the right-hand side and the indices of the pins held."""
     ab = np.zeros((3, m))
     rhs = np.zeros((m, 2))
-    for s, p in pins:
+    used: set[int] = set()
+    held: set[int] = set()
+    for k, (s, p) in enumerate(pins):
         x = s / h
         i = min(max(int(math.floor(x)), 0), m - 4)
         f = min(max(x - i, 0.0), 1.0)
+        if i in used:
+            continue
+        used.add(i)
+        held.add(k)
         a, b = i + 1, i + 2
         ab[2, a] += PIN_W * (1 - f) ** 2
         ab[2, b] += PIN_W * f * f
         ab[1, b] += PIN_W * f * (1 - f)
         rhs[a] += PIN_W * (1 - f) * p
         rhs[b] += PIN_W * f * p
-    return ab, rhs
+    return ab, rhs, held
 
 
 def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_min: float, tol: float,
@@ -393,7 +414,10 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
     base = tols.copy()
     out = pts
     pin_s = [(float(arc[k]), q[k]) for k in pins]
-    pin_terms = _pin_terms(m, h, pin_s) if pin_s else None
+    pin_terms, held = None, set()
+    if pin_s:
+        pin_ab, pin_rhs, held = _pin_terms(m, h, pin_s)
+        pin_terms = (pin_ab, pin_rhs)
     for _ in range(FLOOR_ROUNDS + 1):
         for _ in range(ITERATIONS):
             z = _solve(w, c, target, fixed, pin_terms)
@@ -444,7 +468,9 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
             by_pin |= np.abs(s_out - sp) < PIN_GAP_M
         by_pin[[0, n]] = False
         rows = [(float(sv), 1, p) for sv, p, nr in zip(s_out, out, by_pin) if not nr]
-        rows += [(sp, 0, p) for sp, p in pin_s]
+        # A pin not held (a second node on one chord) goes onto the fitted line.
+        rows += [(sp, 0, p if k in held else np.array([np.interp(sp, s_out, out[:, 0]), np.interp(sp, s_out, out[:, 1])]))
+                 for k, (sp, p) in enumerate(pin_s)]
         rows.sort(key=lambda r: (r[0], r[1]))
         out = np.array([r[2] for r in rows])
         info["pins"] = [k for k, r in enumerate(rows) if r[1] == 0]
@@ -675,12 +701,23 @@ class Aligner:
             pts, info = fit_segment(q, t0, t1, r_min, tol, room=room, r_floor=r_floor, pins=pins)
             # An end tangent the line cannot take within its corridor (a turnout whose OSM arm
             # leaves the node at another angle, with buildings beside it) bends it below the floor
-            # right after the node: that end leaves on its own direction instead (1.2, point 2).
+            # right after the node (1.2, point 2). That end turns towards its own direction: first
+            # by no more than a joint of the class may deflect (the turn becomes a short
+            # transition, no angle), and only if that is not enough all the way (an angle).
             near = sharp_ends(pts, cls, r_floor)
             if (near[0] and t0 is not None) or (near[1] and t1 is not None):
                 t0b, t1b = (None if near[0] else t0), (None if near[1] else t1)
                 pts_b, info_b = fit_segment(q, t0b, t1b, r_min, tol, room=room, r_floor=r_floor, pins=pins)
-                if sum(sharp_ends(pts_b, cls, r_floor)) < sum(near):
+                ease = JOINT_EASE * 4.0 / r_floor * 1.25
+                d0 = direction(pts_b, 0, 1) if t0 is not None and t0b is None else None
+                d1 = direction(pts_b, len(pts_b) - 1, -1) if t1 is not None and t1b is None else None
+                t0e = rotate_towards(t0, d0, ease) if d0 is not None else t0
+                t1e = rotate_towards(t1, d1, ease) if d1 is not None else t1
+                pts_e, info_e = fit_segment(q, t0e, t1e, r_min, tol, room=room, r_floor=r_floor, pins=pins)
+                if sum(sharp_ends(pts_e, cls, r_floor)) < sum(near):
+                    pts, info = pts_e, info_e
+                    self.stats["align:endsEased"] += 1
+                elif sum(sharp_ends(pts_b, cls, r_floor)) < sum(near):
                     pts, info = pts_b, info_b
                     self.stats["align:endsReleased"] += 1
             infos[ci] = {**info, "cls": cls, "length": float(_arc(q)[-1]), "q": q}

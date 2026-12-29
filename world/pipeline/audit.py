@@ -284,7 +284,9 @@ def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
         else:
             stats["align:ok"] += 1
     # Joints: ways that continue each other; on railways and tram lines also a turnout and its
-    # through track (every pair within 60° of straight on).
+    # through track (an arm and the arm it continues best, within 60° of straight on: at a
+    # diamond crossing of two tracks at a small angle, an arm and the other track's far arm are
+    # not a joint).
     for node, members in ends.items():
         for fam in ("rail", "road"):
             leads = [(fid, cls, d) for fid, q, cls in members if alignment.family(cls) == fam and (d := _lead2(q)) is not None]
@@ -294,6 +296,12 @@ def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
             )
             if fam == "road":
                 pairs = pairs[:1]
+            else:
+                best = {}
+                for dot, a, b in pairs:  # ascending: the first pair of an arm is its best
+                    best.setdefault(a, b)
+                    best.setdefault(b, a)
+                pairs = [(dot, a, b) for dot, a, b in pairs if best.get(a) == b or best.get(b) == a]
             for dot, a, b in pairs:
                 floor = min(alignment.LIMITS[leads[a][1]][1], alignment.LIMITS[leads[b][1]][1])
                 defl = float(np.arccos(min(1.0, -dot)))

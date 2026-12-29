@@ -108,10 +108,16 @@ The fit is a constrained smoothing, the same for every class (`world/pipeline/al
      every node. The chain's own ends keep their tangents (a turnout, a through pair with
      another class). Turnout tangents are then taken again from the fitted through track, and a
      chain ending on a turnout whose tangent moved is fitted again.
+     One node is pinned per 2 m chord of the resampled line: a tram running through the nodes of
+     the street it lies in (nodes half a metre apart, mapped centimetres across each other) would
+     otherwise force a zig-zag; the other nodes on that chord move onto the fitted line.
    - **An end tangent the corridor cannot take.** Where a chain end's tangent bends the line
      below its floor within 6 m of the node (a turnout whose OSM arm leaves at another angle,
-     buildings either side), that end leaves on its own direction instead. That trades a curve
-     below the floor for an angle at the node (`align:kinked`).
+     buildings either side), the end tangent is first **eased**: turned towards the end's own
+     direction by at most 0.8 of the angle the `align:kinked` check allows, so the node keeps a
+     joint within the limit and the curve has that much more room (`align:endsEased`). Only if
+     that still bends the line below its floor does the end leave on its own direction, trading
+     a curve below the floor for an angle at the node (`align:endsReleased`, `align:kinked`).
    - **Short pieces (roads).** A through piece shorter than 6 m between two fixed nodes (a pair
      of junctions) has no room to turn: the through tangents at both its ends take its chord
      (when within 30° of it), and the turn moves to the longer pieces beyond.
@@ -228,7 +234,10 @@ stay free, together with the free height it needs:
 Metre-gauge lines count as railways here. The free height is measured from the crossed
 feature's own level (the ground over it, or the water level read beside the bridge); in the
 lateral clearance beside it, from the level at the nearest station over the feature, not from a
-cut slope or a bank rising beside it. Overlapping intervals merge. The gap between two carriageways (a motorway median) stays a
+cut slope or a bank rising beside it. A feature is found where it meets a cross-section of the
+deck strip (one per axis station, about 1 m apart); a way square to the axis runs parallel to
+them and can pass between two, so each feature counts within half a station spacing of itself.
+Overlapping intervals merge. The gap between two carriageways (a motorway median) stays a
 possible pier place if it is wider than a pier plus both clearances.
 
 `CLEARANCE_M` in `bridges.py` (the lowest deck **surface** above the way below) is the free height
@@ -248,8 +257,9 @@ The terrain counts only where a way is not drawn.
 
 - **Abutments** stand at the two ends of the structure, outside every opening. An abutment is a
   bank seat that reaches **behind** the deck end into the embankment, never forwards into the
-  span. If an OSM bridge ends inside an opening (a bridge mapped too short), the abutment still
-  stays behind the end. The build counts such an end (`bridges:endInOpening`; the audit
+  span. If an OSM bridge ends inside an opening (a bridge mapped too short, or a ramp passing
+  under the very end), there is **no abutment** at that end: behind the end is the way below,
+  not an embankment. The build counts such an end (`bridges:endInOpening`; the audit
   `bridges:end-in-opening`), because it is a data error, not a pier site.
 - **Piers** are placed only outside openings. Supports are placed as few as possible:
   - every span is at most `SPAN_MAX`: 40 m for roads, 30 m for railways and footbridges (*ours*,
@@ -363,7 +373,7 @@ props on decks were sunk under them or poked through them.
 |---|---|---|
 | `align:sharp` | 1.1, 1.3 | at a drawn vertex of a road, rail or tram line, the chords to the points half a window back and ahead turn tighter than its class `R_floor` / 1.25 (hairpins included). The window is 4 m, or `R_min` / 15 where longer (20 m on a main line), so centimetre rounding does not read as a curve; a kink of angle a reads as a radius of window / 2a |
 | `align:tight` | 1.3 | tighter than `R_min` / 1.25 but not below the floor, outside hairpins (counted, not failed) |
-| `align:kinked` | 1.2 | at a node where two ways continue (rail and tram: also a turnout and the through arm), the direction changes by more than a curve of `R_floor` turns over 4 m either side |
+| `align:kinked` | 1.2 | at a node where two ways continue (rail and tram: also a turnout and the through arm), the direction changes by more than a curve of `R_floor` turns over 4 m either side. At a node with more arms (a diamond crossing at a small angle), an arm is paired only with the arm it continues best, so an arm and the other track's far arm are not read as a joint |
 | `align:offset` | 1.2, 1.3 | a drawn line lies further from its OSM line than 2.5 `tol` + 0.25 m (between `tol` + 0.25 m and that: `align:widened`, counted; a street moved by `facades.py` between its facades: `align:offset-facades`, counted) |
 | `bridges:pier-in-opening` | 2.2 | a pier station lies inside an opening (river piers in water wider than `SPAN_MAX` are counted as `bridges:river-piers`; an opening under the whole structure as `bridges:along`) |
 | `bridges:closed` | 2.1, 2.3 | the free height over an opening is less than its requirement, even for the slab alone (an opening recorded as data-limited: `bridges:closed-data`, counted; one the structure runs along: `bridges:along`, counted, not checked) |
