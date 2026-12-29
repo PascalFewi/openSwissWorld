@@ -139,12 +139,24 @@ slots to the generic generator. Children that do not exist yet are skipped in th
 - `rules/road-surface.yaml`: OSM surface (+ smoothness for asphalt condition), track grade, TLM
   `belagsart`, aerial `surfaceGuess`, class defaults, default worn asphalt.
 - `rules/road-structures.yaml`: tunnel / gallery / bridge type from `osm.tunnel`, `osm.bridge`,
-  `osm.bridge:structure`, `tlm.kunstbaute`, railway, elevation; default concrete beam bridge.
+  `osm.bridge:structure`, `tlm.kunstbaute`, railway, elevation, and the measured layout
+  (`spanM`, `clearSpanM`, `footbridge`; docs/domains/infrastructure.md part 2); default concrete
+  beam bridge. A mapped bridge (`bridge.ts`) draws the pipeline's layout: piers only on its
+  supports, outside every opening, arches that clear their openings (else beam spans), abutments
+  behind the deck ends, ramps at the raised ends of a footbridge.
 
 Inputs used that `docs/DATA-INPUTS.md` does not list yet: `osm.junction`, `osm.service`,
 `osm.footway`, `osm.sac_scale`, `osm.bicycle`, `osm.bridge:structure` (and in `applies:` notes
 only: `osm.traffic_calming`, `osm.crossing:island`, `osm.bus_bay`, `osm.barrier`, `osm.covered`,
 `osm.wall`). The pipeline should also fold `cycleway:left/right/both` into `osm.cycleway`.
+
+**Alignment (world pipeline).** Before the world draws a road, `world/pipeline/alignment.py` refits
+its OSM polyline per class (motorway, link, primary, secondary, tertiary, minor, lane, cycleway):
+the vertex corners become curves no tighter than the class radius where the corridor around the
+OSM line (and the buildings beside it) allows. Junction nodes stay fixed, and only the two arms
+that run straight through a junction share a tangent, so real junction corners keep their angle.
+Pedestrian ways are not aligned; they follow a moved vertex. Rules, limits and audit checks:
+`docs/domains/infrastructure.md`, part 1.
 
 ## What the game needs (not solved here)
 

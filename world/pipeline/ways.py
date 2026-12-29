@@ -59,6 +59,8 @@ def densify(line: np.ndarray, step: float) -> np.ndarray:
     s = np.concatenate([[0], np.cumsum(seg)])
     if s[-1] == 0:
         return line[:1]
+    if seg.max() <= step + 1e-6:
+        return line[:, :2]  # already dense (a fitted alignment, alignment.py): kept as it is
     t = np.linspace(0, s[-1], max(2, int(math.ceil(s[-1] / step)) + 1))
     return np.column_stack([np.interp(t, s, line[:, 0]), np.interp(t, s, line[:, 1])])
 
@@ -224,7 +226,7 @@ def street_space(facades, dtm: Grid, pts: np.ndarray, half: float) -> tuple[np.n
 
 
 def _clip_lines(line: np.ndarray, clip: Polygon) -> list[np.ndarray]:
-    g = LineString(line).intersection(clip)
+    g = facades_.tidy_ends(LineString(line).intersection(clip))
     out = []
     for part in getattr(g, "geoms", [g]):
         if part.is_empty or part.geom_type != "LineString" or part.length < 1:
@@ -300,9 +302,12 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
         for item in osm_data["areas"] if item["tags"].get("man_made") == "bridge"
         for poly in item["polygons"] if len(poly[0]) >= 4
     ]
-    decks_ = bridges_.Decks(osm_data["lines"], kind_of, dtm, clip, surface, stats,
-                            lambda t: profiles_.CURVE_R_M.get(profile_class(t) or "road", 150.0), outlines)
-    net.heights.update(decks_.vertex_heights(osm_data["lines"]))
+    # Water a bridge may cross (its openings, bridges.py point 5).
+    water_areas = [
+        Polygon(poly[0], [h for h in poly[1:] if len(h) >= 4]).buffer(0)
+        for item in osm_data["areas"] if rivers_.is_water_area(item["tags"])
+        for poly in item["polygons"] if len(poly[0]) >= 4
+    ]
     # Railways and carriageways: one smooth profile along each line (profiles.py); junction
     # nodes take the fitted heights.
     fitted = [
@@ -319,7 +324,30 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
         for item in osm_data["lines"] if item["tags"].get("waterway") in WATERWAYS and len(item["line"]) > 1
         for piece in _clip_lines(np.array(item["line"], float), clip)
     ]
-    profiles = profiles_.Profiles(fitted, dtm, decks_.height, stats, portals, water, surface)
+    # The ways below the bridges as they will be drawn (a first fit without the bridges): the
+    # decks keep their clearance over the drawn way, not over the terrain (bridges.py).
+    # If the final fit draws a way below higher (it joins a bridge further on), the decks are
+    # laid out once more over the ways as drawn.
+    below = profiles_.Profiles([f for f in fitted if not f[3]], dtm, lambda wid, pts: None, Counter(), portals, water, surface)
+    under_height = below.height
+    for attempt in range(2):
+        d_stats, p_stats = Counter(), Counter()
+        decks_ = bridges_.Decks(osm_data["lines"], kind_of, dtm, clip, surface, d_stats,
+                                lambda t: profiles_.CURVE_R_M.get(profile_class(t) or "road", 150.0), outlines, water_areas,
+                                under_height)
+        profiles = profiles_.Profiles(fitted, dtm, decks_.height, p_stats, portals, water, surface)
+        if attempt == 1 or not decks_.short_of(profiles.height):
+            break
+        first, drawn = below.height, profiles.height
+
+        def under_height(wid, pts, first=first, drawn=drawn):
+            a, b = first(wid, pts), drawn(wid, pts)
+            return b if a is None else a if b is None else np.maximum(a, b)
+
+        stats["bridges:relaidOverDrawnWays"] += 1
+    stats.update(d_stats)
+    stats.update(p_stats)
+    net.heights.update(decks_.vertex_heights(osm_data["lines"]))
     net.heights.update(profiles.fixed)
 
     # Street trams after the roads: their heights follow the road surface they run on.
@@ -380,18 +408,23 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                     unplaced.append({"fid": f"w:{item['id']}" + (f":{k}" if len(pieces) > 1 else ""), "domain": domain, "reason": "inside a water area (its flow reference)"})
                     stats["waterways:inWaterArea"] += 1
                     continue
-            elif domain == "roads" and hw in facades_.DRIVE_IN and facades is not None and not bridge:
+            elif facades is not None and not bridge and (
+                    (domain == "roads" and hw in facades_.DRIVE_IN | facades_.PASSAGE)
+                    or (domain == "rail" and t.get("service") in ("siding", "spur"))):
                 # Drive-ins and arcades: a minor street's part inside a building (a garage, an
-                # underground car park, a passage through the ground floor) is under its roof.
+                # underground car park, a passage through the ground floor) is under its roof;
+                # residential streets and sidings only where they pass at least PASSAGE_MIN_M
+                # through it (a passage, a goods shed), not across a corner.
                 g = LineString(piece)
-                inner = facades.outside(g)
+                drive_in = domain == "roads" and hw in facades_.DRIVE_IN
+                inner = facades.outside(g, 0.0 if drive_in else facades_.PASSAGE_MIN_M)
                 if inner.length < g.length - 1.0:
-                    stats["roads:driveInM"] += int(g.length - inner.length)
+                    stats[f"{domain}:driveInM"] += int(g.length - inner.length)
                     g = inner
                 subs = [np.asarray(p.coords)[:, :2] for p in getattr(g, "geoms", [g]) if not p.is_empty and p.geom_type == "LineString" and p.length >= 2]
                 if not subs:
                     unplaced.append({"fid": f"w:{item['id']}" + (f":{k}" if len(pieces) > 1 else ""), "domain": domain, "reason": "inside a building (drive-in or passage)"})
-                    stats["roads:insideBuilding"] += 1
+                    stats[f"{domain}:insideBuilding"] += 1
                     continue
             else:
                 subs = [piece]
@@ -522,6 +555,7 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
             inputs["deckWidthM"] = round(g["leftM"] + g["rightM"], 1)
             inputs["carries"] = g["carries"]
             inputs["ways"] = len(g["members"])
+            inputs.update(bridges_.piece_inputs(g, piece))
             at, rel = local(piece, h)
             feats.append({
                 "fid": fid,

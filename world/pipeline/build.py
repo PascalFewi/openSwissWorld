@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 from pyproj import Transformer
 
-from . import aerial, bridges, buildings, landcover, lifts, literal, osm, points, register, terrain, trees, ways
+from . import aerial, alignment, bridges, buildings, landcover, lifts, literal, osm, points, register, terrain, trees, ways
 from .area import load_areas
 
 WORLD = Path(__file__).resolve().parents[1]
@@ -68,6 +68,11 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
     step("register", f"{len(reg.rows)} entries")
     b_feats, b_unplaced, b_stats, urban = buildings.extract(area, cache, dtm, base_m, reg, air, osm_data, slope, aspect)
     step("buildings", json.dumps(b_stats))
+    # Horizontal alignment of roads, railways and trams (docs/domains/infrastructure.md, part 1),
+    # clear of the buildings (not of canopies over the tracks, which stand on posts).
+    solid = [f for f in b_feats if not ((f.get("inputs") or {}).get("coversRail") or ((f.get("inputs") or {}).get("osm") or {}).get("building") == "roof")]
+    osm_data, a_stats = alignment.align(osm_data, area.region, points.footprints_of(area, solid))
+    step("alignment", json.dumps(a_stats))
     w_feats, w_unplaced, w_stats, clear = ways.extract(area, osm_data, dtm, base_m, air, urban, bridges.Surface(area, cache), points.footprints_of(area, b_feats))
     step("ways", json.dumps(w_stats))
     g_feats, lc, forests, g_stats = landcover.extract(area, osm_data, dtm, base_m, slope, aspect, urban)
@@ -75,7 +80,7 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
     t_feats, t_unplaced, t_stats = trees.extract(area, cache, dtm, base_m, air, clear, lc.at, urban, forests)
     step("trees", json.dumps(t_stats))
     p_feats, p_unplaced, p_stats = points.extract(area, osm_data, dtm, base_m, urban, lifts.station_polygons(area, b_feats), lifts.station_ends(osm_data, dtm, area),
-                                                 points.footprints_of(area, b_feats))
+                                                 points.footprints_of(area, b_feats), points.Decks(area, base_m, osm_data, w_feats))
     step("points", json.dumps(p_stats))
     l_feats, l_unplaced, l_stats = lifts.extract(area, osm_data, dtm, base_m, b_feats)
     step("lifts", json.dumps(l_stats))
@@ -105,7 +110,7 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
         "background": background,
         "features": b_feats + w_feats + g_feats + t_feats + p_feats + l_feats,
         "unplaced": b_unplaced + w_unplaced + t_unplaced + p_unplaced + l_unplaced,
-        "stats": {"buildings": b_stats, "ways": w_stats, "landcover": g_stats, "trees": t_stats, "points": p_stats, "lifts": l_stats},
+        "stats": {"alignment": a_stats, "buildings": b_stats, "ways": w_stats, "landcover": g_stats, "trees": t_stats, "points": p_stats, "lifts": l_stats},
     }
     (out / "features.json").write_text(json.dumps(features, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     to_wgs = Transformer.from_crs(2056, 4326, always_xy=True)

@@ -13,6 +13,23 @@ across Switzerland instead of at the place someone looked.
   not jump: the change over the 4 m either side keeps the curve radius.
 - terrain: no railway or road (not on a bridge) more than 3 m under the terrain over 20 m, except
   near a tunnel portal; lines far above it are counted.
+- align (docs/domains/infrastructure.md, part 1): every road, railway and tram line (horizontal)
+  turns no tighter than its class floor (`align:sharp`, failed) and, outside hairpins, its design
+  minimum (`align:tight`, counted); where two ways continue each other (railways and trams: also
+  a turnout and its through track) the direction does not jump (`align:kinked`, failed); the
+  drawn line stays within its class corridor of the OSM line, or the corridor widened for the
+  class floor (`align:widened`, counted), never further (`align:offset`, failed; facades.py may
+  move a street towards the middle between its facades: `align:offset-facades`, counted).
+- bridges (docs/domains/infrastructure.md, part 2): no pier inside an opening the bridge crosses
+  (`bridges:pier-in-opening`; river piers in water wider than the longest span and openings
+  the structure runs along are counted), no opening without its free height even for the
+  thinnest slab (`bridges:closed`; where the deck would have to rise more than
+  bridges.RAISE_MAX_M: `bridges:closed-data`, counted), the deck within the footprint of its
+  member ways or its OSM outline (`bridges:off-footprint`), no span longer than the chosen form carries (`bridges:span`, needs
+  placements.json), no prop (a point feature) on a deck below or above its surface
+  (`bridges:prop-off-deck`); a deck end inside an opening (a bridge mapped too short) is counted
+  (`bridges:end-in-opening`). Pier, opening and span checks need the layout in the inputs
+  (`supportsM`).
 - buildings: no building stands in a drawn road or railway (its centre line widened by its width;
   bridges and tunnels excluded). A conflict is an overlap of more than 2 m² and 5 % of the
   footprint; reported per way class.
@@ -31,6 +48,7 @@ when any check fails.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from collections import Counter
@@ -40,7 +58,7 @@ import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
-from . import bridges, profiles
+from . import alignment, bridges, profiles
 
 OUT = Path(__file__).resolve().parents[1] / "out"
 PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
@@ -175,10 +193,313 @@ def audit(area: str, all_ways: bool = False) -> tuple[Counter, list[tuple]]:
                 stats["joints:ok" if ok else "joints:kinked"] += 1
                 if not ok:
                     worst.append(("joints", round(jump, 3), fa["fid"], fb["fid"], ca, round(node[0] / 100, 1), round(node[1] / 100, 1)))
+    _alignment(area, lines, stats, worst)
+    _offsets(area, lines, stats, worst)
+    _bridges(area, lines, stats, worst)
     _road_building_conflicts(area, lines, stats, worst)
     _terrain(area, lines, stats, worst)
     _street_space(area, lines, stats, worst)
     return stats, worst
+
+
+#: A bend of a road turning by this much or more is a hairpin: checked against the floor only.
+HAIRPIN_DEG = 120.0
+#: Slack on the corridor before a drawn line counts as off its OSM line (m).
+OFFSET_SLACK_M = 0.25
+
+
+def _align_class(f: dict) -> str | None:
+    if f["domain"] not in ("roads", "rail"):
+        return None
+    osm = dict(f["inputs"].get("osm", {}))
+    if f["domain"] == "rail" and "gauge" not in osm and f["inputs"].get("gaugeMm"):
+        osm["gauge"] = str(f["inputs"]["gaugeMm"])
+    return alignment.class_of(osm)
+
+
+def _hairpins(turn: np.ndarray, r: np.ndarray, r_min: float) -> np.ndarray:
+    """Chords that belong to a bend turning by HAIRPIN_DEG or more (VSS "Spitzkehre")."""
+    out = np.zeros(len(turn), bool)
+    tight = r < r_min
+    i = 0
+    while i < len(turn):
+        if not tight[i]:
+            i += 1
+            continue
+        sign = np.sign(turn[i])
+        j = i
+        while j + 1 < len(turn) and tight[j + 1] and np.sign(turn[j + 1]) == sign:
+            j += 1
+        # The whole bend: extended over gentler turns of the same sign on either side.
+        a, b = i, j
+        while a > 0 and np.sign(turn[a - 1]) == sign and r[a - 1] < 4 * r_min:
+            a -= 1
+        while b + 1 < len(turn) and np.sign(turn[b + 1]) == sign and r[b + 1] < 4 * r_min:
+            b += 1
+        if np.degrees(abs(turn[a:b + 1].sum())) >= HAIRPIN_DEG:
+            out[a:b + 1] = True
+        i = j + 1
+    return out
+
+
+def _lead2(q: np.ndarray, reach: float = 4.0):
+    """Unit horizontal direction from the first point to the point `reach` m along, None if shorter."""
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[:, :2], axis=0), axis=1))])
+    if s[-1] < reach:
+        return None
+    d = np.array([np.interp(reach, s, q[:, 0]) - q[0, 0], np.interp(reach, s, q[:, 1]) - q[0, 1]])
+    return d / max(float(np.hypot(*d)), 1e-9)
+
+
+def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
+    """Horizontal radius of every drawn road, railway and tram line against its class, and the
+    direction at joints (module docstring). Radii are measured at the drawn vertices (about every
+    2 m, alignment.radii)."""
+    ends: dict[tuple[int, int], list[tuple[str, np.ndarray, str]]] = {}
+    for f, p in lines:
+        cls = _align_class(f)
+        if cls is None:
+            continue
+        r_min, r_floor, _ = alignment.LIMITS[cls]
+        xy = p[:, :2]
+        for q in (xy, xy[::-1]):
+            ends.setdefault((int(round(q[0, 0] * 100)), int(round(q[0, 1] * 100))), []).append((f["fid"], q, cls))
+        pts, turn, r = alignment.radii(xy, alignment.window_of(cls))
+        if len(turn) == 0:
+            stats["align:ok"] += 1
+            continue
+        hairpin = _hairpins(turn, r, r_min) if alignment.family(cls) == "road" else np.zeros(len(turn), bool)
+        sharp = r < r_floor / 1.25
+        tight = (r < r_min / 1.25) & ~hairpin
+        if hairpin.any():
+            stats["align:hairpin"] += 1
+        if sharp.any():
+            stats["align:sharp"] += 1
+            stats[f"align:sharp:{cls}"] += 1
+            i = int(np.argmin(np.where(sharp, r, np.inf)))
+            worst.append(("align", round(float(r[i]), 1), "sharp", f["fid"], cls, f"floor {r_floor:g}", round(float(pts[i, 0]), 1), round(float(pts[i, 1]), 1)))
+        elif tight.any():
+            stats["align:tight"] += 1
+            stats[f"align:tight:{cls}"] += 1
+        else:
+            stats["align:ok"] += 1
+    # Joints: ways that continue each other; on railways and tram lines also a turnout and its
+    # through track (every pair within 60° of straight on).
+    for node, members in ends.items():
+        for fam in ("rail", "road"):
+            leads = [(fid, cls, d) for fid, q, cls in members if alignment.family(cls) == fam and (d := _lead2(q)) is not None]
+            pairs = sorted(
+                (float(leads[a][2] @ leads[b][2]), a, b) for a in range(len(leads)) for b in range(a + 1, len(leads))
+                if leads[a][0] != leads[b][0] and float(leads[a][2] @ leads[b][2]) < -np.cos(np.radians(60.0))
+            )
+            if fam == "road":
+                pairs = pairs[:1]
+            for dot, a, b in pairs:
+                floor = min(alignment.LIMITS[leads[a][1]][1], alignment.LIMITS[leads[b][1]][1])
+                defl = float(np.arccos(min(1.0, -dot)))
+                ok = defl <= 4.0 / floor * 1.25
+                stats["align:joints" if ok else "align:kinked"] += 1
+                if not ok:
+                    stats[f"align:kinked:{leads[a][1]}"] += 1
+                    worst.append(("align", round(float(4.0 / max(defl, 1e-9)), 1), "kinked", leads[a][0], leads[b][0], f"{np.degrees(defl):.1f}°", node[0] / 100, node[1] / 100))
+
+
+@functools.lru_cache(maxsize=2)
+def _osm_data(area: str) -> tuple[dict, tuple[float, float]] | None:
+    """The OSM extract of an area (cached) and its origin (LV95)."""
+    from . import osm
+    from .area import load_areas
+    from .build import default_cache, default_pbf
+
+    a = load_areas().get(area)
+    if a is None:
+        return None
+    cache = default_cache()
+    try:
+        return osm.extract_many(default_pbf(cache), [a], cache)[a.id], a.origin
+    except (OSError, ValueError):
+        return None
+
+
+def _osm_lines(area: str) -> dict[str, np.ndarray] | None:
+    """The OSM lines of an area (the cached extract), local x, z, by way id."""
+    got = _osm_data(area)
+    if got is None:
+        return None
+    data, (e0, n0) = got
+    return {str(l["id"]): np.array([[p[0] - e0, -(p[1] - n0)] for p in l["line"]]) for l in data["lines"] if len(l["line"]) >= 2}
+
+
+#: The thinnest structure the bridge generator draws over an opening (m; generators/roads/bridge.ts).
+SLAB_MIN_M = 0.25
+#: Share of a deck strip that may lie outside its member ways and outline.
+OFF_FOOTPRINT = 0.05
+#: Longest span per bridge form (m; docs/domains/infrastructure.md 2.4).
+FORM_SPAN_M = {"arch": 40.0, "beam": 150.0, "truss": 150.0, "covered": 60.0, "suspension": 300.0}
+#: A prop on a deck stands within this of the deck surface (m).
+PROP_DECK_M = 0.3
+
+
+def _forms() -> dict[str, str]:
+    """Catalogue id -> bridge form, for the structures the world places."""
+    import re
+
+    out = {}
+    for f in (Path(__file__).resolve().parents[2] / "catalogue" / "assets" / "structures").glob("*.yaml"):
+        m = re.search(r"^form:\s*([a-z]+)", f.read_text(encoding="utf-8"), re.M)
+        if m:
+            out[f"assets/structures/{f.stem}"] = m.group(1)
+    return out
+
+
+def _bridges(area: str, lines, stats: Counter, worst: list) -> None:
+    """Layout, footprint and props of every bridge structure (module docstring)."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    from .ways import DEFAULT_WIDTH
+
+    doc = json.loads((OUT / area / "features.json").read_text(encoding="utf-8"))
+    feats = doc["features"] if isinstance(doc, dict) else doc
+    chosen = {}
+    pl = OUT / area / "placements.json"
+    if pl.exists():
+        chosen = {p["fid"]: p["id"] for p in json.loads(pl.read_text(encoding="utf-8"))["placements"] if p.get("domain") == "bridges"}
+    forms = _forms()
+    # The ways on bridges (all of them, drawn or not), widened by 1 m.
+    on_bridge = []
+    for f in feats:
+        if f["domain"] in ("roads", "rail") and f.get("bridge") and len(f.get("line") or []) >= 2:
+            osm = f["inputs"].get("osm", {})
+            width = 4.4 if f["domain"] == "rail" else f["inputs"].get("widthM") or DEFAULT_WIDTH.get(osm.get("highway"), 3.0)
+            ax, _, az = f["at"]
+            on_bridge.append(LineString([(ax + q[0], az + q[2]) for q in f["line"]]).buffer(width / 2 + 1.0))
+    way_tree = STRtree(on_bridge) if on_bridge else None
+    # OSM bridge outlines (man_made=bridge), by way id, local x, z.
+    outlines: dict[str, object] = {}
+    got = _osm_data(area)
+    if got is not None:
+        data, (e0, n0) = got
+        for item in data["areas"]:
+            if item["tags"].get("man_made") != "bridge":
+                continue
+            for poly in item["polygons"]:
+                if len(poly[0]) >= 4:
+                    g = Polygon([(x - e0, -(y - n0)) for x, y in poly[0]]).buffer(0)
+                    outlines[str(item["id"])] = unary_union([outlines[str(item["id"])], g]) if str(item["id"]) in outlines else g
+    decks = []
+    for f in feats:
+        if f["domain"] != "bridges" or len(f.get("line") or []) < 2:
+            continue
+        inp = f["inputs"]
+        stats["bridges:structures"] += 1
+        ax, ay, az = f["at"]
+        xy = np.array([[ax + q[0], az + q[2]] for q in f["line"]])
+        hy = np.array([ay + q[1] for q in f["line"]])
+        where = (round(float(xy[len(xy) // 2, 0]), 1), round(float(xy[len(xy) // 2, 1]), 1))
+        left, right = float(inp.get("deckLeftM", 2)), float(inp.get("deckRightM", 2))
+        strip = bridges.deck_strip(xy, left, right)
+        decks.append((strip, LineString(xy), hy))
+        bad = False
+        sup = inp.get("supportsM")
+        if sup is not None:
+            span_max = bridges.SPAN_MAX_M[bridges.family_of(inp.get("carries", []), bool(inp.get("footbridge")))]
+            for a, b, depth, kind, *flags in inp.get("openings", []):
+                river_piers = set(kind.split("+")) <= {"river", "stream"} and b - a > span_max
+                if a <= 0.5 and b >= sup[-1] - 0.5:
+                    stats["bridges:along"] += 1  # under the whole structure: it runs along it
+                    continue
+                if river_piers:
+                    stats["bridges:river-piers"] += any(a < x < b for x in sup[1:-1])
+                elif any(a < x < b for x in sup[1:-1]):
+                    stats["bridges:pier-in-opening"] += 1
+                    worst.append(("bridges", "pier-in-opening", f["fid"], kind, *where))
+                    bad = True
+                if depth < SLAB_MIN_M and "data-limited" in flags:
+                    stats["bridges:closed-data"] += 1  # the deck would have to rise implausibly
+                elif depth < SLAB_MIN_M:
+                    stats["bridges:closed"] += 1
+                    worst.append(("bridges", f"closed {depth}", f["fid"], kind, *where))
+                    bad = True
+                if (a <= 0.5) != (b >= sup[-1] - 0.5):
+                    stats["bridges:end-in-opening"] += 1
+            form = forms.get(chosen.get(f["fid"], ""))
+            if form in FORM_SPAN_M and inp.get("spanM", 0) > FORM_SPAN_M[form] + 0.5:
+                stats["bridges:span"] += 1
+                worst.append(("bridges", f"span {inp.get('spanM')} > {FORM_SPAN_M[form]:g}", f["fid"], form, *where))
+                bad = True
+        # Footprint: the deck strip within the ways on bridges (widened 1 m) and its OSM outline.
+        ways = f["source"].get("osm", "")
+        shapes = [on_bridge[int(j)] for j in way_tree.query(strip)] if way_tree is not None else []
+        shapes += [outlines[m].buffer(0.5) for m in [ways.split("/")[-1]] if m in outlines]
+        if shapes and strip.area > 0:
+            out = strip.difference(unary_union(shapes)).area / strip.area
+            if out > OFF_FOOTPRINT:
+                stats["bridges:off-footprint"] += 1
+                worst.append(("bridges", f"off-footprint {out:.0%}", f["fid"], "", *where))
+                bad = True
+        if not bad:
+            stats["bridges:ok"] += 1
+    # Props: a point feature on a deck stands on its surface, or under a high deck beside a way
+    # below (points.Decks).
+    if decks:
+        from .points import DECK_ON_M, UNDER_DECK_M, UNDER_WAY_M
+
+        tree = STRtree([d[0] for d in decks])
+        below = [LineString([(f["at"][0] + q[0], f["at"][2] + q[2]) for q in f["line"]]) for f in feats
+                 if f["domain"] in ("roads", "rail") and not f.get("bridge") and len(f.get("line") or []) >= 2]
+        below_tree = STRtree(below) if below else None
+        for f in feats:
+            if f["domain"] != "points":
+                continue
+            x, y, z = f["at"]
+            pt = Point(x, z)
+            for j in tree.query(pt, predicate="intersects"):
+                strip, ls, hy = decks[int(j)]
+                s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.asarray(ls.coords), axis=0), axis=1))])
+                deck = float(np.interp(ls.project(pt), s, hy))
+                ground = y if abs(y - deck) > PROP_DECK_M else None
+                if ground is not None and deck - ground < DECK_ON_M:
+                    continue  # the bridge end, level with the ground
+                if ground is not None and deck - ground >= UNDER_DECK_M and below_tree is not None \
+                        and len(below_tree.query(pt.buffer(UNDER_WAY_M), predicate="intersects")):
+                    stats["bridges:prop-under-deck"] += 1
+                elif ground is not None:
+                    stats["bridges:prop-off-deck"] += 1
+                    worst.append(("bridges", f"prop-off-deck {y - deck:+.1f}", f["fid"], (f["inputs"].get("osm") or {}).get("amenity", ""), round(x, 1), round(z, 1)))
+                else:
+                    stats["bridges:prop-on-deck"] += 1
+                break
+
+
+def _offsets(area: str, lines, stats: Counter, worst: list) -> None:
+    """How far every drawn road, railway and tram line lies from its OSM line: within its class
+    corridor `tol` (+ OFFSET_SLACK_M), within the corridor widened for the class floor
+    (`align:widened`), or moved by more than the alignment allows (`align:offset`)."""
+    osm_lines = _osm_lines(area)
+    if osm_lines is None:
+        return
+    for f, p in lines:
+        cls = _align_class(f)
+        if cls is None:
+            continue
+        q = osm_lines.get(f["source"].get("osm", "").split("/")[-1])
+        if q is None:
+            continue
+        off = alignment.distance_to(p[:, :2], q)
+        i = int(np.argmax(off))
+        tol = alignment.LIMITS[cls][2]
+        if off[i] <= tol + OFFSET_SLACK_M:
+            stats["align:within"] += 1
+            continue
+        if off[i] <= tol * alignment.FLOOR_TOL + OFFSET_SLACK_M:
+            stats["align:widened"] += 1  # the corridor widened for the class floor (rule 4)
+            continue
+        # facades.py moves a street towards the middle between its facades; that is not the fit.
+        name = "offset-facades" if f["domain"] == "roads" and f["inputs"].get("widthFrom") == "buildings" else "offset"
+        stats[f"align:{name}"] += 1
+        if name == "offset":
+            worst.append(("align", -round(float(off[i]), 1), "offset", f["fid"], cls, f"tol {tol:g}", round(float(p[i, 0]), 1), round(float(p[i, 1]), 1)))
 
 
 def _carved(area: str):
@@ -386,9 +707,13 @@ def main() -> int:
         stats, worst = audit(area, args.all_ways)
         print(f"{area}: " + ", ".join(f"{k} {v}" for k, v in sorted(stats.items())))
         failed |= any(w for w in worst)
-        for kind in ("clearance", "curvature", "grade", "joints", "buildings", "terrain", "street"):
-            rows = sorted((w for w in worst if w[0] == kind), key=lambda w: w[1] if kind in ("clearance", "terrain") else -w[1])
-            for w in rows[: args.worst]:
+        for kind in ("clearance", "curvature", "grade", "joints", "align", "bridges", "buildings", "terrain", "street"):
+            rows = sorted((w for w in worst if w[0] == kind), key=lambda w: str(w[1]) if kind == "bridges" else w[1] if kind in ("clearance", "terrain", "align") else -w[1])
+            if kind == "align":  # the worst of each rule (sharp, kinked, offset)
+                rows = [w for sub in ("sharp", "kinked", "offset") for w in [r for r in rows if r[2] == sub][: args.worst]]
+            else:
+                rows = rows[: args.worst]
+            for w in rows:
                 print("   ", *w)
     return 1 if failed else 0
 

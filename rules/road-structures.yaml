@@ -21,6 +21,9 @@ input:
   carries: Classes of the ways on the bridge (highway or railway values)
   ways: Number of mapped ways on the bridge
   urban: Settlement density class (old stone bridges in town)
+  spanM: Longest span between supports, after piers are placed outside every opening (m; world/pipeline/bridges.py)
+  clearSpanM: Longest opening the bridge crosses (a road, a railway, water; m)
+  footbridge: The bridge carries only pedestrian ways
 rules:
   - when: { "osm.tunnel": avalanche_protector }
     then: assets/structures/avalanche-gallery
@@ -50,16 +53,20 @@ rules:
   - when: { "osm.highway": [footway, path], elevationM: { min: 1500 } }
     then: assets/structures/suspension-footbridge
     note: Alpine footbridges over gorges are mostly suspension bridges
+  - when: { footbridge: true, clearSpanM: { min: 60 } }
+    then: assets/structures/suspension-footbridge
+    note: A footbridge over one opening longer than 60 m hangs from cables (docs/domains/infrastructure.md 2.4)
   - when: { "osm.railway": { exists: true, not: tram }, lengthM: { max: 25 } }
     then: assets/structures/concrete-beam-bridge
     note: Short rail bridges (underpasses over a street or a stream) are concrete slabs or beams
-  - when: { "osm.railway": { exists: true, not: tram }, region: [grisons, engadin, val-muestair] }
+  - when: { "osm.railway": { exists: true, not: tram }, region: [grisons, engadin, val-muestair], spanM: { max: 30 } }
     then: assets/structures/stone-arch-bridge
-    note: RhB lines (Albula, Bernina, Engadin) cross valleys on stone arch viaducts
+    note: RhB lines (Albula, Bernina, Engadin) cross valleys on stone arch viaducts; masonry arches span up to about 30 m
   - when: { "osm.railway": { exists: true, not: tram } }
     then: assets/structures/steel-truss-bridge
     note: Tram tracks run on street bridges (the rules below), not on railway trusses
-  - when: { "osm.bridge": [yes], urban: town-centre }
+  - when: { "osm.bridge": [yes], urban: town-centre, spanM: { max: 30 } }
     then: assets/structures/stone-arch-bridge
+    note: Old town bridges are masonry arches where their spans allow
   - then: assets/structures/concrete-beam-bridge
     note: Default

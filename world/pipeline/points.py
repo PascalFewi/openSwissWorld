@@ -13,6 +13,7 @@ from shapely.geometry import LineString, Point, Polygon
 from .area import Area
 from . import lifts
 from .buildings import Urban, seed_of
+from .junctions import key
 from .terrain import Grid
 from .ways import DEFAULT_WIDTH, PATHS, num
 
@@ -39,6 +40,11 @@ FACADE_NODE_WEIGHT = 0.5
 FACADE_SPACING_M = 4.0
 #: A shop mapped outside every building goes onto the nearest one within this distance.
 FACADE_REACH_M = 2.5
+#: Props on bridges (docs/domains/infrastructure.md 2.7): a point within a deck strip stands on the
+#: deck, unless the deck is at least UNDER_DECK_M above the ground there and a way passes below
+#: within UNDER_WAY_M (it stands under the bridge). A deck lower than DECK_ON_M above the ground
+#: is not a deck there (the bridge end).
+UNDER_DECK_M, UNDER_WAY_M, DECK_ON_M = 4.0, 3.0, 0.3
 
 KEYS = (
     "amenity", "shop", "tourism", "leisure", "aerialway", "craft", "cuisine", "self_service", "mountain_pass", "building",
@@ -47,13 +53,64 @@ KEYS = (
 )
 
 
+class Decks:
+    """Deck strips of the bridge structures (`bridges` features) and the ways below them: where a
+    prop mapped on a bridge stands (docs/domains/infrastructure.md 2.7)."""
+
+    def __init__(self, area: Area, base_m: float, osm_data: dict, features: list[dict]):
+        from .bridges import deck_strip
+
+        e0, n0 = area.origin
+        self.strips, self.axes = [], []
+        for f in features:
+            if f.get("domain") != "bridges" or len(f.get("line") or []) < 2:
+                continue
+            ax, ay, az = f["at"]
+            xy = np.array([[e0 + ax + q[0], n0 - (az + q[2])] for q in f["line"]])
+            h = np.array([base_m + ay + q[1] for q in f["line"]])
+            inp = f["inputs"]
+            # LV95: north is up, so left and right are the local frame's (z south) swapped back.
+            self.strips.append(deck_strip(xy, float(inp.get("deckRightM", 2)), float(inp.get("deckLeftM", 2))))
+            ls = LineString(xy)
+            s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))])
+            self.axes.append((ls, s, h))
+        self.tree = STRtree(self.strips) if self.strips else None
+        self.on_bridge = {key(v) for l in osm_data["lines"] if l["tags"].get("bridge") not in (None, "no") for v in l["line"]}
+        # The ways below as drawn (roads and railways off the bridges): a way that is not drawn
+        # (a path on a paved square, a passage under a building) has nothing to stand beside.
+        below = [LineString([(e0 + f["at"][0] + q[0], n0 - (f["at"][2] + q[2])) for q in f["line"]]) for f in features
+                 if f.get("domain") in ("roads", "rail") and not f.get("bridge") and len(f.get("line") or []) >= 2]
+        self.below = STRtree(below) if below else None
+        self.below_lines = below
+
+    def height(self, e: float, n: float, ground: float, tags: dict, node: tuple | None) -> tuple[str, float]:
+        """("ground" | "deck" | "under", height) of a prop at (e, n)."""
+        if self.tree is None:
+            return "ground", ground
+        pt = Point(e, n)
+        for j in self.tree.query(pt, predicate="intersects"):
+            ls, s, h = self.axes[int(j)]
+            deck = float(np.interp(ls.project(pt), s, h))
+            if deck - ground < DECK_ON_M:
+                continue
+            on_way = node is not None and node in self.on_bridge
+            layered = (num(tags.get("layer")) or 0) >= 1
+            if not on_way and not layered and deck - ground >= UNDER_DECK_M and self.below is not None:
+                near = self.below.query(pt.buffer(UNDER_WAY_M), predicate="intersects")
+                if len(near):
+                    return "under", ground
+            return "deck", deck
+        return "ground", ground
+
+
 def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, urban: Urban, stations: list | None = None, lift_ends: list | None = None,
-            footprints: list | None = None):
+            footprints: list | None = None, decks: Decks | None = None):
     """Point features. `stations`: footprints of lift station buildings (lifts.py); a lift station
     node mapped inside one is moved out in front of it, towards the nearest road. `lift_ends`:
     ropeway ends (lifts.station_ends); a station node gets the `lift` it belongs to. `footprints`:
     all building footprints (LV95); a shop, café or wall amenity mapped inside one is moved onto
-    its street wall, facing out (onto_facade)."""
+    its street wall, facing out (onto_facade). `decks`: a point on a bridge deck stands on the deck
+    (Decks.height)."""
     e_0, n_0 = area.origin
     roads = [LineString(l["line"]) for l in osm_data["lines"] if l["tags"].get("highway") and len(l["line"]) >= 2]
     tree = STRtree(roads) if roads else None
@@ -102,6 +159,11 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, urban: Urban, 
             if moved:
                 stats["points:movedOffRoad"] += 1
         h = float(dtm.sample(e, n))
+        if decks is not None:
+            moved_any = (e, n) != tuple(p["at"][:2])
+            where, h = decks.height(e, n, h, t, None if moved_any else key(p["at"]))
+            if where != "ground":
+                stats["points:onDeck" if where == "deck" else "points:underDeck"] += 1
         inputs = {
             "region": area.region,
             "canton": area.canton,
