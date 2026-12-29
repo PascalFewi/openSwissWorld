@@ -827,6 +827,9 @@ export function layoutJunctions(placements: Placement[], lookup: Lookup): { unpl
     delete inputs.arms;
     inputs.mergedNodes = members.length;
     inputs.road = roads.get(top.fid)!.p.id;
+    // The patch in the main arm's decided surface (generators/roads/junction.ts).
+    const surface = roads.get(top.fid)!.p.also?.surface;
+    if (surface) inputs.surface = surface;
     inputs.junction = layout;
     head.inputs = inputs;
     patches.push({ j: head, layout });

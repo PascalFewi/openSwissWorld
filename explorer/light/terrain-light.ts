@@ -12,7 +12,7 @@
  * - sky view: the share of the sky a point sees over the surrounding terrain (16 directions,
  *   horizons from 8 m to 1 km, counted above the horizontal and the local slope, so a plain
  *   slope is not occluded); valleys and gullies get less sky light than ridges.
- * - canopy depth: the surface model averaged over about 14 m; a point well below it (forest
+ * - canopy depth: the surface model averaged over about 22 m; a point well below it (forest
  *   floor, lower crowns inside a forest, the foot of a wall in a narrow street) gets less of the
  *   indirect light, a coarse ambient occlusion at the scale of trees and houses.
  * The texture (RGBA32F, one texel per grid point): r terrain shadow height, g mean surface
@@ -110,10 +110,11 @@ export class TerrainLight {
       }
     }
     this.surface = s;
-    // The surface model averaged over about 14 m (box 7 × 7, separable): how deep a point lies
-    // under the canopy and roofs around it, the occlusion of forests and narrow streets.
+    // The surface model averaged over about 22 m (a box, separable): how deep a point lies under
+    // the canopy and roofs around it, the occlusion of forests and streets (wide enough that the
+    // middle of a street between five-storey houses still counts as in the street).
     const tmp = new Float32Array(s.length), avg = new Float32Array(s.length);
-    const R = 3;
+    const R = Math.max(1, Math.round(11 / f.step));
     for (let r = 0; r < f.rows; r++) {
       for (let c = 0; c < f.cols; c++) {
         let sum = 0, n = 0;

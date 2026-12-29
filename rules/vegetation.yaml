@@ -215,6 +215,22 @@ rules:
     note: Cherry orchards of the Basel country and the Jura foot
   - when: { leaf: broadleaf, landcover: orchard }
     then: assets/vegetation/tree/apple
+  # The forest mix rate (NFI Waldmischungsgrad) comes from leaf-on and leaf-off images: larch,
+  # which drops its needles, counts as broadleaf there. In mountain forest, above the beech
+  # belt, most of the map's "broadleaf" trees are larches. Lower in the inner-alpine valleys of
+  # Grisons (no beech there), the tall ones are larches too; the small ones stay broadleaf.
+  - when: { leaf: broadleaf, inForest: true, region: [grisons, engadin, val-muestair, valais], elevationM: { min: 1200 } }
+    then: assets/vegetation/tree/european-larch
+    note: Larch in inner-alpine mountain forest (deciduous, so "broadleaf" on the mix map)
+  - when: { leaf: broadleaf, inForest: true, region: [bernese-oberland, central, ticino], elevationM: { min: 1400 } }
+    then: assets/vegetation/tree/european-larch
+    note: Larch above the beech belt of the northern and southern Alps
+  - when: { leaf: broadleaf, inForest: true, region: [grisons, engadin, val-muestair], elevationM: { min: 900 }, heightM: { min: 16 } }
+    then: assets/vegetation/tree/european-larch
+    note: Tall deciduous trees of inner-alpine forest below 1200 m are larches
+  - when: { leaf: broadleaf, inForest: true, region: [grisons, engadin, val-muestair], elevationM: { min: 900 } }
+    then: assets/vegetation/tree/birch
+    note: Beech does not grow in the inner-alpine valleys; birch, aspen and rowan do
   - when: { leaf: broadleaf, region: [ticino], elevationM: { max: 1000 }, inForest: true }
     then: assets/vegetation/tree/sweet-chestnut
   - when: { leaf: broadleaf, region: [ticino, lemanic, lavaux, geneva], inForest: false, landcover: [garden], heightM: { max: 9 } }

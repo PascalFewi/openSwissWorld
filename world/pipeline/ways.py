@@ -42,6 +42,9 @@ DEFAULT_WIDTH = {
 PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
 RAILWAYS = {"rail", "narrow_gauge", "light_rail", "tram", "funicular", "monorail", "subway"}
 WATERWAYS = {"river", "stream", "canal", "ditch", "drain"}
+#: The street space: a facade within this distance of a road's edge bounds a pavement or forecourt
+#: at the road's height, carved flat from the edge to the facade (Carver.road `space`) (m).
+STREET_SPACE_M = 6.0
 
 
 def num(value) -> float | None:
@@ -106,6 +109,8 @@ class Carver:
         self.target = np.zeros_like(dtm.h)
         self.closest = np.full_like(dtm.h, np.inf)
         self.below = np.full_like(dtm.h, np.inf)
+        #: Nodes fully under a way's own carriageway or shoulder (not a filler such as a corner).
+        self.taken = np.zeros(dtm.h.shape, bool)
 
     def _cells(self, a, b, reach):
         dtm = self.dtm
@@ -127,20 +132,47 @@ class Carver:
         dist = np.hypot(ee - (a[0] + t * d[0]), nn - (a[1] + t * d[1]))
         return (slice(r0, r1 + 1), slice(c0, c1 + 1)), t, dist
 
-    def road(self, pts: np.ndarray, h: np.ndarray, half: float, fade: float = 2.5) -> None:
-        """The terrain under the road at its height, a flat shoulder one cell wide, fading out."""
+    def road(self, pts: np.ndarray, h: np.ndarray, half: float, fade: float = 2.5,
+             space: np.ndarray | None = None, floor: np.ndarray | None = None, filler: bool = False) -> None:
+        """The terrain under the road at its height, a flat shoulder one cell wide, fading out.
+
+        `filler` (the ground between the arms of a junction): never takes a node that lies fully
+        under a way's own carriageway or shoulder, or another way's height shows through it (the
+        terrain poking through a road at a hairpin or a junction).
+
+        `space` (n × 2, left and right of the direction of travel): where facades line the
+        street, the distance from the centre line to them (the street space, street_space()); the
+        terrain is flat out to it, at the road's height but not below `floor` (n × 2: the base of
+        the facing building, so no wall is left standing on air)."""
         shoulder = half + self.dtm.step + 0.3
-        reach = shoulder + fade
+        far = shoulder if space is None else max(shoulder, float(np.max(space)))
         for i in range(len(pts) - 1):
-            got = self._cells(pts[i], pts[i + 1], reach)
+            got = self._cells(pts[i], pts[i + 1], far + fade)
             if got is None:
                 continue
             sl, t, dist = got
-            x = np.clip((reach - dist) / (reach - shoulder), 0, 1)
-            w = x * x * (3 - 2 * x)
             hh = h[i] + t * (h[i + 1] - h[i]) - 0.04
-            sb, st, sc = self.best[sl], self.target[sl], self.closest[sl]
+            flat = np.full_like(dist, shoulder)
+            if space is not None:
+                a, d = pts[i], pts[i + 1] - pts[i]
+                ee = self.dtm.e0 + np.arange(sl[1].start, sl[1].stop)[None, :] * self.dtm.step
+                nn = self.dtm.n1 - np.arange(sl[0].start, sl[0].stop)[:, None] * self.dtm.step
+                left = (ee - a[0]) * -d[1] + (nn - a[1]) * d[0] > 0
+                side = np.where(left, 0, 1)
+                sp = space[i][side] * (1 - t) + space[i + 1][side] * t
+                flat = np.maximum(flat, sp)
+                if floor is not None:
+                    fl = np.maximum(floor[i][side], floor[i + 1][side])
+                    hh = np.where(dist > shoulder, np.maximum(hh, fl), hh)
+            reach = flat + fade
+            x = np.clip((reach - dist) / fade, 0, 1)
+            w = x * x * (3 - 2 * x)
+            sb, st, sc, tk = self.best[sl], self.target[sl], self.closest[sl], self.taken[sl]
             better = (w > sb) | ((w >= 1) & (sb >= 1) & (dist < sc))
+            if filler:
+                better &= ~tk
+            else:
+                tk |= (dist <= shoulder) & better
             sb[better] = w[better]
             st[better] = hh[better]
             sc[better] = dist[better]
@@ -160,6 +192,35 @@ class Carver:
         h = self.dtm.h
         h[:] = h * (1 - self.best) + self.target * self.best
         np.minimum(h, self.below, out=h)
+
+
+def street_space(facades, dtm: Grid, pts: np.ndarray, half: float) -> tuple[np.ndarray, np.ndarray] | None:
+    """Where facades line a road (within STREET_SPACE_M of its edge), the street space: per point
+    left and right, the distance from the centre line to the facade (half a metre past it, under
+    the wall), else 0; and the lowest ground of that building (buildings.py measures its base the
+    same way), else -inf. None when no facade is near."""
+    if facades is None or facades.tree is None or len(pts) < 2:
+        return None
+    if not hasattr(facades, "bases"):
+        bases = []
+        for p in facades.polys:
+            ring = np.asarray(p.exterior.coords)[:-1]
+            probe = np.vstack([ring, (ring + np.roll(ring, -1, axis=0)) / 2])
+            bases.append(float(dtm.sample(probe[:, 0], probe[:, 1]).min()))
+        facades.bases = np.array(bases)
+    d = np.gradient(pts, axis=0)
+    d /= np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
+    left = np.column_stack([-d[:, 1], d[:, 0]])
+    space = np.zeros((len(pts), 2))
+    floor = np.full((len(pts), 2), -np.inf)
+    for k, normal in enumerate((left, -left)):
+        dist, which = facades.facing(pts, normal, half + STREET_SPACE_M)
+        near = (which >= 0) & (dist > half)
+        space[near, k] = dist[near] + 0.5
+        floor[near, k] = facades.bases[which[near]]
+    if not np.any(space > 0):
+        return None
+    return space, floor
 
 
 def _clip_lines(line: np.ndarray, clip: Polygon) -> list[np.ndarray]:
@@ -391,7 +452,9 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                                 inputs["surfaceGuess"] = seen
                                 stats[f"roads:surfaceGuess:{seen}"] += 1
                         if hw not in PATHS and not bridge:
-                            carver.road(pts, h, width / 2)
+                            # Pavements and forecourts up to the facades at the road's height.
+                            street = street_space(facades, dtm, pts, width / 2)
+                            carver.road(pts, h, width / 2, space=street[0] if street else None, floor=street[1] if street else None)
                         if bridge:
                             decks.append((pts, h, width / 2))
                         clear.append((pts, width))

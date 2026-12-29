@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { Environment } from '../../core/generator.ts';
 
 /** Share of the bounce veil over the sky (see below). */
-const VEIL = 0.25;
+const VEIL = 0.55;
 const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 export interface SkyLight {

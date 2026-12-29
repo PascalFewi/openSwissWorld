@@ -3,9 +3,9 @@ kind: road-surface
 priority: P2
 group: paving
 paved: true
-material: materials/stone/masonry
+material: materials/road/granite-setts
 colour: "#736a60"
-scale: 0.95
+scale: 0.8
 roughness: 0.7
 shading:
   pattern: { type: cobbles, rowM: 0.14, unitM: [0.13, 0.22], jointM: 0.02, jointColour: "#4f4a42", bond: random, colour: "#ada899", variation: 0.71 }

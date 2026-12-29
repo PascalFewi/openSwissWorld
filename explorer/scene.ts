@@ -11,6 +11,8 @@
  * outdoors (about 2.5–3 : 1 on open ground instead of 2 : 1, more in valleys and streets), and
  * the exposure makes up for the darker shade.
  *
+ * The tone curve is Neutral's with a smaller toe (TONE_GLSL), so shade stays grey, not navy.
+ *
  * `#light=old` keeps the earlier look for comparison: Neutral tone mapping, PCF shadows, GPT's
  * small equirectangular sky for irradiance at 0.24, hemisphere light, linear fog, the same
  * settings as the viewer's stage (viewer/stage.ts, the catalogue showroom, which keeps them).
@@ -51,6 +53,39 @@ const HAZE_DEPTH = 1.1;
 const HAZE_HEIGHT = 1400;
 /** Mean ground albedo (linear) for the bounce below the horizon: meadow, forest, rock. */
 const GROUND_ALBEDO = new THREE.Color(0.11, 0.12, 0.08);
+/**
+ * Mean albedo (linear) of what hides the sky from a point in a street, a valley or under trees:
+ * plastered and stone façades, rock, slopes; light and a little warm. Its bounce fills the hidden
+ * part of the sky (explorer/light/hook.ts `oswBounce`).
+ */
+const SURROUND_ALBEDO = new THREE.Color(0.27, 0.25, 0.22);
+/** Irradiance of those surroundings: this share of the sun (part of them lit, at an angle) and of the sky. */
+const SURROUND_SUN = 0.55;
+const SURROUND_SKY = 0.5;
+
+/**
+ * Tone curve of the world light: Khronos PBR Neutral (three's NeutralToneMapping) with a smaller
+ * toe. Neutral first subtracts up to 0.04 (linear) from every channel, quadratically below 0.08:
+ * made for albedo under unit light, it crushes shade, which outdoors lies at 0.01–0.08, and it
+ * saturates it (the same amount off every channel turns a slightly cool dark grey navy). Here
+ * the offset is 0.01, quadratic below 0.02; the shoulder is Neutral's.
+ */
+const TONE_GLSL = /* glsl */ `
+vec3 CustomToneMapping( vec3 color ) {
+  const float StartCompression = 0.8 - 0.01;
+  const float Desaturation = 0.15;
+  color *= toneMappingExposure;
+  float x = min( color.r, min( color.g, color.b ) );
+  color -= x < 0.02 ? x - 25. * x * x : 0.01;
+  float peak = max( color.r, max( color.g, color.b ) );
+  if ( peak < StartCompression ) return color;
+  float d = 1. - StartCompression;
+  float newPeak = 1. - d * d / ( peak + d - StartCompression );
+  color *= newPeak / peak;
+  float g = 1. - 1. / ( Desaturation * ( peak - newPeak ) + 1. );
+  return mix( color, vec3( newPeak ), g );
+}`;
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', TONE_GLSL);
 
 export type Quality = 'low' | 'medium' | 'high';
 const QUALITIES: Quality[] = ['low', 'medium', 'high'];
@@ -107,6 +142,9 @@ export class ExplorerScene {
     const cam = this.sun.shadow.camera;
     cam.left = -180; cam.right = 180; cam.top = 180; cam.bottom = -180;
     cam.near = 1; cam.far = 2000;
+    // The scene never moves: with its matrix auto-updated, three would force every world
+    // matrix below it to be recomputed each frame (see objects.ts `freeze`).
+    this.scene.matrixAutoUpdate = false;
     this.scene.add(this.sun, this.sun.target, this.hemi);
     this.scene.environment = gradientSky();
     this.scene.environmentIntensity = 0.24;
@@ -195,11 +233,17 @@ export class ExplorerScene {
     this.scene.environment = sky.texture;
     this.scene.environmentIntensity = sky.intensity;
     this.hemi.intensity = 0;
+    this.renderer.toneMapping = THREE.CustomToneMapping;
     this.renderer.toneMappingExposure = (e.exposure ?? 1) * EXPOSURE_GAIN;
     const u = lightUniforms;
     u.oswLightOn.value = 1;
     u.oswSunDir.value.copy(this.sunDir);
     u.oswHazeSun.value.set(e.sun.color).multiplyScalar(0.55 * Math.min(1, e.sun.intensity / 2.5));
+    // Bounce of the lit surroundings: albedo × (sun on part of them + sky on a wall).
+    const amb = new THREE.Color(e.ambient.sky);
+    const skyE = SKY_SHARE * e.ambient.intensity * (0.2126 * amb.r + 0.7152 * amb.g + 0.0722 * amb.b);
+    const sunE = SURROUND_SUN * e.sun.intensity * Math.min(1, 2 * Math.max(0, this.sunDir.y));
+    u.oswBounce.value.set(e.sun.color).multiplyScalar(sunE).add(new THREE.Color(1, 1, 1).multiplyScalar(SURROUND_SKY * skyE)).multiply(SURROUND_ALBEDO);
     const far = (e.fog?.far ?? 6000) * this.fogScale, near = (e.fog?.near ?? 400) * this.fogScale;
     u.oswHaze.value.set(HAZE_DEPTH / far, 1 / HAZE_HEIGHT, u.oswHaze.value.z, near);
     this.bakeSun();

@@ -3,9 +3,9 @@ kind: road-surface
 priority: P1
 group: asphalt
 paved: true
-material: materials/road/asphalt
-scale: 1.93
-colour: "#797777"
+material: materials/road/asphalt-aggregate
+scale: 1
+colour: "#686766"
 roughness: 0.9
 aerialWeight: 0.4
 shading:

@@ -3,8 +3,8 @@ kind: road-surface
 priority: P2
 group: paving
 paved: true
-material: materials/road/cobbles
-scale: 1.11
+material: materials/road/granite-setts
+scale: 1
 colour: "#746e65"
 roughness: 0.74
 shading:

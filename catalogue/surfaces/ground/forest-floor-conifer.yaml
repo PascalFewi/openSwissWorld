@@ -3,9 +3,9 @@ name: Conifer litter
 kind: ground-cover
 priority: P1
 group: Forest and rock
-material: materials/ground/grass
+material: materials/ground/forest-floor
 colour: "#716141"
-scale: 1.931
+scale: 1
 repeatM: 2.8
 aerialWeight: 0.18
 note: Needle bed and moss under spruce

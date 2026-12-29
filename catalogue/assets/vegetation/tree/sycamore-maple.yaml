@@ -6,7 +6,7 @@ latin: Acer pseudoplatanus
 heightM: 17.0
 spread: 0.81
 base: 0.27
-colour: "#74a443"
+colour: "#6d8b4e"
 seasons: { autumn: "#c8902c" }
 crown: { shape: rounded }
 habitat: [montane, alpine pastures (Bergahorn)]

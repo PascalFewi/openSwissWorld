@@ -57,8 +57,38 @@ test('roads: GPT 05A catalogue fully ported (29 classes, 58 details)', () => {
   assert.equal(b.size + 1, 58);
 });
 
-test('roads: class rules follow GPT assign()', () => {
+test('roads: pedestrian-only ways are not modelled, footbridges and ways open to bicycles are', () => {
   const t = table('roads.yaml');
+  const cases: Array<[Record<string, unknown>, string]> = [
+    [{ osm: { highway: 'footway' } }, 'none'],
+    [{ osm: { highway: 'footway', footway: 'sidewalk' } }, 'none'],
+    [{ osm: { highway: 'pedestrian' }, urban: 'town-centre', widthM: 3.5 }, 'none'],
+    [{ osm: { highway: 'steps' } }, 'none'],
+    [{ osm: { highway: 'corridor' } }, 'none'],
+    [{ osm: { highway: 'path' } }, 'none'],
+    [{ osm: { highway: 'path', sac_scale: 'mountain_hiking' } }, 'none'],
+    [{ osm: { highway: 'path', bicycle: 'no' } }, 'none'],
+    [{ osm: { highway: 'bridleway' } }, 'none'],
+    [{ osm: { highway: 'footway', bridge: 'boardwalk' } }, 'none'],
+    [{ osm: { highway: 'footway', bridge: 'yes' } }, 'profiles/road/footway'],
+    [{ osm: { highway: 'steps', bridge: 'yes' } }, 'profiles/road/steps-path'],
+    [{ osm: { highway: 'path', bridge: 'yes' } }, 'profiles/road/hiking-trail'],
+    [{ osm: { highway: 'path', bicycle: 'yes' } }, 'profiles/road/hiking-trail'],
+    [{ osm: { highway: 'path', bicycle: 'yes', sac_scale: 'mountain_hiking' } }, 'profiles/road/mountain-trail'],
+    [{ osm: { highway: 'path', bicycle: 'designated' } }, 'profiles/road/cycleway'],
+    [{ osm: { highway: 'bridleway', bicycle: 'yes' } }, 'profiles/road/bridleway'],
+    [{ osm: { highway: 'cycleway' } }, 'profiles/road/cycleway'],
+    [{ osm: { highway: 'living_street' } }, 'profiles/road/meeting-zone'],
+  ];
+  for (const [input, expected] of cases) assert.equal(pick(t, input), expected, JSON.stringify(input));
+});
+
+test('roads: class rules follow GPT assign() (pedestrian ways modelled again with the switch off)', () => {
+  const t = table('roads.yaml');
+  // The switch: `off: true` on the rules that give `none` (rules/roads.yaml).
+  const off = t.rules.filter((r) => r.then === 'none');
+  assert.equal(off.length, 2);
+  for (const r of off) r.off = true;
   const cases: Array<[Record<string, unknown>, string]> = [
     [{ osm: { highway: 'primary' } }, 'profiles/road/main-road'],
     [{ osm: { highway: 'trunk' } }, 'profiles/road/main-road'],
@@ -166,4 +196,28 @@ test('roads: profiles fit their shared widths and the junction clearance formula
     const j = e.junction as { markingClearM?: number } | undefined;
     if (j?.markingClearM !== undefined) assert.ok(Math.abs(j.markingClearM - (1.48 * w / 2 + 0.9)) < 0.11, `${e.id}: clearance`);
   }
+});
+
+test('roads: the road shader reads the surface entry (kind, wear, joints), none for other surfaces', async () => {
+  const { roadLook } = await import('../generators/roads/common.ts');
+  const asphalt = roadLook(catalogue.get('surfaces/road/worn-asphalt'), true)!;
+  assert.equal(asphalt.kind, 0);
+  assert.equal(asphalt.ragged, true);
+  assert.ok(asphalt.patches > 0, 'old asphalt gets some patches');
+  const setts = roadLook(catalogue.get('surfaces/road/stone-setts'), true)!;
+  assert.equal(setts.kind, 1);
+  assert.ok(setts.joints > 0);
+  assert.equal(setts.ragged, false, 'paving has a laid edge');
+  assert.equal(roadLook(catalogue.get('surfaces/ground/meadow')), null);
+});
+
+test('roads: a mapped way draws the surface the rules decided', async () => {
+  const { withSurface } = await import('../generators/roads/profile.ts');
+  const village = catalogue.get('profiles/road/village-road');
+  const own = (village as unknown as { surface: string }).surface;
+  const setts = withSurface(village, { surface: 'surfaces/road/stone-setts' }) as unknown as Record<string, unknown>;
+  assert.equal(setts.surface, 'surfaces/road/stone-setts');
+  assert.equal(setts.surfaceTint, undefined, 'the class tint belongs to its own surface');
+  assert.equal((withSurface(village, { surface: own }) as unknown as Record<string, unknown>).surface, own);
+  assert.equal(withSurface(village, {}), village);
 });

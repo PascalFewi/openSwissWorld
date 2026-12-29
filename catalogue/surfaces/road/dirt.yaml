@@ -3,9 +3,9 @@ kind: road-surface
 priority: P1
 group: unbound
 paved: false
-material: materials/road/gravel
+material: materials/road/dirt-path
 colour: "#8a6a4c"
-scale: 0.2
+scale: 1
 roughness: 0.97
 aerialWeight: 0.6
 note: Soft earth of grade-4 tracks, mountain trails and bridleways (GPT 05A surface "dirt"); TYPES §5 "Compacted / dirt".

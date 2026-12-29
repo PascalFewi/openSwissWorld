@@ -32,7 +32,7 @@ export class Heightfield {
     for (let i = 0; i < q.length; i++) this.h[i] = info.minM + q[i]! * info.scaleM - baseM;
   }
 
-  /** Height at x, z (local frame), bilinear; clamped at the edges. */
+  /** Height at x, z (local frame) on the drawn terrain triangles; clamped at the edges. */
   at(x: number, z: number): number {
     const c = THREE.MathUtils.clamp((x + this.half) / this.step, 0, this.cols - 1.001);
     const r = THREE.MathUtils.clamp((z + this.half) / this.step, 0, this.rows - 1.001);
@@ -40,7 +40,10 @@ export class Heightfield {
     const fc = c - c0, fr = r - r0;
     const i = r0 * this.cols + c0;
     const h = this.h;
-    return (h[i]! * (1 - fc) + h[i + 1]! * fc) * (1 - fr) + (h[i + this.cols]! * (1 - fc) + h[i + this.cols + 1]! * fc) * fr;
+    // On the terrain mesh's own triangles (diagonal from (c+1, r) to (c, r+1), see `buildTerrain`),
+    // not bilinear: what stands or lies on the ground meets the surface that is drawn.
+    const a = h[i]!, b = h[i + 1]!, e = h[i + this.cols]!, f = h[i + this.cols + 1]!;
+    return fc + fr <= 1 ? a + (b - a) * fc + (e - a) * fr : f + (e - f) * (1 - fc) + (b - f) * (1 - fr);
   }
 
   /** First hit of a ray with the terrain (marching, then refining), or null. */
@@ -84,6 +87,8 @@ export interface GroundLayers {
    * the slot in this area's photo, 0; three flower colours (linear RGB, 0); the typical lit colour.
    */
   open: Float32Array;
+  /** 255 where a paved ground way (placements.json `groundWays`) covers the pixel, same grid. */
+  ways: Uint8Array;
   size: number;
   /**
    * Per library layer, 4 floats: 1 / repeat in metres, mean luminance of its colour map (the
@@ -125,10 +130,12 @@ export const OPEN_STRIDE = 20;
 const BLOOM = 12;
 const GROUND_GLSL = /* glsl */ `
 uniform highp sampler2DArray oswColour;
+uniform highp sampler2DArray oswNormal;
+vec2 oswGroundRelief = vec2(0.);
 uniform sampler2D uLc, uInfo, uOverlay;
 uniform float uLayers, uHalf, uDetail, uTexel, uGrass, uGrain, uOverlayOn, uBloom;
 uniform vec4 uOpen[${OPEN_SLOTS * 5}];
-uniform sampler2D uOpenMask;
+uniform sampler2D uOpenMask, uWayMask;
 varying vec3 vGroundWorld;
 float oswHash(vec2 p) {
   uvec2 q = uvec2(ivec2(floor(p)) + 1048576);
@@ -149,6 +156,11 @@ float oswGroundGrain(vec2 p, vec2 dx, vec2 dy, float l) {
   vec3 c = textureGrad(oswColour, vec3(p * i.r, l), dx * i.r, dy * i.r).rgb;
   return dot(c, vec3(.2126, .7152, .0722)) / i.g - 1.;
 }
+// Tangent-space relief (x east, y north) of a library layer at p, weighted.
+void oswGroundBump(vec2 p, vec2 dx, vec2 dy, float l, float w) {
+  float r = oswGroundInfo(l).r;
+  oswGroundRelief += w * (textureGrad(oswNormal, vec3(p * r, l), dx * r, dy * r).xy * 2. - 1.);
+}
 `;
 
 const GROUND_FRAGMENT = /* glsl */ `
@@ -165,6 +177,7 @@ const GROUND_FRAGMENT = /* glsl */ `
     float dist = length(vViewPosition);
     float fp = sqrt(length(dpx) * length(dpy)); // pixel footprint (area), metres
     float openW = texture(uOpenMask, lc).r; // open ground, filtered: no land-cover staircase
+    float way = texture(uWayMask, lc).r * uDetail; // a paved ground way, filtered
     if (openW > .01 && uDetail > .5) {
       // Shadow lift: a pixel much darker than its 12 m neighbourhood or than the typical lit
       // ground of its surface in this area (op.b, its luminance) is lifted to that level, its
@@ -211,18 +224,70 @@ const GROUND_FRAGMENT = /* glsl */ `
       float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
       float warm = smoothstep(.05, .12, s.r - s.g);
       float grey = 1. - smoothstep(.12, .26, (mx - mn) / max(mx, .02));
-      float wv = veg * lit;
-      float wh = (1. - veg) * grey * (1. - warm) * lit * (1. - .7 * smoothstep(.75, .92, lum));
+      float wv = veg * lit * (1. - way);
+      float wh = (1. - veg) * grey * (1. - warm) * lit * (1. - .7 * smoothstep(.75, .92, lum)) * (1. - way);
       float L = floor(lcv.r * 255. + .5) - 1.;
-      float hard = (L < 0. || oswGroundInfo(L).b > .5) ? uGrain : L;
+      vec4 li = L < 0. ? vec4(0.) : oswGroundInfo(L);
+      float hard = (L < 0. || li.b > .5) ? uGrain : L;
+      // A natural floor (forest floor, rock) is what lies under whatever the photo shows there
+      // (crowns, shrubs): its grain for vegetation pixels too.
+      float soft = li.a > .5 ? L : uGrass;
       const mat2 R = mat2(.799, .602, -.602, .799);
       vec2 q = R * gp * .57 + vec2(17.3, 5.1), qx = R * dpx * .57, qy = R * dpy * .57;
+      // A third, slow-varying blend between the two samples: no tile shows twice the same way.
+      float mixer = smoothstep(.3, .7, oswNoise(gp / 9. + 3.7));
       float d = 0.;
-      if (wv > .01 && uGrass >= 0.) d += wv * (.6 * oswGroundGrain(gp, dpx, dpy, uGrass) + .4 * oswGroundGrain(q, qx, qy, uGrass));
-      if (wh > .01 && hard >= 0.) d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
-      diffuseColor.rgb *= 1. + near * clamp(1.6 * d, -.22, .22);
+      if (wv > .01 && soft >= 0.) {
+        d += wv * mix(.65 * oswGroundGrain(gp, dpx, dpy, soft) + .35 * oswGroundGrain(q, qx, qy, soft), oswGroundGrain(q, qx, qy, soft), .5 * mixer);
+        oswGroundBump(gp, dpx, dpy, soft, wv * .6);
+        oswGroundBump(q, qx, qy, soft, wv * .4);
+      }
+      if (wh > .01 && hard >= 0.) {
+        d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
+        oswGroundBump(gp, dpx, dpy, hard, wh);
+      }
+      // Close up the photo has nothing left to say: the grain takes over more of the contrast.
+      float amp = mix(.4, .22, smoothstep(6., 45., dist));
+      diffuseColor.rgb *= 1. + near * clamp(1.8 * d, -amp, amp);
+      // Patches finer than the photo's pixel (0.5–6 m): drier and lusher grass, darker and
+      // lighter stains on hard ground. The texture grain alone averages out at grazing angles.
+      float pa = .5 * oswNoise(gp / 1.7 + 9.1) + .35 * oswNoise(gp / 5.3 + 1.3) + .15 * oswNoise(gp / .6) - .5;
+      float pb = oswNoise(gp / 3.1 + 21.7) - .5;
+      vec3 lush = vec3(.82, 1.02, .86), dry = vec3(1.2, 1.08, .74);
+      vec3 vt = pa > 0. ? mix(vec3(1.), dry, min(1., pa * 2.6)) : mix(vec3(1.), lush, min(1., -pa * 2.6));
+      vt *= 1. + .25 * pb;
+      diffuseColor.rgb *= mix(vec3(1.), vt, near * wv * .9);
+      diffuseColor.rgb *= 1. + near * wh * (.3 * pa + .15 * pb);
+      oswGroundRelief *= near * (1. - smoothstep(20., 70., dist));
+    }
+    if (way > .01) {
+      // A paved ground way: the photo there is its surface's colour (explorer/ortho.ts); close up
+      // its material's texture at full contrast and relief, as on a modelled road (setts, slabs).
+      float L = floor(lcv.r * 255. + .5) - 1.;
+      if (L >= 0.) {
+        vec4 li = oswGroundInfo(L);
+        vec3 c = textureGrad(oswColour, vec3(gp * li.r, L), dpx * li.r, dpy * li.r).rgb;
+        float wn = way * (1. - smoothstep(35., 155., dist));
+        diffuseColor.rgb *= mix(vec3(1.), pow(c / max(li.g, .05), vec3(1.65)), wn);
+        oswGroundBump(gp, dpx, dpy, L, way * (1. - smoothstep(20., 70., dist)));
+      }
     }
   }
+}`;
+
+/**
+ * Verges beside a road (bands with `spill` uv, generators/roads/common.ts): dust and grit thrown
+ * off the road, over a ragged line 0.3–1.1 m wide, in the hard grain, before the ground detail.
+ * Runs before GROUND_FRAGMENT (inserted right after the map lookup) so the grain still applies.
+ */
+const SPILL_FRAGMENT = /* glsl */ `
+if (vOswSpill < -.5) {
+  float sd = -vOswSpill - 1.;
+  vec2 sp = vGroundWorld.xz;
+  float reach = .3 + .8 * oswNoise(sp * .9 + 5.) + .2 * oswNoise(sp * 4.1);
+  float spill = 1. - smoothstep(.0, reach, sd);
+  vec3 grit = vec3(.2, .18, .145) * (.8 + .4 * oswNoise(sp * 3.3));
+  diffuseColor.rgb = mix(diffuseColor.rgb, grit, .55 * spill);
 }`;
 
 /** Terrain chunks with the draped aerial image and the ground detail. */
@@ -271,6 +336,11 @@ export function buildTerrain(
     openMask.flipY = false;
     openMask.unpackAlignment = 1;
     openMask.needsUpdate = true;
+    const wayMask = new THREE.DataTexture(ground.ways, ground.size, ground.size, THREE.RedFormat, THREE.UnsignedByteType);
+    wayMask.magFilter = wayMask.minFilter = THREE.LinearFilter;
+    wayMask.flipY = false;
+    wayMask.unpackAlignment = 1;
+    wayMask.needsUpdate = true;
     const layers = ground.info.length / 4;
     const info = new THREE.DataTexture(ground.info, layers, 1, THREE.RGBAFormat, THREE.FloatType);
     info.magFilter = info.minFilter = THREE.NearestFilter;
@@ -292,6 +362,7 @@ export function buildTerrain(
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, {
         oswColour: kit.uniforms.oswColour,
+        oswNormal: kit.uniforms.oswNormal,
         uLc: { value: lc },
         uInfo: { value: info },
         uOverlay: { value: over },
@@ -305,19 +376,29 @@ export function buildTerrain(
         uBloom: { value: BLOOM },
         uOpen: { value: ground.open },
         uOpenMask: { value: openMask },
+        uWayMask: { value: wayMask },
       });
       shader.vertexShader = 'varying vec3 vGroundWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      shader.fragmentShader = GROUND_GLSL + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + GROUND_FRAGMENT);
+      shader.fragmentShader =
+        GROUND_GLSL +
+        shader.fragmentShader
+          .replace('#include <map_fragment>', '#include <map_fragment>\n' + GROUND_FRAGMENT)
+          // The grain's relief tilts the normal (texture u = world x, v = world z), near only.
+          .replace(
+            '#include <normal_fragment_maps>',
+            '#include <normal_fragment_maps>\nif (dot(oswGroundRelief, oswGroundRelief) > 1e-6) normal = normalize(normal + .9 * (mat3(viewMatrix) * vec3(oswGroundRelief.x, 0., oswGroundRelief.y)));',
+          );
     };
-    material.customProgramCacheKey = () => 'osw-explorer-ground-3';
+    material.customProgramCacheKey = () => 'osw-explorer-ground-5';
     // The drape: the same shading, the photo looked up by world position instead of the uv.
     const terrainCompile = material.onBeforeCompile;
     drape.onBeforeCompile = (shader, renderer) => {
       terrainCompile.call(material, shader, renderer);
       shader.uniforms.uDrapeHalf = { value: field.half };
-      shader.vertexShader = drapeVertex(shader.vertexShader);
+      shader.vertexShader = 'varying float vOswSpill;\n' + drapeVertex(shader.vertexShader).replace('#include <project_vertex>', '#include <project_vertex>\nvOswSpill = uv.x;');
+      shader.fragmentShader = 'varying float vOswSpill;\n' + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + SPILL_FRAGMENT);
     };
-    drape.customProgramCacheKey = () => 'osw-explorer-drape-3';
+    drape.customProgramCacheKey = () => 'osw-explorer-drape-5';
   }
   const group = new THREE.Group();
   group.name = 'terrain';

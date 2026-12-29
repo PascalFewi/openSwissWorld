@@ -26,6 +26,14 @@ test('first matching rule wins, missing inputs never match', () => {
 
 test('a table needs a default at the end', () => {
   assert.equal(checkTable({ domain: 'x', file: 'x', rules: [{ when: { a: 1 }, then: 'assets/x/y' }] }).length, 1);
+  assert.equal(checkTable({ domain: 'x', file: 'x', rules: [{ then: 'assets/x/y', off: true }] }).length, 1, 'the default cannot be switched off');
+});
+
+test('a rule switched off never matches: the rules after it decide', () => {
+  const t: RuleTable = { domain: 'x', file: 'x', rules: [{ when: { a: 1 }, then: 'none', off: true }, { when: { a: 1 }, then: 'assets/x/a' }, { then: 'assets/x/y' }] };
+  assert.equal(decide(t, { a: 1 })!.rule.then, 'assets/x/a');
+  t.rules[0]!.off = false;
+  assert.equal(decide(t, { a: 1 })!.rule.then, 'none');
 });
 
 test('IDs come from paths', () => {

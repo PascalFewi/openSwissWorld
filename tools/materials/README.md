@@ -29,3 +29,11 @@ Each script writes base.png, normal.png and roughness.png (256 by 256) and mater
 - brick.ts: red brick in running bond. The tile is 1.5 m with 6 bricks across (24 cm brick and 1 cm joint) and 20 courses (6.5 cm brick and 1 cm joint). It has per-brick tone and a hue jitter, some darker overburnt bricks, and lighter recessed mortar with higher roughness.
 
 synth.ts holds the shared helpers: a seeded PRNG and integer hash (no Math.random, so output is reproducible), tileable value noise and fBm, height-to-normal conversion with wrapped differences, and the PNG and YAML writer. Conventions match the shader. Base is relative colour with a mean of about 0.75, so the tint comes through unchanged. Normals are encoded 0.5 + 0.5 N, with R pointing right (+u) and G pointing up (+v, world up on walls). Roughness is greyscale. PNG row 0 is the top of the texture. Every lattice and cell lookup wraps modulo the tile, so the maps tile seamlessly.
+
+## Scanned CC0 materials
+
+Seven ground and road materials are photo scans from ambientCG (https://ambientcg.com, CC0 1.0), listed with their source asset, tile size and settings in cc0.json: asphalt aggregate, granite setts, road gravel, stony dirt path, forest floor, meadow grass and rock face. Download the 1K-JPG zips of the assets into one folder and run
+
+    python3 tools/materials/import_cc0.py <download dir>
+
+It removes the photo's large-scale shading (so the tile repeat does not show), damps the colour so the catalogue tint decides the hue, and writes base.png (relative colour, mean 0.75), normal.png (OpenGL), roughness.png (256 by 256) and material.yaml with the source recorded.

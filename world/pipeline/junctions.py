@@ -198,7 +198,9 @@ class Network:
             stats[f"junctions:arms{min(len(arms), 6)}"] += 1
             # Ground under the patch and its corners at the node's height.
             reach = max(a[4] for a in arms) + 2.5
-            carver.road(np.array([[x, y], [x + 0.01, y]]), np.array([hn, hn]), reach, fade=2.0)
+            # A filler: the arms (pinned to the node's height) keep their own heights on their
+            # carriageways; the disc fills what lies between them.
+            carver.road(np.array([[x, y], [x + 0.01, y]]), np.array([hn, hn]), reach, fade=2.0, filler=True)
             _carve_corners(carver, np.array([x, y]), arms)
         return feats, stats
 
@@ -232,7 +234,9 @@ def _carve_corners(carver, node: np.ndarray, arms) -> None:
             u = np.array([math.cos(ang), math.sin(ang)])
             ray = node + dist[:, None] * u
             h = _blend(dist, u, a, b)
-            carver.road(ray, h, 0.6, fade=1.5)
+            # A filler: the arms' own carriageways keep their heights (a ray across a narrow
+            # gap, a hairpin, runs over them).
+            carver.road(ray, h, 0.6, fade=1.5, filler=True)
 
 
 def _blend(dist: np.ndarray, u: np.ndarray, a, b) -> np.ndarray:

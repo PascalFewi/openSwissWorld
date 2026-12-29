@@ -6,7 +6,7 @@ latin: Malus domestica
 heightM: 5.0
 spread: 1.22
 base: 0.26
-colour: "#6b9238"
+colour: "#637c43"
 seasons: { autumn: "#c8902c" }
 accent: { colour: "#bc362b", count: 30, sizeM: 0.045, note: apples }
 origin: { source: gpt-chapter-04, version: "1.0", entry: Apple }

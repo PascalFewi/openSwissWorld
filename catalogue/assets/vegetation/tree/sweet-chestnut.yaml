@@ -6,7 +6,7 @@ latin: Castanea sativa
 heightM: 18.0
 spread: 0.94
 base: 0.23
-colour: "#629434"
+colour: "#5e7e41"
 seasons: { autumn: "#b76427" }
 crown: { shape: spreading, trunkRadius: 0.032 }
 habitat: [Ticino below 1000 m, Lake Geneva, Lower Valais]

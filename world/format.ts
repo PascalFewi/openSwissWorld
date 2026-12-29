@@ -111,8 +111,34 @@ export interface PlacementsDoc {
   unplaced: Unplaced[];
   /** Feature id of each value in landcover.png (value − 1), in the raster's order. */
   landcoverIndex: string[];
+  /**
+   * Ways the roads rules do not model (pedestrian ways, rules/roads.yaml `none`) that lie on the
+   * ground: the Explorer paints them into the terrain in their decided surface.
+   */
+  groundWays?: GroundWay[];
   timings: Record<string, number>;
 }
+
+/** A way painted on the ground (the terrain's colour and grain), not modelled. */
+export interface GroundWay {
+  fid: string;
+  /** Decided road surface (rules/road-surface.yaml). */
+  surface: string;
+  widthM: number;
+  at: Vec3;
+  /** [x, z] relative to `at`. */
+  points: Vec2[];
+}
+
+/** Whether a way lies on the ground: not on a bridge, in a tunnel, indoors, covered or below ground level. */
+export function onGround(osm: Record<string, unknown>): boolean {
+  const yes = (k: string) => osm[k] !== undefined && osm[k] !== null && osm[k] !== 'no';
+  if (yes('bridge') || yes('tunnel') || yes('indoor') || yes('covered') || osm.highway === 'corridor') return false;
+  return !(Number(osm.layer) < 0 || Number(osm.level) < 0);
+}
+
+/** Width of a way without a mapped or fitted width, by class (as world/pipeline/ways.py DEFAULT_WIDTH). */
+const GROUND_WAY_WIDTH: Record<string, number> = { pedestrian: 4, footway: 1.6, steps: 1.6, path: 1.2, bridleway: 1.6 };
 
 export const PLACEMENTS_VERSION = 1;
 
@@ -197,6 +223,7 @@ export function placeFeatures(doc: FeaturesDoc, tables: RuleTable[], options: Pl
   const byDomain = tablesByDomain(tables);
   const placements: Placement[] = [];
   const unplaced: Unplaced[] = [...doc.unplaced];
+  const groundWays: GroundWay[] = [];
   const has = options.has ?? (() => true);
 
   const add = (f: Feature, domain: PlacementDomain, d: NonNullable<ReturnType<typeof decideId>>, extra?: Placement['extra']): void => {
@@ -237,7 +264,14 @@ export function placeFeatures(doc: FeaturesDoc, tables: RuleTable[], options: Pl
       const surfaceTable = byDomain.get('road-surface');
       const s = surfaceTable ? decideId(surfaceTable, f.inputs) : null;
       if (s) d.also = { ...(d.also ?? {}), surface: s.id };
-      add(f, 'roads', d, s ? [{ ...s.rule, id: s.id }] : undefined);
+      const osm = (f.inputs.osm ?? {}) as Record<string, unknown>;
+      if (NONE.has(d.id) && s && f.line && f.line.length > 1 && onGround(osm)) {
+        // Not modelled, but still a way on the ground (a lane, a square, a trail): painted.
+        const w = Number(f.inputs.widthM) || GROUND_WAY_WIDTH[String(osm.highway)] || 1.5;
+        groundWays.push({ fid: f.fid, surface: s.id, widthM: Math.round(w * 10) / 10, at: f.at, points: f.line.map(([x, , z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10] as Vec2) });
+      }
+      // The generator draws the decided surface (generators/roads/profile.ts `withSurface`).
+      add(s ? { ...f, inputs: { ...f.inputs, surface: s.id } } : f, 'roads', d, s ? [{ ...s.rule, id: s.id }] : undefined);
     } else if (f.domain === 'points') {
       // POIs first; when that gives "none", the props table decides.
       if (NONE.has(d.id)) {
@@ -266,6 +300,7 @@ export function placeFeatures(doc: FeaturesDoc, tables: RuleTable[], options: Pl
     placements,
     unplaced,
     landcoverIndex: doc.features.filter((f) => f.domain === 'ground').map((f) => f.fid),
+    ...(groundWays.length ? { groundWays } : {}),
   };
 }
 

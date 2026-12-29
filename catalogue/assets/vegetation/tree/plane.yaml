@@ -6,7 +6,7 @@ latin: Platanus × hispanica
 heightM: 20.0
 spread: 0.89
 base: 0.37
-colour: "#82a447"
+colour: "#768b50"
 seasons: { autumn: "#c8902c" }
 bark: "#b1a78c"
 crown: { shape: rounded, puffs: 20 }

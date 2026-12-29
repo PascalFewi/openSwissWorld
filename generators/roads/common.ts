@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { Anchor, BuildContext, Vec2 } from '../../core/generator.ts';
 import { along, defaultAnchor, lineLength, MeshBatch } from '../../core/geometry.ts';
 import type { Entry } from '../../core/catalogue.ts';
+import { LAT_HI, LAT_LO, type RoadLook } from '../../core/materials.ts';
 
 export type Vec3 = [number, number, number];
 
@@ -91,13 +92,20 @@ export class Path {
 /** Triangles for one material. */
 export class Sheet {
   readonly positions: number[] = [];
+  /** uv per vertex (0, 0 unless a band was drawn with a lateral coordinate). */
+  readonly uvs: number[] = [];
+  private hasUv = false;
 
   get triangles(): number {
     return this.positions.length / 9;
   }
 
-  tri(a: Vec3, b: Vec3, c: Vec3): void {
+  tri(a: Vec3, b: Vec3, c: Vec3, uv?: [number, number, number, number, number, number]): void {
     this.positions.push(...a, ...b, ...c);
+    if (uv) {
+      this.uvs.push(...uv);
+      this.hasUv = true;
+    } else this.uvs.push(0, 0, 0, 0, 0, 0);
   }
 
   /** Quad a-b-c-d; faces up when a→b runs along the path and d is to the left of a. */
@@ -119,31 +127,67 @@ export class Sheet {
    * up. For a closed solid list the outline as (right, low) → (right, high) → (left, high) →
    * (left, low), which `rect()` does. `caps` closes both ends of a closed section (convex only).
    */
-  sweep(path: Path, section: Section, s0: number, s1: number, step: number, options: { closed?: boolean; caps?: boolean } = {}): void {
+  sweep(path: Path, section: Section, s0: number, s1: number, step: number, options: { closed?: boolean; caps?: boolean; uv?: boolean } = {}): void {
     const closed = options.closed ?? true;
     const stations = path.stations(s0, s1, step);
     const rows = stations.map((s) => section.map(([o, y]) => path.at(s, o, y)));
     const edges = closed ? section.length : section.length - 1;
+    // `uv`: texture metres, u along the path and v around the section, so a kerb's stone runs
+    // along the kerb on every face (a material with the `uv` projection, `Materials.swept`).
+    const around: number[] = [0];
+    for (let e = 0; e < edges; e++) {
+      const a = section[e]!, b = section[(e + 1) % section.length]!;
+      around.push(around[e]! + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
     for (let e = 0; e < edges; e++) {
       const p = e, q = (e + 1) % section.length;
       for (let i = 1; i < rows.length; i++) {
         const r0 = rows[i - 1]!, r1 = rows[i]!;
-        this.quad(r0[p]!, r1[p]!, r1[q]!, r0[q]!);
+        if (options.uv) {
+          const u0 = stations[i - 1]!, u1 = stations[i]!, v0 = around[e]!, v1 = around[e + 1]!;
+          this.tri(r0[p]!, r1[p]!, r1[q]!, [u0, v0, u1, v0, u1, v1]);
+          this.tri(r0[p]!, r1[q]!, r0[q]!, [u0, v0, u1, v1, u0, v1]);
+        } else this.quad(r0[p]!, r1[p]!, r1[q]!, r0[q]!);
       }
     }
     if (closed && (options.caps ?? true) && section.length >= 3) {
       const first = rows[0]!, last = rows[rows.length - 1]!;
+      // End caps: the section's own (offset, height) as uv.
+      const c = (k: number): [number, number] => [section[k]![0], section[k]![1]];
       for (let k = 1; k < section.length - 1; k++) {
-        this.tri(first[0]!, first[k]!, first[k + 1]!);
-        this.tri(last[0]!, last[k + 1]!, last[k]!);
+        this.tri(first[0]!, first[k]!, first[k + 1]!, options.uv ? [...c(0), ...c(k), ...c(k + 1)] : undefined);
+        this.tri(last[0]!, last[k + 1]!, last[k]!, options.uv ? [...c(0), ...c(k + 1), ...c(k)] : undefined);
       }
     }
   }
 
   /** A flat band between offsets `from` and `to` (any order), lifted y above the path. */
-  band(path: Path, from: number, to: number, y: number, s0: number, s1: number, step: number): void {
+  band(path: Path, from: number, to: number, y: number, s0: number, s1: number, step: number, lateral: 'road' | 'spill' | false = false): void {
     const a = Math.min(from, to), b = Math.max(from, to);
-    this.sweep(path, [[a, y], [b, y]], s0, s1, step, { closed: false });
+    if (!lateral) {
+      this.sweep(path, [[a, y], [b, y]], s0, s1, step, { closed: false });
+      return;
+    }
+    // uv for the road shader (core/materials.ts): `road` = across the carriageway (half width in
+    // 5 cm steps + fraction across) and the distance along; `spill` = −(1 + metres from the edge
+    // nearer the path's centre line), for verges that blend into the road's dust and gravel.
+    let ua: number, ub: number;
+    if (lateral === 'road') {
+      const k = Math.max(1, Math.round(((b - a) / 2) * 20));
+      ua = k + LAT_LO;
+      ub = k + LAT_HI;
+    } else {
+      const inner = Math.abs(a) < Math.abs(b) ? a : b;
+      ua = -(1 + Math.abs(a - inner));
+      ub = -(1 + Math.abs(b - inner));
+    }
+    const st = path.stations(s0, s1, step);
+    for (let i = 1; i < st.length; i++) {
+      const t0 = st[i - 1]!, t1 = st[i]!;
+      const A0 = path.at(t0, a, y), A1 = path.at(t1, a, y), B0 = path.at(t0, b, y), B1 = path.at(t1, b, y);
+      this.tri(A0, A1, B1, [ua, t0, ua, t1, ub, t1]);
+      this.tri(A0, B1, B0, [ua, t0, ub, t1, ub, t0]);
+    }
   }
 
   /** A box of size along × across × high, its base centred at offset o, s on the path. */
@@ -180,6 +224,12 @@ export class Sheet {
   geometry(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
+    if (this.hasUv) {
+      // Triangles pushed straight into `positions` have no uv: pad them.
+      const uv = new Float32Array((this.positions.length / 3) * 2);
+      uv.set(this.uvs.slice(0, uv.length));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
     g.computeVertexNormals();
     return g;
   }
@@ -233,24 +283,46 @@ export class Materials {
     return this.ctx.materials.surface(materialId, { tint: colour, seed: this.ctx.seed, projection: top ? 'top' : 'box', ...(scale ? { scale } : {}) });
   }
 
+  /** A library material mapped by the geometry's uv in metres (`Sheet.sweep(…, { uv: true })`). */
+  swept(materialId: string | null, colour?: string): THREE.Material {
+    return this.ctx.materials.surface(materialId, { tint: colour, seed: this.ctx.seed, projection: 'uv' });
+  }
+
   /** Paint and plain colours (markings, steel, dark openings). */
   plain(colour: string, roughness = 0.7, metalness = 0): THREE.Material {
     return this.ctx.materials.plain(colour, { roughness, metalness });
   }
 
-  /** The material of a surface entry (road, ground, water), or the fallback when missing. */
-  surface(surfaceId: string | undefined, fallbackMaterial = 'materials/road/asphalt', fallbackColour?: string, tint?: string, scale?: number): THREE.Material {
+  /** True when the texture library (and with it the road shader) is there. */
+  get textured(): boolean {
+    return this.ctx.materials.textured;
+  }
+
+  /** Road markings: the paint, worn (core/materials.ts `worn`). */
+  paint(colour: string, roughness = 0.6): THREE.Material {
+    return this.ctx.materials.plain(colour, { roughness, worn: PAINT_WEAR });
+  }
+
+  /**
+   * The material of a surface entry (road, ground, water), or the fallback when missing. Road
+   * surfaces get the road shader (`roadLook`); `ragged` lets the verge show through a crumbling
+   * edge (roads without a kerb).
+   */
+  surface(surfaceId: string | undefined, fallbackMaterial = 'materials/road/asphalt', fallbackColour?: string, tint?: string, scale?: number, ragged = false): THREE.Material {
     const s = surfaceId ? this.ctx.catalogue.entries.get(surfaceId) : undefined;
     const material = (s?.material as string | undefined) ?? fallbackMaterial;
     const colour = tint ?? (s?.colour as string | undefined) ?? fallbackColour;
+    const road = roadLook(s, ragged);
     return this.ctx.materials.surface(material, {
       tint: colour,
       seed: this.ctx.seed,
       projection: 'top',
       scale: scale ?? (Number(s?.scale) || 1),
       roughness: s?.roughness as number | undefined,
-      // GPT's road shader used the detail normals at 0.55 strength.
-      relief: 0.55,
+      // GPT's road shader used the detail normals at 0.55 strength; scanned materials carry
+      // their own relief and keep more of it.
+      relief: SCANNED.test(material) ? 0.9 : 0.55,
+      ...(road ? { road } : {}),
     });
   }
 
@@ -258,6 +330,40 @@ export class Materials {
   part(spec: { material?: string; colour?: string } | undefined, fallbackMaterial: string | null, fallbackColour: string, top = false): THREE.Material {
     return this.lib(spec?.material ?? fallbackMaterial, spec?.colour ?? fallbackColour, top);
   }
+}
+
+/** Scanned library materials (tools/materials/cc0.json): their relief is kept stronger. */
+const SCANNED = /materials\/road\/(asphalt-aggregate|granite-setts|gravel-road|dirt-path)$/;
+
+/** Share of the paint of markings that is worn off (0–1). */
+export const PAINT_WEAR = 0.3;
+
+/**
+ * The road shader's parameters from a `road-surface` entry (null for other surfaces): its group
+ * gives the kind, its `shading` the amounts (wear, age, dust; cracks and patches per 100 m²; a
+ * paving pattern gives dirty joints). Old asphalt without mapped cracks or patches still gets a
+ * few, by its age.
+ */
+export function roadLook(s: Entry | undefined, ragged = false): RoadLook | null {
+  if (!s || s.kind !== 'road-surface') return null;
+  const group = String(s.group ?? '');
+  const kind = group === 'asphalt' ? 0 : group === 'paving' ? 1 : group === 'unbound' || group === 'grass' ? 2 : group === 'concrete' ? 3 : -1;
+  if (kind < 0) return null;
+  const sh = (s.shading as Record<string, unknown> | undefined) ?? {};
+  const n = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
+  const age = n(sh.age, kind === 0 ? 0.3 : 0.2);
+  const per = (v: unknown) => n((v as { per100m2?: number } | undefined)?.per100m2, 0);
+  const r2 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+  return {
+    kind,
+    wear: r2(n(sh.wear, kind === 2 ? 0.5 : 0.25)),
+    age: r2(age),
+    dust: r2(n(sh.dust, 0.3)),
+    cracks: r2(kind === 0 ? Math.max(per(sh.cracks) / 20, age > 0.3 ? (age - 0.3) * 0.7 : 0) : 0),
+    patches: r2(kind === 0 ? Math.max(per(sh.patches) / 40, age * 0.35) : 0),
+    joints: r2(kind === 1 ? 0.7 : 0),
+    ragged: ragged && kind !== 1,
+  };
 }
 
 /** The line a road generator draws along: the mapped one, or the showroom S-curve. */

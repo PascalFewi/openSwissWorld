@@ -69,11 +69,23 @@ of the showroom one (docs/EXPLORER.md, "Junctions").
 
 **Surfaces carry shader parameters.** `road-surface` = library material + tint + `shading`
 (wear, age, dust, wheel paths, centre strip, patches, cracks, chips, paving pattern, rails). GPT
-drew these as geometry; the showroom still does (at LOD 0, fine overlays; LOD 0–1 wheel paths
-and grass centres; LOD 2–3 the plain material). The game should read the same numbers in its
-road shader (Bergün `WAYS_FRAGMENT` already does wear/dust/age for asphalt). Library materials
-used: asphalt, gravel (also at 0.33 and 0.16 scale for fine gravel and compacted dirt, GPT
-layers 70/71), cobbles, grass, rock, masonry, plaster (concrete), planks.
+drew these as geometry; the showroom swatches still do (at LOD 0, fine overlays; LOD 0–1 wheel
+paths and grass centres; LOD 2–3 the plain material). On a profile the road shader reads the
+same numbers (core/materials.ts `ROAD_GLSL`, parameters from `roadLook()` in
+generators/roads/common.ts): the carriageway band carries its lateral coordinate in `uv`, and the
+shader draws darkened, polished wheel paths (lighter compacted ruts on gravel, polished tops on
+setts), oil in the lane centres, repair patches with a dark seam, a crack network fading with
+distance, dirt in the joints of paving, dust towards the edges and, without a kerb, a ragged edge
+onto the verge; markings are worn paint (`PAINT_WEAR`). Verges know their distance from the road
+(`spill` uv) and the terrain shader throws a little grit onto them. The mapped way draws the
+surface the rules decided (`inputs.surface`, `withSurface()`: `surface=sett` is setts, not the
+class's asphalt), and so does its junction patch. Library materials used: the scanned CC0
+asphalt aggregate, granite setts, road gravel and stony dirt (tools/materials/cc0.json) for
+asphalt, setts and cobbles, gravel and dirt; grass, rock, masonry, plaster (concrete), planks.
+Surface colours are about the real albedo (new asphalt `#4f5053` ≈ 0.08 linear, worn `#6c6b69`
+≈ 0.15, concrete slabs ≈ 0.35). Block strips of a component (kerbs, low walls) carry uv in metres
+along the line and around the section (`Sheet.sweep(…, { uv: true })` with `Materials.swept`),
+so the stone runs along the kerb on every face instead of being projected from above.
 
 **Bridges and galleries follow a `line` anchor.** The deck or roof spans the whole line; the deck
 top is at the line's height (y = 0), so the road surface continues; piers, arches and abutments
@@ -116,6 +128,14 @@ slots to the generic generator. Children that do not exist yet are skipped in th
   sidewalk, path by SAC scale / bicycle, cycle lanes, old-town lane, class lookup — then TLM
   `objektart` fallbacks, default village road (GPT's default). GPT's manual hints are replaced:
   `pass` by elevation ≥ 1200 m and grade ≥ 6 %, `oldTown` by `urban: town-centre` and width ≤ 5 m.
+  **Pedestrian ways are not modelled** (two rules before the sidewalk rule give `none`):
+  `highway=footway` (sidewalks included), `pedestrian`, `steps` and `corridor`, and `path` /
+  `bridleway` unless `bicycle=yes|designated`; footbridges (`bridge=yes`, viaduct, … but not
+  boardwalk) stay modelled with their profiles below. Their meshes on the terrain caused most of
+  the steps, kinks and buildings-in-way cases. The world paints the ones on the ground into the
+  terrain instead (placements.json `groundWays`, docs/EXPLORER.md). The switch: `off: true` on
+  those two rules (core/rules.ts) brings back the GPT profiles (sidewalk, hiking trail, old-town
+  lane, pedestrian zone, footway, steps path, bridleway).
 - `rules/road-surface.yaml`: OSM surface (+ smoothness for asphalt condition), track grade, TLM
   `belagsart`, aerial `surfaceGuess`, class defaults, default worn asphalt.
 - `rules/road-structures.yaml`: tunnel / gallery / bridge type from `osm.tunnel`, `osm.bridge`,
@@ -153,8 +173,9 @@ only: `osm.traffic_calming`, `osm.crossing:island`, `osm.bus_bay`, `osm.barrier`
 - Ditch water strip of "Ditch and gutter": dropped (water domain).
 - Rail portal track: a stand-in; the transit domain draws the rail profile.
 - Steps handrails: one rail per side (GPT drew sloped rails per flight).
-- Mapped steps (`highway=steps`) are a flat grey path on the ground in the world
-  (`profiles/road/steps-path`): treads along a mapped line over the terrain model did not meet
-  the ground or the ways at their ends. The full flight stays in the showroom (`profiles/road/steps`).
+- Mapped steps (`highway=steps`) are not modelled in the world (pedestrian ways, see Rules);
+  on a bridge, or with the switch off, they are a flat grey path (`profiles/road/steps-path`):
+  treads along a mapped line over the terrain model did not meet the ground or the ways at their
+  ends. The full flight stays in the showroom (`profiles/road/steps`).
 - Roundabout: a mapped ring is drawn as a one-way profile; the island and splitter islands
   are showroom-only (island size should come from mapped data).

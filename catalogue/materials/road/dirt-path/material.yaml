@@ -1,0 +1,11 @@
+name: Stony dirt path (scanned)
+kind: material
+priority: P1
+repeatMetres: 2.0
+colour: "#8e7a5e"
+usage: [road, ground]
+uv: Horizontal metres
+roughnessMean: 0.920
+maps: { base: base.png, normal: normal.png, roughness: roughness.png }
+source: "ambientCG Ground081 (CC0 1.0, https://ambientcg.com/a/Ground081), converted by tools/materials/import_cc0.py"
+origin: { source: ambientcg, entry: Ground081, note: CC0 1.0 photo-scanned material }

@@ -52,14 +52,18 @@ interface Shading {
 }
 
 /** Structural parts of a surface: the base band, wheel paths and a grass centre. */
-export function drawSurface(kit: Kit, mats: Materials, surfaceId: string | undefined, entry: Entry | undefined, path: Path, from: number, to: number, y: number, lod: Lod, s0 = 0, s1 = path.length, tint?: string, scale?: number, faint = false): void {
+export function drawSurface(kit: Kit, mats: Materials, surfaceId: string | undefined, entry: Entry | undefined, path: Path, from: number, to: number, y: number, lod: Lod, s0 = 0, s1 = path.length, tint?: string, scale?: number, faint = false, ragged = false): void {
   const step = STEP[lod]!;
-  kit.sheet(mats.surface(surfaceId, undefined, undefined, tint, scale)).band(path, from, to, y, s0, s1, step);
+  // The band carries its lateral coordinate: the road shader draws wheel paths, patches and the
+  // edge from it (core/materials.ts).
+  kit.sheet(mats.surface(surfaceId, undefined, undefined, tint, scale, ragged)).band(path, from, to, y, s0, s1, step, 'road');
   const shading = (entry?.shading as Shading | undefined) ?? {};
   if (lod > 1) return;
   const mid = (from + to) / 2;
   const wp = shading.wheelPaths;
-  if (wp) {
+  // On a profile the road shader darkens the wheel paths itself (with a texture library);
+  // without one (Node, tests) the faint strips stand in.
+  if (wp && !(faint && mats.textured)) {
     // On a profile (GPT 05A), wheel paths are only a faint darkening of the road itself, as GPT's
     // road shader drew them; the swatch (05B) keeps the surface's own stronger strips.
     const base = tint ?? (entry?.colour as string | undefined);

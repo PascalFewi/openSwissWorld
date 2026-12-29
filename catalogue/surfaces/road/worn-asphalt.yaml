@@ -3,16 +3,16 @@ kind: road-surface
 priority: P1
 group: asphalt
 paved: true
-material: materials/road/asphalt
-scale: 1.93
-colour: "#8b8986"
+material: materials/road/asphalt-aggregate
+scale: 1
+colour: "#6c6b69"
 roughness: 0.86
 aerialWeight: 0.35
 shading:
   wear: 0.55
   age: 0.6
   dust: 0.5
-  wheelPaths: { offsetsM: [-0.87, 0.87], widthM: 0.48, colour: "#747575", material: materials/road/gravel, scale: 0.33 }
+  wheelPaths: { offsetsM: [-0.87, 0.87], widthM: 0.48, colour: "#5e5f5f", material: materials/road/gravel, scale: 0.33 }
 edge: { blendM: 0.3 }
 note: Bergün road shader port — wheel-path wear, edge dust, age noise (WAYS_FRAGMENT kind 1).
 previewScale: 0.4

@@ -26,6 +26,7 @@ import type { Entry } from '../../core/catalogue.ts';
 import type { BuildContext, Built, Lod } from '../../core/generator.ts';
 import type { MaterialKit } from '../../core/materials.ts';
 import type { Rng } from '../../core/random.ts';
+import { foliageMaterial, TREE_SWAY } from './foliage.ts';
 
 const { sin, cos, PI, pow, min } = Math;
 const V = THREE.Vector3;
@@ -146,12 +147,13 @@ function drawMask(kind: Mask): HTMLCanvasElement {
         else leaf((x + 192) / 2, (y + b) / 2, kind === 'fern' ? 5 : 6, Math.hypot(x - 192, b - y) / 2, e * 1.13);
       }
   } else {
-    // A twig cluster: 75 twigs from the centre, each with a cloud of small leaves.
+    // A twig cluster: 75 twigs from the centre, each with a cloud of small leaves, kept inside
+    // a ragged circle (never out to the canvas edge: a card must not show its square outline).
     for (let j = 0; j < 75; j++) {
-      const a = j * 2.4, r = Math.sqrt(rand()) * 133, x = 192 + sin(a) * r, y = 192 + cos(a) * r;
+      const a = j * 2.4, r = Math.sqrt(rand()) * (96 + 26 * sin(a * 3 + 1)), x = 192 + sin(a) * r, y = 192 + cos(a) * r;
       line(192, 192, x, y, 2, '#888');
       for (let n = 0; n < 34; n++) {
-        const q = rand() * 6.28, b = rand() * 46;
+        const q = rand() * 6.28, b = rand() * 38;
         leaf(x + b * sin(q), y + b * cos(q), 3 + rand() * 5, 6 + rand() * 7, q);
       }
     }
@@ -188,7 +190,8 @@ export function maskTexture(materials: MaterialKit, kind: Mask): THREE.Texture |
 
 /**
  * GPT's plant material: vertex colours, double-sided, Lambert; cards cut by their mask and lit
- * by a faint green self-light so the shaded side of a crown is not black.
+ * by a faint green self-light so the shaded side of a crown is not black. Foliage light
+ * (foliage.ts): crown normals, wrapped light, sunlight through the leaves on the cards, wind.
  */
 export function cardMaterial(materials: MaterialKit, mask: Mask | null): THREE.Material {
   const kit = kitOf(materials);
@@ -196,13 +199,16 @@ export function cardMaterial(materials: MaterialKit, mask: Mask | null): THREE.M
   let m = kit.materials.get(key);
   if (!m) {
     const map = mask ? maskTexture(materials, mask) : null;
-    m = new THREE.MeshLambertMaterial({
-      emissive: mask ? 0x080d04 : 0x000000,
-      vertexColors: true,
-      side: THREE.DoubleSide,
-      map,
-      alphaTest: map ? 0.34 : 0,
-    });
+    m = foliageMaterial(
+      new THREE.MeshLambertMaterial({
+        emissive: mask ? 0x060a03 : 0x000000,
+        vertexColors: true,
+        side: THREE.DoubleSide,
+        map,
+        alphaTest: map ? 0.34 : 0,
+      }),
+      { translucent: !!mask && mask !== 'flower', sway: TREE_SWAY, flutter: !!mask, wrap: mask ? 0.5 : 0.3 },
+    );
     kit.materials.set(key, m);
   }
   return m;
@@ -256,11 +262,13 @@ export function seasonal(entry: Entry, season: Season, colour: THREE.Color): { c
 /**
  * GPT drew 49 leaf or needle masks along the crown into a 192 px canvas, with the trunk, and
  * lightened them; the material colour tints it. One canvas per type and state (not per plant):
- * it is drawn with the type's nominal proportions.
+ * it is drawn with the type's nominal proportions. The right half (192 px more) is the crown
+ * seen from above, for the horizontal card of `farPlant`.
  */
 function drawSilhouette(materials: MaterialKit, entry: Entry, needles: boolean, bare: boolean, bark: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 192;
+  canvas.width = 384;
+  canvas.height = 192;
   const c = canvas.getContext('2d')!;
   const H = Math.max(0.1, Number(entry.heightM) || 10);
   const W = H * (Number(entry.spread) || 0.6), base = H * (Number(entry.base) || 0.2);
@@ -271,21 +279,63 @@ function drawSilhouette(materials: MaterialKit, entry: Entry, needles: boolean, 
   c.fillRect(-H * 0.013, 0, H * 0.026, H * 0.91);
   if (!bare) {
     const img = maskTexture(materials, needles ? 'spray' : 'leaves')!.image as CanvasImageSource;
+    // Leaf crowns: lobed and a little lopsided, as the near crowns (`grow`), seeded by the type.
+    let seed = [...String(entry.id)].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const lobes = Array.from({ length: 3 }, () => ({ a: rand() * PI * 2, s: 0.6 + 0.4 * rand() }));
+    const lobe = (a: number) => Math.max(...lobes.map((l) => l.s * Math.max(0, Math.cos(a - l.a)) ** 3));
+    const mid = base + (H - base) * 0.45;
     for (let j = 0; j < 49; j++) {
       const f = j / 49, y = base + f * (H - base) * 0.86;
       const r = W * (needles ? 0.52 * (1 - f * 0.84) : 0.29 * pow(sin(PI * (0.07 + f * 0.86)), 0.51));
       if (needles) c.drawImage(img, -r, y, r * 2, H * 0.21);
-      else c.drawImage(img, r * sin(j * 2.4) - W * 0.23, y - H * 0.049, W * 0.46, H * 0.297);
+      else {
+        const x = r * sin(j * 2.4), w = lobe(Math.atan2(x, y - mid)), k = 0.8 + 0.45 * w;
+        c.drawImage(img, x * (0.85 + 0.4 * w) - W * 0.23 * k, y - H * 0.049 * k + H * 0.04 * (w - 0.4), W * 0.46 * k, H * 0.297 * k);
+      }
     }
     c.globalCompositeOperation = 'source-atop';
     c.fillStyle = '#fff';
-    c.globalAlpha = 0.55;
+    c.globalAlpha = 0.4;
     c.fillRect(-wide, 0, wide * 2, H * 1.2);
+    // Fake ambient occlusion (a general rule, as near crowns.ts `crown`): the lower crown and the
+    // middle of each plane (the inside of the crown, around the trunk) are darker.
+    c.globalAlpha = 1;
+    const down = c.createLinearGradient(0, base, 0, H);
+    down.addColorStop(0, 'rgba(0,0,0,0.5)');
+    down.addColorStop(0.55, 'rgba(0,0,0,0.12)');
+    down.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = down;
+    c.fillRect(-wide, 0, wide * 2, H * 1.2);
+    const inner = c.createLinearGradient(-W * 0.5, 0, W * 0.5, 0);
+    inner.addColorStop(0, 'rgba(0,0,0,0)');
+    inner.addColorStop(0.5, 'rgba(0,0,0,0.22)');
+    inner.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = inner;
+    c.fillRect(-wide, 0, wide * 2, H * 1.2);
+    // From above: leaf or needle masks in a lobed disc (lobes as the side view), lightened, the
+    // rim darker than the sunlit top. Drawn in the right half, 192 px for the crown diameter.
+    c.setTransform(1, 0, 0, 1, 288, 96);
+    c.globalCompositeOperation = 'source-over';
+    for (let j = 0; j < 36; j++) {
+      const a = j * 2.4, w = lobe(a), r = Math.sqrt((j + 0.5) / 36) * 62 * (0.75 + 0.35 * w), k = 0.85 + 0.35 * w;
+      c.drawImage(img, r * sin(a) - 30 * k, r * cos(a) - 30 * k, 60 * k, 60 * k);
+    }
+    c.globalCompositeOperation = 'source-atop';
+    c.globalAlpha = 0.4;
+    c.fillStyle = '#fff';
+    c.fillRect(-96, -96, 192, 192);
+    c.globalAlpha = 1;
+    const rim = c.createRadialGradient(0, 0, 10, 0, 0, 96);
+    rim.addColorStop(0, 'rgba(0,0,0,0)');
+    rim.addColorStop(1, 'rgba(0,0,0,0.4)');
+    c.fillStyle = rim;
+    c.fillRect(-96, -96, 192, 192);
   }
   return canvas;
 }
 
-/** A tree or shrub beyond 300 m: GPT's crossed silhouette, four triangles, one draw call. */
+/** A tree or shrub far away: GPT's crossed silhouette (8 triangles) and a crown top (4), one draw call. */
 export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: CardPlantInput): Built {
   const { H, W } = input;
   const bare = cards.bare || input.bare;
@@ -307,10 +357,41 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
         kit.masks.set(texKey as Mask, map);
       }
     }
-    material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#' + hex), map, alphaTest: map ? 0.32 : 0, side: THREE.DoubleSide });
+    material = foliageMaterial(new THREE.MeshLambertMaterial({ color: new THREE.Color('#' + hex), map, alphaTest: map ? 0.32 : 0, side: THREE.DoubleSide }), {
+      translucent: !bare,
+      sway: TREE_SWAY,
+      flutter: false,
+      wrap: 0.5,
+    });
     kit.materials.set(key, material);
   }
-  const planes = [0, PI / 2].map((a) => new THREE.PlaneGeometry(wide, H * 1.123).translate(0, H * 0.548, 0).rotateY(a));
+  // Two crossed planes, split once down the middle (8 triangles), with the normals of the
+  // crown's envelope (outwards and up, as near crowns), so the far tree is lit as a volume. A
+  // leafy crown also gets a low pyramid over its upper half (4 triangles), textured with the
+  // crown seen from above: from a plane or a hillside, crossed planes alone read as thin shards.
+  const planes: THREE.BufferGeometry[] = [0, PI / 2].map((a) => new THREE.PlaneGeometry(wide, H * 1.123, 2, 1).translate(0, H * 0.548, 0).rotateY(a));
+  for (const g of planes) {
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5);
+  }
+  if (!bare) {
+    const base = H * (Number(entry.base) || 0.2), d = (needles ? W * 0.85 : W * 1.2) / 2;
+    const y0 = base + (H - base) * (needles ? 0.4 : 0.5), y1 = base + (H - base) * (needles ? 0.8 : 0.92);
+    const top = new THREE.BufferGeometry();
+    top.setAttribute('position', new THREE.Float32BufferAttribute([-d, y0, -d, d, y0, -d, d, y0, d, -d, y0, d, 0, y1, 0], 3));
+    top.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(15).fill(0), 3));
+    top.setAttribute('uv', new THREE.Float32BufferAttribute([0.5, 1, 1, 1, 1, 0, 0.5, 0, 0.75, 0.5], 2));
+    top.setIndex([4, 1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3]);
+    planes.push(top);
+  }
+  for (const g of planes) {
+    const pos = g.getAttribute('position') as THREE.BufferAttribute, nrm = g.getAttribute('normal') as THREE.BufferAttribute;
+    const n = new V();
+    for (let i = 0; i < pos.count; i++) {
+      n.set((pos.getX(i) / (wide / 2)) * 0.9, 0.3 + 0.5 * (pos.getY(i) / H), (pos.getZ(i) / (wide / 2)) * 0.9).normalize();
+      nrm.setXYZ(i, n.x, n.y, n.z);
+    }
+  }
   const geometry = mergeGeometries(planes)!;
   planes.forEach((g) => g.dispose());
   const mesh = new THREE.Mesh(geometry, material);
@@ -343,9 +424,13 @@ export type Shape = keyof typeof GEO;
  * sets a transform for what follows, so several plants (a hedge of shrubs) share one mesh.
  */
 export class Collector {
-  private out = new Map<string, { v: number[]; u: number[]; c: number[] }>();
+  /** Per key: positions, uvs, colours, normals and a foliage flag per vertex (crown shading). */
+  private out = new Map<string, { v: number[]; u: number[]; c: number[]; n: number[]; f: number[]; p: number[] }>();
+  /** The leaf mass being added (`lump`): its centre and radius, in the plant's frame. */
+  private lumpAt: [number, number, number, number] = [0, 0, 0, 0];
   private o = new V();
   private m = new THREE.Matrix4();
+  private nm = new THREE.Matrix3();
   private placement: THREE.Matrix4 | null = null;
 
   place(matrix: THREE.Matrix4 | null): this {
@@ -357,13 +442,19 @@ export class Collector {
     return this.out.size === 0;
   }
 
-  add(shape: Shape, p: THREE.Vector3, rot: THREE.Quaternion, w: number, h: number, d: number, colour: THREE.Color | string, key = 'solid'): void {
+  /**
+   * `foliage`: part of a crown (leaf and needle cards, crown cores and cones), shaded as one
+   * volume by `crown`. Default: everything drawn with a mask.
+   */
+  add(shape: Shape, p: THREE.Vector3, rot: THREE.Quaternion, w: number, h: number, d: number, colour: THREE.Color | string, key = 'solid', foliage = key !== 'solid'): void {
     let b = this.out.get(key);
-    if (!b) this.out.set(key, (b = { v: [], u: [], c: [] }));
+    if (!b) this.out.set(key, (b = { v: [], u: [], c: [], n: [], f: [], p: [] }));
     const a = GEO[shape], col = new THREE.Color(colour);
     const pos = a.attributes.position as THREE.BufferAttribute, uv = a.attributes.uv as THREE.BufferAttribute;
+    const nrm = a.attributes.normal as THREE.BufferAttribute;
     this.m.compose(p, rot, new V(w, h, d));
     if (this.placement) this.m.premultiply(this.placement);
+    this.nm.getNormalMatrix(this.m);
     const count = a.index?.count ?? pos.count;
     for (let j = 0; j < count; j++) {
       const k = a.index ? a.index.getX(j) : j;
@@ -371,6 +462,76 @@ export class Collector {
       b.v.push(this.o.x, this.o.y, this.o.z);
       b.u.push(uv.getX(k), uv.getY(k));
       b.c.push(col.r, col.g, col.b);
+      this.o.fromBufferAttribute(nrm, k).applyMatrix3(this.nm).normalize();
+      b.n.push(this.o.x, this.o.y, this.o.z);
+      b.f.push(foliage ? 1 : 0);
+      b.p.push(...this.lumpAt);
+    }
+  }
+
+  /**
+   * What follows belongs to one leaf mass around `centre` (radius `r`; 0 ends it): `crown` gives
+   * its leaves some of the mass's own roundness, so a crown reads as lumps, not one smooth ball.
+   */
+  lump(centre: THREE.Vector3 | null, r = 0): void {
+    if (!centre || r <= 0) {
+      this.lumpAt = [0, 0, 0, 0];
+      return;
+    }
+    const c = centre.clone();
+    if (this.placement) c.applyMatrix4(this.placement);
+    this.lumpAt = [c.x, c.y, c.z, r];
+  }
+
+  /** Vertex counts per key so far: what `crown` shades is everything added after it. */
+  mark(): Map<string, number> {
+    return new Map([...this.out].map(([k, t]) => [k, t.f.length]));
+  }
+
+  /**
+   * Shades the foliage added since `from` as one crown (a general rule for every plant form):
+   * - normals: the crown's envelope (an ellipsoid on the foliage's bounding box) with a slight
+   *   upward bias, so the crown is lit as a volume, not card by card; leaves of a leaf mass
+   *   (`lump`) take 40 % of their mass's own roundness, so the crown reads as lumps;
+   * - fake ambient occlusion in the vertex colours: darker towards the inside of the crown
+   *   (towards the trunk) and towards its underside.
+   */
+  crown(from: Map<string, number>): void {
+    const lo = new V(Infinity, Infinity, Infinity), hi = new V(-Infinity, -Infinity, -Infinity);
+    for (const [key, t] of this.out) {
+      for (let i = from.get(key) ?? 0; i < t.f.length; i++) {
+        if (!t.f[i]) continue;
+        lo.min(this.o.set(t.v[i * 3]!, t.v[i * 3 + 1]!, t.v[i * 3 + 2]!));
+        hi.max(this.o);
+      }
+    }
+    if (!(lo.x <= hi.x)) return;
+    const c = lo.clone().add(hi).multiplyScalar(0.5);
+    const rx = Math.max(0.15, (hi.x - lo.x) / 2), ry = Math.max(0.15, (hi.y - lo.y) / 2), rz = Math.max(0.15, (hi.z - lo.z) / 2);
+    const smooth = (e0: number, e1: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    for (const [key, t] of this.out) {
+      for (let i = from.get(key) ?? 0; i < t.f.length; i++) {
+        if (!t.f[i]) continue;
+        const dx = (t.v[i * 3]! - c.x) / rx, dy = (t.v[i * 3 + 1]! - c.y) / ry, dz = (t.v[i * 3 + 2]! - c.z) / rz;
+        const rho = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        this.o.set(dx, dy * 0.8 + 0.25, dz).normalize();
+        const lr = t.p[i * 4 + 3]!;
+        if (lr > 0) {
+          const lx = (t.v[i * 3]! - t.p[i * 4]!) / lr, ly = (t.v[i * 3 + 1]! - t.p[i * 4 + 1]!) / lr, lz = (t.v[i * 3 + 2]! - t.p[i * 4 + 2]!) / lr;
+          const ll = Math.hypot(lx, ly, lz) || 1;
+          this.o.multiplyScalar(0.6).add(new V(lx / ll, ly / ll + 0.2, lz / ll).multiplyScalar(0.4)).normalize();
+        }
+        t.n[i * 3] = this.o.x;
+        t.n[i * 3 + 1] = this.o.y;
+        t.n[i * 3 + 2] = this.o.z;
+        const ao = (0.45 + 0.55 * smooth(0.1, 0.95, rho)) * (0.7 + 0.3 * smooth(-1, 0.6, dy));
+        t.c[i * 3]! *= ao;
+        t.c[i * 3 + 1]! *= ao;
+        t.c[i * 3 + 2]! *= ao;
+      }
     }
   }
 
@@ -390,7 +551,7 @@ export class Collector {
       g.setAttribute('position', new THREE.Float32BufferAttribute(t.v, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(t.u, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(t.c, 3));
-      g.computeVertexNormals();
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(t.n, 3));
       const mesh = new THREE.Mesh(g, cardMaterial(materials, key === 'solid' ? null : (key as Mask)));
       mesh.castShadow = shadows;
       mesh.receiveShadow = true;
@@ -427,6 +588,12 @@ export function cardPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: 
 
 /** GPT `plant(i, variant, season, lod)` for lod 0 and 1, into a collector. */
 export function growCards(out: Collector, cards: Cards, input: CardPlantInput): void {
+  const from = out.mark();
+  grow(out, cards, input);
+  out.crown(from);
+}
+
+function grow(out: Collector, cards: Cards, input: CardPlantInput): void {
   const { H, W, base, r, colour: color, bark } = input;
   const lod = Math.min(1, input.lod) as 0 | 1;
   const R = () => r.next();
@@ -443,11 +610,19 @@ export function growCards(out: Collector, cards: Cards, input: CardPlantInput): 
   };
   const puff = (p: THREE.Vector3, rr: number, h: number) => {
     const col = color.clone().multiplyScalar(0.69 + 0.42 * R() + (p.y / H) * 0.22);
-    out.add('core', p, q.setFromAxisAngle(UP, R() * 6), rr * 0.54, h * 0.61, rr * 0.56, col.clone().multiplyScalar(0.72));
-    for (let j = 0; j < (lod ? 3 : 9); j++) {
+    out.lump(p, Math.max(rr * 0.6, h * 0.6));
+    out.add('core', p, q.setFromAxisAngle(UP, R() * 6), rr * 0.54, h * 0.61, rr * 0.56, col.clone().multiplyScalar(0.72), 'solid', true);
+    // Middle distance: seven smaller cards instead of GPT's three large ones (no paper sheets).
+    // The leaf mask keeps inside a ragged circle (no square outline), so cards are a little
+    // larger near. Every other card lies nearly flat: seen from above (a hillside, a plane),
+    // upright cards alone read as thin shards.
+    const cards = lod ? 7 : 9, size = lod ? 1.45 : 2.1;
+    for (let j = 0; j < cards; j++) {
       const a = j * 2.399, u = p.clone().add(new V(sin(a) * rr * 0.39, (R() - 0.5) * h * 0.64, cos(a) * rr * 0.39));
-      out.add('card', u, q.setFromEuler(new THREE.Euler((R() - 0.5) * 1.8, a, R() - 0.5)), rr * 1.85, h * 1.94, 1, col.clone().multiplyScalar(0.85 + R() * 0.61), 'leaves');
+      const flat = j % 2 === 0, tilt = flat ? -PI / 2 + (R() - 0.5) * 1.1 : (R() - 0.5) * 1.8;
+      out.add('card', u, q.setFromEuler(new THREE.Euler(tilt, a, R() - 0.5, flat ? 'YXZ' : 'XYZ')), rr * size, h * size * 1.05, 1, col.clone().multiplyScalar(0.8 + R() * 0.42), 'leaves');
     }
+    out.lump(null);
   };
 
   const root = new V(0, -0.03, 0), end = new V((R() - 0.5) * H * 0.045, H, 0);
@@ -471,16 +646,16 @@ export function growCards(out: Collector, cards: Cards, input: CardPlantInput): 
     }
   } else if (cards.form === 'whorls') {
     stick(root, end.clone().multiplyScalar(0.935), H * 0.014);
-    const levels = lod ? 6 : 14;
+    const levels = lod ? 8 : 14;
     for (let j = 0; j < levels; j++) {
       const f = (j + 0.28) / levels, y = base + f * (H - base);
       const rr = W * 0.5 * pow(1 - f, cards.profile) * (0.84 + 0.26 * R());
       const p = root.clone().lerp(end, y / H), h = (H - base) / levels;
-      out.add('cone', p.clone().add(new V(0, h * 0.25, 0)), q.setFromAxisAngle(UP, R() * 5), rr * (lod ? 0.98 : 0.72), h * 2.14, rr * (lod ? 0.98 : 0.72), color.clone().multiplyScalar(0.63 + 0.49 * f));
-      for (let n = 0; n < (lod ? 6 : 10); n++) {
+      out.add('cone', p.clone().add(new V(0, h * 0.25, 0)), q.setFromAxisAngle(UP, R() * 5), rr * (lod ? 0.86 : 0.72), h * 2.14, rr * (lod ? 0.86 : 0.72), color.clone().multiplyScalar(0.63 + 0.49 * f), 'solid', true);
+      for (let n = 0; n < (lod ? 7 : 10); n++) {
         const a = n * 2.4 + j * 0.86, r1 = rr * (0.89 + 0.32 * R());
         const b = p.clone().add(new V(sin(a) * r1, r1 * cards.lift + h * 0.17, cos(a) * r1));
-        const c = color.clone().multiplyScalar(0.72 + 0.66 * R() + f * 0.23);
+        const c = color.clone().multiplyScalar(0.72 + 0.5 * R() + f * 0.25);
         card(p, b, rr * 0.72 + h * 0.26, c, 'spray', a);
         if (!lod) card(p, b, rr * 0.58 + h * 0.26, c, 'spray', a + 1.52);
       }
@@ -490,12 +665,18 @@ export function growCards(out: Collector, cards: Cards, input: CardPlantInput): 
     stick(root, end.clone().multiplyScalar(trunk), H * cards.trunkRadius);
     const count = lod ? min(6, cards.limbs) : cards.limbs;
     let fruit = 0;
+    // An irregular crown (a general rule for leaf-mass crowns): two to four lobes, the limbs
+    // towards a lobe reach further and higher, the others stay short; the whole crown leans a
+    // little to one side. Seeded per variant, so neighbours differ.
+    const lobes = Array.from({ length: 2 + Math.floor(R() * 3) }, () => ({ a: R() * PI * 2, s: 0.6 + 0.4 * R() }));
+    const lobe = (a: number) => Math.max(...lobes.map((l) => l.s * Math.max(0, Math.cos(a - l.a)) ** 3));
+    const leanA = R() * PI * 2, lean = W * (0.04 + 0.08 * R());
     for (let j = 0; j < count; j++) {
-      const a = j * 2.4, f = (j + 0.45) / count;
-      const radius = W * 0.398 * (0.78 + 0.32 * R()) * (cards.envelope > 0 ? pow(sin(0.35 + f * 2.69), cards.envelope) : 1);
-      const y = base + (H - base) * (0.26 + 0.59 * f + (R() - 0.5) * 0.12);
+      const a = j * 2.4 + (R() - 0.5) * 0.5, f = (j + 0.45) / count, w = lobe(a);
+      const radius = W * 0.398 * (0.66 + 0.24 * R() + 0.42 * w) * (cards.envelope > 0 ? pow(sin(0.35 + f * 2.69), cards.envelope) : 1);
+      const y = base + (H - base) * (0.26 + 0.59 * f + (R() - 0.5) * 0.12 + 0.1 * (w - 0.4));
       const p = end.clone().multiplyScalar(min(trunk, (base + (H - base) * f * 0.61) / H));
-      const b = new V(radius * sin(a), y, radius * cos(a)), k = p.clone().lerp(b, 0.54);
+      const b = new V(radius * sin(a) + lean * sin(leanA) * f, y, radius * cos(a) + lean * cos(leanA) * f), k = p.clone().lerp(b, 0.54);
       k.y -= H * cards.sag;
       stick(p, k, H * cards.limbRadius);
       if (!lod) stick(k, b, H * 0.007);
@@ -504,7 +685,8 @@ export function growCards(out: Collector, cards: Cards, input: CardPlantInput): 
           for (let n = 0; n < 3; n++) stick(b, b.clone().add(new V(W * (R() - 0.5) * 0.26, H * R() * 0.18, W * (R() - 0.5) * 0.31)), H * 0.003);
         continue;
       }
-      const rr = W * (lod ? 0.293 : cards.puff), h = (H - base) * cards.puffHeight;
+      const big = 0.82 + 0.3 * w + 0.12 * R();
+      const rr = W * (lod ? 0.293 : cards.puff) * big, h = (H - base) * cards.puffHeight * big;
       puff(b, rr, h);
       if (!lod && cards.hang > 0)
         for (let n = 0; n < 3; n++) {

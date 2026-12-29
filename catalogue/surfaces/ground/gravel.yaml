@@ -3,9 +3,9 @@ name: Gravel
 kind: ground-cover
 priority: P2
 group: Extraction
-material: materials/road/gravel
+material: materials/road/gravel-road
 colour: "#b6ae9f"
-scale: 1.455
+scale: 1.5
 repeatM: 2.4
 aerialWeight: 0.18
 note: "Extraction · gravel"

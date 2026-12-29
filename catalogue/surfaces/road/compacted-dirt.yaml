@@ -3,9 +3,9 @@ kind: road-surface
 priority: P1
 group: unbound
 paved: false
-material: materials/road/gravel
+material: materials/road/dirt-path
 colour: "#a48762"
-scale: 0.16
+scale: 0.8
 roughness: 0.95
 aerialWeight: 0.6
 shading: { dust: 0.3 }

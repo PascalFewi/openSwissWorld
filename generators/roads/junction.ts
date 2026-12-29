@@ -17,7 +17,7 @@ import { drawComponent } from './component.ts';
 import { paintMarking } from './marking.ts';
 import { showroom05b } from './showroom05b.ts';
 import { gridHeight, type PatchGrid, patchTriangles } from './patch.ts';
-import { drawProfile, type Profile } from './profile.ts';
+import { drawProfile, type Profile, withSurface } from './profile.ts';
 
 interface Arm {
   angleDeg: number;
@@ -86,7 +86,9 @@ function buildMapped(entry: Entry, ctx: BuildContext, j: Mapped) {
   const mats = new Materials(ctx);
   const kit = new Kit();
   const lod = ctx.lod;
-  const road = profileOf(ctx, ctx.inputs.road as string | undefined) as unknown as Profile | undefined;
+  // The main arm's profile with its decided surface (inputs.surface, world/junctions.ts).
+  const main = profileOf(ctx, ctx.inputs.road as string | undefined);
+  const road = (main ? withSurface(main, ctx.inputs) : undefined) as unknown as Profile | undefined;
   const surface = road?.surface ?? String(entry.surface ?? 'surfaces/road/worn-asphalt');
   const sheet = kit.sheet(mats.surface(surface, undefined, undefined, road?.surfaceTint, road?.surfaceScale));
   const tri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {

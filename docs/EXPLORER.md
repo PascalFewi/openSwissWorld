@@ -130,8 +130,13 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
 
 - **Terrain**: swissALTI3D at 2 m, as 8×8 chunks with skirts, the SWISSIMAGE aerial draped on it.
   Road and rail corridors are carved into the terrain by the pipeline, river beds lowered, lakes flat (see [Rivers](#rivers)).
+  Where facades line a street (within 6 m of its edge), the ground from the edge to the facades
+  is carved flat at the road's height (the street space: pavements and forecourts), never below
+  the facing building's lowest ground. The ground between the arms of a junction (the patch
+  disc and the corner rays) is a filler: it never takes a node under a way's own carriageway or
+  shoulder, so at a hairpin or a narrow junction no other height shows through the road.
 - **Ground detail**: the aerial image is the ground colour; near the camera a fine grain only
-  modulates its brightness (normalised to the material's mean, at most ±22 %), so it never
+  modulates its brightness (normalised to the material's mean, at most ±22–40 %), so it never
   contradicts the photo:
   - the shader classifies each aerial pixel: vegetation (excess green) gets the grass grain; grey,
     unsaturated ground gets the hard material of the land cover under it (asphalt, gravel, rock,
@@ -143,14 +148,32 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     ground (`place=square` → urban-square). The coarse `urban` land cover is a whole village or
     quarter (roofs, streets, yards, lawns), so it maps to `surfaces/ground/settlement`, which has
     no pattern (GPT gave it square and courtyard cobbles, which drew bricks over lawns and roofs);
-  - each grain is two samples (the material at its scale plus a fine grain at 0.57× rotated 37°),
-    so the tile repeat does not show; it fades where the screen pixel footprint reaches the
-    aerial pixel size (the photo has the detail there) and beyond 90–180 m.
+  - each grain is two samples (the material at its scale plus a fine grain at 0.57× rotated 37°,
+    blended by a slow 9 m noise), so the tile repeat does not show; it fades where the screen
+    pixel footprint reaches the aerial pixel size (the photo has the detail there) and beyond
+    90–180 m. Close up (under 6 m) the grain may take up to ±40 % (±22 % from 45 m), and the
+    material's normal map tilts the terrain normal (within 20–70 m), so meadow, gravel and rock
+    are not a flat print at bike height;
+  - vegetation pixels get the meadow grass grain (the scanned CC0 meadow, tools/materials/cc0.json),
+    except where the land cover is a natural floor (a ground material that is not road or
+    vegetation: forest floor under forest, rock face on rock), which lies under the crowns and
+    shrubs the photo shows; grey pixels on vegetation cover get the scanned asphalt grain;
+  - patches finer than the photo's pixel (0.5–6 m noise): drier and lusher grass, darker and
+    lighter stains on hard ground.
 - **Ground near roads and open land** (explorer/ortho.ts, terrain.ts, meadow.ts):
   - the aerial image loses the ways the scene draws itself: the catalogue cross-section of every
     road and rail line (plus 0.8 m, soft edge) and every junction patch is cut out and filled from
     the ground around it (pull–push on canvases, tunnels excepted), so no photographed asphalt
     shows beside a modelled road;
+  - pedestrian ways are not modelled (rules/roads.yaml) but painted: every way in
+    `groundWays` is stroked into the photo in its decided surface's catalogue colour (soft edge).
+    Paved ways cover the photo completely (its baked shadows and parked things would show
+    otherwise) and are drawn 1.2 m wider than mapped (OSM lines lie off the photo, lanes and steps
+    are paved wall to wall); unbound surfaces are painted at half strength at their width (the
+    photo of a trail already shows it). The land-cover layer under a way becomes its surface's
+    material: on paved ways the terrain shader draws that texture at full contrast with its
+    relief close up (setts, slabs, asphalt as on a modelled road), on unbound ones it is the grain;
+    no tufts grow on them;
   - verges, grass centres and grass banks of roads, junctions and rail (any sheet of the grass
     library material) are drawn with the terrain's own shading, the photo looked up by world
     position: the ground beside a road is the ground of the area, not a uniform green stripe;
@@ -168,13 +191,38 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     nearest point of its line (the road's own profile), so cross-sections stay level.
   - River areas are draped the same way on their flow reference (below); lakes stay flat.
   - At LOD 2 and 3, buildings, roads, rail and hedges of a 200 m cell are merged into one mesh per
-    material (tints baked into vertex colours) as long as no object of the cell needs more detail.
+    material (tints baked into vertex colours): every object of the cell settled at LOD 2 or 3,
+    while finer objects of the same cell stay on their own beside the merged mesh. When the set
+    of merged objects changes, the cell is merged again within the frame's build budget. (Before,
+    one finer object kept its whole cell unmerged: Appenzell from 45 m drew 4165 calls, now 2233.)
+  - Static objects have fixed matrices (`freeze`, explorer/objects.ts) and the scene does not
+    auto-update its own matrix: three otherwise recomputed the world matrix of every object of
+    the area (20 000 and more, hidden levels included) twice a frame, 4–7 ms of CPU in a town.
+    Animated objects (lifts, water) keep three's automatic matrices.
+  - The terrain height (`Heightfield.at`) is taken on the drawn terrain triangles, not
+    bilinear, so trees, grass and roads meet the surface that is drawn.
   - Single trees and props are instanced: one template per (catalogue id, seed variant, inputs);
     trees use one template per 3 m height near the camera and one shared template far away,
     each instance scaled to its measured height.
-- **Sky and light**: the viewer's `sky/presets/summer-afternoon` environment, Neutral tone mapping,
-  the same sun, hemisphere light and environment intensity. The far-terrain backdrop is left out
-  (the area itself is the terrain).
+- **Sky and light** (explorer/scene.ts, explorer/light/): the viewer's
+  `sky/presets/summer-afternoon` environment; the far-terrain backdrop is left out (the area itself
+  is the terrain). The world light (default; `#light=old` keeps the viewer's look):
+  - sun shaded by the terrain and, beyond the shadow map, by the baked surface model of trees and
+    buildings; indirect light from the sky dome (prefiltered, with a ground bounce and a veil of
+    sun-coloured light that takes the saturated zenith blue out of the shade);
+  - the indirect light is reduced by the terrain's sky view and by the depth under the canopy and
+    roofs around (the surface model averaged over about 22 m), and the hidden part of the sky is
+    replaced by the bounce of the lit surroundings (façades, slopes: a light, slightly warm
+    albedo under part sun, part sky). Shade in a street is then a neutral, slightly warm grey;
+  - tone curve: Neutral's shoulder with a smaller toe (0.01 instead of 0.04 subtracted, quadratic
+    below 0.02). Neutral's own toe crushed shade (outdoors 0.01–0.08 linear) and, subtracting the
+    same amount from every channel, turned a cool dark grey navy;
+  - the same at every quality level (`#quality=low|medium|high` changes the pixel ratio and the
+    shadows only).
+- **Surface albedos**: road surfaces carry about their real albedo (linear): new asphalt 0.08,
+  worn asphalt 0.15, cracked 0.14, setts 0.17, concrete slabs 0.35. Kerbs and other block strips
+  are mapped along their length (`Sheet.sweep(…, { uv: true })`, the `uv` projection), so the
+  stone runs along the kerb on its faces.
 
 Level-of-detail distances (m, at detail factor 1):
 
@@ -349,7 +397,13 @@ Paths and street trams keep their own heights (paths follow the terrain, trams t
   except within 150 m of a tunnel portal (a cutting, a gallery); lines more than 6 m above it are
   counted (`terrain:floating`), not failed (ramps on structures OSM does not tag);
 - `buildings`: no building standing in a road or railway (its drawn width), counted per class
-  (`buildings:in-<class>`); canopies and passages are exempt (see Streets between buildings).
+  (`buildings:in-<class>`); canopies and passages are exempt (see Streets between buildings);
+- `street`: the built terrain rises no more than 0.3 m above a drawn road, in the carriageway
+  (`street:through`, the terrain showing through the road) or between its edge and the facades
+  along it (`street:bank`, through the pavement); counted when 4 m or more of the road is affected.
+
+Ways the rules do not model (`none` in rules/roads.yaml: pedestrian ways; not in
+placements.json) are left out of every check; `--all-ways` checks them too.
 
 It prints the worst places in local coordinates and exits with 1 when a check fails, so a fix is
 measured across all areas, not at the one place someone looked. Besides the sample areas,
@@ -430,7 +484,9 @@ built in two steps:
   along the outline, by refined marching squares for a union) so the surface follows the grid
   rather than spanning the junction with a few large triangles. The Explorer then lifts patches
   and road cross-sections wherever the terrain mesh would rise within 3 cm of them
-  (`GROUND_CLEAR_M`, explorer/objects.ts).
+  (`GROUND_CLEAR_M`, explorer/objects.ts); for roads the terrain is taken as its highest point
+  within a metre of each vertex, so it does not poke through between two road vertices (dark
+  terrain patches on gravel tracks).
 - **Drawing.** The junction placement (`assets/structures/t-junction` or `four-way-junction`,
   rules/junctions.yaml) carries the layout in `inputs.junction` (outline with heights, arms with
   their mouths, corners with the side elements both arms share) and an `area` anchor; the
@@ -524,6 +580,11 @@ forest, orchard, heath, scrub); trees and hedges → `vegetation`; points → `p
 when the POI table says `assets/props/none`. A decision that names an id missing from the
 catalogue, or "none", goes to `unplaced`. `checkPlacements()` checks a document (used by the tests
 and on load).
+
+`groundWays` (optional): the roads the rules give `none` (pedestrian ways) that lie on the ground
+(not a bridge, tunnel, corridor, indoor, covered or below level 0), for the Explorer to paint:
+`{ fid, surface, widthM, at, points }` with the decided road surface, the mapped or fitted width
+(else the class default of world/pipeline/ways.py) and the line as [x, z] relative to `at`.
 
 ## Code
 

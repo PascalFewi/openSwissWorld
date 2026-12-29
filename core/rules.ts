@@ -25,7 +25,11 @@
  *   "osm.natural": water    dotted paths read nested inputs
  *
  * `then` is an ID, or a map of named IDs when one decision yields several things
- * (for example `{ asset: …, ensemble: … }`).
+ * (for example `{ asset: …, ensemble: … }`), or `none` (nothing to place).
+ *
+ * `off: true` switches a rule off: it stays in the file but never matches, so the rules after it
+ * decide (a switch for a whole policy, such as not modelling pedestrian ways). The default (the
+ * last rule) cannot be switched off.
  */
 import { parse } from 'yaml';
 
@@ -40,6 +44,8 @@ export interface Rule {
   when?: Record<string, Condition>;
   then: string | Record<string, string>;
   note?: string;
+  /** Switched off: never matches (see the file comment). */
+  off?: boolean;
 }
 
 export interface RuleTable {
@@ -87,6 +93,7 @@ function test(value: unknown, cond: Condition): boolean {
 }
 
 export function matches(rule: Rule, input: Record<string, unknown>): boolean {
+  if (rule.off) return false;
   if (!rule.when) return true;
   return Object.entries(rule.when).every(([field, cond]) => test(read(input, field), cond));
 }
@@ -102,6 +109,7 @@ export function checkTable(table: RuleTable): string[] {
   const out: string[] = [];
   const last = table.rules[table.rules.length - 1];
   if (!last || last.when) out.push(`${table.file}: the last rule must have no "when" (the default)`);
+  if (last?.off) out.push(`${table.file}: the default (the last rule) cannot be switched off`);
   table.rules.forEach((r, i) => {
     if (!r.when && i < table.rules.length - 1) out.push(`${table.file}: rule ${i + 1} has no "when" but is not last; later rules never apply`);
     if (!r.then) out.push(`${table.file}: rule ${i + 1} has no "then"`);

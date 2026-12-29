@@ -58,6 +58,73 @@ class Fit(unittest.TestCase):
         self.assertAlmostEqual(out.length, 50 - 9.4, places=3)
 
 
+class StreetSpace(unittest.TestCase):
+    """Between a road and the facades along it the terrain lies at the road's height (the
+    pavement), not as a bank showing through it; never below the facing building's base."""
+
+    @staticmethod
+    def carve(rows, ground):
+        from pipeline.terrain import Grid
+        from pipeline.ways import Carver, street_space
+
+        grid = Grid(e0=-20.0, n1=40.0, step=2.0, h=ground.copy())
+        pts = np.column_stack([np.arange(0, 61, 2.0), np.full(31, 10.0)])
+        f = facades.Facades(rows)
+        street = street_space(f, grid, pts, 2.4)
+        carver = Carver(grid)
+        carver.road(pts, np.full(len(pts), 100.0), 2.4, space=street[0] if street else None, floor=street[1] if street else None)
+        carver.apply()
+        return grid, street
+
+    @staticmethod
+    def sloped():
+        # Rising 0.4 m per metre to the north (rows go south from n1 = 40).
+        n = 40.0 - np.arange(41)[:, None] * 2.0
+        return np.broadcast_to(100.0 + 0.4 * (n - 10.0), (41, 61)).astype(np.float32)
+
+    def test_the_space_up_to_the_facade_is_flat(self):
+        # A bank 1 m high between the road's edge and a house row whose facade is 7 m from the
+        # centre line (4.6 m from the edge); the houses stand at the road's level.
+        ground = np.full((41, 61), 100.0, np.float32)
+        ground[12, :] = 101.0  # n = 16
+        grid, street = self.carve([box(10, 17, 50, 27)], ground)
+        self.assertIsNotNone(street)
+        e = np.arange(14, 47, 1.0)
+        for off in (5.0, 6.0, 6.8):
+            h = grid.sample(e, np.full(len(e), 10.0 + off))
+            self.assertLess(float(np.max(h)) - 100.0, 0.3, f"bank {off} m from the centre")
+
+    def test_no_wall_on_air(self):
+        # Houses uphill (facade 8 m from the centre line), their lowest ground 3.2 m over the
+        # road: the space in front of them is not cut below it.
+        grid, street = self.carve([box(10, 18, 50, 28)], self.sloped())
+        h = grid.sample(np.arange(14, 47, 2.0), np.full(17, 17.9))
+        self.assertGreaterEqual(float(np.min(h)), 103.2 - 0.05)
+
+    def test_a_filler_does_not_take_a_carriageway(self):
+        # A junction corner ray (filler) crossing a road at another height: the road keeps its own.
+        from pipeline.terrain import Grid
+        from pipeline.ways import Carver
+
+        grid = Grid(e0=-20.0, n1=40.0, step=2.0, h=np.full((41, 61), 100.0, np.float32))
+        carver = Carver(grid)
+        road = np.column_stack([np.arange(0, 61, 2.0), np.full(31, 10.0)])
+        carver.road(road, np.full(31, 100.0), 2.4)
+        ray = np.column_stack([np.full(21, 30.0), np.arange(0, 21, 1.0)])
+        carver.road(ray, np.full(21, 101.5), 0.6, fade=1.5, filler=True)
+        carver.apply()
+        h = grid.sample(np.array([30.0, 30.0, 30.0]), np.array([9.0, 10.0, 11.0]))
+        self.assertLess(float(np.max(np.abs(h - 99.96))), 0.01)
+        # Off the road the filler still carves.
+        self.assertAlmostEqual(float(grid.sample(np.array([30.0]), np.array([20.0]))[0]), 101.46, places=2)
+
+    def test_open_ground_is_not_flattened(self):
+        grid, street = self.carve([], self.sloped())
+        self.assertIsNone(street)
+        h = grid.sample(np.array([30.0]), np.array([19.0]))
+        self.assertGreater(float(h[0]) - 100.0, 2.0)
+
+
 class Canopy(unittest.TestCase):
     def test_tracks_through_a_hall(self):
         rails = [LineString([(-50, 0), (150, 0)])]
