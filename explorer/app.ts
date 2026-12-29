@@ -28,7 +28,9 @@ import { buildTerrain, Heightfield, OPEN_SLOTS, OPEN_STRIDE, type GroundLayers }
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const DEG = Math.PI / 180;
-const PACKAGES = '/world/out';
+/** Under the site's base path: `/` on the dev server, the repository's name on GitHub Pages. */
+const WORLD = `${import.meta.env.BASE_URL}world`;
+const PACKAGES = `${WORLD}/out`;
 /** Buildings: 'mesh' (the default), 'shell', or null for the generated ones (`#buildings=generated`). */
 let buildingStudy: string | null = 'mesh';
 /** Stage of the measured meshes (literal.ts): exact | texture | 3d (the default) | legacy. */
@@ -268,7 +270,7 @@ class Explorer {
   }
 
   async listAreas(): Promise<void> {
-    const res = await fetch('/world/areas.json');
+    const res = await fetch(`${WORLD}/areas.json`);
     this.areas = ((await res.json()) as { areas: AreaDef[] }).areas;
     await Promise.all(
       this.areas.map(async (a) => {

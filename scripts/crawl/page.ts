@@ -643,7 +643,7 @@ const lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] +
 export function sharpKinks(): Array<Found & { cam: string }> {
   const out: Array<Found & { cam: string }> = [];
   for (const l of linesOf(new Set(['roads', 'rail', 'bridges']))) {
-    const min = minRadiusOf(l.tags);
+    const min = minRadiusOf(l.tags, typeof l.p.inputs?.region === 'string' ? l.p.inputs.region : undefined);
     if (!min) continue;
     for (const k of kinks(l.pts.map((q) => [q[0], q[2]] as V2), min.r)) {
       // Height and direction at the kink: from the nearest vertex.

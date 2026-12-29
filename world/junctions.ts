@@ -853,13 +853,16 @@ export function layoutJunctions(placements: Placement[], lookup: Lookup): { unpl
       stats.absorbed++;
       continue;
     }
+    const ws = road.p.inputs?.widthsM;
+    // A width that follows the facades (one per point) is cut with the line.
+    const widths = Array.isArray(ws) && ws.length === road.line.length ? cutLine(road.line, ws as number[], t.start, L - t.end).vals.map((w) => Math.round(w * 100) / 100) : undefined;
     const cut = cutLine(road.line, road.heights, t.start, L - t.end);
     road.line = cut.pts;
     road.heights = cut.vals;
     const p = road.p;
     p.anchor = { type: 'line', points: cut.pts.map(([x, z]) => [r2(x - p.at[0]), r2(z - p.at[2])] as Vec2) };
     p.heights = cut.vals.map((h) => Math.round((h - p.at[1]) * 1000) / 1000);
-    p.inputs = { ...p.inputs, trimM: [r2(t.start), r2(t.end)] };
+    p.inputs = { ...p.inputs, trimM: [r2(t.start), r2(t.end)], ...(widths ? { widthsM: widths } : {}) };
   }
 
   clipSides(placements, roads, patches, remove, lookup, stats);

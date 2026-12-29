@@ -168,6 +168,23 @@ class Alignment(unittest.TestCase):
         free, _ = alignment.fit_segment(q, None, None, r_min, tol, room=room, r_floor=floor)
         self.assertEqual(alignment.sharp_ends(free, "rail-service", floor), (False, False))
 
+    def test_two_pins_on_one_chord_make_no_zig_zag(self):
+        # A tram through the nodes of its street: two nodes 0.5 m apart, mapped 4 cm across.
+        q = np.array([(0, 0), (30, 0), (30.5, 0.04), (60, 0)], float)
+        r_min, floor, tol = alignment.LIMITS["tram"]
+        out, _ = alignment.fit_segment(q, None, None, r_min, tol, r_floor=floor, pins=[1, 2])
+        self.assertGreater(min_radius(out, "tram"), floor / 1.25)
+        self.assertLess(off(out, q), 0.1)
+
+    def test_an_end_tangent_is_eased_at_most_the_joint_limit(self):
+        t = np.array([1.0, 0.0])
+        d = np.array([math.cos(0.5), math.sin(0.5)])
+        e = alignment.rotate_towards(t, d, 0.05)
+        self.assertAlmostEqual(math.atan2(e[1], e[0]), 0.05, places=9)
+        self.assertAlmostEqual(float(np.linalg.norm(e)), 1.0, places=9)
+        e = alignment.rotate_towards(t, np.array([math.cos(-0.01), math.sin(-0.01)]), 0.05)
+        self.assertAlmostEqual(math.atan2(e[1], e[0]), -0.01, places=9)
+
     def test_radius_measure(self):
         t = np.arange(0, 1.0, 2.0 / 50)
         circle = np.column_stack([50 * np.cos(t), 50 * np.sin(t)])

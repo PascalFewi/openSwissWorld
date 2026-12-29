@@ -434,11 +434,12 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                     continue
                 # Streets fit between the facades (facades.py); a tagged width is kept.
                 fitted_w = None
+                fitted_ws = None
                 if domain == "roads" and facades is not None and num(t.get("width")) is None and not bridge:
                     w0 = DEFAULT_WIDTH[hw]
                     if (lanes := num(t.get("lanes"))):
                         w0 = max(w0, lanes * 3.1)
-                    pts, fitted_w = facades.fit(pts, w0, facades_.MIN_WIDTH_M.get(hw, 2.5))
+                    pts, fitted_w, fitted_ws = facades.fit(pts, w0, facades_.MIN_WIDTH_M.get(hw, 2.5), widths=True)
                 raw = dtm.sample(pts[:, 0], pts[:, 1])
                 fid = f"w:{item['id']}" + (f":{k}" if len(pieces) > 1 else "") + (f".{j}" if len(subs) > 1 else "")
                 inputs: dict
@@ -474,11 +475,15 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                             width = max(width, lanes * 3.1)
                         if w:
                             inputs["widthM"] = w
-                        elif fitted_w is not None and fitted_w < width:
-                            width = fitted_w
-                            inputs["widthM"] = fitted_w
+                        elif fitted_w is not None and (fitted_w < width or fitted_ws is not None):
+                            width = min(width, fitted_w)
+                            inputs["widthM"] = width
                             inputs["widthFrom"] = "buildings"
                             stats["roads:fitBetweenBuildings"] += 1
+                            if fitted_ws is not None and len(fitted_ws) == len(pts):
+                                # The street's width at each point of its line (facades.py).
+                                inputs["widthsM"] = [float(x) for x in fitted_ws]
+                                stats["roads:widthAlong"] += 1
                         if not t.get("surface") and hw in MINOR:
                             seen = aerial_.road_surface(air, pts, width)
                             if seen:

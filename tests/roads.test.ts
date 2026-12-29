@@ -261,6 +261,49 @@ test('roads: a mapped bridge keeps its openings free (docs/domains/infrastructur
   }
 });
 
+test('roads: a pier keeps off the ways below a deck: shifted, or a portal frame (infrastructure.md 2.2)', () => {
+  const depth = Array.from({ length: 31 }, () => 8);
+  const base = { lengthM: 60, supportsM: [0, 30, 60], openings: [[0, 60, 2.0, 'road']], depthM: depth, depthStepM: 2, abutments: [true, true], deckLeftM: 6, deckRightM: 2 };
+  // Leg offsets are from the axis; the layout gives them from the deck's centre line (2 m left).
+  assert.deepEqual(bridgeLayout({ ...base, pierLegsM: [[[-6.8, -6], [6, 6.8]]] }, 60, 'beam')!.legs, [[[-8.8, -8], [4, 4.8]]]);
+  assert.deepEqual(bridgeLayout(base, 60, 'beam')!.legs, [null]);
+  const inputs = { ...base, deckLeftM: 4, deckRightM: 4, pierLegsM: [[[-5.3, -4.5], [4.5, 5.3]]] };
+  const built = builder.build('assets/structures/concrete-beam-bridge', { seed: 1, lod: 0, anchor: { type: 'line', points: [[0, 0], [60, 0]] }, inputs });
+  built.object.updateMatrixWorld(true);
+  let legs = 0;
+  built.object.traverse((o) => {
+    const pos = ((o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined)?.getAttribute('position');
+    if (!pos) return;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      if (Math.abs(v.x - 30) < 2.5 && v.y < -4) {
+        legs++;
+        assert.ok(Math.abs(v.z) >= 4.5 - 1e-3 && Math.abs(v.z) <= 5.3 + 1e-3, `pier vertex at z ${v.z.toFixed(2)}: on the ways below`);
+      }
+    }
+  });
+  assert.ok(legs > 0, 'no legs drawn');
+  disposeGeometries(built.object);
+});
+
+test('roads: a street whose width follows the facades is drawn stretch by stretch, never wider', async () => {
+  const { widthStretches } = await import('../generators/roads/profile.ts');
+  const pts: Vec2[] = Array.from({ length: 11 }, (_, i) => [i * 2, 0]);
+  const ws = [4, 4, 4.1, 4, 3.4, 3.2, 3.2, 3.3, 4, 4, 4];
+  const st = widthStretches({ widthFrom: 'buildings', widthsM: ws }, pts, 20)!;
+  assert.ok(st.length >= 3);
+  assert.equal(st[0]![0], 0);
+  assert.equal(st.at(-1)![1], 20);
+  for (let i = 0; i < pts.length; i++) {
+    const s = i * 2;
+    const at = st.find(([a, b]) => s >= a - 1e-9 && s <= b + 1e-9)!;
+    assert.ok(at[2] <= ws[i]! + 1e-9, `${at[2]} m drawn at ${s} m where the gap allows ${ws[i]}`);
+  }
+  assert.equal(widthStretches({ widthFrom: 'buildings', widthsM: ws.map(() => 4) }, pts, 20), null);
+  assert.equal(widthStretches({ widthsM: ws }, pts, 20), null);
+});
+
 test('roads: bridge types follow their spans', () => {
   const t = table('road-structures.yaml');
   assert.equal(pick(t, { osm: { railway: 'rail', bridge: 'yes' }, region: 'grisons', lengthM: 120, spanM: 24 }), 'assets/structures/stone-arch-bridge');

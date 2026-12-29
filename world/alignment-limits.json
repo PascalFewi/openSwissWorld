@@ -1,0 +1,21 @@
+{
+  "about": "Horizontal alignment limits per class (docs/domains/infrastructure.md, part 1): [R_min design minimum, R_floor vehicle floor, corridor tolerance] in metres. Read by world/pipeline/alignment.py and scripts/crawl/core.ts.",
+  "classes": {
+    "rail": [300, 150, 1.5],
+    "rail-service": [150, 100, 1.0],
+    "metre": [100, 40, 1.5],
+    "rack": [80, 40, 1.0],
+    "funicular": [100, 40, 0.5],
+    "light-rail": [100, 40, 1.0],
+    "tram": [25, 14, 0.75],
+    "motorway": [400, 120, 1.5],
+    "link": [50, 20, 1.5],
+    "primary": [120, 10, 2.0],
+    "secondary": [80, 10, 2.0],
+    "tertiary": [50, 8, 2.0],
+    "minor": [25, 6, 2.4],
+    "lane": [15, 5, 1.7],
+    "cycleway": [10, 3, 1.0]
+  },
+  "narrowRegions": ["grisons", "engadin", "val-muestair"]
+}

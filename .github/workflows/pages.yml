@@ -1,0 +1,112 @@
+# Builds the Explorer and the area packages from open data and deploys them to GitHub Pages.
+#
+# Disabled on purpose: it runs only when started by hand (Actions > Explorer on GitHub Pages >
+# Run workflow), and only deploys once Pages is switched on with "GitHub Actions" as its source.
+# Read docs/PUBLISHING.md before enabling it: costs, limits and the data licences.
+#
+# No data is committed: every run fetches it (swisstopo through the STAC API, the building
+# register, the forest mix raster, the OpenStreetMap extract from Geofabrik). The measured
+# building meshes are never published (scripts/pages.ts).
+name: Explorer on GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: "Areas to build: 'all' or ids from world/areas.json separated by commas"
+        required: true
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OSW_WORLD_CACHE: ${{ github.workspace }}/../osw-world-cache
+      AREAS: ${{ inputs.areas }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: world/requirements.txt
+
+      - name: Install
+        run: |
+          npm ci
+          pip install -r world/requirements.txt
+
+      - name: Check
+        run: npm run check
+
+      # swisstopo tiles, the building register and other downloads: stable, so kept between runs
+      # (about 2.5 GB for all areas). The OSM extract and the per-area OSM cache are not kept:
+      # every run reads the current extract.
+      - name: Restore the download cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.OSW_WORLD_CACHE }}/tiles
+            ${{ env.OSW_WORLD_CACHE }}/gwr
+            ${{ env.OSW_WORLD_CACHE }}/http
+          key: osw-world-${{ hashFiles('world/areas.json') }}
+          restore-keys: osw-world-
+
+      - name: Fetch the OpenStreetMap extract
+        run: |
+          mkdir -p "$OSW_WORLD_CACHE"
+          curl -fsSL --retry 3 -o "$OSW_WORLD_CACHE/switzerland-latest.osm.pbf" \
+            https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+
+      - name: Build the areas
+        working-directory: world
+        run: python -m pipeline.build --area "$AREAS"
+
+      - name: Place the areas
+        run: node world/place.ts "$AREAS"
+
+      - name: Save the download cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.OSW_WORLD_CACHE }}/tiles
+            ${{ env.OSW_WORLD_CACHE }}/gwr
+            ${{ env.OSW_WORLD_CACHE }}/http
+          key: osw-world-${{ hashFiles('world/areas.json') }}-${{ github.run_id }}
+
+      - name: Build the site
+        run: |
+          OSW_PAGES=1 npx vite build --base "/${{ github.event.repository.name }}/"
+          node scripts/pages.ts dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}explorer.html
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

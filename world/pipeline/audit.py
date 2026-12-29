@@ -55,6 +55,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
@@ -284,7 +285,9 @@ def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
         else:
             stats["align:ok"] += 1
     # Joints: ways that continue each other; on railways and tram lines also a turnout and its
-    # through track (every pair within 60° of straight on).
+    # through track (an arm and the arm it continues best, within 60° of straight on: at a
+    # diamond crossing of two tracks at a small angle, an arm and the other track's far arm are
+    # not a joint).
     for node, members in ends.items():
         for fam in ("rail", "road"):
             leads = [(fid, cls, d) for fid, q, cls in members if alignment.family(cls) == fam and (d := _lead2(q)) is not None]
@@ -294,6 +297,12 @@ def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
             )
             if fam == "road":
                 pairs = pairs[:1]
+            else:
+                best = {}
+                for dot, a, b in pairs:  # ascending: the first pair of an arm is its best
+                    best.setdefault(a, b)
+                    best.setdefault(b, a)
+                pairs = [(dot, a, b) for dot, a, b in pairs if best.get(a) == b or best.get(b) == a]
             for dot, a, b in pairs:
                 floor = min(alignment.LIMITS[leads[a][1]][1], alignment.LIMITS[leads[b][1]][1])
                 defl = float(np.arccos(min(1.0, -dot)))
@@ -628,7 +637,13 @@ def _road_building_conflicts(area: str, lines, stats: Counter, worst: list) -> N
             hw = osm.get("highway")
             cls = "path" if hw in PATHS else hw or "road"
             width = f["inputs"].get("widthM") or DEFAULT_WIDTH.get(hw, 4.0)
-        corridor = LineString(p[:, :2]).buffer(width / 2, cap_style="flat")
+        ws = f["inputs"].get("widthsM")
+        if ws and len(ws) == len(p):
+            # A street whose width follows the facades (facades.py): each segment at its own.
+            corridor = shapely.union_all([LineString(p[i:i + 2, :2]).buffer(min(ws[i], ws[i + 1]) / 2, cap_style="flat")
+                                          for i in range(len(p) - 1) if np.linalg.norm(p[i + 1, :2] - p[i, :2]) > 1e-6])
+        else:
+            corridor = LineString(p[:, :2]).buffer(width / 2, cap_style="flat")
         for j in tree.query(corridor):
             b = polys[int(j)]
             ov = corridor.intersection(b).area

@@ -218,6 +218,57 @@ class Structure(unittest.TestCase):
         self.assertEqual(inputs["abutments"], [True, True])
         self.assertLessEqual(inputs["spanM"], bridges.SPAN_MAX_M["rail"])
 
+    def test_a_street_square_between_stations_is_an_opening(self):
+        # The street crosses square to the axis half way between two cross-sections.
+        street = dict(STREET, line=[[100.5, 60.0], [100.5, 140.0]])
+        d = bridges.Decks([RAIL, street, APPROACH], kind_of, flat(), CLIP, None, Counter())
+        g = d.groups[0]
+        self.assertEqual(len(g["openings"]), 1)
+        a, b = g["openings"][0][:2]
+        self.assertLess(a, 20.5 - 2.4)
+        self.assertGreater(b, 20.5 + 2.4)
+        for p in g["supports"][1:-1]:
+            self.assertFalse(a < p < b)
+
+    def test_no_abutment_in_an_opening_at_the_end(self):
+        # A street passes under the east end of the deck: no abutment stands in it.
+        street = dict(STREET, line=[[118.0, 60.0], [118.0, 140.0]])
+        d = bridges.Decks([RAIL, street, APPROACH], kind_of, flat(), CLIP, None, Counter())
+        g = d.groups[0]
+        self.assertGreater(g["openings"][0][1], 40.0 - 0.5)
+        self.assertEqual(bridges.piece_inputs(g, g["axis"])["abutments"], [True, False])
+
+    def test_pier_legs_keep_off_the_ways_below(self):
+        # Nothing under the deck: the full width.
+        self.assertIsNone(bridges.pier_legs(5.0, 5.0, [(6.0, 9.0)]))
+        # A way under the right half: the pier stands on the free left part.
+        self.assertEqual(bridges.pier_legs(5.0, 5.0, [(-6.0, 0.5)]), [[0.5, 5.0]])
+        # Ways under the whole deck: a portal frame, a leg beyond each side of them.
+        legs = bridges.pier_legs(3.0, 3.0, [(-4.0, 4.0)])
+        self.assertEqual(legs, [[-4.0 - bridges.PORTAL_LEG_M, -4.0], [4.0, 4.0 + bridges.PORTAL_LEG_M]])
+        # A leg does not land on a neighbouring way: it moves beyond that one too.
+        legs = bridges.pier_legs(3.0, 3.0, [(-4.0, 4.0), (4.3, 7.0)])
+        self.assertEqual(legs[1], [7.0, 7.0 + bridges.PORTAL_LEG_M])
+
+    def test_a_deck_along_a_street_has_no_pier_on_it(self):
+        # A 90 m road viaduct straight above a street running the same way (5.5 m wide), the
+        # street 2 m right of the axis: piers stand left of it, off its carriageway.
+        deck = {"id": 51, "tags": {"highway": "secondary", "bridge": "yes", "layer": "1"}, "line": [[50.0, 100.0], [140.0, 100.0]]}
+        street = {"id": 52, "tags": {"highway": "secondary"}, "line": [[30.0, 98.0], [160.0, 98.0]]}
+        surface = Stub(lambda e, n: np.where((np.abs(np.asarray(n) - 100.0) < 6) & (np.asarray(e) > 50) & (np.asarray(e) < 140), GROUND + 9.0, GROUND))
+        d = bridges.Decks([deck, street], kind_of, flat(), CLIP, surface, Counter())
+        g = d.groups[0]
+        inputs = bridges.piece_inputs(g, g["axis"])
+        inner = inputs["supportsM"][1:-1]
+        self.assertTrue(inner)
+        self.assertEqual(len(inputs["pierLegsM"]), len(inner))
+        half = kind_of(street["tags"])[1]
+        for legs in inputs["pierLegsM"]:
+            self.assertIsNotNone(legs)
+            for a, b in legs:
+                # Offsets to the left of the axis (north): the street's band is -2 ± half.
+                self.assertTrue(a >= -2.0 + half + bridges.PIER_WAY_MARGIN_M - 1e-6 or b <= -2.0 - half - bridges.PIER_WAY_MARGIN_M + 1e-6)
+
     def test_footbridges_over_nothing_are_counted(self):
         over = {"id": 31, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[90.0, 100.0], [110.0, 100.0]]}
         nothing = {"id": 32, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[20.0, 30.0], [40.0, 30.0]]}

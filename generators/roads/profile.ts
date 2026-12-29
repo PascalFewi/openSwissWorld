@@ -190,6 +190,39 @@ export function mappedProfile(entry: Entry, inputs: Record<string, unknown>): { 
 }
 
 /**
+ * A street whose width follows the facades (`inputs.widthsM`, one width per point of its line,
+ * world/pipeline/facades.py): stretches [s0, s1, width] along a path of `length` over which the
+ * width varies by less than WIDTH_STEP_M, each drawn at the narrowest width in it, so the street
+ * is never wider than the gap anywhere. Null for a street of one width.
+ */
+export const WIDTH_STEP_M = 0.2;
+export function widthStretches(inputs: Record<string, unknown>, points: ReadonlyArray<readonly number[]>, length: number): Array<[number, number, number]> | null {
+  const ws = inputs.widthsM;
+  if (inputs.widthFrom !== 'buildings' || !Array.isArray(ws) || ws.length !== points.length || ws.length < 2) return null;
+  if (!ws.every((w) => typeof w === 'number' && w > 0)) return null;
+  const st = [0];
+  for (let i = 1; i < points.length; i++) st.push(st[i - 1]! + Math.hypot(points[i]![0]! - points[i - 1]![0]!, points[i]![1]! - points[i - 1]![1]!));
+  const k = st[st.length - 1]! > 0 ? length / st[st.length - 1]! : 1;
+  const out: Array<[number, number, number]> = [];
+  let from = 0, lo = ws[0] as number, hi = lo;
+  for (let i = 1; i < ws.length; i++) {
+    const w = ws[i] as number;
+    if (Math.max(hi, w) - Math.min(lo, w) >= WIDTH_STEP_M) {
+      // The stretch ends half way to the next point, the narrower width reaching over the joint.
+      const cut = (st[i - 1]! + st[i]!) / 2;
+      out.push([from * k, cut * k, Math.min(lo, w)]);
+      from = cut;
+      lo = hi = w;
+    } else {
+      lo = Math.min(lo, w);
+      hi = Math.max(hi, w);
+    }
+  }
+  out.push([from * k, length, lo]);
+  return out.length > 1 ? out : null;
+}
+
+/**
  * The running surface the rules decided for a mapped way (`inputs.surface`, from
  * rules/road-surface.yaml: a mapped `surface=sett` is setts, not the class's asphalt). The
  * profile's own tint is its class colour for its own surface: kept when the decision is that
@@ -468,7 +501,22 @@ export const roadProfile: Generator = {
     const { path, mapped } = showroomPath(ctx, entry, p);
     const scenery = mapped || !ctx.showroom ? [] : ((p.preview?.scenery as Array<Record<string, unknown> & { item: string }> | undefined) ?? []);
     let sideReach = mapped ? (ctx.inputs.sideReach as SideReach | undefined) : undefined;
-    // Mapped: the measured or fitted width (mappedProfile).
+    // Mapped: the measured or fitted width (mappedProfile); a width that follows the facades
+    // is drawn stretch by stretch.
+    const stretches = mapped && ctx.anchor && (ctx.anchor.type === 'line' || ctx.anchor.type === 'path') ? widthStretches(ctx.inputs, ctx.anchor.points, path.length) : null;
+    if (stretches) {
+      for (const [a, b, w] of stretches) {
+        const part = mappedProfile(entry, { ...ctx.inputs, widthM: w });
+        const shift = (r?: Array<[number, number, number]>) =>
+          (r ?? [[0, Infinity, Infinity]]).filter(([s0, s1]) => s1 > a && s0 < b).map(([s0, s1, c]) => [Math.max(0, s0 - a), Math.min(b, s1) - a, Math.min(c, part.sideBudget ?? Infinity)] as [number, number, number]);
+        const reach = { left: shift(sideReach?.left), right: shift(sideReach?.right) };
+        drawProfile(kit, mats, ctx, part.entry, path.slice(a, b), { lod: ctx.lod, roadside: true, ground: false, sideReach: reach });
+      }
+      group.add(kit.build(entry.id, false));
+      const q0 = mappedProfile(entry, ctx.inputs).entry as unknown as Profile;
+      placeRoadside(group, ctx, q0, path, () => q0.widthM / 2, false, sideReach);
+      return { object: group, size: sizeOf(group) };
+    }
     const drawn = mapped ? mappedProfile(entry, ctx.inputs) : { entry };
     const q = drawn.entry as unknown as Profile;
     if (drawn.sideBudget !== undefined) {
