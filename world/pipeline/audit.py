@@ -13,6 +13,13 @@ across Switzerland instead of at the place someone looked.
   not jump: the change over the 4 m either side keeps the curve radius.
 - terrain: no railway or road (not on a bridge) more than 3 m under the terrain over 20 m, except
   near a tunnel portal; lines far above it are counted.
+- align (docs/domains/infrastructure.md, part 1): every road, railway and tram line (horizontal)
+  turns no tighter than its class floor (`align:sharp`, failed) and, outside hairpins, its design
+  minimum (`align:tight`, counted); where two ways continue each other (railways and trams: also
+  a turnout and its through track) the direction does not jump (`align:kinked`, failed); the
+  drawn line stays within its class corridor of the OSM line, or the corridor widened for the
+  class floor (`align:widened`, counted), never further (`align:offset`, failed; facades.py may
+  move a street towards the middle between its facades: `align:offset-facades`, counted).
 - buildings: no building stands in a drawn road or railway (its centre line widened by its width;
   bridges and tunnels excluded). A conflict is an overlap of more than 2 m² and 5 % of the
   footprint; reported per way class.
@@ -40,7 +47,7 @@ import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
-from . import bridges, profiles
+from . import alignment, bridges, profiles
 
 OUT = Path(__file__).resolve().parents[1] / "out"
 PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
@@ -175,10 +182,162 @@ def audit(area: str, all_ways: bool = False) -> tuple[Counter, list[tuple]]:
                 stats["joints:ok" if ok else "joints:kinked"] += 1
                 if not ok:
                     worst.append(("joints", round(jump, 3), fa["fid"], fb["fid"], ca, round(node[0] / 100, 1), round(node[1] / 100, 1)))
+    _alignment(area, lines, stats, worst)
+    _offsets(area, lines, stats, worst)
     _road_building_conflicts(area, lines, stats, worst)
     _terrain(area, lines, stats, worst)
     _street_space(area, lines, stats, worst)
     return stats, worst
+
+
+#: A bend of a road turning by this much or more is a hairpin: checked against the floor only.
+HAIRPIN_DEG = 120.0
+#: Slack on the corridor before a drawn line counts as off its OSM line (m).
+OFFSET_SLACK_M = 0.25
+
+
+def _align_class(f: dict) -> str | None:
+    if f["domain"] not in ("roads", "rail"):
+        return None
+    osm = dict(f["inputs"].get("osm", {}))
+    if f["domain"] == "rail" and "gauge" not in osm and f["inputs"].get("gaugeMm"):
+        osm["gauge"] = str(f["inputs"]["gaugeMm"])
+    return alignment.class_of(osm)
+
+
+def _hairpins(turn: np.ndarray, r: np.ndarray, r_min: float) -> np.ndarray:
+    """Chords that belong to a bend turning by HAIRPIN_DEG or more (VSS "Spitzkehre")."""
+    out = np.zeros(len(turn), bool)
+    tight = r < r_min
+    i = 0
+    while i < len(turn):
+        if not tight[i]:
+            i += 1
+            continue
+        sign = np.sign(turn[i])
+        j = i
+        while j + 1 < len(turn) and tight[j + 1] and np.sign(turn[j + 1]) == sign:
+            j += 1
+        # The whole bend: extended over gentler turns of the same sign on either side.
+        a, b = i, j
+        while a > 0 and np.sign(turn[a - 1]) == sign and r[a - 1] < 4 * r_min:
+            a -= 1
+        while b + 1 < len(turn) and np.sign(turn[b + 1]) == sign and r[b + 1] < 4 * r_min:
+            b += 1
+        if np.degrees(abs(turn[a:b + 1].sum())) >= HAIRPIN_DEG:
+            out[a:b + 1] = True
+        i = j + 1
+    return out
+
+
+def _lead2(q: np.ndarray, reach: float = 4.0):
+    """Unit horizontal direction from the first point to the point `reach` m along, None if shorter."""
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[:, :2], axis=0), axis=1))])
+    if s[-1] < reach:
+        return None
+    d = np.array([np.interp(reach, s, q[:, 0]) - q[0, 0], np.interp(reach, s, q[:, 1]) - q[0, 1]])
+    return d / max(float(np.hypot(*d)), 1e-9)
+
+
+def _alignment(area: str, lines, stats: Counter, worst: list) -> None:
+    """Horizontal radius of every drawn road, railway and tram line against its class, and the
+    direction at joints (module docstring). Radii are measured at the drawn vertices (about every
+    2 m, alignment.radii)."""
+    ends: dict[tuple[int, int], list[tuple[str, np.ndarray, str]]] = {}
+    for f, p in lines:
+        cls = _align_class(f)
+        if cls is None:
+            continue
+        r_min, r_floor, _ = alignment.LIMITS[cls]
+        xy = p[:, :2]
+        for q in (xy, xy[::-1]):
+            ends.setdefault((int(round(q[0, 0] * 100)), int(round(q[0, 1] * 100))), []).append((f["fid"], q, cls))
+        pts, turn, r = alignment.radii(xy, alignment.window_of(cls))
+        if len(turn) == 0:
+            stats["align:ok"] += 1
+            continue
+        hairpin = _hairpins(turn, r, r_min) if alignment.family(cls) == "road" else np.zeros(len(turn), bool)
+        sharp = r < r_floor / 1.25
+        tight = (r < r_min / 1.25) & ~hairpin
+        if hairpin.any():
+            stats["align:hairpin"] += 1
+        if sharp.any():
+            stats["align:sharp"] += 1
+            stats[f"align:sharp:{cls}"] += 1
+            i = int(np.argmin(np.where(sharp, r, np.inf)))
+            worst.append(("align", round(float(r[i]), 1), "sharp", f["fid"], cls, f"floor {r_floor:g}", round(float(pts[i, 0]), 1), round(float(pts[i, 1]), 1)))
+        elif tight.any():
+            stats["align:tight"] += 1
+            stats[f"align:tight:{cls}"] += 1
+        else:
+            stats["align:ok"] += 1
+    # Joints: ways that continue each other; on railways and tram lines also a turnout and its
+    # through track (every pair within 60° of straight on).
+    for node, members in ends.items():
+        for fam in ("rail", "road"):
+            leads = [(fid, cls, d) for fid, q, cls in members if alignment.family(cls) == fam and (d := _lead2(q)) is not None]
+            pairs = sorted(
+                (float(leads[a][2] @ leads[b][2]), a, b) for a in range(len(leads)) for b in range(a + 1, len(leads))
+                if leads[a][0] != leads[b][0] and float(leads[a][2] @ leads[b][2]) < -np.cos(np.radians(60.0))
+            )
+            if fam == "road":
+                pairs = pairs[:1]
+            for dot, a, b in pairs:
+                floor = min(alignment.LIMITS[leads[a][1]][1], alignment.LIMITS[leads[b][1]][1])
+                defl = float(np.arccos(min(1.0, -dot)))
+                ok = defl <= 4.0 / floor * 1.25
+                stats["align:joints" if ok else "align:kinked"] += 1
+                if not ok:
+                    stats[f"align:kinked:{leads[a][1]}"] += 1
+                    worst.append(("align", round(float(4.0 / max(defl, 1e-9)), 1), "kinked", leads[a][0], leads[b][0], f"{np.degrees(defl):.1f}°", node[0] / 100, node[1] / 100))
+
+
+def _osm_lines(area: str) -> dict[str, np.ndarray] | None:
+    """The OSM lines of an area (the cached extract), local x, z, by way id."""
+    from . import osm
+    from .area import load_areas
+    from .build import default_cache, default_pbf
+
+    a = load_areas().get(area)
+    if a is None:
+        return None
+    cache = default_cache()
+    try:
+        data = osm.extract_many(default_pbf(cache), [a], cache)[a.id]
+    except (OSError, ValueError):
+        return None
+    e0, n0 = a.origin
+    return {str(l["id"]): np.array([[p[0] - e0, -(p[1] - n0)] for p in l["line"]]) for l in data["lines"] if len(l["line"]) >= 2}
+
+
+def _offsets(area: str, lines, stats: Counter, worst: list) -> None:
+    """How far every drawn road, railway and tram line lies from its OSM line: within its class
+    corridor `tol` (+ OFFSET_SLACK_M), within the corridor widened for the class floor
+    (`align:widened`), or moved by more than the alignment allows (`align:offset`)."""
+    osm_lines = _osm_lines(area)
+    if osm_lines is None:
+        return
+    for f, p in lines:
+        cls = _align_class(f)
+        if cls is None:
+            continue
+        q = osm_lines.get(f["source"].get("osm", "").split("/")[-1])
+        if q is None:
+            continue
+        off = alignment.distance_to(p[:, :2], q)
+        i = int(np.argmax(off))
+        tol = alignment.LIMITS[cls][2]
+        if off[i] <= tol + OFFSET_SLACK_M:
+            stats["align:within"] += 1
+            continue
+        if off[i] <= tol * alignment.FLOOR_TOL + OFFSET_SLACK_M:
+            stats["align:widened"] += 1  # the corridor widened for the class floor (rule 4)
+            continue
+        # facades.py moves a street towards the middle between its facades; that is not the fit.
+        name = "offset-facades" if f["domain"] == "roads" and f["inputs"].get("widthFrom") == "buildings" else "offset"
+        stats[f"align:{name}"] += 1
+        if name == "offset":
+            worst.append(("align", -round(float(off[i]), 1), "offset", f["fid"], cls, f"tol {tol:g}", round(float(p[i, 0]), 1), round(float(p[i, 1]), 1)))
 
 
 def _carved(area: str):
@@ -386,9 +545,13 @@ def main() -> int:
         stats, worst = audit(area, args.all_ways)
         print(f"{area}: " + ", ".join(f"{k} {v}" for k, v in sorted(stats.items())))
         failed |= any(w for w in worst)
-        for kind in ("clearance", "curvature", "grade", "joints", "buildings", "terrain", "street"):
-            rows = sorted((w for w in worst if w[0] == kind), key=lambda w: w[1] if kind in ("clearance", "terrain") else -w[1])
-            for w in rows[: args.worst]:
+        for kind in ("clearance", "curvature", "grade", "joints", "align", "buildings", "terrain", "street"):
+            rows = sorted((w for w in worst if w[0] == kind), key=lambda w: w[1] if kind in ("clearance", "terrain", "align") else -w[1])
+            if kind == "align":  # the worst of each rule (sharp, kinked, offset)
+                rows = [w for sub in ("sharp", "kinked", "offset") for w in [r for r in rows if r[2] == sub][: args.worst]]
+            else:
+                rows = rows[: args.worst]
+            for w in rows:
                 print("   ", *w)
     return 1 if failed else 0
 

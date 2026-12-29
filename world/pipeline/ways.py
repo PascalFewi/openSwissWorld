@@ -59,6 +59,8 @@ def densify(line: np.ndarray, step: float) -> np.ndarray:
     s = np.concatenate([[0], np.cumsum(seg)])
     if s[-1] == 0:
         return line[:1]
+    if seg.max() <= step + 1e-6:
+        return line[:, :2]  # already dense (a fitted alignment, alignment.py): kept as it is
     t = np.linspace(0, s[-1], max(2, int(math.ceil(s[-1] / step)) + 1))
     return np.column_stack([np.interp(t, s, line[:, 0]), np.interp(t, s, line[:, 1])])
 

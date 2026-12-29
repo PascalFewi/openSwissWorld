@@ -142,6 +142,14 @@ Inputs used that `docs/DATA-INPUTS.md` does not list yet: `osm.junction`, `osm.s
 only: `osm.traffic_calming`, `osm.crossing:island`, `osm.bus_bay`, `osm.barrier`, `osm.covered`,
 `osm.wall`). The pipeline should also fold `cycleway:left/right/both` into `osm.cycleway`.
 
+**Alignment (world pipeline).** Before the world draws a road, `world/pipeline/alignment.py` refits
+its OSM polyline per class (motorway, link, primary, secondary, tertiary, minor, lane, cycleway):
+the vertex corners become curves no tighter than the class radius where the corridor around the
+OSM line (and the buildings beside it) allows. Junction nodes stay fixed, and only the two arms
+that run straight through a junction share a tangent, so real junction corners keep their angle.
+Pedestrian ways are not aligned; they follow a moved vertex. Rules, limits and audit checks:
+`docs/domains/infrastructure.md`, part 1.
+
 ## What the game needs (not solved here)
 
 - **Junction clearance.** The Explorer trims each way at its junction mouth (world/junctions.ts;
