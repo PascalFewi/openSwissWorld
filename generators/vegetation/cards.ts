@@ -314,21 +314,22 @@ function drawSilhouette(materials: MaterialKit, entry: Entry, needles: boolean, 
     c.fillStyle = inner;
     c.fillRect(-wide, 0, wide * 2, H * 1.2);
     // From above: leaf or needle masks in a lobed disc (lobes as the side view), lightened, the
-    // rim darker than the sunlit top. Drawn in the right half, 192 px for the crown diameter.
+    // rim darker than the sunlit top. Drawn in the right half, inside 68 % of it: the crown-top
+    // pyramid's corners lie on the half's edges, its sides cut it at 71 %.
     c.setTransform(1, 0, 0, 1, 288, 96);
     c.globalCompositeOperation = 'source-over';
     for (let j = 0; j < 36; j++) {
-      const a = j * 2.4, w = lobe(a), r = Math.sqrt((j + 0.5) / 36) * 62 * (0.75 + 0.35 * w), k = 0.85 + 0.35 * w;
-      c.drawImage(img, r * sin(a) - 30 * k, r * cos(a) - 30 * k, 60 * k, 60 * k);
+      const a = j * 2.4, w = lobe(a), r = Math.sqrt((j + 0.5) / 36) * 38 * (0.75 + 0.35 * w), k = 0.85 + 0.35 * w;
+      c.drawImage(img, r * sin(a) - 20 * k, r * cos(a) - 20 * k, 40 * k, 40 * k);
     }
     c.globalCompositeOperation = 'source-atop';
     c.globalAlpha = 0.4;
     c.fillStyle = '#fff';
     c.fillRect(-96, -96, 192, 192);
     c.globalAlpha = 1;
-    const rim = c.createRadialGradient(0, 0, 10, 0, 0, 96);
+    const rim = c.createRadialGradient(0, 0, 8, 0, 0, 66);
     rim.addColorStop(0, 'rgba(0,0,0,0)');
-    rim.addColorStop(1, 'rgba(0,0,0,0.4)');
+    rim.addColorStop(1, 'rgba(0,0,0,0.25)');
     c.fillStyle = rim;
     c.fillRect(-96, -96, 192, 192);
   }
@@ -369,18 +370,21 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
   // crown's envelope (outwards and up, as near crowns), so the far tree is lit as a volume. A
   // leafy crown also gets a low pyramid over its upper half (4 triangles), textured with the
   // crown seen from above: from a plane or a hillside, crossed planes alone read as thin shards.
+  // Its corners lie on the crossed planes (its ridges hide in them) and its normals lean up, so
+  // the facets do not show; the leafy disc of the texture fits inside it.
   const planes: THREE.BufferGeometry[] = [0, PI / 2].map((a) => new THREE.PlaneGeometry(wide, H * 1.123, 2, 1).translate(0, H * 0.548, 0).rotateY(a));
   for (const g of planes) {
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5);
   }
   if (!bare) {
-    const base = H * (Number(entry.base) || 0.2), d = (needles ? W * 0.85 : W * 1.2) / 2;
-    const y0 = base + (H - base) * (needles ? 0.4 : 0.5), y1 = base + (H - base) * (needles ? 0.8 : 0.92);
+    const base = H * (Number(entry.base) || 0.2), d = needles ? W * 0.5 : W * 0.74;
+    const y0 = base + (H - base) * (needles ? 0.4 : 0.5), y1 = base + (H - base) * (needles ? 0.72 : 0.8);
     const top = new THREE.BufferGeometry();
-    top.setAttribute('position', new THREE.Float32BufferAttribute([-d, y0, -d, d, y0, -d, d, y0, d, -d, y0, d, 0, y1, 0], 3));
+    top.setAttribute('position', new THREE.Float32BufferAttribute([d, y0, 0, 0, y0, d, -d, y0, 0, 0, y0, -d, 0, y1, 0], 3));
     top.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(15).fill(0), 3));
-    top.setAttribute('uv', new THREE.Float32BufferAttribute([0.5, 1, 1, 1, 1, 0, 0.5, 0, 0.75, 0.5], 2));
+    top.setAttribute('uv', new THREE.Float32BufferAttribute([1, 0.5, 0.75, 1, 0.5, 0.5, 0.75, 0, 0.75, 0.5], 2));
+    top.userData.up = true;
     top.setIndex([4, 1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3]);
     planes.push(top);
   }
@@ -389,6 +393,7 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
     const n = new V();
     for (let i = 0; i < pos.count; i++) {
       n.set((pos.getX(i) / (wide / 2)) * 0.9, 0.3 + 0.5 * (pos.getY(i) / H), (pos.getZ(i) / (wide / 2)) * 0.9).normalize();
+      if (g.userData.up) n.y += 1.2, n.normalize();
       nrm.setXYZ(i, n.x, n.y, n.z);
     }
   }

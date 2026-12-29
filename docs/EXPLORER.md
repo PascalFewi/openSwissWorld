@@ -180,6 +180,19 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
   - open ground (ground surfaces of grass in the catalogue groups Grassland, Slope studies, Crops,
     Cultivation, Recreation) gets a shadow lift: pixels far darker than their 12 m neighbourhood or
     than the slot's typical lit luminance in this area are lifted (the photo's baked tree shadows);
+  - every ground but paved ways is delit (ground detail on): the photo keeps its colour at about
+    25 m and its brightness at about 100 m (or the slot's typical lit level on open ground, if
+    brighter); finer contrast is compressed, darks much more than lights. Shade wider than 25 m
+    takes the colour at 100 m, open ground in a fully shaded neighbourhood takes its slot's
+    typical lit colour, and blue never exceeds the larger of red and green (shade in the photo is
+    blue). Near the camera the grain and the scene's own light carry the detail. The bumps that
+    stood out before were real swissALTI3D relief (the terrain is the DTM, checked against the raw
+    tiles: median difference 0, only road and rail cuts differ), made heavier by baked shading;
+  - steep ground (beyond about 35°, normal from screen derivatives) samples its grain and paved
+    way colour on the three world planes (triplanar; a plane under 6 % weight is skipped) instead
+    of stretching the top view down the slope; there the photo's contrast and the bump are
+    dropped. A paved way steeper than about 20° is drawn as a flight of steps: dark risers and
+    light nosings every 16 cm of height, within 90 m of the camera (Lausanne's stairs);
   - flowers come from the surface's catalogue scatter (flowered parts: rate Ã— chance Ã— 12, in
     patches, each colour in its own patches): 3D tufts and flowers within 24/34 m of the camera
     (instanced, world-anchored, only where the photo is green and not on paved ways; tufts take

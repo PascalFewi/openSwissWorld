@@ -156,6 +156,30 @@ float oswGroundGrain(vec2 p, vec2 dx, vec2 dy, float l) {
   vec3 c = textureGrad(oswColour, vec3(p * i.r, l), dx * i.r, dy * i.r).rgb;
   return dot(c, vec3(.2126, .7152, .0722)) / i.g - 1.;
 }
+// Steep ground: a layer sampled on the three world planes (triplanar, weights from the ground
+// normal n), so its grain is not stretched down a slope; a plane under 6 % weight is skipped.
+float oswTriGrain(vec3 w, vec3 dx, vec3 dy, vec3 n, float l) {
+  vec3 b = pow(abs(n), vec3(4.));
+  b /= b.x + b.y + b.z;
+  b *= step(.06, b);
+  b /= b.x + b.y + b.z;
+  float g = 0.;
+  if (b.y > 0.) g += b.y * oswGroundGrain(w.xz, dx.xz, dy.xz, l);
+  if (b.z > 0.) g += b.z * oswGroundGrain(w.xy, dx.xy, dy.xy, l);
+  if (b.x > 0.) g += b.x * oswGroundGrain(w.zy, dx.zy, dy.zy, l);
+  return g;
+}
+vec3 oswTriColour(vec3 w, vec3 dx, vec3 dy, vec3 n, float l, float r) {
+  vec3 b = pow(abs(n), vec3(4.));
+  b /= b.x + b.y + b.z;
+  b *= step(.06, b);
+  b /= b.x + b.y + b.z;
+  vec3 c = vec3(0.);
+  if (b.y > 0.) c += b.y * textureGrad(oswColour, vec3(w.xz * r, l), dx.xz * r, dy.xz * r).rgb;
+  if (b.z > 0.) c += b.z * textureGrad(oswColour, vec3(w.xy * r, l), dx.xy * r, dy.xy * r).rgb;
+  if (b.x > 0.) c += b.x * textureGrad(oswColour, vec3(w.zy * r, l), dx.zy * r, dy.zy * r).rgb;
+  return c;
+}
 // Tangent-space relief (x east, y north) of a library layer at p, weighted.
 void oswGroundBump(vec2 p, vec2 dx, vec2 dy, float l, float w) {
   float r = oswGroundInfo(l).r;
@@ -166,6 +190,11 @@ void oswGroundBump(vec2 p, vec2 dx, vec2 dy, float l, float w) {
 const GROUND_FRAGMENT = /* glsl */ `
 {
   vec2 gp = vGroundWorld.xz, dpx = dFdx(gp), dpy = dFdy(gp);
+  vec3 gw = vGroundWorld, dwx = dFdx(gw), dwy = dFdy(gw);
+  vec3 gn = normalize(cross(dwx, dwy));
+  gn *= sign(gn.y + 1e-4);
+  // Steep ground (beyond about 35°): the photo, seen from above, is stretched down the slope.
+  float steep = 1. - smoothstep(.55, .82, gn.y);
   vec2 lc = (gp + uHalf) / (2. * uHalf);
   if (uOverlayOn > .5) {
     vec4 o = texture(uOverlay, lc);
@@ -191,6 +220,38 @@ const GROUND_FRAGMENT = /* glsl */ `
       float sh = smoothstep(1.4, 2.2, k) * openW;
       vec3 lifted = mix(diffuseColor.rgb * k, typ * (lp * k / max(dot(typ, vec3(.2126, .7152, .0722)), .002)), .5);
       diffuseColor.rgb = mix(diffuseColor.rgb, lifted, .85 * sh);
+    }
+    if (uDetail > .5) {
+      // Delight (every ground but paved ways): SWISSIMAGE has the sun's shading, the shadows of
+      // trees, buildings and slopes and dark crowns baked in, which fight the scene's own light.
+      // The colour is kept from the photo at about 25 m (fields, meadows, scree fans), its
+      // brightness at about 100 m (or the surface's typical lit level on open ground) where
+      // that is brighter; the finer photo contrast is compressed, darks much more than lights.
+      // Near the camera the material grain and the real light carry the detail instead.
+      const vec3 Y = vec3(.2126, .7152, .0722);
+      vec3 c0 = diffuseColor.rgb, lo = texture(map, vMapUv, 6.).rgb, wide = texture(map, vMapUv, 8.).rgb;
+      float lp = max(dot(c0, Y), .002), ll = max(dot(lo, Y), .002);
+      float lref = max(ll, .8 * dot(wide, Y));
+      if (op.g > .5) lref = max(lref, .85 * op.b * openW);
+      float t = lp / ll;
+      float tc = t < 1. ? pow(t, .3) : pow(t, .55);
+      tc = mix(tc, 1., .85 * steep);
+      vec3 chroma = mix(c0 / lp, lo / ll, mix(.65, 1., steep));
+      // Shadows in the photo are blue: the chroma of a dark pixel is the neighbourhood's.
+      chroma = mix(chroma, lo / ll, smoothstep(.9, .5, t));
+      // A shadow wider than 25 m (a slope, a stand of trees) takes the colour at 100 m, and no
+      // ground keeps the blue cast of shade: blue at most the brighter of red and green.
+      float lw = max(dot(wide, Y), .002);
+      chroma = mix(chroma, wide / lw, smoothstep(.85, .55, ll / lw));
+      // A whole neighbourhood in shade (the valley side at the hour of the flight) has no colour
+      // left: open ground takes the typical lit colour of its surface in this area.
+      if (op.g > .5) {
+        vec3 tp = uOpen[slot + 4].rgb;
+        chroma = mix(chroma, tp / max(dot(tp, Y), .002), openW * smoothstep(.8, .45, ll / max(op.b, .002)));
+      }
+      chroma.b = min(chroma.b, max(chroma.r, chroma.g));
+      vec3 delit = chroma * lref * tc;
+      diffuseColor.rgb = mix(c0, delit, 1. - way);
     }
     vec3 s = sqrt(max(diffuseColor.rgb, 0.)); // about sRGB: the classes are read like the photo looks
     float lum = dot(s, vec3(.299, .587, .114));
@@ -234,17 +295,24 @@ const GROUND_FRAGMENT = /* glsl */ `
       float soft = li.a > .5 ? L : uGrass;
       const mat2 R = mat2(.799, .602, -.602, .799);
       vec2 q = R * gp * .57 + vec2(17.3, 5.1), qx = R * dpx * .57, qy = R * dpy * .57;
+      vec3 qw = gw * .57 + vec3(17.3, 3.3, 5.1);
       // A third, slow-varying blend between the two samples: no tile shows twice the same way.
       float mixer = smoothstep(.3, .7, oswNoise(gp / 9. + 3.7));
       float d = 0.;
       if (wv > .01 && soft >= 0.) {
-        d += wv * mix(.65 * oswGroundGrain(gp, dpx, dpy, soft) + .35 * oswGroundGrain(q, qx, qy, soft), oswGroundGrain(q, qx, qy, soft), .5 * mixer);
-        oswGroundBump(gp, dpx, dpy, soft, wv * .6);
-        oswGroundBump(q, qx, qy, soft, wv * .4);
+        float g1 = steep > .01 ? oswTriGrain(gw, dwx, dwy, gn, soft) : oswGroundGrain(gp, dpx, dpy, soft);
+        float g2 = steep > .01 ? oswTriGrain(qw, dwx * .57, dwy * .57, gn, soft) : oswGroundGrain(q, qx, qy, soft);
+        d += wv * mix(.65 * g1 + .35 * g2, g2, .5 * mixer);
+        if (steep < .99) {
+          oswGroundBump(gp, dpx, dpy, soft, wv * .6 * (1. - steep));
+          oswGroundBump(q, qx, qy, soft, wv * .4 * (1. - steep));
+        }
       }
       if (wh > .01 && hard >= 0.) {
-        d += wh * (.65 * oswGroundGrain(gp, dpx, dpy, hard) + .35 * oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard));
-        oswGroundBump(gp, dpx, dpy, hard, wh);
+        float h1 = steep > .01 ? oswTriGrain(gw, dwx, dwy, gn, hard) : oswGroundGrain(gp, dpx, dpy, hard);
+        float h2 = steep > .01 ? oswTriGrain(qw, dwx * .57, dwy * .57, gn, uGrain >= 0. ? uGrain : hard) : oswGroundGrain(q, qx, qy, uGrain >= 0. ? uGrain : hard);
+        d += wh * (.65 * h1 + .35 * h2);
+        if (steep < .99) oswGroundBump(gp, dpx, dpy, hard, wh * (1. - steep));
       }
       // Close up the photo has nothing left to say: the grain takes over more of the contrast.
       float amp = mix(.4, .22, smoothstep(6., 45., dist));
@@ -266,10 +334,19 @@ const GROUND_FRAGMENT = /* glsl */ `
       float L = floor(lcv.r * 255. + .5) - 1.;
       if (L >= 0.) {
         vec4 li = oswGroundInfo(L);
-        vec3 c = textureGrad(oswColour, vec3(gp * li.r, L), dpx * li.r, dpy * li.r).rgb;
+        vec3 c = oswTriColour(gw, dwx, dwy, gn, L, li.r);
         float wn = way * (1. - smoothstep(35., 155., dist));
         diffuseColor.rgb *= mix(vec3(1.), pow(c / max(li.g, .05), vec3(1.65)), wn);
-        oswGroundBump(gp, dpx, dpy, L, way * (1. - smoothstep(20., 70., dist)));
+        oswGroundBump(gp, dpx, dpy, L, way * (1. - smoothstep(20., 70., dist)) * (1. - steep));
+        // A steep paved way is a flight of steps (a general rule: beyond about 20°, nobody
+        // paves a ramp): treads every 16 cm of height, a dark shadow line under each nosing.
+        float stairs = (1. - smoothstep(.8, .94, gn.y)) * way * (1. - smoothstep(30., 90., dist));
+        if (stairs > .01) {
+          float rise = gw.y / .16, f = fract(rise), aa = fwidth(rise) + .02;
+          float riser = 1. - smoothstep(0., .12 + aa, f);
+          float nose = smoothstep(.9 - aa, 1., f);
+          diffuseColor.rgb *= 1. + stairs * (-.45 * riser + .12 * nose);
+        }
       }
     }
   }
@@ -389,7 +466,7 @@ export function buildTerrain(
             '#include <normal_fragment_maps>\nif (dot(oswGroundRelief, oswGroundRelief) > 1e-6) normal = normalize(normal + .9 * (mat3(viewMatrix) * vec3(oswGroundRelief.x, 0., oswGroundRelief.y)));',
           );
     };
-    material.customProgramCacheKey = () => 'osw-explorer-ground-5';
+    material.customProgramCacheKey = () => 'osw-explorer-ground-7';
     // The drape: the same shading, the photo looked up by world position instead of the uv.
     const terrainCompile = material.onBeforeCompile;
     drape.onBeforeCompile = (shader, renderer) => {

@@ -113,6 +113,9 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
 - **Far crowns from above.** The far level adds a low pyramid over the upper crown (4
   triangles, 12 in all) textured with the crown seen from above (the right half of the
   silhouette canvas); crossed planes alone read as thin shards from a hillside or a plane.
+  Its corners lie on the crossed planes (no edge sticks out beside them), its normals lean
+  up (the faces are lit alike, not as facets), and the top view is a smaller, softer-rimmed
+  disc, so the pyramid's edges fade out at its border.
 - **Broadleaf colours** are about a quarter less saturated and 15 % darker than GPT's (beech
   `#5a7d47`, lime `#708a49`, sycamore `#6d8b4e`): closer to Swiss summer foliage under the
   Explorer's light. Each tree varies in brightness (0.82–1.16), warmth and greenness.
@@ -153,7 +156,8 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
   crowns and the foliage shader. Far trees are 12 triangles (two crossed planes split once, a
   crown-top pyramid). The Explorer's frame cost went down a lot in step 6b for other reasons
   (fixed object matrices, partial cell merging; docs/EXPLORER.md).
-- Far crowns from above show the pyramid's facets at mid distance (Lavertezzo, Wengen forest).
+- Far crowns from above still show some facets at mid distance (Lavertezzo, Wengen forest),
+  less since step 8.
 - Brusio has no single trees in its built package (not investigated).
 - Clipped hedges: the body waves ±4 % in height along the line and rounds its last 0.6 m;
   leaf shoots stand out of the top and cover the ends (beyond GPT, whose study was a straight box).
