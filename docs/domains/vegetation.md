@@ -110,12 +110,20 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
   roundness in their normals (`Collector.lump`), so a crown reads as lumps. The leaf mask stays
   inside a ragged circle (no square card outline); every other card lies nearly flat, so a crown
   seen from above is not a bundle of upright shards. Far silhouettes are lobed the same way.
-- **Far crowns from above.** The far level adds a low pyramid over the upper crown (4
-  triangles, 12 in all) textured with the crown seen from above (the right half of the
-  silhouette canvas); crossed planes alone read as thin shards from a hillside or a plane.
-  Its corners lie on the crossed planes (no edge sticks out beside them), its normals lean
-  up (the faces are lit alike, not as facets), and the top view is a smaller, softer-rimmed
-  disc, so the pyramid's edges fade out at its border.
+- **Far crowns from above.** The far level adds 4 triangles (12 in all) textured with the
+  crown seen from above (the right half of the silhouette canvas); crossed planes alone read
+  as thin shards from a hillside or a plane.
+  - Conifers: a low pyramid over the upper crown, its corners on the crossed planes, its
+    normals leaning up.
+  - Leaf crowns: two flat layers instead, at 56 % and 84 % of the crown (the upper smaller and
+    turned 45°), each cut to the leafy disc of the top view; the pyramid's ridges and the
+    planes' straight edges read as big angular shards (Wengen from above, Lavertezzo).
+  - Leaf crowns are drawn with `viewFade` (foliage.ts): the side view is one cylindrical
+    billboard turned towards the camera (the second plane collapses onto the axis; shadows
+    keep the crossed planes), the layers show only from above (elevation over about 9°) and
+    the billboard not from nearly straight above (over about 64°).
+  - The silhouette's leaf puffs stay under the top of the plane (a clipped puff left a
+    straight top edge).
 - **Broadleaf colours** are about a quarter less saturated and 15 % darker than GPT's (beech
   `#5a7d47`, lime `#708a49`, sycamore `#6d8b4e`): closer to Swiss summer foliage under the
   Explorer's light. Each tree varies in brightness (0.82–1.16), warmth and greenness.
@@ -154,10 +162,11 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
 - Foliage costs about 0.5–1.5 ms more per frame than the plain cards (Bergün from above 9.9 →
   11.2–11.7 ms, Lavertezzo 3.0 → 3.9–4.1 ms; synced, quality medium): more triangles in the
   crowns and the foliage shader. Far trees are 12 triangles (two crossed planes split once, a
-  crown-top pyramid). The Explorer's frame cost went down a lot in step 6b for other reasons
-  (fixed object matrices, partial cell merging; docs/EXPLORER.md).
-- Far crowns from above still show some facets at mid distance (Lavertezzo, Wengen forest),
-  less since step 8.
+  crown-top pyramid or two flat layers). The Explorer's frame cost went down a lot in step 6b
+  for other reasons (fixed object matrices, partial cell merging; docs/EXPLORER.md).
+- Far leaf crowns from above read as lumps since step 8b; the layers are flat, so from about
+  30–45° a crown can still look like stacked plates, and the near (level 1) cards keep some
+  straight card edges.
 - Brusio has no single trees in its built package (not investigated).
 - Clipped hedges: the body waves ±4 % in height along the line and rounds its last 0.6 m;
   leaf shoots stand out of the top and cover the ends (beyond GPT, whose study was a straight box).

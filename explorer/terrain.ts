@@ -136,6 +136,7 @@ uniform sampler2D uLc, uInfo, uOverlay;
 uniform float uLayers, uHalf, uDetail, uTexel, uGrass, uGrain, uOverlayOn, uBloom;
 uniform vec4 uOpen[${OPEN_SLOTS * 5}];
 uniform sampler2D uOpenMask, uWayMask;
+uniform vec2 uPhotoSun;
 varying vec3 vGroundWorld;
 float oswHash(vec2 p) {
   uvec2 q = uvec2(ivec2(floor(p)) + 1048576);
@@ -195,11 +196,16 @@ const GROUND_FRAGMENT = /* glsl */ `
   gn *= sign(gn.y + 1e-4);
   // Steep ground (beyond about 35°): the photo, seen from above, is stretched down the slope.
   float steep = 1. - smoothstep(.55, .82, gn.y);
+  // The photo's own sun (photoSun): a slope facing it is brighter in the photo, one facing
+  // away darker. Divided out here (smooth terrain normal), the scene's sun shades it again.
+  vec3 nW = normalize((vec4(vNormal, 0.) * viewMatrix).xyz);
+  float photoK = clamp(exp(-dot(uPhotoSun, nW.xz)), .55, 2.);
   vec2 lc = (gp + uHalf) / (2. * uHalf);
   if (uOverlayOn > .5) {
     vec4 o = texture(uOverlay, lc);
     diffuseColor.rgb = mix(diffuseColor.rgb, o.rgb, o.a);
   } else {
+    diffuseColor.rgb *= photoK;
     vec4 lcv = texture(uLc, lc);
     int slot = int(floor(lcv.g * 255. + .5)) * 5;
     vec4 op = uOpen[slot];
@@ -211,7 +217,7 @@ const GROUND_FRAGMENT = /* glsl */ `
       // Shadow lift: a pixel much darker than its 12 m neighbourhood or than the typical lit
       // ground of its surface in this area (op.b, its luminance) is lifted to that level, its
       // colour pulled towards the typical lit colour (shadows in the photo are blue).
-      vec3 nb = texture(map, vMapUv, 5.).rgb;
+      vec3 nb = texture(map, vMapUv, 5.).rgb * photoK;
       // At the edge of open ground (filtered mask, the pixel itself not open) the neighbourhood only.
       vec3 typ = op.g > .5 ? uOpen[slot + 4].rgb : nb;
       float ln = dot(nb, vec3(.2126, .7152, .0722)), lp = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
@@ -229,7 +235,7 @@ const GROUND_FRAGMENT = /* glsl */ `
       // that is brighter; the finer photo contrast is compressed, darks much more than lights.
       // Near the camera the material grain and the real light carry the detail instead.
       const vec3 Y = vec3(.2126, .7152, .0722);
-      vec3 c0 = diffuseColor.rgb, lo = texture(map, vMapUv, 6.).rgb, wide = texture(map, vMapUv, 8.).rgb;
+      vec3 c0 = diffuseColor.rgb, lo = texture(map, vMapUv, 6.).rgb * photoK, wide = texture(map, vMapUv, 8.).rgb * photoK;
       float lp = max(dot(c0, Y), .002), ll = max(dot(lo, Y), .002);
       float lref = max(ll, .8 * dot(wide, Y));
       if (op.g > .5) lref = max(lref, .85 * op.b * openW);
@@ -251,6 +257,9 @@ const GROUND_FRAGMENT = /* glsl */ `
       }
       chroma.b = min(chroma.b, max(chroma.r, chroma.g));
       vec3 delit = chroma * lref * tc;
+      // A toe: deep shade and dense canopy (forest seen from afar) stay dark green, not black.
+      float ld = dot(delit, Y);
+      delit *= sqrt(ld * ld + .0025) / max(ld, 1e-4);
       diffuseColor.rgb = mix(c0, delit, 1. - way);
     }
     vec3 s = sqrt(max(diffuseColor.rgb, 0.)); // about sRGB: the classes are read like the photo looks
@@ -340,12 +349,14 @@ const GROUND_FRAGMENT = /* glsl */ `
         oswGroundBump(gp, dpx, dpy, L, way * (1. - smoothstep(20., 70., dist)) * (1. - steep));
         // A steep paved way is a flight of steps (a general rule: beyond about 20°, nobody
         // paves a ramp): treads every 16 cm of height, a dark shadow line under each nosing.
-        float stairs = (1. - smoothstep(.8, .94, gn.y)) * way * (1. - smoothstep(30., 90., dist));
+        // The riser also turns the normal downhill, so the scene's sun shades it as a face.
+        float stairs = (1. - smoothstep(.86, .96, gn.y)) * way * (1. - smoothstep(30., 90., dist));
         if (stairs > .01) {
           float rise = gw.y / .16, f = fract(rise), aa = fwidth(rise) + .02;
-          float riser = 1. - smoothstep(0., .12 + aa, f);
-          float nose = smoothstep(.9 - aa, 1., f);
-          diffuseColor.rgb *= 1. + stairs * (-.45 * riser + .12 * nose);
+          float riser = 1. - smoothstep(0., .2 + aa, f);
+          float nose = smoothstep(.86 - aa, 1., f);
+          diffuseColor.rgb *= 1. + stairs * (-.6 * riser + .25 * nose);
+          oswGroundRelief += stairs * riser * .9 * normalize(gn.xz + 1e-5);
         }
       }
     }
@@ -368,6 +379,60 @@ if (vOswSpill < -.5) {
 }`;
 
 /** Terrain chunks with the draped aerial image and the ground detail. */
+/**
+ * The sun baked into the aerial photo, per area: the photo's log luminance (pixels of about
+ * 8 m) fitted by least squares against the terrain normal, log L = a + b·n. Returns the
+ * horizontal part of b (east, south), damped to 70 % (forest on shaded slopes is darker too,
+ * not only lit less) and at most 1.5: how much brighter, in log, a slope facing that way is.
+ * Steep valleys get a strong term (Brusio, Zermatt), flat towns almost none.
+ */
+export function photoSun(field: Heightfield, image: CanvasImageSource | undefined, n = 192): [number, number] {
+  if (!image || typeof OffscreenCanvas === 'undefined') return [0, 0];
+  const canvas = new OffscreenCanvas(n, n);
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  if (!c) return [0, 0];
+  c.drawImage(image, 0, 0, n, n);
+  const px = c.getImageData(0, 0, n, n).data;
+  const lin = (v: number) => (v / 255) ** 2.2;
+  const A = new Float64Array(16), b = new Float64Array(4);
+  const d = (field.half * 2) / n;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const k = (j * n + i) * 4;
+      const L = 0.2126 * lin(px[k]!) + 0.7152 * lin(px[k + 1]!) + 0.0722 * lin(px[k + 2]!);
+      if (L < 0.002) continue;
+      // Row 0 of the photo is north (z = -half).
+      const x = -field.half + (i + 0.5) * d, z = -field.half + (j + 0.5) * d;
+      const hx = (field.at(x + d / 2, z) - field.at(x - d / 2, z)) / d, hz = (field.at(x, z + d / 2) - field.at(x, z - d / 2)) / d;
+      const inv = 1 / Math.hypot(hx, 1, hz);
+      const f = [1, -hx * inv, inv, -hz * inv], y = Math.log(L);
+      for (let a = 0; a < 4; a++) {
+        b[a]! += f[a]! * y;
+        for (let e = 0; e < 4; e++) A[a * 4 + e]! += f[a]! * f[e]!;
+      }
+    }
+  }
+  // Gauss-Jordan elimination with partial pivoting.
+  for (let col = 0; col < 4; col++) {
+    let piv = col;
+    for (let r = col + 1; r < 4; r++) if (Math.abs(A[r * 4 + col]!) > Math.abs(A[piv * 4 + col]!)) piv = r;
+    if (Math.abs(A[piv * 4 + col]!) < 1e-9) return [0, 0];
+    for (let e = 0; e < 4; e++) [A[col * 4 + e], A[piv * 4 + e]] = [A[piv * 4 + e]!, A[col * 4 + e]!];
+    [b[col], b[piv]] = [b[piv]!, b[col]!];
+    for (let r = 0; r < 4; r++) {
+      if (r === col) continue;
+      const m = A[r * 4 + col]! / A[col * 4 + col]!;
+      for (let e = 0; e < 4; e++) A[r * 4 + e]! -= m * A[col * 4 + e]!;
+      b[r]! -= m * b[col]!;
+    }
+  }
+  let gx = (0.7 * b[1]!) / A[5]!, gz = (0.7 * b[3]!) / A[15]!;
+  const g = Math.hypot(gx, gz);
+  if (!Number.isFinite(g)) return [0, 0];
+  if (g > 1.5) (gx *= 1.5 / g), (gz *= 1.5 / g);
+  return [gx, gz];
+}
+
 export function buildTerrain(
   field: Heightfield,
   ortho: THREE.Texture,
@@ -454,6 +519,7 @@ export function buildTerrain(
         uOpen: { value: ground.open },
         uOpenMask: { value: openMask },
         uWayMask: { value: wayMask },
+        uPhotoSun: { value: new THREE.Vector2(...photoSun(field, ortho.image as CanvasImageSource | undefined)) },
       });
       shader.vertexShader = 'varying vec3 vGroundWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
       shader.fragmentShader =
@@ -466,7 +532,7 @@ export function buildTerrain(
             '#include <normal_fragment_maps>\nif (dot(oswGroundRelief, oswGroundRelief) > 1e-6) normal = normalize(normal + .9 * (mat3(viewMatrix) * vec3(oswGroundRelief.x, 0., oswGroundRelief.y)));',
           );
     };
-    material.customProgramCacheKey = () => 'osw-explorer-ground-7';
+    material.customProgramCacheKey = () => 'osw-explorer-ground-8';
     // The drape: the same shading, the photo looked up by world position instead of the uv.
     const terrainCompile = material.onBeforeCompile;
     drape.onBeforeCompile = (shader, renderer) => {

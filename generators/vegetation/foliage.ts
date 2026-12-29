@@ -40,7 +40,49 @@ export interface FoliageOptions {
   flutter: boolean;
   /** Light wrap past the terminator, 0 (none) … 1. */
   wrap: number;
+  /**
+   * Far crowns (cards.ts `farPlant`): the side view (map u < 0.5, the crossed planes) is drawn
+   * as one billboard turning towards the camera, the top view (u > 0.5, the flat layers) only
+   * from above: neither shows edge-on as a shard.
+   */
+  viewFade?: boolean;
 }
+
+const VIEW_FADE = /* glsl */ `
+#ifdef USE_MAP
+{
+	vec3 oswUpV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+	float oswEl = dot( normalize( vViewPosition ), oswUpV ); // vViewPosition: towards the camera
+	// The flat layers are left out seen from the side (edge-on lines), the billboard seen from
+	// nearly straight above (from there the layers are the crown).
+	if ( vMapUv.x > 0.5 ? oswEl < 0.15 : oswEl > 0.9 ) discard;
+}
+#endif
+`;
+
+/**
+ * Far crowns (`viewFade`): the side view turns about the vertical towards the camera (a
+ * cylindrical billboard), so it never shows edge-on or as two crossed shards. The second plane
+ * collapses onto the axis (its vertices have x = 0). Shadows keep the crossed planes (the depth
+ * pass does not run this).
+ */
+const BILLBOARD = /* glsl */ `
+if ( uv.x < 0.5 ) {
+#ifdef USE_INSTANCING
+	mat4 oswM = modelMatrix * instanceMatrix;
+#else
+	mat4 oswM = modelMatrix;
+#endif
+	float oswS = length( oswM[ 0 ].xyz );
+	vec4 oswC = viewMatrix * oswM * vec4( 0.0, transformed.y, 0.0, 1.0 );
+	vec3 oswUp = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+	vec3 oswTo = normalize( - oswC.xyz );
+	vec3 oswRight = normalize( cross( oswUp, oswTo ) + vec3( 1e-5, 0.0, 0.0 ) );
+	mvPosition = vec4( oswC.xyz + oswRight * position.x * oswS, 1.0 );
+	gl_Position = projectionMatrix * mvPosition;
+	vNormal = normalize( oswRight * normal.x + oswUp * normal.y + oswTo * 0.5 );
+}
+`;
 
 const LAMBERT = (o: FoliageOptions) => /* glsl */ `
 varying vec3 vViewPosition;
@@ -103,12 +145,16 @@ function tick(): void {
 /** Turns a Lambert material into a foliage material (see the file comment). */
 export function foliageMaterial(material: THREE.MeshLambertMaterial, options: FoliageOptions): THREE.MeshLambertMaterial {
   const o = options;
-  const key = `osw-foliage|${o.translucent ? 1 : 0}|${o.sway}|${o.flutter ? 1 : 0}|${o.wrap.toFixed(3)}`;
+  const key = `osw-foliage|${o.translucent ? 1 : 0}|${o.sway}|${o.flutter ? 1 : 0}|${o.wrap.toFixed(3)}|${o.viewFade ? 1 : 0}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.oswWindTime = windUniforms.oswWindTime;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       .replace('#include <lights_lambert_pars_fragment>', LAMBERT(o));
+    if (o.viewFade) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n' + VIEW_FADE);
+      shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + BILLBOARD);
+    }
     if (o.sway || o.flutter)
       shader.vertexShader = 'uniform float oswWindTime;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + SWAY(o));
   };

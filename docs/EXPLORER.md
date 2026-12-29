@@ -188,11 +188,20 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     blue). Near the camera the grain and the scene's own light carry the detail. The bumps that
     stood out before were real swissALTI3D relief (the terrain is the DTM, checked against the raw
     tiles: median difference 0, only road and rail cuts differ), made heavier by baked shading;
-  - steep ground (beyond about 35�, normal from screen derivatives) samples its grain and paved
+  - the photo's own sun is divided out first: per area, the photo's log luminance (pixels of
+    about 8 m) is fitted against the terrain normal by least squares (`photoSun`, at load, no
+    data change), and its horizontal part (damped to 70 %, at most 1.5) gives a factor per pixel
+    from the smooth terrain normal, so slopes facing the photo's sun are darkened, slopes facing
+    away lightened (×0.55–2), and the scene's sun shades them again. Fitted gradients: Brusio
+    (−0.36, 1.04), Zermatt (0.14, 1.49), Wengen (0.93, 0.37), Lausanne (−0.07, 0.26) (east,
+    south). A toe keeps deep shade and dense canopy dark green instead of black (luminance
+    √(L² + 0.05²));
+  - steep ground (beyond about 35°, normal from screen derivatives) samples its grain and paved
     way colour on the three world planes (triplanar; a plane under 6 % weight is skipped) instead
     of stretching the top view down the slope; there the photo's contrast and the bump are
-    dropped. A paved way steeper than about 20� is drawn as a flight of steps: dark risers and
-    light nosings every 16 cm of height, within 90 m of the camera (Lausanne's stairs);
+    dropped. A paved way steeper than about 16–28° is drawn as a flight of steps: dark risers
+    (which also turn the normal downhill) and light nosings every 16 cm of height, within 90 m
+    of the camera (Lausanne's stairs);
   - flowers come from the surface's catalogue scatter (flowered parts: rate × chance × 12, in
     patches, each colour in its own patches): 3D tufts and flowers within 24/34 m of the camera
     (instanced, world-anchored, only where the photo is green and not on paved ways; tufts take

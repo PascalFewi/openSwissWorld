@@ -291,7 +291,9 @@ function drawSilhouette(materials: MaterialKit, entry: Entry, needles: boolean, 
       if (needles) c.drawImage(img, -r, y, r * 2, H * 0.21);
       else {
         const x = r * sin(j * 2.4), w = lobe(Math.atan2(x, y - mid)), k = 0.8 + 0.45 * w;
-        c.drawImage(img, x * (0.85 + 0.4 * w) - W * 0.23 * k, y - H * 0.049 * k + H * 0.04 * (w - 0.4), W * 0.46 * k, H * 0.297 * k);
+        // Kept under the top of the plane (1.11 H): a clipped puff left a straight top edge.
+        const y0 = y - H * 0.049 * k + H * 0.04 * (w - 0.4), h = H * 0.297 * k;
+        c.drawImage(img, x * (0.85 + 0.4 * w) - W * 0.23 * k, Math.min(y0, H * 1.08 - h), W * 0.46 * k, h);
       }
     }
     c.globalCompositeOperation = 'source-atop';
@@ -314,8 +316,9 @@ function drawSilhouette(materials: MaterialKit, entry: Entry, needles: boolean, 
     c.fillStyle = inner;
     c.fillRect(-wide, 0, wide * 2, H * 1.2);
     // From above: leaf or needle masks in a lobed disc (lobes as the side view), lightened, the
-    // rim darker than the sunlit top. Drawn in the right half, inside 68 % of it: the crown-top
-    // pyramid's corners lie on the half's edges, its sides cut it at 71 %.
+    // rim darker than the sunlit top. Drawn in the right half, inside 68 % of it: a conifer's
+    // pyramid has its corners on the half's edges and its sides cut it at 71 %; a leaf crown's
+    // flat layers take the whole half.
     c.setTransform(1, 0, 0, 1, 288, 96);
     c.globalCompositeOperation = 'source-over';
     for (let j = 0; j < 36; j++) {
@@ -358,28 +361,30 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
         kit.masks.set(texKey as Mask, map);
       }
     }
+    const fade = !bare && !needles;
     material = foliageMaterial(new THREE.MeshLambertMaterial({ color: new THREE.Color('#' + hex), map, alphaTest: map ? 0.32 : 0, side: THREE.DoubleSide }), {
       translucent: !bare,
       sway: TREE_SWAY,
       flutter: false,
       wrap: 0.5,
+      viewFade: fade,
     });
     kit.materials.set(key, material);
   }
   // Two crossed planes, split once down the middle (8 triangles), with the normals of the
-  // crown's envelope (outwards and up, as near crowns), so the far tree is lit as a volume. A
-  // leafy crown also gets a low pyramid over its upper half (4 triangles), textured with the
-  // crown seen from above: from a plane or a hillside, crossed planes alone read as thin shards.
-  // Its corners lie on the crossed planes (its ridges hide in them) and its normals lean up, so
-  // the facets do not show; the leafy disc of the texture fits inside it.
+  // crown's envelope (outwards and up, as near crowns), so the far tree is lit as a volume. The
+  // crown also gets 4 triangles textured with the crown seen from above (from a plane or a
+  // hillside crossed planes alone read as thin shards): a low pyramid on a conifer, whose
+  // corners lie on the crossed planes, two flat layers on a leaf crown (a pyramid's ridges and
+  // straight edges showed as big shards there). Their normals lean up and out, a dome.
   const planes: THREE.BufferGeometry[] = [0, PI / 2].map((a) => new THREE.PlaneGeometry(wide, H * 1.123, 2, 1).translate(0, H * 0.548, 0).rotateY(a));
   for (const g of planes) {
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5);
   }
-  if (!bare) {
-    const base = H * (Number(entry.base) || 0.2), d = needles ? W * 0.5 : W * 0.74;
-    const y0 = base + (H - base) * (needles ? 0.4 : 0.5), y1 = base + (H - base) * (needles ? 0.72 : 0.8);
+  const base = H * (Number(entry.base) || 0.2);
+  if (!bare && needles) {
+    const d = W * 0.5, y0 = base + (H - base) * 0.4, y1 = base + (H - base) * 0.72;
     const top = new THREE.BufferGeometry();
     top.setAttribute('position', new THREE.Float32BufferAttribute([d, y0, 0, 0, y0, d, -d, y0, 0, 0, y0, -d, 0, y1, 0], 3));
     top.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(15).fill(0), 3));
@@ -387,6 +392,21 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
     top.userData.up = true;
     top.setIndex([4, 1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3]);
     planes.push(top);
+  } else if (!bare) {
+    // A leaf crown: two flat layers instead (2 triangles each), the leafy disc of the top view
+    // well inside each square, so no straight edge or ridge shows from above: a wide one at
+    // mid crown (as wide as the side view) and a smaller one higher, turned 45°, so the crown
+    // reads as stacked lumps. The material fades planes and layers by the view (`viewFade`).
+    // Each square is cut to 73 % of the top view (the disc keeps inside 69 %): fewer clear
+    // pixels to test.
+    const cut = 0.73;
+    for (const [s, f, turn] of [[0.8, 0.56, 0], [0.56, 0.84, PI / 4]] as const) {
+      const layer = new THREE.PlaneGeometry(W * s * 2 * cut, W * s * 2 * cut).rotateX(-PI / 2).rotateY(turn).translate(0, base + (H - base) * f, 0);
+      const uv = layer.getAttribute('uv') as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.75 + (uv.getX(i) - 0.5) * 0.5 * cut, 0.5 + (uv.getY(i) - 0.5) * cut);
+      layer.userData.up = true;
+      planes.push(layer);
+    }
   }
   for (const g of planes) {
     const pos = g.getAttribute('position') as THREE.BufferAttribute, nrm = g.getAttribute('normal') as THREE.BufferAttribute;
