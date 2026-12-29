@@ -27,7 +27,8 @@ How to add or port a type. Read this before touching the catalogue.
 - **`origin:`** on every ported entry: `{ source: gpt-chapter-04, version: "1.0", entry: "Norway spruce" }`.
 - **`priority:`** P1/P2/P3 from `docs/TYPES.md`.
 - **Rules** (`rules/<domain>.yaml`) map real data to IDs: ordered `when` → `then`, first match
-  wins, the last rule is the default. See the header of `core/rules.ts` for the syntax. Inputs
+  wins, the last rule is the default; `then: none` places nothing, `off: true` switches a rule
+  off (the rules after it decide). See the header of `core/rules.ts` for the syntax. Inputs
   are documented in the file's `input:` block and must be things the data really has
   (see `docs/DATA-INPUTS.md`).
 

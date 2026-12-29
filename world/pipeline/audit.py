@@ -17,6 +17,9 @@ across Switzerland instead of at the place someone looked.
   bridges and tunnels excluded). A conflict is an overlap of more than 2 m² and 5 % of the
   footprint; reported per way class.
 
+Ways the rules do not model (rules/roads.yaml `none`: pedestrian ways; absent from
+placements.json) are left out, unless --all-ways.
+
 Prints a summary per area and the worst cases (fid, place in local coordinates), and exits with 1
 when any check fails.
 """
@@ -80,9 +83,21 @@ def _height(ls: LineString, p: Point) -> float:
     return ls.interpolate(ls.project(p)).z
 
 
-def audit(area: str) -> tuple[Counter, list[tuple]]:
+def _drawn(area: str) -> set[str] | None:
+    """Fids of the ways the rules model (placements.json; a `none` way is not placed), or None."""
+    path = OUT / area / "placements.json"
+    if not path.exists():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return {p["fid"] for p in doc.get("placements", []) if p.get("domain") in ("roads", "rail")}
+
+
+def audit(area: str, all_ways: bool = False) -> tuple[Counter, list[tuple]]:
     stats, worst = Counter(), []
     lines = list(_lines(area))
+    drawn = None if all_ways else _drawn(area)
+    if drawn is not None:
+        lines = [(f, p) for f, p in lines if f["domain"] == "waterways" or f["fid"] in drawn]
     under = [(f, LineString(p)) for f, p in lines if not f.get("bridge")]
     tree = STRtree([l for _, l in under]) if under else None
     for f, p in lines:
@@ -264,11 +279,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("areas", nargs="*")
     ap.add_argument("--worst", type=int, default=5)
+    ap.add_argument("--all-ways", action="store_true", help="also the ways the rules do not model")
     args = ap.parse_args()
     areas = args.areas or sorted(d.name for d in OUT.iterdir() if (d / "features.json").exists())
     failed = False
     for area in areas:
-        stats, worst = audit(area)
+        stats, worst = audit(area, args.all_ways)
         print(f"{area}: " + ", ".join(f"{k} {v}" for k, v in sorted(stats.items())))
         failed |= any(w for w in worst)
         for kind in ("clearance", "curvature", "grade", "joints", "buildings", "terrain"):

@@ -151,6 +151,11 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     road and rail line (plus 0.8 m, soft edge) and every junction patch is cut out and filled from
     the ground around it (pull–push on canvases, tunnels excepted), so no photographed asphalt
     shows beside a modelled road;
+  - pedestrian ways are not modelled (rules/roads.yaml) but painted: every way in
+    `groundWays` is stroked into the photo at its width in its decided surface's catalogue colour
+    (soft edge; unbound surfaces at half strength, the photo of a trail already shows it), and the
+    land-cover layer under it becomes that surface's material, so the terrain shader gives it the
+    grain of setts, asphalt or gravel; no tufts grow on it;
   - verges, grass centres and grass banks of roads, junctions and rail (any sheet of the grass
     library material) are drawn with the terrain's own shading, the photo looked up by world
     position: the ground beside a road is the ground of the area, not a uniform green stripe;
@@ -351,6 +356,9 @@ Paths and street trams keep their own heights (paths follow the terrain, trams t
 - `buildings`: no building standing in a road or railway (its drawn width), counted per class
   (`buildings:in-<class>`); canopies and passages are exempt (see Streets between buildings).
 
+Ways the rules do not model (`none` in rules/roads.yaml: pedestrian ways; not in
+placements.json) are left out of every check; `--all-ways` checks them too.
+
 It prints the worst places in local coordinates and exits with 1 when a check fails, so a fix is
 measured across all areas, not at the one place someone looked. Besides the sample areas,
 world/areas.json lists audit areas (`"set": "audit"`) spread over Switzerland for what the samples
@@ -524,6 +532,11 @@ forest, orchard, heath, scrub); trees and hedges → `vegetation`; points → `p
 when the POI table says `assets/props/none`. A decision that names an id missing from the
 catalogue, or "none", goes to `unplaced`. `checkPlacements()` checks a document (used by the tests
 and on load).
+
+`groundWays` (optional): the roads the rules give `none` (pedestrian ways) that lie on the ground
+(not a bridge, tunnel, corridor, indoor, covered or below level 0), for the Explorer to paint:
+`{ fid, surface, widthM, at, points }` with the decided road surface, the mapped or fitted width
+(else the class default of world/pipeline/ways.py) and the line as [x, z] relative to `at`.
 
 ## Code
 

@@ -15,6 +15,7 @@ input:
   osm.sac_scale: SAC hiking scale of paths — to add to docs/DATA-INPUTS.md
   osm.bicycle: OSM bicycle access (designated) — to add to docs/DATA-INPUTS.md
   osm.cycleway: OSM cycleway on a road (lane, track)
+  osm.bridge: OSM bridge (footbridges stay modelled)
   tlm.objektart: swissTLM3D road class (10m Strasse … 1m Weg)
   tlm.belagsart: swissTLM3D paving (Hart, Natur)
   elevationM: Height above sea level (pass roads)
@@ -56,6 +57,19 @@ rules:
   - when: { "osm.highway": track }
     then: profiles/road/farm-track-grade-3
     note: Unspecified tracks are mixed (GPT default grade 3)
+  # Pedestrian ways are not modelled (a cycling world: their meshes on the terrain caused most of
+  # the steps, kinks and buildings-in-way cases). The explorer paints the ones on the ground into
+  # the terrain in their decided surface (placements.json `groundWays`). Footbridges stay modelled:
+  # they span water, roads or railways. Switch: `off: true` on the two rules below models
+  # pedestrian ways again with the profiles further down.
+  - when: { "osm.highway": [footway, pedestrian, steps, corridor], "osm.bridge": { not: [yes, viaduct, cantilever, covered, movable, trestle, suspension, aqueduct, simple_brunnel] } }
+    then: none
+    off: false
+    note: Pedestrian-only ways (including sidewalks mapped as their own way) are painted on the ground
+  - when: { "osm.highway": [path, bridleway], "osm.bicycle": { not: [yes, designated] }, "osm.bridge": { not: [yes, viaduct, cantilever, covered, movable, trestle, suspension, aqueduct, simple_brunnel] } }
+    then: none
+    off: false
+    note: Paths and bridleways are for walkers (and riders) unless bicycles are allowed
   - when: { "osm.highway": footway, "osm.footway": sidewalk }
     then: profiles/road/sidewalk
   - when: { "osm.highway": path, "osm.sac_scale": [alpine_hiking, demanding_alpine_hiking, difficult_alpine_hiking] }

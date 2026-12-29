@@ -43,7 +43,8 @@ export async function validate(): Promise<{ errors: string[]; warnings: string[]
     for (const r of referencesIn(table.rules.map((x) => x.then))) if (!catalogue.raw.has(r)) errors.push(`${table.file}: refers to unknown ${r}`);
     for (const rule of table.rules) {
       const targets = typeof rule.then === 'string' ? [rule.then] : Object.values(rule.then ?? {});
-      for (const t of targets) if (!isId(t)) errors.push(`${table.file}: "${t}" is not a catalogue ID`);
+      // `none`: the rules give nothing to place (world/format.ts).
+      for (const t of targets) if (t !== 'none' && !isId(t)) errors.push(`${table.file}: "${t}" is not a catalogue ID`);
     }
   }
   return { errors, warnings, count: catalogue.entries.size };

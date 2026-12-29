@@ -22,7 +22,7 @@ import { Controls, type Mode } from './controls.ts';
 import { Objects } from './objects.ts';
 import { ExplorerScene } from './scene.ts';
 import { Meadow } from './meadow.ts';
-import { orthoWithoutWays, pavedMask } from './ortho.ts';
+import { groundWayRaster, orthoWithoutWays, paintGroundWays, pavedMask } from './ortho.ts';
 import { buildTerrain, Heightfield, OPEN_SLOTS, OPEN_STRIDE, type GroundLayers } from './terrain.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -398,6 +398,8 @@ class Explorer {
       await applyBuildingStudy(id, doc);
       // The photo without the ways the scene draws itself (explorer/ortho.ts).
       const photo = orthoWithoutWays(loaded.image as HTMLImageElement, manifest.sizeM, doc.placements, this.catalogue);
+      // The ways painted on the ground (pedestrian ways): their surface's colour in the photo.
+      paintGroundWays(photo, manifest.sizeM, doc.groundWays ?? [], this.catalogue);
       const cleared = new THREE.CanvasTexture(photo);
       loaded.dispose();
       const ortho: THREE.Texture = cleared;
@@ -410,7 +412,7 @@ class Explorer {
       doc.placements.forEach((p, i) => {
         if (p.domain === 'ground') groundByFid.set(p.fid, i);
       });
-      const ground = this.groundLayers(doc, lc, groundByFid);
+      const ground = this.groundLayers(doc, lc, groundByFid, manifest.sizeM);
       openGroundLuminance(ground, photo);
       this.landcoverRaw = new Uint32Array(lc.width * lc.height);
       for (let p = 0; p < this.landcoverRaw.length; p++) this.landcoverRaw[p] = lc.data[p * 4]! + 256 * lc.data[p * 4 + 1]! + 65536 * lc.data[p * 4 + 2]!;
@@ -419,7 +421,7 @@ class Explorer {
       objects.groundDrape = t.drape;
       this.view.scene.add(t.group, objects.root);
       // Grass tufts and flowers near the camera (explorer/meadow.ts).
-      const meadow = new Meadow(field, ground, photo, pavedMask(2048, manifest.sizeM, doc.placements, this.catalogue));
+      const meadow = new Meadow(field, ground, photo, pavedMask(2048, manifest.sizeM, doc.placements, this.catalogue, doc.groundWays ?? []));
       t.group.add(meadow.group);
       this.area = { manifest, field, doc, objects, terrain: t.group, ortho, ground, groundByFid, detail: t.detail, overlay: t.overlay, meadow };
       this.showGroundView();
@@ -441,7 +443,7 @@ class Explorer {
   }
 
   /** The library layer of each land-cover pixel's ground decision (surface → material). */
-  groundLayers(doc: PlacementsDoc, lc: { data: Uint8ClampedArray; width: number; height: number }, byFid: Map<string, number>): GroundLayers {
+  groundLayers(doc: PlacementsDoc, lc: { data: Uint8ClampedArray; width: number; height: number }, byFid: Map<string, number>, sizeM: number): GroundLayers {
     const layerOfSurface = (id: string | undefined): number => {
       if (!id || !this.catalogue.has(id)) return -1;
       const material = this.catalogue.get(id).material;
@@ -497,6 +499,15 @@ class Explorer {
       const l = v === 0 ? bg : (lut[v - 1] ?? bg);
       layers[p] = l >= 0 ? l + 1 : 0;
       slots[p] = v === 0 ? bgSlot : (slut[v - 1] ?? bgSlot);
+    }
+    // The ways painted on the ground: their surface's material is the grain there, not open ground.
+    if (doc.groundWays?.length && lc.width === lc.height) {
+      const ways = groundWayRaster(lc.width, sizeM, doc.groundWays, (w) => layerOfSurface(w.surface) + 1);
+      for (let p = 0; p < n; p++) {
+        if (!ways[p]) continue;
+        layers[p] = ways[p]!;
+        slots[p] = 0;
+      }
     }
     const ids = this.catalogue.list('materials').filter((e) => this.kit.layer(e.id) >= 0);
     const count = Math.max(1, ...ids.map((e) => this.kit.layer(e.id) + 1));

@@ -116,6 +116,14 @@ slots to the generic generator. Children that do not exist yet are skipped in th
   sidewalk, path by SAC scale / bicycle, cycle lanes, old-town lane, class lookup — then TLM
   `objektart` fallbacks, default village road (GPT's default). GPT's manual hints are replaced:
   `pass` by elevation ≥ 1200 m and grade ≥ 6 %, `oldTown` by `urban: town-centre` and width ≤ 5 m.
+  **Pedestrian ways are not modelled** (two rules before the sidewalk rule give `none`):
+  `highway=footway` (sidewalks included), `pedestrian`, `steps` and `corridor`, and `path` /
+  `bridleway` unless `bicycle=yes|designated`; footbridges (`bridge=yes`, viaduct, … but not
+  boardwalk) stay modelled with their profiles below. Their meshes on the terrain caused most of
+  the steps, kinks and buildings-in-way cases. The world paints the ones on the ground into the
+  terrain instead (placements.json `groundWays`, docs/EXPLORER.md). The switch: `off: true` on
+  those two rules (core/rules.ts) brings back the GPT profiles (sidewalk, hiking trail, old-town
+  lane, pedestrian zone, footway, steps path, bridleway).
 - `rules/road-surface.yaml`: OSM surface (+ smoothness for asphalt condition), track grade, TLM
   `belagsart`, aerial `surfaceGuess`, class defaults, default worn asphalt.
 - `rules/road-structures.yaml`: tunnel / gallery / bridge type from `osm.tunnel`, `osm.bridge`,
@@ -153,8 +161,9 @@ only: `osm.traffic_calming`, `osm.crossing:island`, `osm.bus_bay`, `osm.barrier`
 - Ditch water strip of "Ditch and gutter": dropped (water domain).
 - Rail portal track: a stand-in; the transit domain draws the rail profile.
 - Steps handrails: one rail per side (GPT drew sloped rails per flight).
-- Mapped steps (`highway=steps`) are a flat grey path on the ground in the world
-  (`profiles/road/steps-path`): treads along a mapped line over the terrain model did not meet
-  the ground or the ways at their ends. The full flight stays in the showroom (`profiles/road/steps`).
+- Mapped steps (`highway=steps`) are not modelled in the world (pedestrian ways, see Rules);
+  on a bridge, or with the switch off, they are a flat grey path (`profiles/road/steps-path`):
+  treads along a mapped line over the terrain model did not meet the ground or the ways at their
+  ends. The full flight stays in the showroom (`profiles/road/steps`).
 - Roundabout: a mapped ring is drawn as a one-way profile; the island and splitter islands
   are showroom-only (island size should come from mapped data).

@@ -76,6 +76,31 @@ test('roads carry their surface decision and their line profile', () => {
   assert.deepEqual(checkPlacements(full(out)), []);
 });
 
+test('pedestrian ways are not modelled but painted on the ground; footbridges and tunnels are not painted', () => {
+  const line: [number, number, number][] = [[0, 0, 0], [20, 0.5, 0], [40, 1.2, 5]];
+  const way = (fid: string, osm: Record<string, unknown>, extra: Record<string, unknown> = {}): Feature => ({ fid, domain: 'roads', seed: 3, at: [5, 0, 5], inputs: { osm, region: 'zurich-city', urban: 'town-centre', ...extra }, line });
+  const out = placeFeatures(
+    doc([
+      way('w:lane', { highway: 'pedestrian', surface: 'sett' }, { widthM: 3.2 }),
+      way('w:foot', { highway: 'footway' }),
+      way('w:bridge', { highway: 'footway', bridge: 'yes' }),
+      way('w:under', { highway: 'footway', tunnel: 'yes' }),
+      way('w:bike', { highway: 'path', bicycle: 'designated' }),
+    ]),
+    tables,
+    { has },
+  );
+  assert.deepEqual(out.placements.map((p) => p.fid).sort(), ['w:bike', 'w:bridge']);
+  const ground = out.groundWays ?? [];
+  assert.deepEqual(ground.map((g) => g.fid), ['w:lane', 'w:foot']);
+  assert.equal(ground[0]!.surface, 'surfaces/road/stone-setts');
+  assert.equal(ground[0]!.widthM, 3.2);
+  assert.equal(ground[1]!.widthM, 1.6, 'class default width');
+  assert.deepEqual(ground[0]!.points, [[0, 0], [20, 0], [40, 5]]);
+  assert.match(out.unplaced.find((u) => u.fid === 'w:under')!.reason, /nothing to place/);
+  assert.deepEqual(checkPlacements(full(out)), []);
+});
+
 test('points go through pois first, then props', () => {
   const out = placeFeatures(doc([{ fid: 'p:1', domain: 'points', seed: 1, at: [0, 0, 0], inputs: { region: 'zurich-city', urban: 'town-centre', osm: { amenity: 'bench' } } }]), tables, { has });
   const p = out.placements[0]!;

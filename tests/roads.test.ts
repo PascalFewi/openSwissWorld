@@ -57,8 +57,38 @@ test('roads: GPT 05A catalogue fully ported (29 classes, 58 details)', () => {
   assert.equal(b.size + 1, 58);
 });
 
-test('roads: class rules follow GPT assign()', () => {
+test('roads: pedestrian-only ways are not modelled, footbridges and ways open to bicycles are', () => {
   const t = table('roads.yaml');
+  const cases: Array<[Record<string, unknown>, string]> = [
+    [{ osm: { highway: 'footway' } }, 'none'],
+    [{ osm: { highway: 'footway', footway: 'sidewalk' } }, 'none'],
+    [{ osm: { highway: 'pedestrian' }, urban: 'town-centre', widthM: 3.5 }, 'none'],
+    [{ osm: { highway: 'steps' } }, 'none'],
+    [{ osm: { highway: 'corridor' } }, 'none'],
+    [{ osm: { highway: 'path' } }, 'none'],
+    [{ osm: { highway: 'path', sac_scale: 'mountain_hiking' } }, 'none'],
+    [{ osm: { highway: 'path', bicycle: 'no' } }, 'none'],
+    [{ osm: { highway: 'bridleway' } }, 'none'],
+    [{ osm: { highway: 'footway', bridge: 'boardwalk' } }, 'none'],
+    [{ osm: { highway: 'footway', bridge: 'yes' } }, 'profiles/road/footway'],
+    [{ osm: { highway: 'steps', bridge: 'yes' } }, 'profiles/road/steps-path'],
+    [{ osm: { highway: 'path', bridge: 'yes' } }, 'profiles/road/hiking-trail'],
+    [{ osm: { highway: 'path', bicycle: 'yes' } }, 'profiles/road/hiking-trail'],
+    [{ osm: { highway: 'path', bicycle: 'yes', sac_scale: 'mountain_hiking' } }, 'profiles/road/mountain-trail'],
+    [{ osm: { highway: 'path', bicycle: 'designated' } }, 'profiles/road/cycleway'],
+    [{ osm: { highway: 'bridleway', bicycle: 'yes' } }, 'profiles/road/bridleway'],
+    [{ osm: { highway: 'cycleway' } }, 'profiles/road/cycleway'],
+    [{ osm: { highway: 'living_street' } }, 'profiles/road/meeting-zone'],
+  ];
+  for (const [input, expected] of cases) assert.equal(pick(t, input), expected, JSON.stringify(input));
+});
+
+test('roads: class rules follow GPT assign() (pedestrian ways modelled again with the switch off)', () => {
+  const t = table('roads.yaml');
+  // The switch: `off: true` on the rules that give `none` (rules/roads.yaml).
+  const off = t.rules.filter((r) => r.then === 'none');
+  assert.equal(off.length, 2);
+  for (const r of off) r.off = true;
   const cases: Array<[Record<string, unknown>, string]> = [
     [{ osm: { highway: 'primary' } }, 'profiles/road/main-road'],
     [{ osm: { highway: 'trunk' } }, 'profiles/road/main-road'],

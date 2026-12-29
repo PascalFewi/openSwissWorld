@@ -11,6 +11,9 @@
  * behind it (`destination-over`). Five canvas operations per level, on the GPU.
  *
  * Tunnels are left alone (the ground above them is not a road).
+ *
+ * Ways that are not modelled but lie on the ground (pedestrian ways, placements.json
+ * `groundWays`) are painted into the photo instead (`paintGroundWays`).
  */
 import type { Catalogue } from '../core/catalogue.ts';
 
@@ -77,12 +80,83 @@ function drawWays(ctx: CanvasRenderingContext2D, px: number, sizeM: number, plac
   }
 }
 
-/** Where the ways are paved (carriageway, shoulder, sidewalk, ballast), on an S × S grid, row 0 north: 1 = way. */
-export function pavedMask(S: number, sizeM: number, placements: WayPlacement[], catalogue: Catalogue): Uint8Array {
+/** A way painted on the ground (world/format.ts `GroundWay`). */
+export interface GroundWayLike {
+  surface: string;
+  widthM: number;
+  at: [number, number, number];
+  points: Vec2[];
+}
+
+/** Strokes the ground ways at their width; `style` gives each one's colour (null: skipped). */
+function strokeGroundWays(ctx: CanvasRenderingContext2D, px: number, sizeM: number, ways: GroundWayLike[], style: (w: GroundWayLike) => string | null): void {
+  const half = sizeM / 2;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const w of ways) {
+    const s = style(w);
+    if (!s) continue;
+    ctx.strokeStyle = s;
+    ctx.lineWidth = Math.max(1, w.widthM * px);
+    ctx.beginPath();
+    w.points.forEach((q, i) => {
+      const x = (w.at[0] + q[0] + half) * px, y = (w.at[2] + q[1] + half) * px;
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+  }
+}
+
+/**
+ * The ground ways painted into the photo in their surface's colour (the catalogue colour, the
+ * albedo a road of that surface has), with a soft edge: a lane between houses then reads as setts
+ * or asphalt rather than the photo's roofs, shadows and parked things. Unbound surfaces (gravel,
+ * dirt, grass) are painted thinner: the photo of a trail is already the trail.
+ */
+export function paintGroundWays(photo: HTMLCanvasElement, sizeM: number, ways: GroundWayLike[], catalogue: Catalogue): void {
+  if (!ways.length) return;
+  const ctx = photo.getContext('2d')!;
+  const px = photo.width / sizeM;
+  ctx.save();
+  ctx.filter = `blur(${Math.max(0.5, 0.25 * px)}px)`;
+  for (const [alpha, unbound] of [[0.9, false], [0.45, true]] as const) {
+    ctx.globalAlpha = alpha;
+    strokeGroundWays(ctx, px, sizeM, ways, (w) => {
+      const e = catalogue.has(w.surface) ? (catalogue.get(w.surface) as unknown as Record<string, unknown>) : undefined;
+      const loose = e?.group === 'unbound' || e?.group === 'grass';
+      return loose === unbound && typeof e?.colour === 'string' ? e.colour : null;
+    });
+  }
+  ctx.restore();
+}
+
+/** Per pixel of an S × S grid (row 0 north): `value` of the ground way there (1–255), 0 none. */
+export function groundWayRaster(S: number, sizeM: number, ways: GroundWayLike[], value: (w: GroundWayLike) => number): Uint8Array {
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  strokeGroundWays(ctx, S / sizeM, sizeM, ways, (w) => {
+    const v = value(w);
+    return v > 0 && v < 256 ? `rgb(${v},0,0)` : null;
+  });
+  const data = ctx.getImageData(0, 0, S, S).data;
+  const out = new Uint8Array(S * S);
+  // Antialiased edges blend with transparent black: keep only pixels at (nearly) full coverage.
+  for (let i = 0; i < out.length; i++) out[i] = data[i * 4 + 3]! > 200 ? data[i * 4]! : 0;
+  c.width = 0;
+  return out;
+}
+
+/**
+ * Where the ways are paved (carriageway, shoulder, sidewalk, ballast; the ground ways), on an
+ * S × S grid, row 0 north: 1 = way.
+ */
+export function pavedMask(S: number, sizeM: number, placements: WayPlacement[], catalogue: Catalogue, ground: GroundWayLike[] = []): Uint8Array {
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   drawWays(ctx, S / sizeM, sizeM, placements, catalogue, 0.2, true);
+  strokeGroundWays(ctx, S / sizeM, sizeM, ground, () => '#000');
   const data = ctx.getImageData(0, 0, S, S).data;
   const out = new Uint8Array(S * S);
   for (let i = 0; i < out.length; i++) out[i] = data[i * 4 + 3]! > 64 ? 1 : 0;
