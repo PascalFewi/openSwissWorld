@@ -6,7 +6,7 @@ latin: Quercus robur
 heightM: 19.0
 spread: 1.06
 base: 0.26
-colour: "#548038"
+colour: "#516d3f"
 crown: { shape: spreading, trunkRadius: 0.031 }
 cards: { trunkRadius: 0.031, sag: 0.092 }
 seasons: { autumn: "#c89d42" }

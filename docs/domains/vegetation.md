@@ -93,6 +93,29 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
   Areas return `{ area, edge, far }`: the composition inside, along the boundary, and the far
   stand-in. Young forest and clear-cut are picked by the mean canopy height (`heightM`) of a
   forest polygon.
+- **Larch from the forest mix map.** The NFI forest mix rate (Waldmischungsgrad) is made from
+  leaf-on and leaf-off images, so larch (deciduous) counts as broadleaf. The pipeline's `leaf`
+  follows the map; the rules read a "broadleaf" tree in mountain forest as a larch: in the inner
+  Alps (Grisons, Engadin, Val Müstair, Valais) above 1200 m, in the northern and southern Alps
+  (Bernese Oberland, central Switzerland, Ticino) above 1400 m, above the beech belt. Below 1200 m
+  in the inner-alpine valleys of Grisons (no beech there, from 900 m) tall ones (16 m and more)
+  are larches and the others birches. Trees outside forest (villages, pastures) keep their rules.
+  Share of single trees, conifer before → after (all 25 areas; the others unchanged): Bergün
+  84 → 97 % (962 larches instead of maples and birches), Guarda 79 → 95 %, Evolène 78 → 98 %,
+  Filisur 66 → 80 % (no more beech: 2869 → 0), Zermatt 87 → 96 %, Airolo 74 → 78 %, Wengen
+  64 → 67 %.
+- **Irregular leaf crowns.** A leaf-mass crown (`masses`) has two to four seeded lobes: limbs
+  towards a lobe reach further and higher, with larger leaf masses, the others stay short; the
+  whole crown leans a little to one side. Leaves of a leaf mass take 40 % of the mass's own
+  roundness in their normals (`Collector.lump`), so a crown reads as lumps. The leaf mask stays
+  inside a ragged circle (no square card outline); every other card lies nearly flat, so a crown
+  seen from above is not a bundle of upright shards. Far silhouettes are lobed the same way.
+- **Far crowns from above.** The far level adds a low pyramid over the upper crown (4
+  triangles, 12 in all) textured with the crown seen from above (the right half of the
+  silhouette canvas); crossed planes alone read as thin shards from a hillside or a plane.
+- **Broadleaf colours** are about a quarter less saturated and 15 % darker than GPT's (beech
+  `#5a7d47`, lime `#708a49`, sycamore `#6d8b4e`): closer to Swiss summer foliage under the
+  Explorer's light. Each tree varies in brightness (0.82–1.16), warmth and greenness.
 - **Distant canopy** uses `canopy-conifer` / `canopy-broadleaf`, trees with `minLod: 2`, because
   ensemble scatter rows cannot ask for a coarser level.
 - **Geranium box** height is the planted box (0.45 m); GPT's 1.8 m included the house wall shown
@@ -127,7 +150,11 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
 - No instancing inside a type (the game instances whole types).
 - Foliage costs about 0.5–1.5 ms more per frame than the plain cards (Bergün from above 9.9 →
   11.2–11.7 ms, Lavertezzo 3.0 → 3.9–4.1 ms; synced, quality medium): more triangles in the
-  crowns and the foliage shader. Far silhouettes are 8 triangles (two crossed planes split once).
+  crowns and the foliage shader. Far trees are 12 triangles (two crossed planes split once, a
+  crown-top pyramid). The Explorer's frame cost went down a lot in step 6b for other reasons
+  (fixed object matrices, partial cell merging; docs/EXPLORER.md).
+- Far crowns from above show the pyramid's facets at mid distance (Lavertezzo, Wengen forest).
+- Brusio has no single trees in its built package (not investigated).
 - Clipped hedges: the body waves ±4 % in height along the line and rounds its last 0.6 m;
   leaf shoots stand out of the top and cover the ends (beyond GPT, whose study was a straight box).
 - A mixed hedge is heavy near by (about 13k triangles per 12 m at level 0, like GPT).

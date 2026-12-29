@@ -6,7 +6,7 @@ latin: Betula pendula
 heightM: 16.0
 spread: 0.5
 base: 0.26
-colour: "#8cb551"
+colour: "#809a5a"
 bark: "#dfdbcb"
 crown: { shape: weeping, weep: 0.45, puffSize: 0.2, trunkShare: 0.96, trunkRadius: 0.016 }
 cards: { puff: 0.165, hang: 0.18 }

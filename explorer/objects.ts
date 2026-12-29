@@ -27,6 +27,8 @@ import { gridHeight, type PatchGrid } from '../generators/roads/patch.ts';
 
 /** Roads and junction patches stay at least this far above the terrain mesh (m). */
 const GROUND_CLEAR_M = 0.03;
+/** Where `GROUND_CLEAR_M` looks for the terrain around a road vertex (m): about half a 2 m terrain cell. */
+const AROUND: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /** Kit materials (core/materials.ts `oswBase`) that are ground: any sheet of the grass library material. */
 const GROUND_SHEET = /^s\|materials\/ground\/grass\|/;
 /** Domains whose grass sheets are drawn as the terrain (verges, grass centres, junction verges). */
@@ -71,7 +73,8 @@ function hash01(n: number, k: number): number {
  * - the crown colour measured from the air (`crownColour`), relative to the set's mean, so a
  *   tree is as much lighter, darker, yellower or bluer than its neighbours of the same species as
  *   the photo says (square root: the photo's sunlit tops exaggerate it), within ±25 %;
- * - a seeded step of brightness and warmth per tree, so trees without a measured colour vary too.
+ * - a seeded step of brightness, warmth and greenness per tree, so trees without a measured
+ *   colour vary too.
  * Multiplies the template's colours (instance colour), bark included (a few per cent).
  */
 function treeTints(placements: Placement[], members: number[]): THREE.Color[] {
@@ -86,9 +89,10 @@ function treeTints(placements: Placement[], members: number[]): THREE.Color[] {
   const ratio = (v: number, m: number) => Math.min(1.25, Math.max(0.75, Math.sqrt(Math.max(1e-3, v) / Math.max(1e-3, m))));
   return members.map((i, k) => {
     const seed = placements[i]!.seed;
-    const light = 0.86 + 0.26 * hash01(seed, 1);
-    const warm = (hash01(seed, 2) - 0.5) * 0.12;
-    const t = new THREE.Color(light * (1 + warm), light * (1 + warm * 0.4), light * (1 - warm));
+    const light = 0.82 + 0.34 * hash01(seed, 1);
+    const warm = (hash01(seed, 2) - 0.5) * 0.16;
+    const green = (hash01(seed, 3) - 0.5) * 0.1;
+    const t = new THREE.Color(light * (1 + warm), light * (1 + warm * 0.4 + green), light * (1 - warm));
     const c = measured[k];
     if (c && n) t.multiply(new THREE.Color(ratio(c.r, mean.r), ratio(c.g, mean.g), ratio(c.b, mean.b)));
     return t;
@@ -432,6 +436,26 @@ function treeFoot(field: Heightfield, x: number, z: number, heightM: number): nu
   return y - 0.05;
 }
 
+/**
+ * Fixes the matrices of a static subtree: three would otherwise recompose the matrix of every
+ * object of the world (tens of thousands, with the hidden levels) on every frame, about 4 ms in
+ * a town. Called where objects enter the scene (a level shown, a merged cell, instanced meshes);
+ * animated objects are not frozen.
+ */
+function freeze(o: THREE.Object3D): void {
+  o.traverse((x) => {
+    x.updateMatrix();
+    x.matrixAutoUpdate = false;
+  });
+  o.updateMatrixWorld(true);
+}
+
+/** A unique item a merged cell may take: shown at LOD 2 or 3 and settled there (or its wanted level failed). */
+function mergeable(it: UniqueItem): boolean {
+  if (it.shown < MERGE_LOD) return false;
+  return it.want === it.shown || (it.want >= 0 && it.built.get(it.want as Lod) === null);
+}
+
 /** Far unique objects of one 200 m cell, merged into one mesh per material when all are at LOD 3. */
 interface MergeCell {
   items: UniqueItem[];
@@ -464,6 +488,7 @@ export class Objects {
   private lastAssignTime = 0;
   private instancePending = 0;
   private cache = new Map<string, Built>();
+  /** Animation callbacks of shown objects, with the object each moves (its matrices are updated after). */
   private updates = new Set<(t: number) => void>();
   private cells = new Map<string, MergeCell>();
   private shared = new Map<string, THREE.MeshStandardMaterial>();
@@ -527,6 +552,7 @@ export class Objects {
     this.stats.unique = this.unique.length;
     this.stats.sets = this.sets.length;
     this.stats.instanced = this.sets.reduce((s, x) => s + x.members.length, 0);
+    freeze(this.root);
   }
 
   private lodFor(policy: Policy, distance: number): Lod | -1 {
@@ -549,8 +575,15 @@ export class Objects {
       if (p.domain === 'roads') {
         // Never under the ground: where the terrain mesh rises above the road's own height (a
         // narrow carving between two terrain nodes), the whole cross-section is lifted onto it.
+        // The terrain is taken as its highest point within a metre around each vertex, so it does
+        // not poke through the surface between two road vertices either (dark patches on tracks).
         const [ax, ay, az] = p.at;
-        drape(object, (x, z) => Math.max(lh.at(x, z), this.field.at(ax + x, az + z) - ay + GROUND_CLEAR_M));
+        const top = (x: number, z: number) => {
+          let y = this.field.at(x, z);
+          for (const [dx, dz] of AROUND) y = Math.max(y, this.field.at(x + dx, z + dz));
+          return y;
+        };
+        drape(object, (x, z) => Math.max(lh.at(x, z), top(ax + x, az + z) - ay + GROUND_CLEAR_M));
       } else drape(object, (x, z) => lh.at(x, z));
     } else if (p.anchor?.type === 'area' && p.domain === 'water' && p.flow?.length) {
       const field = new FlowField(p.flow);
@@ -674,6 +707,7 @@ export class Objects {
             if (set.tints) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(set.members.length * part.local.length * 3), 3);
             im.count = 0;
             set.root.add(im);
+            freeze(im);
             return im;
           });
           set.meshes.set(key, meshes);
@@ -757,27 +791,22 @@ export class Objects {
   }
 
   /**
-   * Far cells: when every mergeable item of a 200 m cell is at LOD 2 or 3 (or hidden) and built,
-   * their meshes are merged into one mesh per material (a few draw calls instead of hundreds); as
-   * soon as one item wants a finer level, the cell is split again. The items stay in the scene,
-   * invisible, so that picking still finds them.
+   * Far items of a 200 m cell are merged into one mesh per material (a few draw calls instead of
+   * hundreds): every item at LOD 2 or 3 that is settled there (not waiting for another level).
+   * Finer items of the same cell stay on their own beside the merged mesh. When the set of merged
+   * items or one of their levels changes, the cell is split and merged again (within the frame's
+   * build budget). Merged items stay in the scene, invisible, so that picking still finds them.
    */
   private mergeCells(budget: { until: number }): void {
     for (const cell of this.cells.values()) {
-      let far = true, sig = 0, count = 0;
+      let sig = 0, count = 0;
       for (const it of cell.items) {
-        if (it.shown >= MERGE_LOD) {
-          count++;
-          sig += it.shown + 1;
-        }
-        const failed = it.want >= 0 && it.built.get(it.want as Lod) === null;
-        if (!failed && it.want !== it.shown) far = false;
-        if (it.want >= 0 && it.want < MERGE_LOD) far = false;
-        if (!far) break;
+        if (!mergeable(it)) continue;
+        count++;
+        sig = (sig + Math.imul(it.index + 1, 2654435761) * (it.shown + 1)) >>> 0;
       }
-      sig = sig * 10000 + count;
-      if (cell.merged && (!far || sig !== cell.count)) this.unmerge(cell);
-      if (!cell.merged && far && count > 1 && performance.now() < budget.until) this.merge(cell, sig);
+      if (cell.merged && sig !== cell.count) this.unmerge(cell);
+      if (!cell.merged && count > 1 && performance.now() < budget.until) this.merge(cell, sig);
     }
   }
 
@@ -788,7 +817,7 @@ export class Objects {
     this.root.updateMatrixWorld();
     const rootInv = this.root.matrixWorld.clone().invert();
     for (const it of cell.items) {
-      if (it.shown < MERGE_LOD) continue;
+      if (!mergeable(it)) continue;
       const built = it.built.get(it.shown as Lod);
       if (!built || built.update) continue; // animated objects keep their own meshes
       it.group.updateMatrixWorld(true);
@@ -835,6 +864,7 @@ export class Objects {
     }
     for (const it of taken) it.group.visible = false;
     this.root.add(group);
+    freeze(group);
     this.stats.merges++;
     cell.merged = group;
     cell.count = sig;
@@ -915,7 +945,9 @@ export class Objects {
     const next = lod >= 0 ? item.built.get(lod as Lod) : null;
     if (next) {
       item.group.add(next.object);
+      // Static objects keep their matrices; animated ones (an update) are left to three.
       if (next.update) this.updates.add(next.update);
+      else freeze(next.object);
     }
     item.shown = lod;
   }

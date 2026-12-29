@@ -6,7 +6,7 @@ latin: Juglans regia
 heightM: 13.0
 spread: 1.03
 base: 0.28
-colour: "#779c48"
+colour: "#6d854f"
 seasons: { autumn: "#c89d42" }
 bark: "#8a8378"
 crown: { shape: spreading }

@@ -142,6 +142,9 @@ export class ExplorerScene {
     const cam = this.sun.shadow.camera;
     cam.left = -180; cam.right = 180; cam.top = 180; cam.bottom = -180;
     cam.near = 1; cam.far = 2000;
+    // The scene never moves: with its matrix auto-updated, three would force every world
+    // matrix below it to be recomputed each frame (see objects.ts `freeze`).
+    this.scene.matrixAutoUpdate = false;
     this.scene.add(this.sun, this.sun.target, this.hemi);
     this.scene.environment = gradientSky();
     this.scene.environmentIntensity = 0.24;

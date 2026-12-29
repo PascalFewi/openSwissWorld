@@ -32,7 +32,7 @@ export class Heightfield {
     for (let i = 0; i < q.length; i++) this.h[i] = info.minM + q[i]! * info.scaleM - baseM;
   }
 
-  /** Height at x, z (local frame), bilinear; clamped at the edges. */
+  /** Height at x, z (local frame) on the drawn terrain triangles; clamped at the edges. */
   at(x: number, z: number): number {
     const c = THREE.MathUtils.clamp((x + this.half) / this.step, 0, this.cols - 1.001);
     const r = THREE.MathUtils.clamp((z + this.half) / this.step, 0, this.rows - 1.001);
@@ -40,7 +40,10 @@ export class Heightfield {
     const fc = c - c0, fr = r - r0;
     const i = r0 * this.cols + c0;
     const h = this.h;
-    return (h[i]! * (1 - fc) + h[i + 1]! * fc) * (1 - fr) + (h[i + this.cols]! * (1 - fc) + h[i + this.cols + 1]! * fc) * fr;
+    // On the terrain mesh's own triangles (diagonal from (c+1, r) to (c, r+1), see `buildTerrain`),
+    // not bilinear: what stands or lies on the ground meets the surface that is drawn.
+    const a = h[i]!, b = h[i + 1]!, e = h[i + this.cols]!, f = h[i + this.cols + 1]!;
+    return fc + fr <= 1 ? a + (b - a) * fc + (e - a) * fr : f + (e - f) * (1 - fc) + (b - f) * (1 - fr);
   }
 
   /** First hit of a ray with the terrain (marching, then refining), or null. */

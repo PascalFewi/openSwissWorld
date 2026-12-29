@@ -191,7 +191,16 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     nearest point of its line (the road's own profile), so cross-sections stay level.
   - River areas are draped the same way on their flow reference (below); lakes stay flat.
   - At LOD 2 and 3, buildings, roads, rail and hedges of a 200 m cell are merged into one mesh per
-    material (tints baked into vertex colours) as long as no object of the cell needs more detail.
+    material (tints baked into vertex colours): every object of the cell settled at LOD 2 or 3,
+    while finer objects of the same cell stay on their own beside the merged mesh. When the set
+    of merged objects changes, the cell is merged again within the frame's build budget. (Before,
+    one finer object kept its whole cell unmerged: Appenzell from 45 m drew 4165 calls, now 2233.)
+  - Static objects have fixed matrices (`freeze`, explorer/objects.ts) and the scene does not
+    auto-update its own matrix: three otherwise recomputed the world matrix of every object of
+    the area (20 000 and more, hidden levels included) twice a frame, 4–7 ms of CPU in a town.
+    Animated objects (lifts, water) keep three's automatic matrices.
+  - The terrain height (`Heightfield.at`) is taken on the drawn terrain triangles, not
+    bilinear, so trees, grass and roads meet the surface that is drawn.
   - Single trees and props are instanced: one template per (catalogue id, seed variant, inputs);
     trees use one template per 3 m height near the camera and one shared template far away,
     each instance scaled to its measured height.
@@ -475,7 +484,9 @@ built in two steps:
   along the outline, by refined marching squares for a union) so the surface follows the grid
   rather than spanning the junction with a few large triangles. The Explorer then lifts patches
   and road cross-sections wherever the terrain mesh would rise within 3 cm of them
-  (`GROUND_CLEAR_M`, explorer/objects.ts).
+  (`GROUND_CLEAR_M`, explorer/objects.ts); for roads the terrain is taken as its highest point
+  within a metre of each vertex, so it does not poke through between two road vertices (dark
+  terrain patches on gravel tracks).
 - **Drawing.** The junction placement (`assets/structures/t-junction` or `four-way-junction`,
   rules/junctions.yaml) carries the layout in `inputs.junction` (outline with heights, arms with
   their mouths, corners with the side elements both arms share) and an `area` anchor; the

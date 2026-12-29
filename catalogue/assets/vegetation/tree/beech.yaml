@@ -6,7 +6,7 @@ latin: Fagus sylvatica
 heightM: 20.0
 spread: 0.76
 base: 0.21
-colour: "#5c933f"
+colour: "#5a7d47"
 seasons: { autumn: "#b76427" }
 bark: "#8a867c"
 crown: { shape: oval, puffs: 20 }

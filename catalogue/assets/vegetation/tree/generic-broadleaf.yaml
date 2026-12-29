@@ -5,7 +5,7 @@ extends: assets/vegetation/tree/base-broadleaf
 heightM: 14.0
 spread: 0.77
 base: 0.23
-colour: "#66953d"
+colour: "#617f47"
 seasons: { autumn: "#c8902c" }
 note: "Fallback when only \"broadleaf\" (or nothing) is known."
 origin: { source: gpt-chapter-04, version: "1.0", entry: Generic broadleaf }
