@@ -50,5 +50,8 @@ export default defineConfig({
     assetsInlineLimit: 1024 * 1024,
     chunkSizeWarningLimit: 8000,
     target: 'es2022',
+    // The Pages build (docs/PUBLISHING.md) also builds the Explorer; the default build is the
+    // viewer alone, which the offline export inlines.
+    ...(process.env.OSW_PAGES ? { rollupOptions: { input: { index: resolve(import.meta.dirname, 'index.html'), explorer: resolve(import.meta.dirname, 'explorer.html') } } } : {}),
   },
 });

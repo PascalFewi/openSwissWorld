@@ -20,10 +20,13 @@ The fetched data and the built area packages are **not part of the repository** 
 bundled into the offline viewer:
 
 - download cache: `~/.cache/osw-world` (outside the repository, override with `OSW_WORLD_CACHE`);
-- area packages: `world/out/<area>/` (git-ignored, served by the dev server only; `vite build`
+- area packages: `world/out/<area>/` (git-ignored, served by the dev server; `vite build`
   builds `index.html` only). This includes the measured building meshes (`meshes.bin`,
   `meshes.json`, `ground.bin`, `links.json`): swissBUILDINGS3D triangles, never committed, never
   in a Pages build or a container image.
+- the Pages build ([PUBLISHING.md](PUBLISHING.md), a workflow started by hand only) fetches and
+  builds the areas itself and publishes the Explorer with each area's terrain, aerial photo, land
+  cover and placements, without the meshes and `features.json`.
 
 Sources and licences, shown in the Explorer's footer and listed in every `manifest.json`:
 
