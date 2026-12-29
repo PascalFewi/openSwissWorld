@@ -21,9 +21,11 @@ across Switzerland instead of at the place someone looked.
   class floor (`align:widened`, counted), never further (`align:offset`, failed; facades.py may
   move a street towards the middle between its facades: `align:offset-facades`, counted).
 - bridges (docs/domains/infrastructure.md, part 2): no pier inside an opening the bridge crosses
-  (`bridges:pier-in-opening`; river piers in water wider than the longest span are counted), no opening without its free height even for the thinnest slab
-  (`bridges:closed`), the deck within the footprint of its member ways or its OSM outline
-  (`bridges:off-footprint`), no span longer than the chosen form carries (`bridges:span`, needs
+  (`bridges:pier-in-opening`; river piers in water wider than the longest span and openings
+  the structure runs along are counted), no opening without its free height even for the
+  thinnest slab (`bridges:closed`; where the deck would have to rise more than
+  bridges.RAISE_MAX_M: `bridges:closed-data`, counted), the deck within the footprint of its
+  member ways or its OSM outline (`bridges:off-footprint`), no span longer than the chosen form carries (`bridges:span`, needs
   placements.json), no prop (a point feature) on a deck below or above its surface
   (`bridges:prop-off-deck`); a deck end inside an opening (a bridge mapped too short) is counted
   (`bridges:end-in-opening`). Pier, opening and span checks need the layout in the inputs
@@ -402,17 +404,20 @@ def _bridges(area: str, lines, stats: Counter, worst: list) -> None:
         sup = inp.get("supportsM")
         if sup is not None:
             span_max = bridges.SPAN_MAX_M[bridges.family_of(inp.get("carries", []), bool(inp.get("footbridge")))]
-            for a, b, depth, kind in inp.get("openings", []):
+            for a, b, depth, kind, *flags in inp.get("openings", []):
                 river_piers = set(kind.split("+")) <= {"river", "stream"} and b - a > span_max
                 if a <= 0.5 and b >= sup[-1] - 0.5:
                     stats["bridges:along"] += 1  # under the whole structure: it runs along it
-                elif river_piers:
+                    continue
+                if river_piers:
                     stats["bridges:river-piers"] += any(a < x < b for x in sup[1:-1])
                 elif any(a < x < b for x in sup[1:-1]):
                     stats["bridges:pier-in-opening"] += 1
                     worst.append(("bridges", "pier-in-opening", f["fid"], kind, *where))
                     bad = True
-                if depth < SLAB_MIN_M:
+                if depth < SLAB_MIN_M and "data-limited" in flags:
+                    stats["bridges:closed-data"] += 1  # the deck would have to rise implausibly
+                elif depth < SLAB_MIN_M:
                     stats["bridges:closed"] += 1
                     worst.append(("bridges", f"closed {depth}", f["fid"], kind, *where))
                     bad = True

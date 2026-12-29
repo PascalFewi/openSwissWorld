@@ -396,11 +396,17 @@ footprints instead, the same rule everywhere:
   `mappedProfile`). Open streets keep their class profile; a tagged width is the carriageway.
 - **Line**: where a facade is nearer than half the width (on one side, or both), the line moves
   away from it by what it needs, tapered over 6 m at the ends; where both are near, it runs in
-  the middle. Moved only, a street keeps its own profile.
+  the middle. Moved only, a street keeps its own profile. Besides the rays, the nearest building
+  in any direction counts on its side (a corner passed diagonally, a narrow building between two
+  rays), and a building only a few metres long gets the full move, not a smoothed fraction.
 - **Passages**: a path through a building (an arcade, a covered passage) is not drawn inside it:
   the part within a footprint (shrunk 0.3 m) is cut (`roads:passageM`). Minor streets (service,
   pedestrian, living street, track) likewise: their part inside a building is a drive-in, an
-  underground car park or an arcade (`roads:driveInM`). Main roads are never cut.
+  underground car park or an arcade (`roads:driveInM`). Residential and unclassified streets and
+  sidings are cut only where they pass at least 3 m through a building (an arcade, a goods shed;
+  `rail:driveInM`), not across a corner, which the line moves off instead. Main roads are never
+  cut. A cut end (at a building or at the area's edge) keeps no vertex within 0.25 m of it: a
+  stub of a few centimetres, rounded when written, would turn the line by degrees.
 - **Roofs over ways**: footprints mapped `building=roof`, or covering a railway by more than 60 %
   (platform roofs, train sheds), are canopies (assets/buildings/generic/canopy: posts and a roof,
   open on all sides) instead of a closed house over the tracks.

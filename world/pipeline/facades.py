@@ -8,9 +8,15 @@ the houses. Two rules:
 1. Passages: the part of a footpath inside a building (footprint shrunk by INSIDE_M, so a path
    along a wall stays) is under the building, like a tunnel: not drawn (ways.py).
 2. Streets fit between facades: every 2 m two rays measure the free distance to the buildings on
-   either side. Where the drawn width does not fit, the road is narrowed to the gap (never below
-   MIN_WIDTH_M of its class, less a small margin) and moved towards its middle. The move fades out
-   towards both ends of the piece so junctions and joints stay where they are.
+   either side; a building nearer in any direction (a corner the street passes diagonally, a
+   building between two rays) counts as a facade at that distance on its side. Where the drawn
+   width does not fit, the road is narrowed to the gap (never below MIN_WIDTH_M of its class,
+   less a small margin) and moved towards its middle; the move is smoothed, but a building only a
+   station or two long still gets its full move. The move fades out towards both ends of the
+   piece so junctions and joints stay where they are.
+3. Drive-ins and passages: the part of a minor street (DRIVE_IN) inside a building is a drive-in,
+   not drawn; a residential street or a siding is cut only where it passes at least
+   PASSAGE_MIN_M through a building (an arcade, a goods shed), not across a corner.
 """
 
 from __future__ import annotations
@@ -18,7 +24,7 @@ from __future__ import annotations
 import numpy as np
 import shapely
 from shapely import STRtree
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, MultiLineString, Polygon
 
 INSIDE_M = 0.3
 #: A street keeps this clearance from a facade on each side (m).
@@ -34,8 +40,30 @@ PERCENTILE = 20
 #: Minor streets whose part inside a building is a drive-in or an arcade (not drawn, like the
 #: passages of paths). Main roads are not cut: a few metres of misalignment would gap them.
 DRIVE_IN = {"service", "pedestrian", "living_street", "track"}
+#: Minor streets (and sidings) that pass through a building: a part inside it at least this long is
+#: a passage or a shed under its roof, not drawn; a shorter one is a corner the fit moves off.
+PASSAGE = {"residential", "unclassified"}
+PASSAGE_MIN_M = 3.0
 #: The move towards the middle fades in over this distance from each end of a piece (m).
 TAPER_M = 6.0
+#: A vertex this near a cut end goes (m): a stub of a few centimetres, rounded to the centimetre
+#: when written, would turn the end by degrees.
+STUB_M = 0.25
+
+
+def tidy_ends(g):
+    """The lines of a cut (the area edge, a building) without vertices within STUB_M of their ends."""
+    parts = []
+    for p in getattr(g, "geoms", [g]):
+        if p.is_empty or p.geom_type != "LineString":
+            continue
+        c = np.asarray(p.coords)
+        if len(c) > 2:
+            a = np.hypot(*(c[1:-1, :2] - c[0, :2]).T) >= STUB_M
+            b = np.hypot(*(c[1:-1, :2] - c[-1, :2]).T) >= STUB_M
+            c = np.vstack([c[:1], c[1:-1][a & b], c[-1:]])
+        parts.append(LineString(c))
+    return parts[0] if len(parts) == 1 else MultiLineString(parts) if parts else g
 
 
 class Facades:
@@ -45,11 +73,18 @@ class Facades:
         inner = [p.buffer(-INSIDE_M) for p in self.polys]
         self.inside = shapely.union_all([p for p in inner if not p.is_empty]) if inner else None
 
-    def outside(self, line):
-        """The parts of a line outside buildings (passages removed)."""
+    def outside(self, line, min_inside: float = 0.0):
+        """The parts of a line outside buildings (passages removed); with `min_inside`, only the
+        parts inside that are at least that long are removed."""
         if self.inside is None or self.inside.is_empty:
             return line
-        return line.difference(self.inside)
+        if min_inside <= 0:
+            return tidy_ends(line.difference(self.inside))
+        cut = [g for g in getattr(line.intersection(self.inside), "geoms", [line.intersection(self.inside)])
+               if not g.is_empty and g.length >= min_inside]
+        if not cut:
+            return line
+        return tidy_ends(line.difference(shapely.union_all([g.buffer(0.01) for g in cut])))
 
     def fit(self, pts: np.ndarray, width: float, min_width: float) -> tuple[np.ndarray, float | None]:
         """Centre line moved clear of the facades (towards the middle of the gap) and the width
@@ -62,6 +97,15 @@ class Facades:
         reach = width / 2 + 2.0
         dl = self._free(pts, left, reach)
         dr = self._free(pts, -left, reach)
+        # Any direction: the nearest building, on the side it lies.
+        idx, dn = self.tree.query_nearest(shapely.points(pts), max_distance=reach, return_distance=True, all_matches=False)
+        if len(dn):
+            near = shapely.get_coordinates(shapely.shortest_line(shapely.points(pts[idx[0]]), self.polys[idx[1]]))[1::2]
+            side = np.sum((near - pts[idx[0]]) * left[idx[0]], axis=1)
+            ok = dn > 1e-6  # a point inside a building has no side
+            li, ri = idx[0][ok & (side > 0)], idx[0][ok & (side <= 0)]
+            dl[li] = np.minimum(dl[li], dn[ok & (side > 0)])
+            dr[ri] = np.minimum(dr[ri], dn[ok & (side <= 0)])
         tight = (dl + dr) < width + 2 * MARGIN_M
         # A facade nearer than half the width, on one side or both (a house on one side of a
         # village street and open ground on the other counts: the street moves off the house).
@@ -84,6 +128,13 @@ class Facades:
         push[both] = (dl[both] - dr[both]) / 2
         push = np.clip(push, -half, half)
         if len(push) >= 5:
+            # Smoothed, but a short building (one or two stations) still gets its full push: each
+            # side's push is first spread over the smoothing window (a running maximum).
+            def spread(v):
+                pad = np.concatenate([[v[0]] * 2, v, [v[-1]] * 2])
+                return np.max(np.lib.stride_tricks.sliding_window_view(pad, 5), axis=1)
+
+            push = spread(np.maximum(push, 0)) - spread(np.maximum(-push, 0))
             push = np.convolve(np.concatenate([[push[0]] * 2, push, [push[-1]] * 2]), np.ones(5) / 5, "valid")
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
         taper = np.clip(np.minimum(s, s[-1] - s) / TAPER_M, 0, 1)

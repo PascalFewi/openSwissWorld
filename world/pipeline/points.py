@@ -76,9 +76,10 @@ class Decks:
             self.axes.append((ls, s, h))
         self.tree = STRtree(self.strips) if self.strips else None
         self.on_bridge = {key(v) for l in osm_data["lines"] if l["tags"].get("bridge") not in (None, "no") for v in l["line"]}
-        below = [LineString(l["line"]) for l in osm_data["lines"] if len(l["line"]) >= 2
-                 and (l["tags"].get("highway") or l["tags"].get("railway"))
-                 and l["tags"].get("bridge") in (None, "no") and l["tags"].get("tunnel") in (None, "no")]
+        # The ways below as drawn (roads and railways off the bridges): a way that is not drawn
+        # (a path on a paved square, a passage under a building) has nothing to stand beside.
+        below = [LineString([(e0 + f["at"][0] + q[0], n0 - (f["at"][2] + q[2])) for q in f["line"]]) for f in features
+                 if f.get("domain") in ("roads", "rail") and not f.get("bridge") and len(f.get("line") or []) >= 2]
         self.below = STRtree(below) if below else None
         self.below_lines = below
 

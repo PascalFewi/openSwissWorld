@@ -100,9 +100,21 @@ The fit is a constrained smoothing, the same for every class (`world/pipeline/al
      keeps both straight lines.
    - **Roads:** only the through pair is constrained. A side road meets a junction at an angle,
      which is what world/junctions.ts expects (kerb fillets).
-   - **Short pieces.** A through piece shorter than 6 m between two fixed nodes (a switch next to
-     a crossing, a pair of junctions) has no room to turn: the through tangents at both its ends
-     take its chord (when within 30° of it), and the turn moves to the longer pieces beyond.
+   - **Chains (rail and tram).** Pieces of one class that continue each other through fixed
+     nodes (the through pair at a switch, a crossing, a way split) are fitted as **one line**:
+     the nodes are pinned (they stay where they are, so switches and crossings stay shared) but
+     the tangent there is free, so a run of short pieces between switches (0.4–7 m in a tram
+     junction or a station throat) curves through as one track instead of making a corner at
+     every node. The chain's own ends keep their tangents (a turnout, a through pair with
+     another class). Turnout tangents are then taken again from the fitted through track, and a
+     chain ending on a turnout whose tangent moved is fitted again.
+   - **An end tangent the corridor cannot take.** Where a chain end's tangent bends the line
+     below its floor within 6 m of the node (a turnout whose OSM arm leaves at another angle,
+     buildings either side), that end leaves on its own direction instead. That trades a curve
+     below the floor for an angle at the node (`align:kinked`).
+   - **Short pieces (roads).** A through piece shorter than 6 m between two fixed nodes (a pair
+     of junctions) has no room to turn: the through tangents at both its ends take its chord
+     (when within 30° of it), and the turn moves to the longer pieces beyond.
 3. **Fit.** The segment is resampled every 2 m and fitted by least squares to the OSM line, with
    a penalty on curvature (the second difference): a smoothing spline. The tangent constraints
    are ghost points beyond the fixed ends.
@@ -224,6 +236,14 @@ plus the thinnest structure, a 0.4 m slab: road 4.9, minor 4.4, path 2.9, rail 5
 river 1.9, stream 1.2, a lower deck 2.9 (`FREE_M`, `SLAB_M`). A measured deck that is lower is raised (as before, along a vertical crest),
 so a slab always fits.
 
+The level of a way below is its **drawn** height, not the terrain: under a bridge the terrain
+model often still shows the embankment the bridge replaces, metres above a street that runs under
+it in a cutting (a rail bridge over an underpass would otherwise be lifted by the depth of the
+cutting, and the tracks with it). The ways below are fitted first (without the bridges), the
+decks laid over them; if the final fit draws a way below higher than that (its profile meets a
+deck ramp), the decks are laid again over the final heights (`bridges:relaidOverDrawnWays`).
+The terrain counts only where a way is not drawn.
+
 ### 2.2 Supports: abutments and piers
 
 - **Abutments** stand at the two ends of the structure, outside every opening. An abutment is a
@@ -261,6 +281,16 @@ so a slab always fits.
   (RhB).
 - Between supports the structure is open down to the ground. The only solids are the piers, the
   arch rings and spandrels above the intrados, and the abutments behind the ends.
+- **Too low for the slab.** Where an opening still leaves less room than the slab (an opening
+  read from the lateral clearance beside a feature, a water level, a lower deck), the whole deck
+  rises over it along a crest of the vertical curve radius of its ways, running out at their
+  strictest grade (the shape of the clearance raise), and its ways and approach ramps follow. A
+  raised deck reaches over more of a feature's lateral clearance (the opening widens to stations
+  further down its ramp), so this is repeated, up to four times (`bridges:raisedForOpenings`).
+  More than `RAISE_MAX_M` (2 m) in all is not a plausible error in a mapped bridge's height: it
+  is a data error. The deck stays where it was measured, and the opening is recorded as
+  `data-limited` in the layout (after its kinds) instead of drawing a slab into the clearance
+  (`bridges:dataLimited`; the audit `bridges:closed-data`).
 - **Culvert or bridge** (DIN 1076): a mapped bridge is drawn as a bridge, with a clear span of at
   least 2 m (its openings). A waterway mapped `tunnel=culvert` is a culvert: the way runs on its
   fill, and the profile already treats it so (`CULVERT_M`).
@@ -319,8 +349,8 @@ width, so the pavements are part of the one deck.
 
 A point feature (a bench, a bin, a flagpole, a lamp) mapped inside a deck strip stands on the deck:
 it takes the deck height there (`points.Decks`). The exception is a prop under a high deck: where
-the deck is at least 4 m above the ground and a road or railway (not on a bridge) passes within
-3 m, the prop stands on the ground under the bridge (a bus stop under a viaduct), unless it is a
+the deck is at least 4 m above the ground and a drawn road or railway (not on a bridge; a path
+that is not drawn does not count) passes within 3 m, the prop stands on the ground under the bridge (a bus stop under a viaduct), unless it is a
 node of the bridge way or mapped with `layer` ≥ 1. Where the deck is less than 0.3 m above the
 ground (its ends), the prop stays on the ground. Before, every prop took the terrain height, so
 props on decks were sunk under them or poked through them.
@@ -336,21 +366,29 @@ props on decks were sunk under them or poked through them.
 | `align:kinked` | 1.2 | at a node where two ways continue (rail and tram: also a turnout and the through arm), the direction changes by more than a curve of `R_floor` turns over 4 m either side |
 | `align:offset` | 1.2, 1.3 | a drawn line lies further from its OSM line than 2.5 `tol` + 0.25 m (between `tol` + 0.25 m and that: `align:widened`, counted; a street moved by `facades.py` between its facades: `align:offset-facades`, counted) |
 | `bridges:pier-in-opening` | 2.2 | a pier station lies inside an opening (river piers in water wider than `SPAN_MAX` are counted as `bridges:river-piers`; an opening under the whole structure as `bridges:along`) |
-| `bridges:closed` | 2.1, 2.3 | the free height over an opening is less than its requirement, even for the slab alone |
+| `bridges:closed` | 2.1, 2.3 | the free height over an opening is less than its requirement, even for the slab alone (an opening recorded as data-limited: `bridges:closed-data`, counted; one the structure runs along: `bridges:along`, counted, not checked) |
 | `bridges:off-footprint` | 2.5 | the structure's deck strip leaves the footprint of the ways on bridges (+1 m) and its OSM outline (+0.5 m) by more than 5 % of its area |
 | `bridges:span` | 2.2, 2.4 | a span is longer than the chosen type's form allows |
 | `bridges:prop-off-deck` | 2.7 | a point feature inside a deck strip stands more than 0.3 m off the deck surface (not under a high deck beside a way: `bridges:prop-under-deck`, counted) |
-| `clearance` | 2.1 | as before, against the new `CLEARANCE_M` |
+| `clearance` | 2.1 | as before, against the new `CLEARANCE_M`, over the drawn way below |
 | `curvature`, `grade`, `joints`, `terrain`, `buildings` | 1.4 | unchanged |
 
 There are unit tests per rule:
 
 - `world/tests/test_alignment.py`: a kink, a switch, a diamond crossing, continuing ways, a
-  corridor-limited corner, a building beside a corner, the floor widening the corridor, a short
-  piece between two switches, a footway following a moved vertex, the radius measure;
+  corridor-limited corner, a building beside a corner, the floor widening the corridor, a chain
+  through two switches, an end tangent the corridor cannot take, a footway following a moved
+  vertex, the radius measure;
 - `world/tests/test_bridges.py`: openings, pier placement, river piers, footbridges, axis
-  extension, a boardwalk along a river;
+  extension, a boardwalk along a river, clearance over a street drawn in a cutting or on a bank,
+  a deck raised for a low opening, a data-limited opening;
 - `world/tests/test_points.py`: props on a deck, on a bridge way's node, under a high deck beside
   a street, beside a bridge;
 - `tests/roads.test.ts`: the generator draws the pipeline's supports, and an arch span that
-  cannot clear becomes a beam.
+  cannot clear becomes a beam;
+- `tests/bridge-mesh.test.ts`: on the built areas in `world/out` (Bern-Wankdorf, Lausanne,
+  Zürich; skipped when none is built), every mapped bridge is generated and its **mesh** checked:
+  over each opening (its interval along the axis, within the deck width, in cross-sections
+  square to the axis) no vertex or triangle comes deeper below the deck than the opening allows.
+  Openings thinner than the thinnest slab, data-limited ones and ones the structure runs along
+  are left out; 0.5 m at an opening's edges is left for the piers standing there.

@@ -37,6 +37,8 @@ from scipy.linalg import solveh_banded
 from .junctions import key
 
 STEP_M = 2.0
+#: A curve below the floor this near a line's end is the end tangent's doing (1.2, point 2).
+END_M = 3 * STEP_M
 #: Two arms continue each other (a through route) when they turn by less than this (degrees).
 THROUGH_DEG = 60.0
 #: A turnout leaves on the through tangent when within this angle of it (degrees).
@@ -54,6 +56,10 @@ ITERATIONS = 40
 PULL = 4.0
 W0 = 1e-5
 W_MAX = 1e8
+#: Weight that holds a node inside a chain (a switch, a crossing the track runs through) in place.
+PIN_W = 1e9
+#: Samples nearer than this to a pinned node are dropped (the node itself is kept).
+PIN_GAP_M = 0.05
 SCALED = True
 #: Rule 4: where the fitted line stays below the class floor, its corridor widens in up to
 #: FLOOR_ROUNDS steps, to at most FLOOR_TOL times `tol` (never towards a building).
@@ -207,6 +213,21 @@ def radii(line: np.ndarray, window: float = 4.0) -> tuple[np.ndarray, np.ndarray
     return p[1:-1], turn, 0.5 * (lu + lv) / np.maximum(ang, 1e-9)
 
 
+def sharp_ends(line: np.ndarray, cls: str, r_floor: float) -> tuple[bool, bool]:
+    """Whether a fitted line curves below its floor (as the audit reads it) within END_M of its
+    first and of its last point."""
+    p = np.asarray(line, float)[:, :2]
+    d = np.diff(p, axis=0)
+    p = np.vstack([p[:1], p[1:][np.hypot(d[:, 0], d[:, 1]) > 1e-6]])  # as radii() drops them
+    _, _, r = radii(p, window_of(cls))
+    if not len(r):
+        return False, False
+    bad = r < r_floor / 1.25
+    s = _arc(p)
+    sv = s[1:-1]
+    return bool((bad & (sv <= END_M)).any()), bool((bad & (sv >= s[-1] - END_M)).any())
+
+
 def _dilate(mask: np.ndarray, r: int) -> np.ndarray:
     return np.convolve(mask.astype(float), np.ones(2 * r + 1), "full")[r:r + len(mask)] > 0
 
@@ -225,12 +246,14 @@ def distance_to(p: np.ndarray, q: np.ndarray) -> np.ndarray:
     return out
 
 
-def _solve(w: np.ndarray, c: np.ndarray, target: np.ndarray, fixed: np.ndarray) -> np.ndarray:
+def _solve(w: np.ndarray, c: np.ndarray, target: np.ndarray, fixed: np.ndarray,
+           pins: tuple[np.ndarray, np.ndarray] | None = None) -> np.ndarray:
     """argmin sum w |z - target|^2 + sum_j c_j |z_{j-1} - 2 z_j + z_{j+1}|^2 (j = 1 .. m-2), with
     the `fixed` variables exactly at their targets (they lie at both ends; the free ones are one
-    contiguous run, so the reduced system stays pentadiagonal and positive definite)."""
+    contiguous run, so the reduced system stays pentadiagonal and positive definite). `pins`:
+    extra terms (band, right-hand side) that hold points between two neighbours (_pin_terms)."""
     m = len(w)
-    ab = np.zeros((3, m))  # upper banded form: ab[2 - k, j] = A[j - k, j]
+    ab = np.zeros((3, m)) if pins is None else pins[0].copy()  # upper banded: ab[2 - k, j] = A[j - k, j]
     j = np.arange(1, m - 1)
     ab[2, j - 1] += c
     ab[2, j] += 4 * c
@@ -253,12 +276,34 @@ def _solve(w: np.ndarray, c: np.ndarray, target: np.ndarray, fixed: np.ndarray) 
     sub = ab[:, f0:f1].copy()
     sub[2] += w[f0:f1]
     rhs = w[f0:f1, None] * target[f0:f1] - ax[f0:f1]
+    if pins is not None:
+        rhs = rhs + pins[1][f0:f1]
     z[f0:f1] = solveh_banded(sub, rhs, check_finite=False)
     return z
 
 
+def _pin_terms(m: int, h: float, pins: list[tuple[float, np.ndarray]]) -> tuple[np.ndarray, np.ndarray]:
+    """Band and right-hand side of PIN_W |(1 - f) p_i + f p_i+1 - P|^2 for every pin (s, P): a node
+    P at arc length s, on the chord between samples i and i + 1 (variables i + 1 and i + 2; the
+    first variable is the ghost)."""
+    ab = np.zeros((3, m))
+    rhs = np.zeros((m, 2))
+    for s, p in pins:
+        x = s / h
+        i = min(max(int(math.floor(x)), 0), m - 4)
+        f = min(max(x - i, 0.0), 1.0)
+        a, b = i + 1, i + 2
+        ab[2, a] += PIN_W * (1 - f) ** 2
+        ab[2, b] += PIN_W * f * f
+        ab[1, b] += PIN_W * f * (1 - f)
+        rhs[a] += PIN_W * (1 - f) * p
+        rhs[b] += PIN_W * f * p
+    return ab, rhs
+
+
 def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_min: float, tol: float,
-                step: float = STEP_M, room=None, r_floor: float | None = None) -> tuple[np.ndarray, dict]:
+                step: float = STEP_M, room=None, r_floor: float | None = None,
+                pins: list[int] | None = None) -> tuple[np.ndarray, dict]:
     """The fitted polyline between the two fixed ends of `q` (n x 2, the OSM vertices).
 
     `t0`: unit tangent leaving the first point into the segment; `t1`: unit tangent leaving the
@@ -267,16 +312,27 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
     that come too near a building in any direction, or None (only `tol`).
     `r_floor`: where the fit stays tighter than this, the corridor widens (rule 4).
     Returns the resampled, fitted points (both ends exactly as given) and {"minR": smallest
-    radius, "maxOff": largest distance from the OSM line}."""
-    q = np.asarray(q, float)
-    length = float(_arc(q)[-1])
+    radius, "maxOff": largest distance from the OSM line}.
+    `pins`: indices of inner vertices of `q` that stay where they are (the nodes a chain of
+    pieces runs through, rule 2): the line passes through them with a free tangent; they are in
+    the output, at the indices `info["pins"]`."""
+    # Work relative to the first point: LV95 coordinates (millions of metres) under weights of
+    # up to PIN_W would lose the centimetres to rounding.
+    origin = np.asarray(q, float)[0].copy()
+    q = np.asarray(q, float) - origin
+    arc = _arc(q)
+    length = float(arc[-1])
     pts = _resample(q, step)
     if len(pts) < 4 and (t0 is not None or t1 is not None) and length > 0.3:
         pts = _resample(q, length / 3)
     n = len(pts) - 1
-    info = {"minR": math.inf, "maxOff": 0.0, "meanOff": 0.0}
+    info = {"minR": math.inf, "maxOff": 0.0, "meanOff": 0.0, "pins": []}
+    pins = sorted(set(pins or []))
     if n < 2:
-        return pts, info
+        if pins:
+            info["pins"] = pins
+            return q + origin, info
+        return pts + origin, info
     h = length / n
     # Variables: ghost before, p_0 .. p_n, ghost after.
     m = n + 3
@@ -312,7 +368,8 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
     cap_l = cap_r = np.full(n + 1, np.inf)
     too_close = None
     if room is not None:
-        cap_l, cap_r, too_close = room(pts, left)
+        cap_l, cap_r, close_fn = room(pts + origin, left)
+        too_close = (lambda o: close_fn(o + origin)) if close_fn is not None else None
 
     def outside(o: np.ndarray, slack: float = 0.0) -> np.ndarray:
         side = np.sum((o - pts) * left, axis=1)
@@ -335,9 +392,11 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
     reach = 3
     base = tols.copy()
     out = pts
+    pin_s = [(float(arc[k]), q[k]) for k in pins]
+    pin_terms = _pin_terms(m, h, pin_s) if pin_s else None
     for _ in range(FLOOR_ROUNDS + 1):
         for _ in range(ITERATIONS):
-            z = _solve(w, c, target, fixed)
+            z = _solve(w, c, target, fixed, pin_terms)
             out = z[1:-1]
             far = free & outside(out)
             over = free & (curvature(z) > kmax * 1.02)
@@ -377,7 +436,19 @@ def fit_segment(q: np.ndarray, t0: np.ndarray | None, t1: np.ndarray | None, r_m
     info["meanOff"] = float(np.mean(off))
     out = out.copy()
     out[0], out[-1] = q[0], q[-1]
-    return out, info
+    if pin_s:
+        # The pinned nodes, exactly, on the chords the fit put through them.
+        s_out = np.arange(n + 1) * h
+        by_pin = np.zeros(n + 1, bool)
+        for sp, _ in pin_s:
+            by_pin |= np.abs(s_out - sp) < PIN_GAP_M
+        by_pin[[0, n]] = False
+        rows = [(float(sv), 1, p) for sv, p, nr in zip(s_out, out, by_pin) if not nr]
+        rows += [(sp, 0, p) for sp, p in pin_s]
+        rows.sort(key=lambda r: (r[0], r[1]))
+        out = np.array([r[2] for r in rows])
+        info["pins"] = [k for k, r in enumerate(rows) if r[1] == 0]
+    return out + origin, info
 
 
 class Aligner:
@@ -484,68 +555,203 @@ class Aligner:
         # A short piece between two fixed nodes (a switch next to a crossing, a junction pair) has
         # no room to turn: both through tangents take its chord, the turn moves to the longer
         # pieces beyond.
-        hints: dict[int, list[np.ndarray]] = defaultdict(list)
+        # Pieces: each way between its fixed vertices; arm (way, vertex, sign) -> the piece it
+        # starts (sign +1) or ends (sign -1).
+        pieces: list[tuple[int, int, int]] = []
+        piece_of: dict[tuple[int, int, int], int] = {}
         for i, cls in self.classes.items():
             a = arrays[i]
             cuts = [j for j, p in enumerate(a) if j in (0, len(a) - 1) or key(p) in fixed[family(cls)]]
             for j0, j1 in zip(cuts[:-1], cuts[1:]):
-                p0, p1 = pair_of.get((i, j0, 1)), pair_of.get((i, j1, -1))
-                length = float(_arc(a[j0:j1 + 1])[-1])
-                if p0 is None or p1 is None or not 0.05 < length < SHORT_M:
-                    continue
-                u = _unit(a[j1] - a[j0])
-                for (pi, sign), want in ((p0, u), (p1, -u)):
-                    if float(pairs[pi][0] * sign @ want) > math.cos(math.radians(SHORT_DEG)):
-                        hints[pi].append(want * sign)
+                piece_of[(i, j0, 1)] = piece_of[(i, j1, -1)] = len(pieces)
+                pieces.append((i, j0, j1))
+        # Roads: a short piece between two fixed nodes (a junction pair) has no room to turn: both
+        # through tangents take its chord, the turn moves to the longer pieces beyond. (Railways
+        # and tram lines run through such nodes as one chain instead, below.)
+        hints: dict[int, list[np.ndarray]] = defaultdict(list)
+        for i, j0, j1 in pieces:
+            if family(self.classes[i]) != "road":
+                continue
+            a = arrays[i]
+            p0, p1 = pair_of.get((i, j0, 1)), pair_of.get((i, j1, -1))
+            length = float(_arc(a[j0:j1 + 1])[-1])
+            if p0 is None or p1 is None or not 0.05 < length < SHORT_M:
+                continue
+            u = _unit(a[j1] - a[j0])
+            for (pi, sign), want in ((p0, u), (p1, -u)):
+                if float(pairs[pi][0] * sign @ want) > math.cos(math.radians(SHORT_DEG)):
+                    hints[pi].append(want * sign)
         for pi, hs in hints.items():
             pairs[pi][0] = _unit(np.sum(hs, axis=0))
             self.stats["align:shortPieces"] += 1
         tangent: dict[tuple[int, int, int], np.ndarray] = {arm: pairs[pi][0] * sign for arm, (pi, sign) in pair_of.items()}
-        # Railways and tram lines: every other arm is a turnout, leaving on the nearest through tangent.
-        for mm, d, node in side_arms:
-            through = [pairs[pi][0] * s for pi in node_pairs.get(node, []) for s in (1, -1)]
-            if not through:
+
+        def turnouts(through_of) -> dict:
+            """Railways and tram lines: every other arm is a turnout, leaving on the nearest
+            through tangent (`through_of(pair)`: its tangent, along arm a)."""
+            got = {}
+            for mm, d, node in side_arms:
+                through = [through_of(pi) * s for pi in node_pairs.get(node, []) for s in (1, -1)]
+                if not through:
+                    continue
+                best = max(through, key=lambda t: float(t @ d))
+                if float(best @ d) > math.cos(math.radians(TURNOUT_DEG)):
+                    got[mm] = best
+            return got
+
+        first = turnouts(lambda pi: pairs[pi][0])
+        tangent.update(first)
+        self.stats["align:turnouts"] += len(first)
+        # Chains (rule 2): railway and tram pieces of one class that continue each other through
+        # a fixed node (a switch, a crossing, a way end) are fitted as one line through the
+        # pinned nodes, so short pieces between switches make no corners.
+        chains: list[list[tuple[int, bool]]] = []
+        seen: set[int] = set()
+
+        def onward(pid: int, fwd: bool):
+            i, j0, j1 = pieces[pid]
+            exit_arm = (i, j1, -1) if fwd else (i, j0, 1)
+            pr = pair_of.get(exit_arm)
+            if pr is None:
+                return None
+            _, arm_a, arm_b = pairs[pr[0]]
+            other = arm_b if exit_arm == arm_a else arm_a
+            nxt = piece_of.get(other)
+            if nxt is None or nxt in seen or self.classes[pieces[nxt][0]] != self.classes[i]:
+                return None
+            if _arc(arrays[pieces[nxt][0]][pieces[nxt][1]:pieces[nxt][2] + 1])[-1] < 0.05:
+                return None
+            return nxt, other[2] == 1
+
+        for pid, (i, j0, j1) in enumerate(pieces):
+            if pid in seen:
                 continue
-            best = max(through, key=lambda t: float(t @ d))
-            if float(best @ d) > math.cos(math.radians(TURNOUT_DEG)):
-                tangent[mm] = best
-                self.stats["align:turnouts"] += 1
-        # Each way between its fixed vertices.
+            seen.add(pid)
+            chain = [(pid, True)]
+            if family(self.classes[i]) == "rail" and _arc(arrays[i][j0:j1 + 1])[-1] >= 0.05:
+                for direction_fwd in (True, False):
+                    cur = (pid, direction_fwd)
+                    part = []
+                    while (nx := onward(*cur)) is not None:
+                        seen.add(nx[0])
+                        part.append(nx)
+                        cur = nx
+                    if direction_fwd:
+                        chain += part
+                    else:
+                        chain = [(q_, not f_) for q_, f_ in reversed(part)] + chain
+            chains.append(chain)
+        if any(len(c) > 1 for c in chains):
+            self.stats["align:chains"] = sum(1 for c in chains if len(c) > 1)
+            self.stats["align:chainedPieces"] = sum(len(c) for c in chains if len(c) > 1)
+
+        def ends(chain):
+            (p0, f0), (p1, f1) = chain[0], chain[-1]
+            i0, a0, b0 = pieces[p0]
+            i1, a1, b1 = pieces[p1]
+            return ((i0, a0, 1) if f0 else (i0, b0, -1)), ((i1, b1, -1) if f1 else (i1, a1, 1))
+
+        fitted: dict[int, np.ndarray] = {}
+        infos: dict[int, dict] = {}
+
+        def fit_chain(ci: int) -> None:
+            chain = chains[ci]
+            i0 = pieces[chain[0][0]][0]
+            cls = self.classes[i0]
+            r_min, r_floor, tol = LIMITS[cls]
+            parts = []
+            for pid, fwd in chain:
+                i, j0, j1 = pieces[pid]
+                q = arrays[i][j0:j1 + 1]
+                parts.append(q if fwd else q[::-1])
+            if len(chain) == 1 and _arc(parts[0])[-1] < 0.05:
+                fitted[chain[0][0]] = arrays[pieces[chain[0][0]][0]][pieces[chain[0][0]][1]:pieces[chain[0][0]][2] + 1]
+                return
+            q = np.vstack([parts[0]] + [p[1:] for p in parts[1:]])
+            pins = list(np.cumsum([len(p) - 1 for p in parts])[:-1])
+            arm0, arm1 = ends(chain)
+            room = self.room(half_width(lines[i0]["tags"], cls), tol)
+            t0, t1 = tangent.get(arm0), tangent.get(arm1)
+            pts, info = fit_segment(q, t0, t1, r_min, tol, room=room, r_floor=r_floor, pins=pins)
+            # An end tangent the line cannot take within its corridor (a turnout whose OSM arm
+            # leaves the node at another angle, with buildings beside it) bends it below the floor
+            # right after the node: that end leaves on its own direction instead (1.2, point 2).
+            near = sharp_ends(pts, cls, r_floor)
+            if (near[0] and t0 is not None) or (near[1] and t1 is not None):
+                t0b, t1b = (None if near[0] else t0), (None if near[1] else t1)
+                pts_b, info_b = fit_segment(q, t0b, t1b, r_min, tol, room=room, r_floor=r_floor, pins=pins)
+                if sum(sharp_ends(pts_b, cls, r_floor)) < sum(near):
+                    pts, info = pts_b, info_b
+                    self.stats["align:endsReleased"] += 1
+            infos[ci] = {**info, "cls": cls, "length": float(_arc(q)[-1]), "q": q}
+            cut = [0] + list(info["pins"]) + [len(pts) - 1]
+            for (pid, fwd), c0, c1 in zip(chain, cut[:-1], cut[1:]):
+                seg = pts[c0:c1 + 1]
+                fitted[pid] = seg if fwd else seg[::-1]
+
+        for ci in range(len(chains)):
+            fit_chain(ci)
+
+        def arm_dir(arm) -> np.ndarray | None:
+            """Fitted direction leaving the node along an arm (over 1 m or so)."""
+            pid = piece_of.get(arm)
+            if pid is None or pid not in fitted:
+                return None
+            seg = fitted[pid] if arm[2] == 1 else fitted[pid][::-1]
+            return direction(np.asarray(seg, float), 0, 1, reach=1.5)
+
+        # Turnouts again, on the through tangents the chains were fitted to; refit the chains
+        # that end on a turnout whose tangent moved.
+        def through_fitted(pi):
+            t, arm_a, arm_b = pairs[pi]
+            da, db = arm_dir(arm_a), arm_dir(arm_b)
+            if da is None or db is None:
+                return t
+            return _unit(da - db)
+
+        second = turnouts(through_fitted)
+        redo = set()
+        for ci, chain in enumerate(chains):
+            for arm in ends(chain):
+                if arm in second and float(second[arm] @ tangent.get(arm, second[arm])) < math.cos(math.radians(0.05)):
+                    redo.add(ci)
+        tangent.update(second)
+        for ci in redo:
+            fit_chain(ci)
+        self.stats["align:turnoutRefits"] += len(redo)
+        # Stats, and where each inner OSM vertex went.
         moved: dict[tuple[int, int], list[float]] = {}
         out = list(lines)
         offsum: Counter = Counter()
         lensum: Counter = Counter()
-        for i, cls in self.classes.items():
-            r_min, r_floor, tol = LIMITS[cls]
+        for ci, info in infos.items():
+            cls = info["cls"]
+            r_min, r_floor, _ = LIMITS[cls]
             fam = family(cls)
+            self.stats["align:segments"] += 1
+            if info["minR"] < r_min / 1.25:
+                self.stats[f"align:tight:{cls}"] += 1
+            if info["minR"] < r_floor / 1.25:
+                self.stats[f"align:belowFloor:{cls}"] += 1
+            self.stats["align:maxOffCm"] = max(self.stats["align:maxOffCm"], int(info["maxOff"] * 100))
+            offsum[fam] += info["meanOff"] * info["length"]
+            lensum[fam] += info["length"]
+        for pid, (i, j0, j1) in enumerate(pieces):
+            q = arrays[i][j0:j1 + 1]
+            pts = fitted.get(pid, q)
+            # Other ways that end on an inner vertex follow it to the nearest point of the fit.
+            if len(q) > 2 and len(pts) > 1:
+                fl = shapely.linestrings(pts)
+                near = shapely.line_interpolate_point(fl, shapely.line_locate_point(fl, shapely.points(q[1:-1])))
+                for v, p in zip(q[1:-1], shapely.get_coordinates(near)):
+                    moved[key(v)] = np.round(p, 2).tolist()
+        by_way: dict[int, list[np.ndarray]] = defaultdict(list)
+        for pid, (w, j0, j1) in enumerate(pieces):
+            by_way[w].append(fitted.get(pid, arrays[w][j0:j1 + 1]))
+        for i, cls in self.classes.items():
+            new = by_way.get(i, [])
             a = arrays[i]
-            cuts = [j for j, p in enumerate(a) if j in (0, len(a) - 1) or key(p) in fixed[fam]]
-            room = self.room(half_width(lines[i]["tags"], cls), tol)
-            new: list[np.ndarray] = []
-            for j0, j1 in zip(cuts[:-1], cuts[1:]):
-                q = a[j0:j1 + 1]
-                if _arc(q)[-1] < 0.05:
-                    new.append(q)
-                    continue
-                pts, info = fit_segment(q, tangent.get((i, j0, 1)), tangent.get((i, j1, -1)), r_min, tol, room=room, r_floor=r_floor)
-                self.stats["align:segments"] += 1
-                if info["minR"] < r_min / 1.25:
-                    self.stats[f"align:tight:{cls}"] += 1
-                if info["minR"] < r_floor / 1.25:
-                    self.stats[f"align:belowFloor:{cls}"] += 1
-                self.stats["align:maxOffCm"] = max(self.stats["align:maxOffCm"], int(info["maxOff"] * 100))
-                length = float(_arc(q)[-1])
-                offsum[fam] += info["meanOff"] * length
-                lensum[fam] += length
-                # Where each inner OSM vertex went (for other ways that end on it): the nearest
-                # point of the fitted line.
-                if len(q) > 2 and len(pts) > 1:
-                    fl = shapely.linestrings(pts)
-                    near = shapely.line_interpolate_point(fl, shapely.line_locate_point(fl, shapely.points(q[1:-1])))
-                    for v, p in zip(q[1:-1], shapely.get_coordinates(near)):
-                        moved[key(v)] = np.round(p, 2).tolist()
-                new.append(pts)
-            line = np.vstack([new[0]] + [p[1:] for p in new[1:]]) if new else a
+            line = np.vstack([new[0]] + [np.asarray(p)[1:] for p in new[1:]]) if new else a
             out[i] = {**lines[i], "line": np.round(line, 3).tolist()}
             self.stats["align:ways"] += 1
         for fam in lensum:

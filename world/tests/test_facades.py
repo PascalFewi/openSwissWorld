@@ -57,6 +57,34 @@ class Fit(unittest.TestCase):
         out = f.outside(LineString([(0, 0), (50, 0)]))
         self.assertAlmostEqual(out.length, 50 - 9.4, places=3)
 
+    def test_only_a_passage_through_is_cut_with_a_minimum(self):
+        # A residential street through a building (10 m inside) is cut; one across its corner
+        # (under PASSAGE_MIN_M inside) is kept whole.
+        f = facades.Facades([box(20, -5, 30, 5)])
+        through = f.outside(LineString([(0, 0), (50, 0)]), facades.PASSAGE_MIN_M)
+        self.assertLess(through.length, 50 - 9)
+        corner = LineString([(0, -6.5), (40, 13.5)])  # clips the building's corner at (20, 5)
+        self.assertEqual(f.outside(corner, facades.PASSAGE_MIN_M).length, corner.length)
+
+    def test_cut_ends_have_no_stubs(self):
+        # A vertex 2 cm before the cut would turn the written (centimetre) line by degrees.
+        # The cut lands 2 cm past the vertex at x = 20 and 2 cm before the one at x = 30.
+        f = facades.Facades([box(20.02 - facades.INSIDE_M, -5, 29.98 + facades.INSIDE_M, 5)])
+        line = LineString([(x, 0.0) for x in np.arange(0, 51, 2.0)])
+        for part in getattr(f.outside(line), "geoms", [f.outside(line)]):
+            c = np.asarray(part.coords)
+            self.assertGreaterEqual(float(np.hypot(*(c[1] - c[0]))), facades.STUB_M)
+            self.assertGreaterEqual(float(np.hypot(*(c[-1] - c[-2]))), facades.STUB_M)
+
+    def test_a_building_between_two_rays_counts(self):
+        # A narrow building 1.2 m beside the line, between the stations x = 14 and x = 16 that
+        # look square to the left and right: no ray meets it, yet it is nearer than half the
+        # street. The nearest building in any direction counts on its side: the street moves off.
+        house = box(14.3, 1.2, 15.7, 6.0)
+        out, _ = facades.Facades([house]).fit(street(), 4.0, 3.0)
+        self.assertLess(float(out[7][1]), -0.1)
+        self.assertGreaterEqual(house.distance(LineString(out[5:11])), 2.0 - 0.05)
+
 
 class StreetSpace(unittest.TestCase):
     """Between a road and the facades along it the terrain lies at the road's height (the

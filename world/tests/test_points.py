@@ -77,8 +77,11 @@ class OnDeck(unittest.TestCase):
         osm = {"lines": [
             {"tags": {"highway": "residential", "bridge": "yes"}, "line": [[0.0, 0.0], [20.0, 0.0], [40.0, 0.0]]},
             {"tags": {"highway": "residential"}, "line": [[30.0, -50.0], [30.0, 50.0]]},
+            # A path under the deck at e = 10 that is not drawn (on a paved square).
+            {"tags": {"highway": "footway"}, "line": [[10.0, -50.0], [10.0, 50.0]]},
         ]}
-        self.decks = points.Decks(area, 0.0, osm, [deck])
+        street = {"domain": "roads", "at": [30.0, 0.0, 0.0], "line": [[0, 0, 50], [0, 0, -50]], "inputs": {}}
+        self.decks = points.Decks(area, 0.0, osm, [deck, street])
 
     def test_bench_on_the_deck(self):
         self.assertEqual(self.decks.height(10.0, 2.0, 0.0, {"amenity": "bench"}, None), ("deck", 8.0))
@@ -88,6 +91,9 @@ class OnDeck(unittest.TestCase):
 
     def test_bus_stop_on_the_street_below(self):
         self.assertEqual(self.decks.height(31.0, 1.0, 0.0, {"highway": "bus_stop"}, None), ("under", 0.0))
+
+    def test_a_way_below_counts_only_where_drawn(self):
+        self.assertEqual(self.decks.height(10.5, 1.0, 0.0, {"amenity": "bench"}, None), ("deck", 8.0))
 
     def test_beside_the_bridge(self):
         self.assertEqual(self.decks.height(10.0, 6.0, 0.0, {}, None), ("ground", 0.0))

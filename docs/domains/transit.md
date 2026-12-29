@@ -60,6 +60,8 @@ degrees at every vertex. `world/pipeline/alignment.py` refits every railway, met
 funicular, light-rail and tram line in its class corridor to curves no tighter than the class
 radius (standard gauge 300 m, metre gauge 100 m, tram 25 m, …). Through tracks keep a common
 tangent at switches and crossings, and a diverging track leaves a switch on the through tangent.
+A track that runs on through several switches is fitted as one line through them (the switch
+nodes pinned), so the short pieces OSM draws between switches make no corners.
 Yards are not aligned. Rules, limits and audit checks: `docs/domains/infrastructure.md`, part 1.
 
 ## Placing trains from the timetable (gap)

@@ -125,16 +125,48 @@ class Alignment(unittest.TestCase):
         self.assertLess(off(out, osm), tol * alignment.FLOOR_TOL + 0.05)
         self.assertNotIn("align:belowFloor:tram", stats)
 
-    def test_a_short_piece_between_two_switches_runs_straight(self):
+    def test_a_chain_runs_through_two_switches_without_corners(self):
+        # Two switches 3 m apart with a 15 cm jog between them (as OSM draws a tram junction).
         main = [way(1, TRAM, [(0, 0), (50, 0)]), way(2, TRAM, [(50, 0), (53, 0.15)]), way(3, TRAM, [(53, 0.15), (100, 0.15)])]
         branches = [way(4, TRAM, [(50, 0), (80, -12)]), way(5, TRAM, [(53, 0.15), (83, 12)])]
         data, stats = alignment.align({"lines": main + branches})
-        piece = np.asarray(data["lines"][1]["line"])
-        chord = piece[-1] - piece[0]
-        u = chord / np.hypot(*chord)
-        dev = np.abs((piece[:, 0] - piece[0, 0]) * u[1] - (piece[:, 1] - piece[0, 1]) * u[0])
-        self.assertLess(float(dev.max()), 0.003)
-        self.assertGreaterEqual(stats.get("align:shortPieces", 0), 2)
+        lines = [np.asarray(l["line"]) for l in data["lines"]]
+        through = np.vstack([lines[0], lines[1][1:], lines[2][1:]])
+        _, floor, _ = alignment.LIMITS["tram"]
+        self.assertGreater(min_radius(through), floor / 1.25)
+        self.assertGreaterEqual(stats.get("align:chains", 0), 1)
+        # The switches stay where they are, and each turnout leaves on the fitted through track.
+        np.testing.assert_allclose(lines[1][0], (50, 0), atol=1e-3)
+        np.testing.assert_allclose(lines[1][-1], (53, 0.15), atol=1e-3)
+        for branch, at in ((lines[3], (50, 0)), (lines[4], (53, 0.15))):
+            k = int(np.argmin(np.hypot(*(through - at).T)))
+            t = alignment._unit(through[min(k + 2, len(through) - 1)] - through[max(k - 2, 0)])
+            d = alignment.direction(branch, 0, 1, reach=1.5)
+            self.assertLess(math.degrees(math.acos(min(1.0, abs(float(t @ d))))), math.degrees(4.0 / floor * 1.25))
+
+    def test_sharp_ends(self):
+        # A siding drawn every 2 m, straight but for a turn of 6 degrees 2 m before its end.
+        line = [(x, 0.0) for x in np.arange(0, 41, 2.0)]
+        a = math.radians(6)
+        line += [(40 + 2 * math.cos(a), 2 * math.sin(a))]
+        _, floor, _ = alignment.LIMITS["rail-service"]
+        self.assertEqual(alignment.sharp_ends(np.asarray(line), "rail-service", floor), (False, True))
+        self.assertEqual(alignment.sharp_ends(np.asarray(line[:-1]), "rail-service", floor), (False, False))
+
+    def test_an_end_tangent_the_corridor_cannot_take_is_released(self):
+        # A siding leaves a switch 8 degrees off its own drawn direction between buildings that
+        # leave it 0.3 m: holding the switch's tangent would bend it below the floor at once.
+        q = np.column_stack([np.arange(0, 61, 2.0), np.zeros(31)])
+        t0 = np.array([math.cos(math.radians(8)), math.sin(math.radians(8))])
+        r_min, floor, tol = alignment.LIMITS["rail-service"]
+
+        def room(pts, left):
+            return np.full(len(pts), 0.3), np.full(len(pts), 0.3), None
+
+        held, _ = alignment.fit_segment(q, t0, None, r_min, tol, room=room, r_floor=floor)
+        self.assertTrue(alignment.sharp_ends(held, "rail-service", floor)[0])
+        free, _ = alignment.fit_segment(q, None, None, r_min, tol, room=room, r_floor=floor)
+        self.assertEqual(alignment.sharp_ends(free, "rail-service", floor), (False, False))
 
     def test_radius_measure(self):
         t = np.arange(0, 1.0, 2.0 / 50)

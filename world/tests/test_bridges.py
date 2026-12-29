@@ -252,3 +252,65 @@ class Along(unittest.TestCase):
         self.assertEqual(stats["bridges:along"], 1, (g["openings"], stats))
         self.assertGreater(len(g["supports"]), 2)
         self.assertEqual(bridges.piece_inputs(g, g["axis"])["clearSpanM"], 0.0)
+
+
+class DrawnBelow(unittest.TestCase):
+    """2.1: the clearance is kept over the way below as it is drawn, not over the terrain."""
+
+    def deck(self, street_h: float) -> float:
+        stats = Counter()
+        d = bridges.Decks([RAIL, STREET, APPROACH], kind_of, flat(), CLIP, None, stats,
+                          under_height=lambda wid, pts: np.full(len(pts), street_h) if wid == 2 else None)
+        return deck_at(d, 100)
+
+    def test_a_street_in_a_cutting_keeps_the_deck_low(self):
+        # The terrain model bridges the underpass (it shows the embankment); the street is drawn
+        # 3 m below it: the deck clears the street, not the terrain.
+        self.assertAlmostEqual(self.deck(GROUND - 3), GROUND - 3 + bridges.CLEARANCE_M["road"], delta=0.05)
+
+    def test_a_street_on_a_bank_lifts_the_deck(self):
+        self.assertGreaterEqual(self.deck(GROUND + 2), GROUND + 2 + bridges.CLEARANCE_M["road"] - 1e-6)
+
+    def test_crossings_drawn_higher_are_reported(self):
+        d = bridges.Decks([RAIL, STREET, APPROACH], kind_of, flat(), CLIP, None, Counter(),
+                          under_height=lambda wid, pts: None)
+        self.assertEqual(d.short_of(lambda wid, pts: np.full(len(pts), GROUND)), 0)
+        self.assertEqual(d.short_of(lambda wid, pts: np.full(len(pts), GROUND + 1)), 1)
+
+
+class RaiseForOpenings(unittest.TestCase):
+    """2.3: a deck too low for even the slab over an opening rises over it, at its grade; more
+    than RAISE_MAX_M is recorded as data-limited."""
+
+    @staticmethod
+    def group():
+        d = bridges.Decks([], kind_of, flat(), CLIP, None, Counter())
+        axis = np.column_stack([np.linspace(0.0, 60.0, 31), np.full(31, 100.0)])
+        g = {"axis": axis, "heights": np.full(31, GROUND + 3), "members": [], "classes": ["road"],
+             "leftM": 3.0, "rightM": 3.0}
+        return d, g
+
+    def test_a_low_opening_raises_the_deck(self):
+        d, g = self.group()
+        stats = Counter()
+        d._raise(g, [(25.0, 35.0, 0.1, "road", False)], None, stats)
+        self.assertEqual(stats["bridges:raisedForOpenings"], 1)
+        h = g["heights"] - (GROUND + 3)
+        self.assertAlmostEqual(float(h[15]), bridges.SLAB_M - 0.1, places=6)  # over the opening
+        self.assertLess(float(h[0]), float(h[15]))  # running out towards the ends
+        self.assertNotIn("limited", g)
+
+    def test_too_much_is_data_limited(self):
+        d, g = self.group()
+        stats = Counter()
+        before = g["heights"].copy()
+        d._raise(g, [(25.0, 35.0, -bridges.RAISE_MAX_M, "road", False)], None, stats)
+        self.assertEqual(stats["bridges:dataLimited"], 1)
+        np.testing.assert_allclose(g["heights"], before)
+        self.assertEqual(g["limited"], {(25.0, 35.0)})
+
+    def test_an_opening_it_runs_along_does_not_raise_it(self):
+        d, g = self.group()
+        stats = Counter()
+        d._raise(g, [(0.0, 60.0, 0.0, "river", True)], None, stats)
+        self.assertEqual(stats["bridges:raisedForOpenings"], 0)
