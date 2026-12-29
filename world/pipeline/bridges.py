@@ -30,7 +30,9 @@ terrain) still has the bridges, so:
    reach there: deck minus the level below minus FREE_M), and its supports: abutments at both ends
    and the fewest piers that keep every span within SPAN_MAX_M, placed outside every opening
    (`place_supports`; wide water gets river piers; an opening under the whole structure is one it
-   runs along, and piers stand in it). `piece_inputs` writes them on the feature;
+   runs along, and piers stand in it, but never on a drawn way below: `pier_legs` shifts the pier
+   across the deck to the free part of its cross-section, or makes it a portal frame with a leg
+   either side of the ways). `piece_inputs` writes them on the feature;
    the bridge generator draws exactly that layout.
 6. Footbridges: a bridge that carries only pedestrian ways gets the `foot` family (spans up to
    30 m, ramps at raised ends in the generator). One over nothing found is kept and counted.
@@ -76,6 +78,13 @@ END_SPAN_M = 4.0
 WATER_LEVEL_M = (3.0, 20.0)
 #: A crossed feature is under the deck only where the deck is at least this much above it (m).
 UNDER_M = 1.0
+#: Piers and ways below (`pier_legs`): a pier keeps this far from a drawn way's edge, is at least
+#: PIER_MIN_W_M wide across the deck, and a portal frame's leg is PORTAL_LEG_M wide (m).
+PIER_WAY_MARGIN_M = 0.5
+PIER_MIN_W_M = 1.0
+PORTAL_LEG_M = 0.8
+#: How far beyond the deck edges the cross-section of a pier is measured for ways below (m).
+PORTAL_REACH_M = 25.0
 #: Pedestrian ways: a bridge carrying only these is a footbridge (docs/domains/infrastructure.md
 #: 2.6); one that crosses nothing found is kept (the way on it is drawn) and counted.
 PEDESTRIAN = {"footway", "path", "steps", "pedestrian", "bridleway"}
@@ -281,6 +290,43 @@ def place_supports(length: float, openings: list[tuple[float, float, bool]], spa
     return out[::-1]
 
 
+def pier_legs(left: float, right: float, taken: list[tuple[float, float]]) -> list[list[float]] | None:
+    """Where a pier stands across the deck (offsets from the axis, positive to its left) when
+    drawn ways below take the intervals `taken` of its cross-section: None (the full width) if
+    none lies under the deck; one leg on the widest free part of the deck if that is at least
+    PIER_MIN_W_M wide; else a portal frame, a leg just outside the ways on either side."""
+    merged: list[list[float]] = []
+    for a, b in sorted(taken):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    under = [m for m in merged if m[1] > -right and m[0] < left]
+    if not under:
+        return None
+    free, at = [], -right
+    for a, b in merged:
+        if a > at:
+            free.append((at, min(a, left)))
+        at = max(at, b)
+    if at < left:
+        free.append((at, left))
+    free = [(a, b) for a, b in free if b - a >= PIER_MIN_W_M]
+    if free:
+        a, b = max(free, key=lambda f: f[1] - f[0])
+        return [[round(a, 2), round(b, 2)]]
+    # Portal: the ways under the deck, as one block, with a leg beyond each side of it (beyond
+    # the deck edge if need be).
+    lo = min(m[0] for m in under)
+    hi = max(m[1] for m in under)
+    for m in merged:  # a leg must not land on a neighbouring way either
+        if m[1] >= lo - PORTAL_LEG_M and m[0] < lo:
+            lo = min(lo, m[0])
+        if m[0] <= hi + PORTAL_LEG_M and m[1] > hi:
+            hi = max(hi, m[1])
+    return [[round(lo - PORTAL_LEG_M, 2), round(lo, 2)], [round(hi, 2), round(hi + PORTAL_LEG_M, 2)]]
+
+
 def piece_inputs(g: dict, piece: np.ndarray) -> dict:
     """The structure inputs of a bridge (point 5) for a piece of its axis (clipped to the area),
     in metres along the piece: supports (abutments at the axis ends), openings, depth of the
@@ -309,6 +355,10 @@ def piece_inputs(g: dict, piece: np.ndarray) -> dict:
         "members": g["members"],
     }
     supports = g.get("supports", [0.0, total])
+    legs = g.get("legs", {})
+    if any(s0 + 0.01 < x < s1 - 0.01 and legs.get(round(x, 2)) for x in g.get("supports", [])):
+        # Per inner support: where the pier stands across the deck (None: the full width).
+        out["pierLegsM"] = [legs.get(round(x, 2)) for x in g.get("supports", []) if s0 + 0.01 < x < s1 - 0.01]
     out["spanM"] = round(float(np.max(np.diff(supports))) if len(supports) > 1 else total, 1)
     out["clearSpanM"] = round(g.get("clearSpan", max((b - a for a, b, *_ in g.get("openings", [])), default=0.0)), 1)
     if g.get("foot"):
@@ -684,6 +734,7 @@ class Decks:
             ground = self.dtm.sample(g["axis"][:, 0], g["axis"][:, 1])
             g["openings"] = openings
             g["supports"] = supports
+            g["legs"] = self._legs(g, supports[1:-1], tree, stats)
             g["depth"] = np.maximum(g["heights"] - ground, 0.0)
             g["family"] = family
             g["foot"] = foot
@@ -694,6 +745,51 @@ class Decks:
             stats["bridges:piers"] += max(0, len(supports) - 2)
             kept.append(g)
         self.groups = kept
+
+    def _legs(self, g: dict, stations: list[float], tree, stats: Counter) -> dict:
+        """`pier_legs` at each inner support: the drawn ways below the deck (carriageway or track
+        plus PIER_WAY_MARGIN_M) its cross-section meets, out to a portal leg beyond the deck."""
+        out: dict = {}
+        if tree is None or not stations:
+            return out
+        axis, deck = g["axis"], g["heights"]
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(axis, axis=0), axis=1))])
+        mine = set().union(*(self.member_keys.get(m, set()) for m in g["members"]))
+        left, right = g["leftM"], g["rightM"]
+        # Far enough beyond the deck edges that a way under it is measured whole (a motorway
+        # passing obliquely), so a portal's leg lands beyond it, not on it.
+        reach = PORTAL_REACH_M
+        for x in stations:
+            i = int(np.clip(np.searchsorted(s, x), 1, len(s) - 1))
+            p = axis[i - 1] + (axis[i] - axis[i - 1]) * ((x - s[i - 1]) / max(s[i] - s[i - 1], 1e-9))
+            d = axis[i] - axis[i - 1]
+            d = d / max(float(np.linalg.norm(d)), 1e-9)
+            nl = np.array([-d[1], d[0]])
+            top = float(np.interp(x, s, deck))
+            # The pier's footprint across: PIER_HALF_M either side of the station along the axis.
+            taken = []
+            for along in (-PIER_HALF_M, 0.0, PIER_HALF_M):
+                c = p + d * along
+                cut = LineString([c - nl * (right + reach), c + nl * (left + reach)])
+                for j in tree.query(cut):
+                    u, cls, uhalf, keys, wid = self.under[int(j)]
+                    if keys & mine or cls in ("river", "stream"):
+                        continue
+                    hit = cut.intersection(u.buffer(uhalf + PIER_WAY_MARGIN_M))
+                    if hit.is_empty:
+                        continue
+                    for part in getattr(hit, "geoms", [hit]):
+                        q = np.asarray(part.coords)[:, :2]
+                        t = (q - c) @ nl
+                        on = u.interpolate(u.project(Point(*q.mean(axis=0))))
+                        level = float(self._level_below(wid, np.array([[on.x, on.y]]))[0])
+                        if top - level >= UNDER_M:
+                            taken.append((float(t.min()), float(t.max())))
+            legs = pier_legs(left, right, taken)
+            if legs is not None:
+                out[round(x, 2)] = legs
+                stats["bridges:piersShifted" if len(legs) == 1 else "bridges:portals"] += 1
+        return out
 
     def _openings(self, g: dict, tree) -> list[tuple[float, float, float, str, bool]]:
         """Intervals along the axis that stay free (point 5): (from, to, the deepest the structure

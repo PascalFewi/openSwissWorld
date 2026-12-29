@@ -206,7 +206,16 @@ function mappedStructure(kit: Kit, mats: Materials, b: Bridge, path: Path, half:
       const room = Math.min(...layout.openings.map((o) => (s < o.from ? o.from - s : s > o.to ? s - o.to : 0)), Infinity);
       const spanNear = Math.min(s - (layout.supports[j] ?? 0), (layout.supports[j + 2] ?? L) - s);
       const along = Math.max(0.6, Math.min(b.form === 'arch' ? Math.max(1.2, spanNear / 8) : (b.piers?.widthM ?? 1.2), 2 * room));
-      if (b.form === 'arch' || lod >= 2) pierMat.block(path, s, 0, -bottom, along, 2 * half, bottom - top);
+      const legs = layout.legs[j];
+      if (legs) {
+        // Off the ways below: a pier on the free part of the cross-section, or a portal frame
+        // with a leg either side of them and a crossbeam under the structure.
+        for (const [a, c] of legs) pierMat.block(path, s, (a + c) / 2, -bottom, along, c - a, bottom - top);
+        if (legs.length > 1) {
+          const a = legs[0]![0], c = legs[legs.length - 1]![1];
+          pierMat.block(path, s, (a + c) / 2, -top - 0.9, along, c - a, 0.9);
+        }
+      } else if (b.form === 'arch' || lod >= 2) pierMat.block(path, s, 0, -bottom, along, 2 * half, bottom - top);
       else for (const o of [-half * 0.65, half * 0.65]) pierMat.block(path, s, o, -bottom, along, along, bottom - top);
     });
   }

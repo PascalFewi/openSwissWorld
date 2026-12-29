@@ -45,7 +45,8 @@ value is our own choice for a data-driven world (for example a tolerance), it is
 ### 1.1 Classes and limits
 
 Each drawn way has an alignment class. Each class has a **design minimum radius** `R_min`, a
-**floor** `R_floor` and a **corridor tolerance** `tol`:
+**floor** `R_floor` and a **corridor tolerance** `tol` (`world/alignment-limits.json`, read by
+the pipeline and by the bug crawl, scripts/crawl, which reports turns below `R_floor`):
 
 - `R_min` is what the alignment fit aims for.
 - `R_floor` is the tightest radius any vehicle of the class can follow. It is the turning
@@ -261,6 +262,15 @@ The terrain counts only where a way is not drawn.
   under the very end), there is **no abutment** at that end: behind the end is the way below,
   not an embankment. The build counts such an end (`bridges:endInOpening`; the audit
   `bridges:end-in-opening`), because it is a data error, not a pier site.
+- **Piers never stand on a drawn way below** (`bridges.pier_legs`). Where a way runs along under
+  the deck (an opening under the whole structure) or passes close to a support, the drawn ways
+  its cross-section meets (carriageway or track plus 0.5 m, measured out to 25 m beyond the deck
+  edges, so a way passing obliquely is seen whole) are kept free: the pier stands on the
+  widest free part of the deck's cross-section if that is at least 1 m wide; otherwise it is a
+  **portal frame**, a 0.8 m leg just beyond the ways on either side (beyond the deck edge if need
+  be) and a crossbeam under the structure. The feature carries the legs per inner support
+  (`pierLegsM`, offsets from the axis, left positive; `bridges:piersShifted`,
+  `bridges:portals`).
 - **Piers** are placed only outside openings. Supports are placed as few as possible:
   - every span is at most `SPAN_MAX`: 40 m for roads, 30 m for railways and footbridges (*ours*,
     the economic range of beam and arch bridges);

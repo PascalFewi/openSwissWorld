@@ -426,6 +426,13 @@ footprints instead, the same rule everywhere:
   side), never less than its class minimum. Pavements and verges shrink first, then the
   carriageway (`inputs.widthM`, `widthFrom: buildings`; generators/roads/profile.ts
   `mappedProfile`). Open streets keep their class profile; a tagged width is the carriageway.
+  Where the gap varies along a street, its width follows it (`inputs.widthsM`, one width per
+  point of the line): at each point the gap there (never below the class minimum, never above
+  the class width), the narrowest within two points either side, averaged over the same window,
+  so it is never wider than the gap at any point; within 6 m of the ends it becomes the piece's
+  width, which the junctions draw. The generator draws it in stretches over which it varies by
+  less than 0.2 m, each at its narrowest (generators/roads/profile.ts `widthStretches`); the
+  audit's `buildings` check measures each segment at its own width.
 - **Line**: where a facade is nearer than half the width (on one side, or both), the line moves
   away from it by what it needs, tapered over 6 m at the ends; where both are near, it runs in
   the middle. Moved only, a street keeps its own profile. Besides the rays, the nearest building

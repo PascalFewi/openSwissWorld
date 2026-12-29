@@ -27,8 +27,10 @@ Ways that are not aligned (footways) and end on a moved vertex move with it.
 
 from __future__ import annotations
 
+import json
 import math
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -69,26 +71,12 @@ SCALED = True
 FLOOR_ROUNDS = 3
 FLOOR_TOL = 2.5
 
-#: Class: (R_min design minimum, R_floor vehicle floor, corridor tolerance), metres.
-LIMITS: dict[str, tuple[float, float, float]] = {
-    "rail": (300.0, 150.0, 1.5),
-    "rail-service": (150.0, 100.0, 1.0),
-    "metre": (100.0, 40.0, 1.5),
-    "rack": (80.0, 40.0, 1.0),
-    "funicular": (100.0, 40.0, 0.5),
-    "light-rail": (100.0, 40.0, 1.0),
-    "tram": (25.0, 14.0, 0.75),
-    "motorway": (400.0, 120.0, 1.5),
-    "link": (50.0, 20.0, 1.5),
-    "primary": (120.0, 10.0, 2.0),
-    "secondary": (80.0, 10.0, 2.0),
-    "tertiary": (50.0, 8.0, 2.0),
-    "minor": (25.0, 6.0, 2.4),
-    "lane": (15.0, 5.0, 1.7),
-    "cycleway": (10.0, 3.0, 1.0),
-}
+#: Class: (R_min design minimum, R_floor vehicle floor, corridor tolerance), metres. Shared with
+#: the bug crawl (scripts/crawl/core.ts): world/alignment-limits.json.
+_LIMITS_DOC = json.loads((Path(__file__).resolve().parents[1] / "alignment-limits.json").read_text(encoding="utf-8"))
+LIMITS: dict[str, tuple[float, float, float]] = {k: tuple(float(x) for x in v) for k, v in _LIMITS_DOC["classes"].items()}
 RAIL_FAMILY = {"rail", "rail-service", "metre", "rack", "funicular", "light-rail", "tram"}
-NARROW_REGIONS = {"grisons", "engadin", "val-muestair"}
+NARROW_REGIONS = set(_LIMITS_DOC["narrowRegions"])
 #: Half the width a line keeps clear of buildings (m): the carriageway for roads, the kinematic
 #: envelope of the vehicles for railways and trams.
 RAIL_HALF_M = {"tram": 1.4}

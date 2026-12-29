@@ -4,6 +4,7 @@
  *
  * The rules are the same everywhere: nothing here knows a place.
  */
+import limits from '../../world/alignment-limits.json' with { type: 'json' };
 
 export type V2 = [number, number];
 export type V3 = [number, number, number];
@@ -58,25 +59,40 @@ export function rideable(tags: Record<string, unknown>): boolean {
   return BICYCLE_IF_ALLOWED.has(hw) && ['yes', 'designated', 'permissive'].includes(String(tags.bicycle ?? ''));
 }
 
-/**
- * Smallest radius (m) a line of a class may turn at (horizontal), until docs/domains/infrastructure.md
- * sets them: trams 18, standard-gauge rail 150, metre gauge 60, roads by class.
- */
-export const MIN_RADIUS: Record<string, number> = {
-  tram: 18, light_rail: 25, rail: 150, narrow_gauge: 60, funicular: 50, subway: 100, monorail: 50,
-  motorway: 200, motorway_link: 40, trunk: 100, trunk_link: 30, primary: 20, primary_link: 15, secondary: 12, secondary_link: 10,
-  tertiary: 10, tertiary_link: 8, unclassified: 8, residential: 6, living_street: 5, service: 4, track: 6, cycleway: 5, path: 3, bridleway: 3,
-};
+/** The pipeline's alignment limits (world/pipeline/alignment.py): one source for both. */
+const LIMITS = limits.classes as unknown as Record<string, [number, number, number]>;
+const NARROW_REGIONS = new Set(limits.narrowRegions);
 
-/** The class minimum radius of a line from its OSM tags (railway or highway), or undefined. */
-export function minRadiusOf(tags: Record<string, unknown>): { cls: string; r: number } | undefined {
-  const rw = String(tags.railway ?? ''), hw = String(tags.highway ?? '');
+/** Alignment class of a way, as world/pipeline/alignment.py `class_of` (undefined: not aligned). */
+export function alignClassOf(tags: Record<string, unknown>, region?: string): string | undefined {
+  const rw = tags.railway === undefined ? '' : String(tags.railway), hw = tags.highway === undefined ? '' : String(tags.highway);
   if (rw) {
-    const gauge = Number(String(tags.gauge ?? '').split(';')[0]);
-    const cls = rw === 'rail' && gauge > 0 && gauge < 1400 ? 'narrow_gauge' : rw;
-    return MIN_RADIUS[cls] !== undefined ? { cls, r: MIN_RADIUS[cls]! } : undefined;
+    if (rw === 'tram' || rw === 'funicular') return rw;
+    if (!['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail'].includes(rw) || tags.service === 'yard') return undefined;
+    if (tags.rack !== undefined && tags.rack !== 'no') return 'rack';
+    if (['light_rail', 'subway', 'monorail'].includes(rw)) return 'light-rail';
+    const g = Number.parseFloat(String(tags.gauge ?? '').split(';')[0]!);
+    const gauge = Number.isFinite(g) ? g : undefined;
+    if (rw === 'narrow_gauge' || (gauge !== undefined && gauge < 1435) || (gauge === undefined && region !== undefined && NARROW_REGIONS.has(region))) return 'metre';
+    return tags.service ? 'rail-service' : 'rail';
   }
-  return MIN_RADIUS[hw] !== undefined ? { cls: hw, r: MIN_RADIUS[hw]! } : undefined;
+  if (!hw || tags.area === 'yes') return undefined;
+  if (hw === 'motorway' || hw === 'trunk') return 'motorway';
+  if (hw.endsWith('_link')) return ['motorway_link', 'trunk_link', 'primary_link'].includes(hw) ? 'link' : 'tertiary';
+  if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') return hw;
+  if (hw === 'unclassified' || hw === 'residential' || hw === 'road') return 'minor';
+  if (hw === 'living_street' || hw === 'service' || hw === 'track') return 'lane';
+  if (hw === 'cycleway' || (hw === 'path' && tags.bicycle === 'designated')) return 'cycleway';
+  return undefined;
+}
+
+/**
+ * Smallest radius (m) a line may turn at: its alignment class's floor (R_floor), the same limit
+ * the pipeline fits to and its audit checks, so the crawl reports what the audit would fail.
+ */
+export function minRadiusOf(tags: Record<string, unknown>, region?: string): { cls: string; r: number } | undefined {
+  const cls = alignClassOf(tags, region);
+  return cls === undefined ? undefined : { cls, r: LIMITS[cls]![1] };
 }
 
 /**

@@ -13,7 +13,9 @@ the houses. Two rules:
    width does not fit, the road is narrowed to the gap (never below MIN_WIDTH_M of its class,
    less a small margin) and moved towards its middle; the move is smoothed, but a building only a
    station or two long still gets its full move. The move fades out towards both ends of the
-   piece so junctions and joints stay where they are.
+   piece so junctions and joints stay where they are. Where the gap varies, the width follows it
+   point by point (`station_widths`, ways.py `inputs.widthsM`), and the move is what that width
+   needs at each point.
 3. Drive-ins and passages: the part of a minor street (DRIVE_IN) inside a building is a drive-in,
    not drawn; a residential street or a siding is cut only where it passes at least
    PASSAGE_MIN_M through a building (an arcade, a goods shed), not across a corner.
@@ -44,6 +46,10 @@ DRIVE_IN = {"service", "pedestrian", "living_street", "track"}
 #: a passage or a shed under its roof, not drawn; a shorter one is a corner the fit moves off.
 PASSAGE = {"residential", "unclassified"}
 PASSAGE_MIN_M = 3.0
+#: Per-station widths (`station_widths`): stations either side in the narrowest-then-average
+#: window, and the least variation along a piece that is drawn (m; less: one width).
+WIDTH_WINDOW = 2
+VARY_M = 0.2
 #: The move towards the middle fades in over this distance from each end of a piece (m).
 TAPER_M = 6.0
 #: A vertex this near a cut end goes (m): a stub of a few centimetres, rounded to the centimetre
@@ -66,6 +72,22 @@ def tidy_ends(g):
     return parts[0] if len(parts) == 1 else MultiLineString(parts) if parts else g
 
 
+def station_widths(fits: np.ndarray, piece_w: float, taper: np.ndarray) -> np.ndarray:
+    """The width at each station of a street fitted between facades: the gap there (`fits`,
+    already within the class minimum and width), the narrowest within WIDTH_WINDOW stations
+    either side, then averaged over the same window, so it is never wider than the gap at any
+    station the average covers; towards the ends (`taper` 0 at an end, 1 from TAPER_M in) it
+    becomes the piece's width, which its junctions draw."""
+    k = WIDTH_WINDOW
+    w = np.asarray(fits, float)
+    if len(w) > 2 * k:
+        pad = np.concatenate([[w[0]] * k, w, [w[-1]] * k])
+        w = np.min(np.lib.stride_tricks.sliding_window_view(pad, 2 * k + 1), axis=1)
+        pad = np.concatenate([[w[0]] * k, w, [w[-1]] * k])
+        w = np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), "valid")
+    return np.round(piece_w + (w - piece_w) * taper, 2)
+
+
 class Facades:
     def __init__(self, buildings: list[Polygon]):
         self.polys = np.array([p for p in buildings if p.is_valid and not p.is_empty], dtype=object)
@@ -86,11 +108,14 @@ class Facades:
             return line
         return tidy_ends(line.difference(shapely.union_all([g.buffer(0.01) for g in cut])))
 
-    def fit(self, pts: np.ndarray, width: float, min_width: float) -> tuple[np.ndarray, float | None]:
+    def fit(self, pts: np.ndarray, width: float, min_width: float, widths: bool = False):
         """Centre line moved clear of the facades (towards the middle of the gap) and the width
-        that fits: None when the drawn width fits (the line unchanged, or only moved)."""
+        that fits: None when the drawn width fits (the line unchanged, or only moved).
+
+        With `widths`, also the width at each point (`station_widths`), None where it would not
+        vary; the line then moves by what that width needs at each point."""
         if self.tree is None or len(pts) < 3:
-            return pts, None
+            return (pts, None, None) if widths else (pts, None)
         d = np.gradient(pts, axis=0)
         d /= np.maximum(np.linalg.norm(d, axis=1), 1e-9)[:, None]
         left = np.column_stack([-d[:, 1], d[:, 0]])
@@ -111,20 +136,23 @@ class Facades:
         # village street and open ground on the other counts: the street moves off the house).
         tight |= np.minimum(dl, dr) < width / 2 + MARGIN_M
         if not tight.any():
-            return pts, None
+            return (pts, None, None) if widths else (pts, None)
         gap = np.where(np.isfinite(dl + dr), dl + dr - 2 * MARGIN_M, np.inf)
         fits = np.clip(gap, min_width, width)
         new_w = float(np.percentile(fits[tight], PERCENTILE)) if tight.any() else width
         new_w = max(min_width, min(width, new_w))
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+        taper = np.clip(np.minimum(s, s[-1] - s) / TAPER_M, 0, 1)
+        ws = station_widths(fits, new_w, taper) if widths else None
         # Move towards the middle: as far as the side with the closer facade needs, but not past
         # the middle of the gap.
-        half = new_w / 2 + MARGIN_M
+        half = np.broadcast_to((ws if ws is not None else new_w) / 2 + MARGIN_M, (len(pts),)).copy()
         push = np.zeros(len(pts))
         near_l = dl < half
         near_r = dr < half
         both = near_l & near_r
-        push[near_l & ~near_r] = -(half - dl[near_l & ~near_r])  # away from the left facade
-        push[near_r & ~near_l] = half - dr[near_r & ~near_l]
+        push[near_l & ~near_r] = -(half - dl)[near_l & ~near_r]  # away from the left facade
+        push[near_r & ~near_l] = (half - dr)[near_r & ~near_l]
         push[both] = (dl[both] - dr[both]) / 2
         push = np.clip(push, -half, half)
         if len(push) >= 5:
@@ -136,11 +164,14 @@ class Facades:
 
             push = spread(np.maximum(push, 0)) - spread(np.maximum(-push, 0))
             push = np.convolve(np.concatenate([[push[0]] * 2, push, [push[-1]] * 2]), np.ones(5) / 5, "valid")
-        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
-        taper = np.clip(np.minimum(s, s[-1] - s) / TAPER_M, 0, 1)
         moved = pts + left * (push * taper)[:, None]
         # Only moved (a facade on one side, room on the other): the street keeps its own profile.
-        return moved, (round(new_w, 1) if new_w < width - 0.05 else None)
+        w_out = round(new_w, 1) if new_w < width - 0.05 else None
+        if not widths:
+            return moved, w_out
+        if ws is not None and float(ws.max() - ws.min()) < VARY_M:
+            ws = None
+        return moved, (w_out if w_out is not None or ws is None else round(width, 1)), ws
 
     def facing(self, pts: np.ndarray, normal: np.ndarray, reach: float) -> tuple[np.ndarray, np.ndarray]:
         """Free distance from each point along its normal to the first building (inf if none) and

@@ -238,6 +238,37 @@ class Structure(unittest.TestCase):
         self.assertGreater(g["openings"][0][1], 40.0 - 0.5)
         self.assertEqual(bridges.piece_inputs(g, g["axis"])["abutments"], [True, False])
 
+    def test_pier_legs_keep_off_the_ways_below(self):
+        # Nothing under the deck: the full width.
+        self.assertIsNone(bridges.pier_legs(5.0, 5.0, [(6.0, 9.0)]))
+        # A way under the right half: the pier stands on the free left part.
+        self.assertEqual(bridges.pier_legs(5.0, 5.0, [(-6.0, 0.5)]), [[0.5, 5.0]])
+        # Ways under the whole deck: a portal frame, a leg beyond each side of them.
+        legs = bridges.pier_legs(3.0, 3.0, [(-4.0, 4.0)])
+        self.assertEqual(legs, [[-4.0 - bridges.PORTAL_LEG_M, -4.0], [4.0, 4.0 + bridges.PORTAL_LEG_M]])
+        # A leg does not land on a neighbouring way: it moves beyond that one too.
+        legs = bridges.pier_legs(3.0, 3.0, [(-4.0, 4.0), (4.3, 7.0)])
+        self.assertEqual(legs[1], [7.0, 7.0 + bridges.PORTAL_LEG_M])
+
+    def test_a_deck_along_a_street_has_no_pier_on_it(self):
+        # A 90 m road viaduct straight above a street running the same way (5.5 m wide), the
+        # street 2 m right of the axis: piers stand left of it, off its carriageway.
+        deck = {"id": 51, "tags": {"highway": "secondary", "bridge": "yes", "layer": "1"}, "line": [[50.0, 100.0], [140.0, 100.0]]}
+        street = {"id": 52, "tags": {"highway": "secondary"}, "line": [[30.0, 98.0], [160.0, 98.0]]}
+        surface = Stub(lambda e, n: np.where((np.abs(np.asarray(n) - 100.0) < 6) & (np.asarray(e) > 50) & (np.asarray(e) < 140), GROUND + 9.0, GROUND))
+        d = bridges.Decks([deck, street], kind_of, flat(), CLIP, surface, Counter())
+        g = d.groups[0]
+        inputs = bridges.piece_inputs(g, g["axis"])
+        inner = inputs["supportsM"][1:-1]
+        self.assertTrue(inner)
+        self.assertEqual(len(inputs["pierLegsM"]), len(inner))
+        half = kind_of(street["tags"])[1]
+        for legs in inputs["pierLegsM"]:
+            self.assertIsNotNone(legs)
+            for a, b in legs:
+                # Offsets to the left of the axis (north): the street's band is -2 ± half.
+                self.assertTrue(a >= -2.0 + half + bridges.PIER_WAY_MARGIN_M - 1e-6 or b <= -2.0 - half - bridges.PIER_WAY_MARGIN_M + 1e-6)
+
     def test_footbridges_over_nothing_are_counted(self):
         over = {"id": 31, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[90.0, 100.0], [110.0, 100.0]]}
         nothing = {"id": 32, "tags": {"highway": "footway", "bridge": "yes"}, "line": [[20.0, 30.0], [40.0, 30.0]]}

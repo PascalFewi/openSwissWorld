@@ -55,6 +55,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
@@ -636,7 +637,13 @@ def _road_building_conflicts(area: str, lines, stats: Counter, worst: list) -> N
             hw = osm.get("highway")
             cls = "path" if hw in PATHS else hw or "road"
             width = f["inputs"].get("widthM") or DEFAULT_WIDTH.get(hw, 4.0)
-        corridor = LineString(p[:, :2]).buffer(width / 2, cap_style="flat")
+        ws = f["inputs"].get("widthsM")
+        if ws and len(ws) == len(p):
+            # A street whose width follows the facades (facades.py): each segment at its own.
+            corridor = shapely.union_all([LineString(p[i:i + 2, :2]).buffer(min(ws[i], ws[i + 1]) / 2, cap_style="flat")
+                                          for i in range(len(p) - 1) if np.linalg.norm(p[i + 1, :2] - p[i, :2]) > 1e-6])
+        else:
+            corridor = LineString(p[:, :2]).buffer(width / 2, cap_style="flat")
         for j in tree.query(corridor):
             b = polys[int(j)]
             ov = corridor.intersection(b).area

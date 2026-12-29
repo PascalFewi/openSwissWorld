@@ -22,11 +22,17 @@ test('crawl: rideable ways are roads, tracks, cycleways and paths that allow bic
 });
 
 test('crawl: minimum turn radius by class; metre gauge rail is narrow gauge', () => {
-  assert.deepEqual(minRadiusOf({ railway: 'tram' }), { cls: 'tram', r: 18 });
+  // The class floors of the pipeline's alignment (world/alignment-limits.json).
+  assert.deepEqual(minRadiusOf({ railway: 'tram' }), { cls: 'tram', r: 14 });
   assert.equal(minRadiusOf({ railway: 'rail' })?.r, 150);
-  assert.equal(minRadiusOf({ railway: 'rail', gauge: '1000' })?.r, 60);
-  assert.equal(minRadiusOf({ railway: 'narrow_gauge' })?.r, 60);
+  assert.deepEqual(minRadiusOf({ railway: 'rail', service: 'siding' }), { cls: 'rail-service', r: 100 });
+  assert.equal(minRadiusOf({ railway: 'rail', gauge: '1000' })?.r, 40);
+  assert.equal(minRadiusOf({ railway: 'rail' }, 'grisons')?.cls, 'metre');
+  assert.equal(minRadiusOf({ railway: 'narrow_gauge' })?.r, 40);
+  assert.equal(minRadiusOf({ railway: 'rail', service: 'yard' }), undefined);
+  assert.equal(minRadiusOf({ highway: 'motorway' })?.r, 120);
   assert.equal(minRadiusOf({ highway: 'residential' })?.r, 6);
+  assert.equal(minRadiusOf({ highway: 'service' })?.r, 5);
   assert.equal(minRadiusOf({ highway: 'footway' }), undefined);
 });
 

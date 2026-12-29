@@ -52,6 +52,34 @@ class Fit(unittest.TestCase):
         self.assertIsNone(w)  # it keeps its width: there is room on the other side
         self.assertLessEqual(pts[15][1] + 4.8 / 2, 1.5 - facades.MARGIN_M + 0.05)
 
+    def test_the_width_follows_the_gap(self):
+        # A 4.4 m gap between rows from x = 15 to 30 that narrows to 3.2 m from x = 30 to 45.
+        rows = [box(15, 2.2, 30, 12), box(15, -12, -0.0 + 30, -2.2), box(30, 1.6, 45, 12), box(30, -12, 45, -1.6)]
+        pts, w, ws = facades.Facades(rows).fit(street(), 5.0, 3.0, widths=True)
+        self.assertIsNotNone(ws)
+        self.assertEqual(len(ws), len(pts))
+        x = pts[:, 0]
+        wide = ws[(x > 18) & (x < 26)]
+        narrow = ws[(x > 32) & (x < 42)]
+        # Never wider than the gap less the margins, never below the class minimum.
+        self.assertTrue(np.all(wide <= 4.4 - 2 * facades.MARGIN_M + 1e-6))
+        self.assertTrue(np.all(narrow <= 3.2 - 2 * facades.MARGIN_M + 1e-6) or np.all(narrow >= 3.0 - 1e-6))
+        self.assertTrue(np.all(ws >= 3.0 - 1e-6))
+        self.assertGreater(float(wide.max()), float(narrow.max()) + 0.5)
+        # Towards the ends: the piece's width, which its junctions draw.
+        self.assertAlmostEqual(float(ws[0]), w, places=1)
+        # The facades stay clear at each station.
+        for (px, py), wi in zip(pts, ws):
+            if 18 < px < 26:
+                self.assertLessEqual(py + wi / 2, 2.2 - facades.MARGIN_M + 0.05)
+                self.assertGreaterEqual(py - wi / 2, -2.2 + facades.MARGIN_M - 0.05)
+
+    def test_station_widths_are_never_wider_than_the_gap(self):
+        fits = np.array([5, 5, 5, 3.2, 5, 5, 5, 5, 4, 4, 4, 5, 5], float)
+        ws = facades.station_widths(fits, 4.0, np.ones(len(fits)))
+        self.assertTrue(np.all(ws <= fits + 1e-9))
+        self.assertAlmostEqual(float(ws[3]), 3.2, places=6)
+
     def test_a_passage_is_cut_out(self):
         f = facades.Facades([box(20, -5, 30, 5)])
         out = f.outside(LineString([(0, 0), (50, 0)]))

@@ -40,6 +40,12 @@ export interface Layout {
   spans: Span[];
   /** Depth of the ground below the deck at s. */
   depth: (s: number) => number;
+  /**
+   * Per inner support, where its pier stands across the deck: null for the full width, else its
+   * legs as [from, to] offsets from the deck's centre line (positive to the left); two legs are a
+   * portal frame over the ways below (world/pipeline/bridges.py `pier_legs`).
+   */
+  legs: Array<Array<[number, number]> | null>;
 }
 
 /** Depth below the deck of a crown of masonry (parapet, fill and ring) over an arch. */
@@ -87,7 +93,17 @@ export function bridgeLayout(inputs: Record<string, unknown>, length: number, fo
     if (form === 'arch') Object.assign(span, archSpan(from, to, depth, inside));
     spans.push(span);
   }
-  return { supports, abutments: [ab[0] !== false, ab[1] !== false], openings, spans, depth };
+  // Leg offsets are from the axis; the structure is built on the deck's centre line.
+  const left = Number(inputs.deckLeftM), right = Number(inputs.deckRightM);
+  const centre = Number.isFinite(left) && Number.isFinite(right) ? (left - right) / 2 : 0;
+  const rawLegs = Array.isArray(inputs.pierLegsM) ? (inputs.pierLegsM as unknown[]) : [];
+  const legs = supports.slice(1, -1).map((_, j) => {
+    const l = rawLegs[j];
+    if (!Array.isArray(l) || !l.length) return null;
+    const out = l.filter((x): x is [number, number] => numbers(x)?.length === 2).map(([a, b]) => [Math.min(a, b) - centre, Math.max(a, b) - centre] as [number, number]);
+    return out.length ? out : null;
+  });
+  return { supports, abutments: [ab[0] !== false, ab[1] !== false], openings, spans, depth, legs };
 }
 
 /** Depth below the deck of a segmental arch's intrados at s (Infinity outside the span). */
