@@ -6,8 +6,9 @@
  *   build per LOD, made when first needed (nearest first, a few milliseconds per frame) and kept.
  * - Repeated objects (single trees, props): one template per (id, inputs, variant, LOD), drawn
  *   as instanced meshes; members are re-sorted into LODs when the camera has moved. Trees use
- *   their measured height rounded to 3 m (the instance is scaled to the exact height) and one of
- *   two seed variants; props one of two seed variants.
+ *   one of two seed variants built at the type's own height, each instance scaled to its
+ *   measured height and tinted by its measured crown colour (see `treeTint`); props one of two
+ *   seed variants.
  * - Draping: generators build lines flat (y = 0 along the anchor). Every vertex is lifted to the
  *   height of the nearest point of the line (the road's own profile, carved into the terrain by
  *   the pipeline), so the cross-section stays level; instances are moved as a whole.
@@ -55,8 +56,44 @@ const POLICY: Record<string, Policy> = {
 const MERGE_CELL_M = 200;
 /** Coarsest-but-one level from which unique objects are merged. */
 const MERGE_LOD = 2;
-/** Reference height (m) of the shared far-LOD tree templates (scaled per instance). */
-const FAR_TREE_M = 12;
+/** Scale of a tree instance against its template: measured height / template height, within. */
+const TREE_SCALE: [number, number] = [0.2, 4];
+
+function hash01(n: number, k: number): number {
+  let h = (Math.imul(n | 0, 1597334677) ^ Math.imul(k, 2246822519)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * Colour variation of the trees of one set (one species and seed variant), a general rule:
+ * - the crown colour measured from the air (`crownColour`), relative to the set's mean, so a
+ *   tree is as much lighter, darker, yellower or bluer than its neighbours of the same species as
+ *   the photo says (square root: the photo's sunlit tops exaggerate it), within ±25 %;
+ * - a seeded step of brightness and warmth per tree, so trees without a measured colour vary too.
+ * Multiplies the template's colours (instance colour), bark included (a few per cent).
+ */
+function treeTints(placements: Placement[], members: number[]): THREE.Color[] {
+  const measured = members.map((i) => {
+    const c = placements[i]!.inputs.crownColour;
+    return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? new THREE.Color(c) : null;
+  });
+  const mean = new THREE.Color(0, 0, 0);
+  let n = 0;
+  for (const c of measured) if (c) (mean.r += c.r, mean.g += c.g, mean.b += c.b, n++);
+  if (n) mean.multiplyScalar(1 / n);
+  const ratio = (v: number, m: number) => Math.min(1.25, Math.max(0.75, Math.sqrt(Math.max(1e-3, v) / Math.max(1e-3, m))));
+  return members.map((i, k) => {
+    const seed = placements[i]!.seed;
+    const light = 0.86 + 0.26 * hash01(seed, 1);
+    const warm = (hash01(seed, 2) - 0.5) * 0.12;
+    const t = new THREE.Color(light * (1 + warm), light * (1 + warm * 0.4), light * (1 - warm));
+    const c = measured[k];
+    if (c && n) t.multiply(new THREE.Color(ratio(c.r, mean.r), ratio(c.g, mean.g), ratio(c.b, mean.b)));
+    return t;
+  });
+}
 
 /** Areas bigger than this are not filled with their composition (forests: the measured trees stand in). */
 const MAX_ENSEMBLE_AREA_M2 = 25000;
@@ -314,8 +351,8 @@ interface TemplatePart {
 
 /**
  * All instances of one catalogue id and seed variant (props: and inputs). Trees keep their own
- * height: near levels use a template per 3 m height bucket, far levels (2, 3) one shared template
- * at FAR_TREE_M; the instance is scaled to its exact height.
+ * height: one template per level, built at the type's height; each instance is scaled to its
+ * measured height (`scaleOf`) and tinted (`tints`).
  */
 class InstancedSet {
   readonly id: string;
@@ -329,6 +366,10 @@ class InstancedSet {
   readonly positions: THREE.Vector3[] = [];
   /** Tree height (m) per member, 0 when unknown. */
   readonly heights: number[] = [];
+  /** Trees: colour variation per member (treeTints), set once all members are known. */
+  tints: THREE.Color[] | null = null;
+  /** Height (m) each template was built at, keyed as `templates`. */
+  templateHeights = new Map<string, number>();
   readonly root = new THREE.Group();
   /** Keyed `${lod}|${templateKey}`. */
   templates = new Map<string, TemplatePart[] | null>();
@@ -345,15 +386,15 @@ class InstancedSet {
     this.root.matrixAutoUpdate = false;
   }
 
-  /** Template key and instance scale of member k at a level of detail. */
-  templateOf(k: number, lod: Lod): { tkey: string; height: number; scale: number } {
+  /**
+   * Instance scale of member k on a template built `built` metres high: trees are scaled to their
+   * measured height (one template per level at the type's own height; an earlier version keyed
+   * templates by an id prefix that never matched, so every tree stood at its type's height).
+   */
+  scaleOf(k: number, built: number): number {
     const h = this.heights[k]!;
-    if (this.id.startsWith('assets/trees/') && h > 0) {
-      if (lod >= 2) return { tkey: 'far', height: FAR_TREE_M, scale: h / FAR_TREE_M };
-      const bucket = Math.max(3, Math.round(h / 3) * 3);
-      return { tkey: `h${bucket}`, height: bucket, scale: h / bucket };
-    }
-    return { tkey: '-', height: 0, scale: 1 };
+    if (!(h > 0) || !(built > 0)) return 1;
+    return Math.min(TREE_SCALE[1], Math.max(TREE_SCALE[0], h / built));
   }
 }
 
@@ -374,6 +415,21 @@ function instancing(p: Placement): { inputs: Record<string, unknown>; seed: numb
     inputs.osm = osm;
   }
   return { inputs, seed: variant, height: 0, key: `${p.id}|${inputsHash(inputs)}|v${variant}` };
+}
+
+/**
+ * Where a tree stands: the lowest ground under its trunk (centre and eight points around it), so
+ * on a slope the downhill side of the trunk reaches the ground instead of floating above it; the
+ * uphill side sinks into the slope, hidden. Trunk radius grows with the tree's height.
+ */
+function treeFoot(field: Heightfield, x: number, z: number, heightM: number): number {
+  const r = 0.35 + 0.015 * (heightM || 10);
+  let y = field.at(x, z);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    y = Math.min(y, field.at(x + r * Math.cos(a), z + r * Math.sin(a)));
+  }
+  return y - 0.05;
 }
 
 /** Far unique objects of one 200 m cell, merged into one mesh per material when all are at LOD 3. */
@@ -445,7 +501,7 @@ export class Objects {
           this.root.add(set.root);
         }
         set.members.push(i);
-        const pos = new THREE.Vector3(p.at[0], field.at(p.at[0], p.at[2]), p.at[2]);
+        const pos = new THREE.Vector3(p.at[0], p.domain === 'trees' ? treeFoot(field, p.at[0], p.at[2], opt.height) : field.at(p.at[0], p.at[2]), p.at[2]);
         set.positions.push(pos);
         set.heights.push(opt.height);
         set.matrices.push(new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw), new THREE.Vector3(1, 1, 1)));
@@ -467,6 +523,7 @@ export class Objects {
         }
       }
     });
+    for (const set of this.sets) if (set.policy === POLICY.trees) set.tints = treeTints(placements, set.members);
     this.stats.unique = this.unique.length;
     this.stats.sets = this.sets.length;
     this.stats.instanced = this.sets.reduce((s, x) => s + x.members.length, 0);
@@ -543,6 +600,7 @@ export class Objects {
       // Points (props, POI ensembles) stand on a point: without an anchor some fill a default area.
       const anchor = set.policy === POLICY.points ? { type: 'point' as const, at: [0, 0] as Vec2 } : undefined;
       const built = this.builder.build(set.id, { seed: set.seed, lod, inputs, anchor });
+      if (built.size?.height) set.templateHeights.set(key, built.size.height);
       const object = built.object;
       object.updateMatrixWorld(true);
       const map = new Map<string, TemplatePart>();
@@ -579,20 +637,18 @@ export class Objects {
     const m = new THREE.Matrix4();
     const s = new THREE.Matrix4();
     for (const set of this.sets) {
-      const groups = new Map<string, { lod: Lod; tkey: string; height: number; list: number[]; scales: number[] }>();
+      const groups = new Map<string, { lod: Lod; tkey: string; height: number; list: number[] }>();
       for (let k = 0; k < set.members.length; k++) {
         const l = this.lodFor(set.policy, set.positions[k]!.distanceTo(camera));
         if (l < 0) continue;
         const lod = l as Lod;
-        const t = set.templateOf(k, lod);
-        const key = `${lod}|${t.tkey}`;
+        const key = `${lod}|-`;
         let g = groups.get(key);
         if (!g) {
-          g = { lod, tkey: t.tkey, height: t.height, list: [], scales: [] };
+          g = { lod, tkey: '-', height: 0, list: [] };
           groups.set(key, g);
         }
         g.list.push(k);
-        g.scales.push(t.scale);
       }
       for (const [key, meshes] of set.meshes) if (!groups.has(key)) for (const im of meshes) im.count = 0;
       for (const [key, g] of groups) {
@@ -615,6 +671,7 @@ export class Objects {
             im.userData.set = set;
             im.userData.sub = part.local.length;
             im.userData.members = new Int32Array(set.members.length * part.local.length);
+            if (set.tints) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(set.members.length * part.local.length * 3), 3);
             im.count = 0;
             set.root.add(im);
             return im;
@@ -624,21 +681,24 @@ export class Objects {
         meshes.forEach((im, j) => {
           const part = parts[j]!;
           const members = im.userData.members as Int32Array;
+          const built = set.templateHeights.get(key) ?? 0;
           let n = 0;
           for (let i = 0; i < list.length; i++) {
             const k = list[i]!;
-            const sc = g.scales[i]!;
+            const sc = set.scaleOf(k, built);
             const base = set.matrices[k]!;
             s.makeScale(sc, sc, sc);
             for (const local of part.local) {
               m.multiplyMatrices(base, s).multiply(local);
               im.setMatrixAt(n, m);
+              if (set.tints) im.setColorAt(n, set.tints[k]!);
               members[n] = set.members[k]!;
               n++;
             }
           }
           im.count = n;
           im.instanceMatrix.needsUpdate = true;
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
         });
       }
     }
@@ -894,8 +954,7 @@ export class Objects {
       for (const [key, ps] of holder.templates) {
         if (!ps) continue;
         parts = ps;
-        const lod = Number(key.split('|')[0]) as Lod;
-        scale = holder.templateOf(k, lod).scale;
+        scale = holder.scaleOf(k, holder.templateHeights.get(key) ?? 0);
         break;
       }
       const box = new THREE.Box3();

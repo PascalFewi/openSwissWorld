@@ -9,13 +9,22 @@
  *   flowers from the surface's catalogue rate (flowered scatter parts: per100m2 × chance) × BLOOM,
  *   in patches (two value noises), each colour in patches of its own;
  * - a tuft takes the photo's colour at its foot (varied ±15 %), so it never contradicts the photo;
+ *   its blades are darker at the foot and lighter at the tip (the grass shades itself) and lit
+ *   as foliage (generators/vegetation/foliage.ts: wrapped light, sunlight through the blades,
+ *   wind);
+ * - where: open ground, wild cover (a land cover whose ground layer is vegetation) and built
+ *   ground (villages: the lawns between the houses), wherever the photo is green (`at`);
+ * - height: open ground whose catalogue surface flowers (meadows, pastures) and wild cover grow
+ *   0.2–0.55 m tall grass, other open ground and built ground (lawns, parks) 0.08–0.26 m;
+ * - beyond 10 m the tufts thin out to half towards the radius and grow a little wider instead;
  * - plants shrink to nothing towards the radius (no popping edge); everything is regenerated when
  *   the camera has moved 4 m, within a few milliseconds.
  *
- * Three instanced meshes, one draw call each: about 12 000 tufts within 24 m, 6 000 flowers within
- * 34 m at most (with the camera above 40 m nothing is drawn).
+ * Three instanced meshes, one draw call each: about 12 000 tufts (18 triangles each) within 24 m,
+ * 6 000 flowers within 34 m at most (with the camera above 40 m nothing is drawn).
  */
 import * as THREE from 'three';
+import { foliageMaterial } from '../generators/vegetation/foliage.ts';
 import { OPEN_STRIDE, type GroundLayers, type Heightfield } from './terrain.ts';
 
 const TUFT_R = 24, TUFT_CELL = 0.3;
@@ -42,25 +51,38 @@ function noise(x: number, z: number, k: number): number {
 }
 
 /**
- * A tuft: seven thin blades fanned around the foot, 1 m tall (scaled per instance). Both windings,
+ * A tuft: ten narrow blades rooted over a small patch, 1 m tall (scaled per instance), mostly
+ * upright with a slight outward lean, so a clump reads as grass and not as a rosette. A blade is a
+ * bent, tapering strip (a quad to its middle, then the tip: three triangles), drawn from both
+ * sides, darker at the foot and lighter at the tip (vertex colours times the instance colour);
  * normals mostly up (lit like the ground under them, never black on their back side).
  */
 function tuftGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [], nrm: number[] = [];
-  for (let b = 0; b < 7; b++) {
-    const a = (b / 7) * Math.PI * 2 + 0.7 * b;
-    const lean = 0.2 + 0.1 * (b % 3);
-    const tall = 0.7 + (0.3 * ((b * 5) % 7)) / 6;
+  const pos: number[] = [], nrm: number[] = [], col: number[] = [];
+  const BLADES = 10;
+  for (let b = 0; b < BLADES; b++) {
+    const a = (b / BLADES) * Math.PI * 2 + 2.4 * b;
+    const lean = 0.1 + 0.06 * (b % 4);
+    const tall = 0.55 + (0.45 * ((b * 7) % 10)) / 9;
     const dx = Math.cos(a), dz = Math.sin(a);
-    const w = 0.05, ox = -dz * w, oz = dx * w;
-    const tip = [dx * lean * tall, tall, dz * lean * tall];
-    pos.push(ox, 0, oz, -ox, 0, -oz, tip[0]!, tip[1]!, tip[2]!);
-    pos.push(-ox, 0, -oz, ox, 0, oz, tip[0]!, tip[1]!, tip[2]!);
-    for (let k = 0; k < 6; k++) nrm.push(dx * 0.25, 0.97, dz * 0.25);
+    // Roots spread over a patch of about a tenth of the height.
+    const r = 0.03 + 0.07 * (((b * 3) % 5) / 4), fx = dx * r, fz = dz * r;
+    const w = 0.016, ox = -dz * w, oz = dx * w;
+    // The blade bends: a third of its lean at the middle, all of it at the tip.
+    const mx = fx + dx * lean * tall * 0.3, my = tall * 0.55, mz = fz + dz * lean * tall * 0.3;
+    const bl = [fx + ox, 0, fz + oz], br = [fx - ox, 0, fz - oz];
+    const ml = [mx + ox * 0.6, my, mz + oz * 0.6], mr = [mx - ox * 0.6, my, mz - oz * 0.6];
+    const tip = [fx + dx * lean * tall, tall, fz + dz * lean * tall];
+    const shade = { foot: 0.55, middle: 0.88, tip: 1.12 };
+    const put = (v: number[], c: number) => (pos.push(v[0]!, v[1]!, v[2]!), col.push(c, c, c), nrm.push(dx * 0.3, 0.95, dz * 0.3));
+    put(bl, shade.foot), put(br, shade.foot), put(mr, shade.middle);
+    put(bl, shade.foot), put(mr, shade.middle), put(ml, shade.middle);
+    put(ml, shade.middle), put(mr, shade.middle), put(tip, shade.tip);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
 
@@ -121,7 +143,12 @@ export class Meadow {
       const o = slot * OPEN_STRIDE;
       this.colours.push([0, 1, 2].map((k) => new THREE.Color().setRGB(ground.open[o + 4 + k * 4]!, ground.open[o + 5 + k * 4]!, ground.open[o + 6 + k * 4]!)));
     }
-    const grass = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+    const grass = foliageMaterial(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), {
+      translucent: true,
+      sway: 0.06,
+      flutter: false,
+      wrap: 0.6,
+    });
     const stalk = new THREE.MeshStandardMaterial({ color: '#4f6b2a', roughness: 0.9 });
     const head = new THREE.MeshStandardMaterial({ roughness: 0.7 });
     this.tufts = new THREE.InstancedMesh(tuftGeometry(), grass, MAX_TUFTS);
@@ -138,15 +165,27 @@ export class Meadow {
     this.heads.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_FLOWERS * 3), 3);
   }
 
-  /** Land-cover slot and the photo's sRGB colour (0–1) at x, z. */
-  private at(x: number, z: number): { slot: number; r: number; g: number; b: number } {
+  /**
+   * Land-cover slot, the photo's sRGB colour (0–1) at x, z, and where grass may grow (`grass`:
+   * 0 none, 1 lawn, 2 meadow). Open ground (a slot) as before; besides it, wherever the land
+   * cover's ground layer is vegetation (wild cover: scrub, heath) or the built-ground grain (a
+   * village or quarter: the lawns between the houses), the photo decides like the terrain's
+   * grain does (`update`). Never on paved ways, forest floor, rock or water.
+   */
+  private at(x: number, z: number): { slot: number; grass: number; r: number; g: number; b: number } {
     const half = this.field.half, size = this.ground.size, S = this.photoSize;
     const u = (x + half) / (2 * half), v = (z + half) / (2 * half);
-    if (u < 0 || v < 0 || u >= 1 || v >= 1) return { slot: 0, r: 0, g: 0, b: 0 };
+    if (u < 0 || v < 0 || u >= 1 || v >= 1) return { slot: 0, grass: 0, r: 0, g: 0, b: 0 };
     const P = this.pavedSize;
-    const slot = this.paved[Math.floor(v * P) * P + Math.floor(u * P)] ? 0 : this.ground.slots[Math.floor(v * size) * size + Math.floor(u * size)]!;
+    const paved = this.paved[Math.floor(v * P) * P + Math.floor(u * P)];
+    const cell = Math.floor(v * size) * size + Math.floor(u * size);
+    const slot = paved ? 0 : this.ground.slots[cell]!;
+    const layer = this.ground.layers[cell]! - 1;
+    const wild = layer >= 0 && this.ground.info[layer * 4 + 2] === 1;
+    const built = layer >= 0 && layer === this.ground.grain;
+    const grass = paved ? 0 : slot ? (this.ground.open[slot * OPEN_STRIDE]! > 0 ? 2 : 1) : wild ? 2 : built ? 1 : 0;
     const i = (Math.floor(v * S) * S + Math.floor(u * S)) * 4;
-    return { slot, r: this.photo[i]! / 255, g: this.photo[i + 1]! / 255, b: this.photo[i + 2]! / 255 };
+    return { slot, grass, r: this.photo[i]! / 255, g: this.photo[i + 1]! / 255, b: this.photo[i + 2]! / 255 };
   }
 
   update(eye: THREE.Vector3, enabled: boolean): void {
@@ -163,15 +202,21 @@ export class Meadow {
         const d = Math.hypot(x - eye.x, z - eye.z);
         if (d > TUFT_R) continue;
         const a = this.at(x, z);
-        if (!a.slot) continue;
+        if (!a.grass) continue;
         const green = 2 * a.g - a.r - a.b;
         const lum = 0.3 * a.r + 0.59 * a.g + 0.11 * a.b;
         const keep = THREE.MathUtils.smoothstep(green, 0.02, 0.12) * THREE.MathUtils.smoothstep(lum, 0.08, 0.18);
-        if (hash(gx, gz, 3) > 0.85 * keep) continue;
+        // Thinner beyond 10 m (half at the radius), the remaining tufts a little wider.
+        const thin = 1 - 0.5 * THREE.MathUtils.smoothstep(d, 10, TUFT_R);
+        if (hash(gx, gz, 3) > 0.85 * keep * thin) continue;
         const fade = 1 - THREE.MathUtils.smoothstep(d, TUFT_R * 0.6, TUFT_R);
-        const h = (0.09 + 0.2 * hash(gx, gz, 4) * hash(gx, gz, 7)) * fade;
+        // Meadows, pastures and wild cover grow tall, lawns short.
+        const meadow = a.grass === 2;
+        const tall = 0.5 * (hash(gx, gz, 4) + hash(gx, gz, 4) * hash(gx, gz, 7));
+        const h = (meadow ? 0.2 + 0.35 * tall : 0.08 + 0.18 * tall) * fade;
+        const wide = 1.25 / Math.sqrt(thin);
         this.q.setFromAxisAngle(this.up, hash(gx, gz, 5) * Math.PI * 2);
-        this.s.set(h * 1.2, h, h * 1.2);
+        this.s.set(h * wide, h, h * wide);
         this.p.set(x, this.field.at(x, z) - 0.01, z);
         this.tufts.setMatrixAt(nt, this.m.compose(this.p, this.q, this.s));
         const k = 0.95 + 0.3 * hash(gx, gz, 6);
@@ -189,7 +234,8 @@ export class Meadow {
         const a = this.at(x, z);
         const rate = this.ground.open[a.slot * OPEN_STRIDE]!;
         if (!a.slot || !rate) continue;
-        if (2 * a.g - a.r - a.b < 0.03) continue;
+        // Only on lit, green photo: a dark photo is the shade of a forest edge or its floor.
+        if (2 * a.g - a.r - a.b < 0.03 || 0.3 * a.r + 0.59 * a.g + 0.11 * a.b < 0.14) continue;
         const kind = Math.floor(hash(gx, gz, 13) * 3);
         const patchy = 0.65 * noise(x / 6.5, z / 6.5, 21) + 0.55 * noise(x / 23, z / 23, 22);
         const own = noise(x / 4, z / 4, 30 + kind);

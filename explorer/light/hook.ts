@@ -12,6 +12,8 @@
  * - `lights_fragment_end`: the indirect light (sky and environment) by the terrain's sky view
  *   and the depth under the surrounding canopy and roofs; the hidden sky is replaced by the
  *   bounce of the lit surroundings (`oswBounce`);
+ * - `envmap_fragment` of Lambert and Phong materials without their own environment map: removed
+ *   (the scene's environment lights them, it is not a reflection that multiplies their colour);
  * - `fog_fragment`: height-dependent haze with extinction and in-scattering towards the sky's
  *   horizon colour, brighter towards the sun, instead of a linear blend.
  * All of it is off while `uniforms.oswLightOn` is 0, so the old look stays one uniform away.
@@ -155,9 +157,14 @@ function patch(material: THREE.Material, shader: THREE.WebGLProgramParametersWit
   if (!begin.includes(DIR_LIGHT_INFO)) return;
   Object.assign(shader.uniforms, lightUniforms);
   shader.vertexShader = VERTEX_PARS + vs.replace('#include <fog_vertex>', '#include <fog_vertex>\n' + VERTEX_WORLD);
+  // Lambert and Phong materials get the scene's environment as diffuse sky light (three r18x),
+  // but also multiply their colour by its reflection (`envmap_fragment`, combine Multiply,
+  // reflectivity 1): grass and leaves turned as dark as the ground below the horizon. Without an
+  // environment map of their own they keep the light and lose the reflection.
+  const matte = ((material as THREE.MeshLambertMaterial).isMeshLambertMaterial || (material as THREE.MeshPhongMaterial).isMeshPhongMaterial) && !(material as THREE.MeshLambertMaterial).envMap;
   shader.fragmentShader =
     FRAGMENT_PARS +
-    fs
+    (matte ? fs.replace('#include <envmap_fragment>', '') : fs)
       .replace('#include <lights_fragment_begin>', begin.replace(DIR_LIGHT_INFO, DIR_LIGHT_INFO + '\n' + SUN_VISIBILITY).replace(SUN_LIGHT_INFO, SUN_LIGHT_INFO + '\n' + SUN_VISIBILITY))
       .replace('#include <lights_fragment_end>', SKY_VIEW + '\n#include <lights_fragment_end>')
       .replace('#include <fog_fragment>', AERIAL);

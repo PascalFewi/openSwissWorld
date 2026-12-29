@@ -100,9 +100,34 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
 - **Mountain pine** (upright and creeping) is in `tree/` as TYPES.md lists it with the trees;
   the creeping form is a `mound` crown.
 
+- **Foliage light (`foliage.ts`).** Leaf and needle cards carry their crown's envelope normal
+  (a crown is lit as one volume), with wrapped diffuse, translucency against the sun and a
+  little wind (sway from the foot, leaf flutter; phase from the instance position). Crown cores
+  get a fake ambient occlusion (darker inside and underneath); far silhouettes an occlusion
+  gradient and envelope normals. All general: no rule knows which tree or place it draws.
+- **Single trees in the Explorer** are instanced per type and variant, scaled to their measured
+  `heightM` against the template's built height (0.2–4 ×), and tinted per instance from their
+  `crownColour`, so a stand is not one repeated tree.
+- **Trees stand on the ground.** A tree's foot is the lowest terrain under its trunk (centre and
+  eight points at 0.35 m + 1.5 % of its height), less 5 cm: on a slope the downhill side of the
+  trunk reaches the ground, the uphill side sinks into it. Before, the foot was the terrain at
+  the centre and trunks floated on steep slopes.
+- **No env reflection on matte materials.** three r187 multiplies a Lambert or Phong material's
+  colour by `scene.environment` as a reflection; with the Explorer's sky light that turned grass
+  and foliage near black in shade. The world light hook drops that term for Lambert and Phong
+  materials without an env map of their own (their sky light still comes through the irradiance).
+- **Meadow grass (explorer/meadow.ts)** near the camera (24 m): tufts of ten narrow, mostly
+  upright blades rooted over a small patch, coloured by the aerial photo, tall on meadows,
+  pastures and wild cover, short on lawns and village ground; never on paved ways, forest floor,
+  rock or water, nor where the photo is dark (shade of a forest edge). Flowers grow on open land
+  cover by its bloom rate, in patches, only where the photo is lit and green.
+
 ## Gaps and simplifications
 
-- No wind, no instancing inside a type (the game instances whole types).
+- No instancing inside a type (the game instances whole types).
+- Foliage costs about 0.5–1.5 ms more per frame than the plain cards (Bergün from above 9.9 →
+  11.2–11.7 ms, Lavertezzo 3.0 → 3.9–4.1 ms; synced, quality medium): more triangles in the
+  crowns and the foliage shader. Far silhouettes are 8 triangles (two crossed planes split once).
 - Clipped hedges: the body waves ±4 % in height along the line and rounds its last 0.6 m;
   leaf shoots stand out of the top and cover the ends (beyond GPT, whose study was a straight box).
 - A mixed hedge is heavy near by (about 13k triangles per 12 m at level 0, like GPT).
