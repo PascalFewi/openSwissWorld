@@ -5,7 +5,7 @@ group: concrete
 paved: true
 material: materials/wall/plaster
 scale: 1.11
-colour: "#bcb8ae"
+colour: "#a19e96"
 roughness: 0.8
 shading:
   wear: 0.2

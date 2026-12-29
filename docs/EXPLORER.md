@@ -166,10 +166,14 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     the ground around it (pull–push on canvases, tunnels excepted), so no photographed asphalt
     shows beside a modelled road;
   - pedestrian ways are not modelled (rules/roads.yaml) but painted: every way in
-    `groundWays` is stroked into the photo at its width in its decided surface's catalogue colour
-    (soft edge; unbound surfaces at half strength, the photo of a trail already shows it), and the
-    land-cover layer under it becomes that surface's material, so the terrain shader gives it the
-    grain of setts, asphalt or gravel; no tufts grow on it;
+    `groundWays` is stroked into the photo in its decided surface's catalogue colour (soft edge).
+    Paved ways cover the photo completely (its baked shadows and parked things would show
+    otherwise) and are drawn 1.2 m wider than mapped (OSM lines lie off the photo, lanes and steps
+    are paved wall to wall); unbound surfaces are painted at half strength at their width (the
+    photo of a trail already shows it). The land-cover layer under a way becomes its surface's
+    material: on paved ways the terrain shader draws that texture at full contrast with its
+    relief close up (setts, slabs, asphalt as on a modelled road), on unbound ones it is the grain;
+    no tufts grow on them;
   - verges, grass centres and grass banks of roads, junctions and rail (any sheet of the grass
     library material) are drawn with the terrain's own shading, the photo looked up by world
     position: the ground beside a road is the ground of the area, not a uniform green stripe;
@@ -191,9 +195,25 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
   - Single trees and props are instanced: one template per (catalogue id, seed variant, inputs);
     trees use one template per 3 m height near the camera and one shared template far away,
     each instance scaled to its measured height.
-- **Sky and light**: the viewer's `sky/presets/summer-afternoon` environment, Neutral tone mapping,
-  the same sun, hemisphere light and environment intensity. The far-terrain backdrop is left out
-  (the area itself is the terrain).
+- **Sky and light** (explorer/scene.ts, explorer/light/): the viewer's
+  `sky/presets/summer-afternoon` environment; the far-terrain backdrop is left out (the area itself
+  is the terrain). The world light (default; `#light=old` keeps the viewer's look):
+  - sun shaded by the terrain and, beyond the shadow map, by the baked surface model of trees and
+    buildings; indirect light from the sky dome (prefiltered, with a ground bounce and a veil of
+    sun-coloured light that takes the saturated zenith blue out of the shade);
+  - the indirect light is reduced by the terrain's sky view and by the depth under the canopy and
+    roofs around (the surface model averaged over about 22 m), and the hidden part of the sky is
+    replaced by the bounce of the lit surroundings (façades, slopes: a light, slightly warm
+    albedo under part sun, part sky). Shade in a street is then a neutral, slightly warm grey;
+  - tone curve: Neutral's shoulder with a smaller toe (0.01 instead of 0.04 subtracted, quadratic
+    below 0.02). Neutral's own toe crushed shade (outdoors 0.01–0.08 linear) and, subtracting the
+    same amount from every channel, turned a cool dark grey navy;
+  - the same at every quality level (`#quality=low|medium|high` changes the pixel ratio and the
+    shadows only).
+- **Surface albedos**: road surfaces carry about their real albedo (linear): new asphalt 0.08,
+  worn asphalt 0.15, cracked 0.14, setts 0.17, concrete slabs 0.35. Kerbs and other block strips
+  are mapped along their length (`Sheet.sweep(…, { uv: true })`, the `uv` projection), so the
+  stone runs along the kerb on its faces.
 
 Level-of-detail distances (m, at detail factor 1):
 

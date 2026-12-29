@@ -88,15 +88,22 @@ export interface GroundWayLike {
   points: Vec2[];
 }
 
-/** Strokes the ground ways at their width; `style` gives each one's colour (null: skipped). */
-function strokeGroundWays(ctx: CanvasRenderingContext2D, px: number, sizeM: number, ways: GroundWayLike[], style: (w: GroundWayLike) => string | null): void {
+/**
+ * Paved ground ways are drawn this much wider (metres, both sides together): OSM lines lie a
+ * metre or so off the photo, and a lane or a set of steps between houses is often paved from
+ * wall to wall, wider than its mapped width; between two narrow ways the photo's shadows showed.
+ */
+export const PAVED_MARGIN_M = 1.2;
+
+/** Strokes the ground ways at their width plus `margin` metres; `style` gives each one's colour (null: skipped). */
+function strokeGroundWays(ctx: CanvasRenderingContext2D, px: number, sizeM: number, ways: GroundWayLike[], style: (w: GroundWayLike) => string | null, margin = 0): void {
   const half = sizeM / 2;
   ctx.lineCap = ctx.lineJoin = 'round';
   for (const w of ways) {
     const s = style(w);
     if (!s) continue;
     ctx.strokeStyle = s;
-    ctx.lineWidth = Math.max(1, w.widthM * px);
+    ctx.lineWidth = Math.max(1, (w.widthM + margin) * px);
     ctx.beginPath();
     w.points.forEach((q, i) => {
       const x = (w.at[0] + q[0] + half) * px, y = (w.at[2] + q[1] + half) * px;
@@ -110,8 +117,10 @@ function strokeGroundWays(ctx: CanvasRenderingContext2D, px: number, sizeM: numb
 /**
  * The ground ways painted into the photo in their surface's colour (the catalogue colour, the
  * albedo a road of that surface has), with a soft edge: a lane between houses then reads as setts
- * or asphalt rather than the photo's roofs, shadows and parked things. Unbound surfaces (gravel,
- * dirt, grass) are painted thinner: the photo of a trail is already the trail.
+ * or asphalt rather than the photo's roofs, shadows and parked things (the scene casts its own
+ * shadows; the photo's would be doubled). Paved ways cover the photo; unbound surfaces (gravel,
+ * dirt, grass) are painted thinner: the photo of a trail is already the trail. Close up the
+ * terrain shader draws the surface's own texture on the paved ones (explorer/terrain.ts).
  */
 export function paintGroundWays(photo: HTMLCanvasElement, sizeM: number, ways: GroundWayLike[], catalogue: Catalogue): void {
   if (!ways.length) return;
@@ -125,16 +134,23 @@ export function paintGroundWays(photo: HTMLCanvasElement, sizeM: number, ways: G
   layer.width = photo.width;
   layer.height = photo.height;
   const lctx = layer.getContext('2d')!;
-  for (const [alpha, unbound] of [[0.9, false], [0.45, true]] as const) {
+  for (const [alpha, unbound] of [[1, false], [0.45, true]] as const) {
     lctx.clearRect(0, 0, layer.width, layer.height);
     let any = false;
-    strokeGroundWays(lctx, px, sizeM, ways, (w) => {
-      const e = catalogue.has(w.surface) ? (catalogue.get(w.surface) as unknown as Record<string, unknown>) : undefined;
-      const loose = e?.group === 'unbound' || e?.group === 'grass';
-      const ok = loose === unbound && typeof e?.colour === 'string';
-      any ||= ok;
-      return ok ? (e!.colour as string) : null;
-    });
+    strokeGroundWays(
+      lctx,
+      px,
+      sizeM,
+      ways,
+      (w) => {
+        const e = catalogue.has(w.surface) ? (catalogue.get(w.surface) as unknown as Record<string, unknown>) : undefined;
+        const loose = e?.group === 'unbound' || e?.group === 'grass';
+        const ok = loose === unbound && typeof e?.colour === 'string';
+        any ||= ok;
+        return ok ? (e!.colour as string) : null;
+      },
+      unbound ? 0 : PAVED_MARGIN_M,
+    );
     if (!any) continue;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -145,15 +161,15 @@ export function paintGroundWays(photo: HTMLCanvasElement, sizeM: number, ways: G
   layer.width = 0;
 }
 
-/** Per pixel of an S × S grid (row 0 north): `value` of the ground way there (1–255), 0 none. */
-export function groundWayRaster(S: number, sizeM: number, ways: GroundWayLike[], value: (w: GroundWayLike) => number): Uint8Array {
+/** Per pixel of an S × S grid (row 0 north): `value` of the ground way there (1–255), 0 none; ways widened by `margin` m. */
+export function groundWayRaster(S: number, sizeM: number, ways: GroundWayLike[], value: (w: GroundWayLike) => number, margin = 0): Uint8Array {
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   strokeGroundWays(ctx, S / sizeM, sizeM, ways, (w) => {
     const v = value(w);
     return v > 0 && v < 256 ? `rgb(${v},0,0)` : null;
-  });
+  }, margin);
   const data = ctx.getImageData(0, 0, S, S).data;
   const out = new Uint8Array(S * S);
   // Antialiased edges blend with transparent black: keep only pixels at (nearly) full coverage.

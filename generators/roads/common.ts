@@ -127,23 +127,36 @@ export class Sheet {
    * up. For a closed solid list the outline as (right, low) → (right, high) → (left, high) →
    * (left, low), which `rect()` does. `caps` closes both ends of a closed section (convex only).
    */
-  sweep(path: Path, section: Section, s0: number, s1: number, step: number, options: { closed?: boolean; caps?: boolean } = {}): void {
+  sweep(path: Path, section: Section, s0: number, s1: number, step: number, options: { closed?: boolean; caps?: boolean; uv?: boolean } = {}): void {
     const closed = options.closed ?? true;
     const stations = path.stations(s0, s1, step);
     const rows = stations.map((s) => section.map(([o, y]) => path.at(s, o, y)));
     const edges = closed ? section.length : section.length - 1;
+    // `uv`: texture metres, u along the path and v around the section, so a kerb's stone runs
+    // along the kerb on every face (a material with the `uv` projection, `Materials.swept`).
+    const around: number[] = [0];
+    for (let e = 0; e < edges; e++) {
+      const a = section[e]!, b = section[(e + 1) % section.length]!;
+      around.push(around[e]! + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
     for (let e = 0; e < edges; e++) {
       const p = e, q = (e + 1) % section.length;
       for (let i = 1; i < rows.length; i++) {
         const r0 = rows[i - 1]!, r1 = rows[i]!;
-        this.quad(r0[p]!, r1[p]!, r1[q]!, r0[q]!);
+        if (options.uv) {
+          const u0 = stations[i - 1]!, u1 = stations[i]!, v0 = around[e]!, v1 = around[e + 1]!;
+          this.tri(r0[p]!, r1[p]!, r1[q]!, [u0, v0, u1, v0, u1, v1]);
+          this.tri(r0[p]!, r1[q]!, r0[q]!, [u0, v0, u1, v1, u0, v1]);
+        } else this.quad(r0[p]!, r1[p]!, r1[q]!, r0[q]!);
       }
     }
     if (closed && (options.caps ?? true) && section.length >= 3) {
       const first = rows[0]!, last = rows[rows.length - 1]!;
+      // End caps: the section's own (offset, height) as uv.
+      const c = (k: number): [number, number] => [section[k]![0], section[k]![1]];
       for (let k = 1; k < section.length - 1; k++) {
-        this.tri(first[0]!, first[k]!, first[k + 1]!);
-        this.tri(last[0]!, last[k + 1]!, last[k]!);
+        this.tri(first[0]!, first[k]!, first[k + 1]!, options.uv ? [...c(0), ...c(k), ...c(k + 1)] : undefined);
+        this.tri(last[0]!, last[k + 1]!, last[k]!, options.uv ? [...c(0), ...c(k + 1), ...c(k)] : undefined);
       }
     }
   }
@@ -268,6 +281,11 @@ export class Materials {
   /** A library material, tinted; `top` projection for horizontal surfaces. */
   lib(materialId: string | null, colour?: string, top = false, scale?: number): THREE.Material {
     return this.ctx.materials.surface(materialId, { tint: colour, seed: this.ctx.seed, projection: top ? 'top' : 'box', ...(scale ? { scale } : {}) });
+  }
+
+  /** A library material mapped by the geometry's uv in metres (`Sheet.sweep(…, { uv: true })`). */
+  swept(materialId: string | null, colour?: string): THREE.Material {
+    return this.ctx.materials.surface(materialId, { tint: colour, seed: this.ctx.seed, projection: 'uv' });
   }
 
   /** Paint and plain colours (markings, steel, dark openings). */

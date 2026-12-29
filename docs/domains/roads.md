@@ -82,6 +82,10 @@ surface the rules decided (`inputs.surface`, `withSurface()`: `surface=sett` is 
 class's asphalt), and so does its junction patch. Library materials used: the scanned CC0
 asphalt aggregate, granite setts, road gravel and stony dirt (tools/materials/cc0.json) for
 asphalt, setts and cobbles, gravel and dirt; grass, rock, masonry, plaster (concrete), planks.
+Surface colours are about the real albedo (new asphalt `#4f5053` ≈ 0.08 linear, worn `#6c6b69`
+≈ 0.15, concrete slabs ≈ 0.35). Block strips of a component (kerbs, low walls) carry uv in metres
+along the line and around the section (`Sheet.sweep(…, { uv: true })` with `Materials.swept`),
+so the stone runs along the kerb on every face instead of being projected from above.
 
 **Bridges and galleries follow a `line` anchor.** The deck or roof spans the whole line; the deck
 top is at the line's height (y = 0), so the road surface continues; piers, arches and abutments

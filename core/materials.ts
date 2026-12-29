@@ -385,7 +385,7 @@ export function createMaterialKit(catalogue: Catalogue, library?: DecodedLibrary
       const relief = options.relief ?? 1;
       const roughScale = options.roughness !== undefined ? options.roughness / roughMean : 1;
       if (mode === 2 || road) mat.defines = { ...(mat.defines ?? {}), USE_UV: '' };
-      mat.customProgramCacheKey = () => `osw:${mode}${road ? ':road' : ''}`;
+      mat.customProgramCacheKey = () => `osw:${mode}${isTrim ? ':trim' : ''}${road ? ':road' : ''}`;
       mat.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, uniforms, {
           oswLayer: { value: layer },

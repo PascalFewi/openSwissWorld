@@ -5,7 +5,7 @@ group: asphalt
 paved: true
 material: materials/road/asphalt-aggregate
 scale: 1
-colour: "#57585b"
+colour: "#4f5053"
 roughness: 0.78
 aerialWeight: 0.2
 shading: { wear: 0.1, age: 0.05, dust: 0.15 }

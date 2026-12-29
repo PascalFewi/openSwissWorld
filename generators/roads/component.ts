@@ -57,11 +57,13 @@ export function drawComponent(kit: Kit, mats: Materials, ctx: BuildContext, entr
     if (w <= 0) continue;
     const top = strip.topM ?? 0;
     const a = o, b = o + w;
-    const m = strip.surface ? mats.surface(strip.surface, strip.material ?? 'materials/road/asphalt', strip.colour) : mats.lib(strip.material ?? null, strip.colour ?? '#9a968c', true);
-    const sheet = kit.sheet(m);
     const form = strip.form ?? 'flat';
+    // A block (kerb, low wall) is mapped along its length on every face, flat strips from above.
+    const swept = form === 'block' && !strip.surface;
+    const m = strip.surface ? mats.surface(strip.surface, strip.material ?? 'materials/road/asphalt', strip.colour) : swept ? mats.swept(strip.material ?? null, strip.colour ?? '#9a968c') : mats.lib(strip.material ?? null, strip.colour ?? '#9a968c', true);
+    const sheet = kit.sheet(m);
     if (form === 'block') {
-      sheet.sweep(path, rect(signed(a), signed(b), -0.12, top), s0, s1, step);
+      sheet.sweep(path, rect(signed(a), signed(b), -0.12, top), s0, s1, step, { uv: swept });
       if (strip.joints && lod === 0) {
         const j = kit.sheet(mats.plain(strip.joints.colour ?? '#313d42', 0.95));
         for (let s = s0 + strip.joints.everyM; s < s1; s += strip.joints.everyM) j.band(path, signed(a) - side * 0.002, signed(b) + side * 0.002, top + 0.002, s, s + 0.016, 0.016);

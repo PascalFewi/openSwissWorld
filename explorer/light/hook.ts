@@ -10,7 +10,8 @@
  *   terrain's sun visibility at the fragment's world position (mountains shade the valley) and,
  *   beyond the shadow map, by the baked shadows of trees and buildings;
  * - `lights_fragment_end`: the indirect light (sky and environment) by the terrain's sky view
- *   and the depth under the surrounding canopy and roofs;
+ *   and the depth under the surrounding canopy and roofs; the hidden sky is replaced by the
+ *   bounce of the lit surroundings (`oswBounce`);
  * - `fog_fragment`: height-dependent haze with extinction and in-scattering towards the sky's
  *   horizon colour, brighter towards the sun, instead of a linear blend.
  * All of it is off while `uniforms.oswLightOn` is 0, so the old look stays one uniform away.
@@ -38,6 +39,8 @@ export const lightUniforms = {
   oswTerrainMix: { value: new THREE.Vector2(1, 1) },
   /** Reach of the sun's shadow map: focus x, z and radius (m); objects' baked shadows outside. */
   oswShadowArea: { value: new THREE.Vector3(0, 0, 1) },
+  /** Irradiance (linear) from the lit surroundings that hide the sky: façades, slopes, crowns. */
+  oswBounce: { value: new THREE.Color(0, 0, 0) },
 };
 
 const VERTEX_PARS = /* glsl */ `
@@ -59,6 +62,7 @@ uniform vec4 oswHaze;
 uniform vec3 oswHazeSun;
 uniform vec2 oswTerrainMix;
 uniform vec3 oswShadowArea;
+uniform vec3 oswBounce;
 // Terrain light at a world x, z: bilinear by hand (float textures need not be filterable).
 vec4 oswTerrainAt( vec2 xz ) {
   vec2 g = clamp( ( xz + oswTerrainGrid.x ) / oswTerrainGrid.y, vec2( 0. ), oswTerrainGrid.zw - 1.001 );
@@ -90,19 +94,22 @@ if ( oswLightOn > .5 ) {
 }
 `;
 
-// Sky view of the terrain on the indirect light; it opens up with height above the ground.
+// Sky view of the terrain on the indirect light. The sky a point does not see (terrain around;
+// the canopy and roofs above it: forests, streets between houses) is replaced by what hides it,
+// lit by the sun and the sky: a neutral to warm bounce (oswBounce), dimmer deep under a canopy
+// or between high walls. Shade in a street is then lit by its façades, not by a strip of blue.
 const SKY_VIEW = /* glsl */ `
 if ( oswLightOn > .5 ) {
   vec4 oswS = oswTerrainAt( vOswWorld.xz );
-  // Hidden sky is replaced by the terrain in front of it, lit itself: about a third as bright.
-  float oswSky = .3 + .7 * oswS.b;
-  // Under the canopy and roofs around (mean surface height above the point): less again.
-  oswSky *= 1. - .4 * smoothstep( .5, 14., oswS.g - vOswWorld.y );
-  oswSky = mix( 1., oswSky, oswTerrainMix.x * oswInside( vOswWorld.xz ) );
-  irradiance *= oswSky;
-  iblIrradiance *= oswSky;
+  float oswDepth = smoothstep( .5, 10., oswS.g - vOswWorld.y );
+  float oswSee = mix( 1., oswS.b * ( 1. - .65 * oswDepth ), oswTerrainMix.x * oswInside( vOswWorld.xz ) );
+  vec3 oswFill = oswBounce * ( 1. - .3 * oswDepth );
+  irradiance *= oswSee;
+  iblIrradiance = iblIrradiance * oswSee + oswFill * ( 1. - oswSee );
   #if defined( RE_IndirectSpecular )
-  radiance *= mix( 1., oswSky, .6 );
+  // Reflections see more open sky than the diffuse light does (along a street, the sky at its end).
+  float oswSeeR = mix( 1., oswSee, .6 );
+  radiance = radiance * oswSeeR + oswFill * RECIPROCAL_PI * ( 1. - oswSeeR );
   #endif
 }
 `;

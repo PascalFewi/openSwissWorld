@@ -22,7 +22,7 @@ import { Controls, type Mode } from './controls.ts';
 import { Objects } from './objects.ts';
 import { ExplorerScene } from './scene.ts';
 import { Meadow } from './meadow.ts';
-import { groundWayRaster, orthoWithoutWays, paintGroundWays, pavedMask } from './ortho.ts';
+import { groundWayRaster, orthoWithoutWays, paintGroundWays, PAVED_MARGIN_M, pavedMask } from './ortho.ts';
 import { buildTerrain, Heightfield, OPEN_SLOTS, OPEN_STRIDE, type GroundLayers } from './terrain.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -500,13 +500,28 @@ class Explorer {
       layers[p] = l >= 0 ? l + 1 : 0;
       slots[p] = v === 0 ? bgSlot : (slut[v - 1] ?? bgSlot);
     }
-    // The ways painted on the ground: their surface's material is the grain there, not open ground.
+    // The ways painted on the ground: their surface's material is the grain there, not open ground;
+    // the paved ones (not gravel, dirt or grass) get it at full contrast (explorer/terrain.ts).
+    const paved = new Uint8Array(n);
     if (doc.groundWays?.length && lc.width === lc.height) {
       const ways = groundWayRaster(lc.width, sizeM, doc.groundWays, (w) => layerOfSurface(w.surface) + 1);
+      // Paved ones as wide as they are painted (explorer/ortho.ts PAVED_MARGIN_M).
+      const hard = groundWayRaster(
+        lc.width,
+        sizeM,
+        doc.groundWays,
+        (w) => {
+          const e = this.catalogue.has(w.surface) ? (this.catalogue.get(w.surface) as unknown as Record<string, unknown>) : undefined;
+          return e && e.group !== 'unbound' && e.group !== 'grass' ? layerOfSurface(w.surface) + 1 : 0;
+        },
+        PAVED_MARGIN_M,
+      );
       for (let p = 0; p < n; p++) {
-        if (!ways[p]) continue;
-        layers[p] = ways[p]!;
+        const v = hard[p] || ways[p];
+        if (!v) continue;
+        layers[p] = v;
         slots[p] = 0;
+        paved[p] = hard[p] ? 255 : 0;
       }
     }
     const ids = this.catalogue.list('materials').filter((e) => this.kit.layer(e.id) >= 0);
@@ -534,7 +549,7 @@ class Explorer {
     // The scanned meadow grass and asphalt (tools/materials/cc0.json) are the grains where the
     // land cover gives no material of its own; the synthesized ones if they are missing.
     const pick = (a: string, b: string) => (this.kit.layer(a) >= 0 ? this.kit.layer(a) : this.kit.layer(b));
-    return { layers, slots, open, size: lc.width, info, grass: pick('materials/ground/meadow-grass', 'materials/ground/grass'), grain: pick('materials/road/asphalt-aggregate', 'materials/road/asphalt') };
+    return { layers, slots, open, ways: paved, size: lc.width, info, grass: pick('materials/ground/meadow-grass', 'materials/ground/grass'), grain: pick('materials/road/asphalt-aggregate', 'materials/road/asphalt') };
   }
 
   /** Cycles the ground view (key B): aerial → land-cover classes → ground surfaces. */
