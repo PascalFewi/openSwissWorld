@@ -12,13 +12,15 @@ the houses. Two rules:
    building between two rays) counts as a facade at that distance on its side. Where the drawn
    width does not fit, the road is narrowed to the gap (never below MIN_WIDTH_M of its class,
    less a small margin) and moved towards its middle; the move is smoothed, but a building only a
-   station or two long still gets its full move. The move fades out towards both ends of the
-   piece so junctions and joints stay where they are. Where the gap varies, the width follows it
-   point by point (`station_widths`, ways.py `inputs.widthsM`), and the move is what that width
-   needs at each point.
+   station or two long still gets its full move. Where the gap varies, the width follows it
+   point by point (`station_widths`, ways.py `inputs.widthsM`), right to the ends (a junction
+   draws each arm at its end's width), and the move is what that width needs at each point. The
+   move fades out towards both ends of the piece, so junctions and joints stay where they are and
+   a short dead end is not bent at its tip (a free end at a building is cut instead, rule 3).
 3. Drive-ins and passages: the part of a minor street (DRIVE_IN) inside a building is a drive-in,
-   not drawn; a residential street or a siding is cut only where it passes at least
-   PASSAGE_MIN_M through a building (an arcade, a goods shed), not across a corner.
+   not drawn, however short; a residential street or a siding is cut only where it passes at
+   least PASSAGE_MIN_M through a building (an arcade, a goods shed), not across a corner, or where
+   it ends inside one.
 """
 
 from __future__ import annotations
@@ -50,6 +52,8 @@ PASSAGE_MIN_M = 3.0
 #: window, and the least variation along a piece that is drawn (m; less: one width).
 WIDTH_WINDOW = 2
 VARY_M = 0.2
+#: A minor street that ends at a building (a drive-in, a door) stops this far in front of its wall (m).
+END_CLEAR_M = 0.5
 #: The move towards the middle fades in over this distance from each end of a piece (m).
 TAPER_M = 6.0
 #: A vertex this near a cut end goes (m): a stub of a few centimetres, rounded to the centimetre
@@ -97,23 +101,53 @@ class Facades:
 
     def outside(self, line, min_inside: float = 0.0):
         """The parts of a line outside buildings (passages removed); with `min_inside`, only the
-        parts inside that are at least that long are removed."""
+        parts inside that are at least that long are removed, and the parts at the line's ends
+        (a street that ends inside a building, at its door: no corner to move off) whatever
+        their length."""
         if self.inside is None or self.inside.is_empty:
             return line
         if min_inside <= 0:
             return tidy_ends(line.difference(self.inside))
+        ends = [shapely.Point(line.coords[0]), shapely.Point(line.coords[-1])]
         cut = [g for g in getattr(line.intersection(self.inside), "geoms", [line.intersection(self.inside)])
-               if not g.is_empty and g.length >= min_inside]
+               if not g.is_empty and (g.length >= min_inside or any(g.distance(e) < 1e-6 for e in ends))]
         if not cut:
             return line
         return tidy_ends(line.difference(shapely.union_all([g.buffer(0.01) for g in cut])))
+
+    def clear_ends(self, g, joined=(), margin: float = END_CLEAR_M):
+        """A line (or lines) without the parts at its ends that lie in a building or within
+        `margin` of one: a road that ends at a building stops in front of its wall. Ends at the
+        points `joined` (where other roads meet) stay."""
+        if self.tree is None or g.is_empty:
+            return g
+        parts = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "LineString" and not p.is_empty]
+        out = []
+        for p in parts:
+            near = [self.polys[i] for i in self.tree.query(p.buffer(margin))]
+            if not near:
+                out.append(p)
+                continue
+            zone = shapely.union_all([q.buffer(margin) for q in near])
+            free = [shapely.Point(c) for c in (p.coords[0], p.coords[-1])
+                    if not any(abs(c[0] - j[0]) < 0.01 and abs(c[1] - j[1]) < 0.01 for j in joined)]
+            inner = p.intersection(zone)
+            drop = [q for q in getattr(inner, "geoms", [inner]) if not q.is_empty and q.length > 0 and any(q.distance(e) < 1e-6 for e in free)]
+            if drop:
+                p = p.difference(shapely.union_all([q.buffer(0.01) for q in drop]))
+            out += [q for q in getattr(p, "geoms", [p]) if q.geom_type == "LineString" and q.length > 0]
+        if not out:
+            return LineString()
+        return tidy_ends(out[0] if len(out) == 1 else MultiLineString(out))
 
     def fit(self, pts: np.ndarray, width: float, min_width: float, widths: bool = False):
         """Centre line moved clear of the facades (towards the middle of the gap) and the width
         that fits: None when the drawn width fits (the line unchanged, or only moved).
 
         With `widths`, also the width at each point (`station_widths`), None where it would not
-        vary; the line then moves by what that width needs at each point."""
+        vary; the line then moves by what that width needs at each point, and the width follows
+        the gap right to the ends (the junctions draw each arm at its end's width). The move fades
+        out over TAPER_M towards both ends."""
         if self.tree is None or len(pts) < 3:
             return (pts, None, None) if widths else (pts, None)
         d = np.gradient(pts, axis=0)
@@ -143,7 +177,7 @@ class Facades:
         new_w = max(min_width, min(width, new_w))
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
         taper = np.clip(np.minimum(s, s[-1] - s) / TAPER_M, 0, 1)
-        ws = station_widths(fits, new_w, taper) if widths else None
+        ws = station_widths(fits, new_w, np.ones(len(pts))) if widths else None
         # Move towards the middle: as far as the side with the closer facade needs, but not past
         # the middle of the gap.
         half = np.broadcast_to((ws if ws is not None else new_w) / 2 + MARGIN_M, (len(pts),)).copy()

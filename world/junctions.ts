@@ -629,12 +629,15 @@ function armOf(road: RoadInfo, end: 'start' | 'end', lookup: Lookup, maxTrim: nu
   const forward = ow === 'yes' || ow === 'true' || ow === '1' || osm.junction === 'roundabout';
   const backward = ow === '-1';
   const oneway = forward ? (fwd ? 'out' : 'in') : backward ? (fwd ? 'in' : 'out') : undefined;
+  // A width that follows the facades (`widthsM`, one per point) meets the junction at its end's width.
+  const ws = road.p.inputs?.widthsM;
+  const endW = Array.isArray(ws) && ws.length === road.line.length ? Number(ws[fwd ? 0 : ws.length - 1]) : NaN;
   return {
     fid: road.p.fid,
     end,
     line,
     heights,
-    half: road.half,
+    half: Number.isFinite(endW) && endW > 0 ? Math.min(road.half, endW / 2) : road.half,
     highway: road.highway,
     left: sideSpec(road.profile, lookup, fwd ? 1 : -1),
     right: sideSpec(road.profile, lookup, fwd ? -1 : 1),

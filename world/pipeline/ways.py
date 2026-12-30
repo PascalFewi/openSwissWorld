@@ -437,9 +437,11 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                 # through it (a passage, a goods shed), not across a corner.
                 g = LineString(piece)
                 drive_in = domain == "roads" and hw in facades_.DRIVE_IN
-                inner = facades.outside(g, 0.0 if drive_in else facades_.PASSAGE_MIN_M)
-                if inner.length < g.length - 1.0:
-                    stats[f"{domain}:driveInM"] += int(g.length - inner.length)
+                inner = facades.clear_ends(facades.outside(g, 0.0 if drive_in else facades_.PASSAGE_MIN_M),
+                                           [q for q in (piece[0], piece[-1]) if domain == "rail" or net.shared(q)])
+                if inner.length < g.length - 0.05:
+                    # However short: a road end left inside a building puts the rider in it.
+                    stats[f"{domain}:driveInM"] += int(round(g.length - inner.length))
                     g = inner
                 subs = [np.asarray(p.coords)[:, :2] for p in getattr(g, "geoms", [g]) if not p.is_empty and p.geom_type == "LineString" and p.length >= 2]
                 if not subs:
