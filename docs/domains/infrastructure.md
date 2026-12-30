@@ -411,12 +411,17 @@ portal at every tunnel mouth instead:
   battered out to two terrain cells (4 m) at the foot, which lies in the ground behind them.
 - **Terrain.** In front of a wing wall and under its foot, the ground is lowered to the
   approach's formation, so the hillside cannot poke through the wall; behind it, ground that the
-  approach's carve took away is put back, so the wall holds the hillside. Then, within 40 m,
+  approach's carve took away is put back, so the wall holds the hillside. In front of the
+  opening, across its width (other ways running through it included), the ground stays at the
+  approach's formation for 3 m (`APRON_M`) and rises from there at most at `CUT_SLOPE`, out to
+  20 m: ground left between the tracks of a several-track mouth cannot stand up into the opening.
+  Then, within 40 m,
   the ground behind and above every wall is cut down to the wall's top and rises from it at
   1.5 m per metre (`CUT_SLOPE`; `portals:cellsCut`): the hillside meets the coping cleanly
   instead of the wall reaching up the hillside, and beyond a wing's end it rises from the wall's
   last top. In the bore (lined for 6 m and closed by a dark plane there) and a terrain cell
-  beyond, the ground goes under the floor, so none shows inside the opening; the portal's cap
+  beyond, the ground goes under the floor (ways running through the opening do not stop this), so
+  none shows inside the opening; the portal's cap
   covers it up to the coping. Beside it the ground stands at least at the coping, falling away
   beyond the bore at the same slope. None of this touches ground within 8 m of another drawn way (the approach and its
   simple continuations excepted).

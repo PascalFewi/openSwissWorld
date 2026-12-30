@@ -202,6 +202,33 @@ class Layout(unittest.TestCase):
         # Beyond the bore it falls away again to the hillside.
         self.assertAlmostEqual(at(dtm, 100, 130), FORMATION + 3.0, places=3)
 
+    def test_no_ground_stands_up_in_front_of_the_opening(self):
+        # A ridge left between the tracks right in front of the mouth (as between the tracks of a
+        # several-track mouth): lowered to the way near the face, then rising at CUT_SLOPE.
+        dtm, original = carved()
+        ee, nn = np.meshgrid(np.arange(101) * 2.0, 200.0 - np.arange(101) * 2.0)
+        ridge = (np.abs(ee - 100) <= 1.0) & (nn >= 70) & (nn <= 100)
+        dtm.h[ridge] = FORMATION + 8.0
+        feats, _, _ = portals.extract(AreaStub(), OSM, dtm, 0.0, [way_feature(APPROACH, "rail"), way_feature(ROAD, "roads")], box(0, 0, 200, 200), original)
+        self.assertEqual(len(feats), 1)
+        self.assertAlmostEqual(at(dtm, 100, 98), FORMATION, places=2)
+        self.assertAlmostEqual(at(dtm, 100, 96), FORMATION + portals.CUT_SLOPE * (4 - portals.APRON_M), places=2)
+        self.assertAlmostEqual(at(dtm, 100, 72), FORMATION + 8.0, places=2)
+
+    def test_the_apron_reaches_between_the_tracks_of_the_mouth(self):
+        # A second track runs into the opening beside the approach (not one of its continuations):
+        # the ridge between them still goes, in front of the face and in the bore.
+        dtm, original = carved()
+        ee, nn = np.meshgrid(np.arange(101) * 2.0, 200.0 - np.arange(101) * 2.0)
+        dtm.h[(np.abs(ee - 100) <= 1.0) & (nn >= 70) & (nn <= 104)] = FORMATION + 8.0
+        side = {"id": 6, "tags": {"railway": "narrow_gauge"}, "line": [[102.0, 20.0], [102.0, 99.0]]}
+        osm = {"lines": [APPROACH, TUNNEL, ROAD, side]}
+        feats, _, _ = portals.extract(AreaStub(), osm, dtm, 0.0, [way_feature(APPROACH, "rail"), way_feature(ROAD, "roads"), way_feature(side, "rail")], box(0, 0, 200, 200), original)
+        self.assertEqual(len(feats), 1)
+        self.assertAlmostEqual(at(dtm, 100, 98), FORMATION, places=2)
+        # And in the bore, under the floor.
+        self.assertAlmostEqual(at(dtm, 100, 104), FORMATION - 0.3, places=2)
+
 
 class OtherWays(unittest.TestCase):
     def test_no_wall_in_another_way(self):

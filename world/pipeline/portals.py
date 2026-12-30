@@ -82,6 +82,11 @@ CUT_REACH_M = 40.0
 #: The generator lines the bore this far in and closes it there with a dark plane; its cap covers it
 #: two terrain cells further (m).
 BORE_M = 6.0
+#: In front of the opening, across its width, the ground stays down at the way for this far from the
+#: face, then may rise at CUT_SLOPE, out to APRON_REACH_M (ground left between the tracks of a
+#: several-track mouth would otherwise stand up into the opening) (m).
+APRON_M = 3.0
+APRON_REACH_M = 20.0
 #: Ground the portal puts back stays this far from any other drawn way (m).
 OTHER_WAY_M = 8.0
 #: Walls (face, wings) keep this clear of the drawn width of any other way (m).
@@ -229,12 +234,16 @@ def extract(area, osm_data: dict, dtm, base_m: float, way_feats: list[dict], cli
         chain = _approach(near, [m[0] for m in g])
         others = [x for i, x in enumerate(near) if i not in chain]
         keep = unary_union([LineString(x[0]).buffer(OTHER_WAY_M) for x in others]) if others else None
+        # In front of the opening only ways that pass outside it are kept (the other tracks of a
+        # several-track mouth run through it).
+        outside = [x for x in others if LineString(x[0]).distance(Point(*centre)) > half_open + 1.0]
+        keep_apron = unary_union([LineString(x[0]).buffer(OTHER_WAY_M) for x in outside]) if outside else None
         # No wall stands in another drawn way.
         blocked = unary_union([LineString(x[0]).buffer(x[3] + WALL_CLEAR_M) for x in others]) if others else None
         # The approach's formation along the axis (station out of the tunnel): the floor of the cut.
         prof = sorted((float((centre - q) @ d), float(h)) for i in chain for q, h in zip(near[i][0], near[i][1]))
         floor = (np.array([p[0] for p in prof]), np.array([p[1] for p in prof])) if prof else None
-        feats.append(_portal(fid, g, centre, d, left, half_open, reach + WING_OFFSET_M, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats))
+        feats.append(_portal(fid, g, centre, d, left, half_open, reach + WING_OFFSET_M, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats, keep_apron))
         stats["portals"] += 1
         stats[f"portals:{family(g[0][2])}"] += 1
     return feats, unplaced, stats
@@ -314,10 +323,11 @@ def _lower(dtm, ring: list[np.ndarray], floor, keep=None) -> int:
     return int(down.sum())
 
 
-def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None, half_open=0.0, clear_h=0.0) -> int:
+def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None, half_open=0.0, clear_h=0.0, keep_bore=None) -> int:
     """Cuts the ground behind and above the walls down to their tops, rising from them at
     CUT_SLOPE (point 4). `wings`: (start, direction along, outward normal, length, top at start,
-    top at end, foot thickness) per wing. Returns the cells changed."""
+    top at end, foot thickness) per wing. `keep_bore`: what the bore leaves alone (other ways
+    running through the opening may lie in it). Returns the cells changed."""
     r = CUT_REACH_M
     ring = [centre + d * r + left * r, centre + d * r - left * r, centre - d * r - left * r, centre - d * r + left * r]
     got = _cells(dtm, ring, keep)
@@ -350,7 +360,8 @@ def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None, half_o
     # the coping. Beside it the ground stands at least at the coping, falling away beyond the bore at
     # CUT_SLOPE.
     bore = behind & (back <= BORE_M + dtm.step) & (lat <= half_open + dtm.step)
-    under = inside & bore & (sub > z0 - 0.3)
+    in_bore = _cells(dtm, ring, keep_bore)
+    under = in_bore[1] & bore & (sub > z0 - 0.3)
     sub[under] = z0 - 0.3
     fill = head_top - CUT_SLOPE * (np.maximum(back - BORE_M, 0) + np.maximum(lat - half_face, 0))
     up = inside & behind & ~bore & (sub < z0 + fill)
@@ -358,7 +369,7 @@ def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None, half_o
     return int(down.sum() + up.sum() + under.sum())
 
 
-def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats) -> dict:
+def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats, keep_apron=None) -> dict:
     cell = float(dtm.step)
     # Headwall: out to the back of the wing walls' tops; one straight coping over the opening by the
     # hillside behind it, within COVER_MIN_M..COVER_MAX_M.
@@ -427,7 +438,14 @@ def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, orig
             # No wing on this side (the ground falls away, or another way): the headwall ends 1 m
             # beyond the opening instead of standing out over the slope.
             top = np.where(side * offs > half_open + 1.0, -1.0, top)
-    stats["portals:cellsCut"] += _cut(dtm, centre, d, left, z0, head_top, half_face, cut_wings, keep, half_open, clear_h)
+    # The apron: no ground standing up in front of the opening.
+    def apron_at(ee, nn):
+        st = (centre[0] - ee) * d[0] + (centre[1] - nn) * d[1]
+        return floor_at(ee, nn) + CUT_SLOPE * np.maximum(st - APRON_M, 0)
+
+    reach, wide = d * APRON_REACH_M, left * (half_open + cell)
+    stats["portals:cellsLowered"] += _lower(dtm, [centre + wide + d * cell, centre - wide + d * cell, centre - wide - reach, centre + wide - reach], apron_at, keep_apron)
+    stats["portals:cellsCut"] += _cut(dtm, centre, d, left, z0, head_top, half_face, cut_wings, keep, half_open, clear_h, keep_apron)
     at = [round(float(centre[0] - e_0), 2), round(float(z0 - base_m), 2), round(float(-(centre[1] - n_0)), 2)]
     # Yaw: the local frame has x east and z south; +x of the portal points into the tunnel.
     yaw = math.atan2(d[1], d[0])
