@@ -404,6 +404,8 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
         if _is_carriageway(item):
             pieces = [q for p in pieces for q in net.split(p)]  # edges between junctions
         for k, piece in enumerate(pieces):
+            # A street fitted between the facades before a cut (below): (fitted line, width, widths).
+            prefit = None
             if domain == "roads" and hw in PATHS:
                 g = LineString(piece).difference(paved)
                 if facades is not None and not g.is_empty:
@@ -437,8 +439,21 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                 # through it (a passage, a goods shed), not across a corner.
                 g = LineString(piece)
                 drive_in = domain == "roads" and hw in facades_.DRIVE_IN
+                if domain == "roads" and num(t.get("width")) is None:
+                    # The street moves off the facades first, over the whole piece (its move fades
+                    # out towards the piece's own ends), and is cut after: a cut piece keeps the
+                    # line it had, instead of a new fade towards the cut bending its last metres.
+                    w0 = DEFAULT_WIDTH[hw]
+                    if (lanes := num(t.get("lanes"))):
+                        w0 = max(w0, lanes * 3.1)
+                    fpts, fw, fws = facades.fit(densify(piece, 2.0), w0, facades_.MIN_WIDTH_M.get(hw, 2.5), widths=True)
+                    prefit = (LineString(fpts), fw, fws)
+                    g = prefit[0]
+                # A free end stops where the street no longer fits beside a building: END_CLEAR_M in
+                # front of a wall, or half the class's least width beside one.
+                margin = max(facades_.END_CLEAR_M, facades_.MIN_WIDTH_M.get(hw, 0.0) / 2) if domain == "roads" else facades_.END_CLEAR_M
                 inner = facades.clear_ends(facades.outside(g, 0.0 if drive_in else facades_.PASSAGE_MIN_M),
-                                           [q for q in (piece[0], piece[-1]) if domain == "rail" or net.shared(q)])
+                                           [q for q in (piece[0], piece[-1]) if domain == "rail" or net.shared(q)], margin)
                 if inner.length < g.length - 0.05:
                     # However short: a road end left inside a building puts the rider in it.
                     stats[f"{domain}:driveInM"] += int(round(g.length - inner.length))
@@ -457,7 +472,14 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                 # Streets fit between the facades (facades.py); a tagged width is kept.
                 fitted_w = None
                 fitted_ws = None
-                if domain == "roads" and facades is not None and num(t.get("width")) is None and not bridge:
+                if prefit is not None:
+                    fitted_w = prefit[1]
+                    if prefit[2] is not None:
+                        at_s = np.array([prefit[0].project(Point(*q)) for q in pts])
+                        fl = np.asarray(prefit[0].coords)
+                        fs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(fl, axis=0), axis=1))])
+                        fitted_ws = np.round(np.interp(at_s, fs, prefit[2]), 2)
+                elif domain == "roads" and facades is not None and num(t.get("width")) is None and not bridge:
                     w0 = DEFAULT_WIDTH[hw]
                     if (lanes := num(t.get("lanes"))):
                         w0 = max(w0, lanes * 3.1)

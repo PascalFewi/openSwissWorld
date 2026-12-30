@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import math
 import unittest
 from pathlib import Path
 
@@ -142,6 +143,18 @@ class Ends(unittest.TestCase):
         self.assertAlmostEqual(clear.length, 40 - facades.END_CLEAR_M, delta=0.3)
         # The same end where other roads meet stays.
         self.assertAlmostEqual(f.clear_ends(LineString([(0, 0), (39.8, 0)]), [(39.8, 0)]).length, 39.8, places=3)
+
+
+class SqueezedEnd(unittest.TestCase):
+    def test_a_free_end_squeezed_beside_a_house_stops_where_it_no_longer_fits(self):
+        # A driveway whose last 10 m run 1 m beside a house: with half its least width as the
+        # margin, that end goes; the end where other roads meet stays.
+        f = facades.Facades([box(20, 1.0, 40, 10)])
+        line = LineString([(0, 0), (30, 0)])
+        self.assertAlmostEqual(f.clear_ends(line).length, 30.0, places=3)
+        cut = f.clear_ends(line, [(0, 0)], facades.MIN_WIDTH_M["service"] / 2)
+        self.assertAlmostEqual(cut.length, 20 - math.sqrt(1.25 ** 2 - 1.0), delta=0.3)
+        self.assertEqual(cut.coords[0], (0.0, 0.0))
 
 
 class StreetSpace(unittest.TestCase):

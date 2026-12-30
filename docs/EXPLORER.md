@@ -503,9 +503,11 @@ footprints instead, the same rule everywhere:
   underground car park or an arcade (`roads:driveInM`), however short. Residential and
   unclassified streets and sidings are cut only where they pass at least 3 m through a building
   (an arcade, a goods shed; `rail:driveInM`), not across a corner, which the line moves off
-  instead, or where they end inside one. A minor street whose free end (no other road there) is
-  in a building or within 0.5 m of one stops 0.5 m in front of its wall. Main roads are never
-  cut. A cut end (at a building or at the area's edge) keeps no vertex within 0.25 m of it: a
+  instead, or where they end inside one. Such a street first moves off the facades over its whole
+  piece, then is cut: the part it keeps has the line it had (a fresh fade towards the cut would
+  bend its last metres). Its free end (no other road there) stops where it no longer fits: 0.5 m
+  in front of a wall, or half the class's least width beside one (service 1.25 m), a driveway
+  squeezed along a house on a slope ends there. Main roads are never cut. A cut end (at a building or at the area's edge) keeps no vertex within 0.25 m of it: a
   stub of a few centimetres, rounded when written, would turn the line by degrees.
 - **Roofs over ways**: footprints mapped `building=roof`, or covering a railway by more than 60 %
   (platform roofs, train sheds), are canopies (assets/buildings/generic/canopy: posts and a roof,

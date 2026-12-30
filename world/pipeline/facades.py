@@ -20,7 +20,8 @@ the houses. Two rules:
 3. Drive-ins and passages: the part of a minor street (DRIVE_IN) inside a building is a drive-in,
    not drawn, however short; a residential street or a siding is cut only where it passes at
    least PASSAGE_MIN_M through a building (an arcade, a goods shed), not across a corner, or where
-   it ends inside one.
+   it ends inside one. A free end stops where the street no longer fits (`clear_ends`; ways.py
+   passes half the class's least width as the margin).
 """
 
 from __future__ import annotations
