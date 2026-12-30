@@ -335,7 +335,7 @@ class DrawnBelow(unittest.TestCase):
     def test_a_street_in_a_cutting_keeps_the_deck_low(self):
         # The terrain model bridges the underpass (it shows the embankment); the street is drawn
         # 3 m below it: the deck clears the street, not the terrain.
-        self.assertAlmostEqual(self.deck(GROUND - 3), GROUND - 3 + bridges.CLEARANCE_M["road"], delta=0.05)
+        self.assertAlmostEqual(self.deck(GROUND - 3), GROUND - 3 + bridges.CLEARANCE_M["road"] + bridges.CLEARANCE_SPARE_M, delta=0.05)
 
     def test_a_street_on_a_bank_lifts_the_deck(self):
         self.assertGreaterEqual(self.deck(GROUND + 2), GROUND + 2 + bridges.CLEARANCE_M["road"] - 1e-6)

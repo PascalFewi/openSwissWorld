@@ -363,10 +363,11 @@ every bridge in every area:
 - **Stacked decks**: where a bridge with a higher OSM `layer` passes over another, the surface
   model sees the upper deck; the lower deck's samples under it are skipped and interpolated.
 - **Clearance**: where a deck crosses a way that is not on a bridge, it stays at least
-  `CLEARANCE_M` above that way's ground over its width (road 4.2 m, track or service 3.6, path
-  3.0, railway 5.5, river 2.0, stream 1.0). A deck that is too low is lifted there, running out
-  along the deck over a crest of its class's vertical curve radius, then at its grade
-  (`bridges:raisedForClearance`); the profile fit keeps that shape.
+  `CLEARANCE_M` above that way as drawn over its width (the free height plus the 0.4 m slab: road
+  4.9 m, track or service 4.4, path 2.9, railway 5.9, tram 5.2, river 1.9, stream 1.2). A deck that
+  is too low is lifted there to 0.15 m more than that (the profile fits above and below move by a
+  decimetre or so), running out along the deck over a crest of its class's vertical curve radius,
+  then at its grade (`bridges:raisedForClearance`); the profile fit keeps that shape.
 - **Approaches**: the ways meeting a deck end ramp to it at their own grade (railway 3.5 %, tram
   6 %, road 8 %, track 10 %, path 12 %); roads through the junction network, whose node heights
   on a deck are the deck's.

@@ -64,6 +64,9 @@ FREE_M = {"road": 4.5, "minor": 4.0, "path": 2.5, "rail": 5.5, "tram": 4.8, "riv
 SLAB_M = 0.4
 #: Lowest deck surface above the ground of the way below (m): the free height plus the slab.
 CLEARANCE_M = {k: round(v + SLAB_M, 2) for k, v in FREE_M.items()}
+#: A deck lifted for clearance is lifted this much more: the profile fit and the final fit of the
+#: way below move each by a decimetre or so (m).
+CLEARANCE_SPARE_M = 0.15
 #: Room kept free of piers beside a crossed feature (m): beyond the carriageway or water edge; for
 #: railways and tram lines from the track centre (the impact zone of UIC 777-2 plus a pier).
 LATERAL_M = {"road": 1.5, "minor": 1.0, "path": 0.5, "rail": 3.5, "tram": 3.0, "river": 1.0, "stream": 0.5, "deck": 0.5}
@@ -491,7 +494,7 @@ class Decks:
                         # the profile fit keeps (a sharp peak would be smoothed back down).
                         knee = grade * radius
                         drop = np.where(off < knee, off ** 2 / (2 * radius), grade * off - grade * knee / 2)
-                        deck = np.maximum(deck, need - drop)
+                        deck = np.maximum(deck, need + CLEARANCE_SPARE_M - drop)
                         raised = True
             if raised:
                 stats["bridges:raisedForClearance"] += 1
