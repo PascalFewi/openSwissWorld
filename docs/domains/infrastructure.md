@@ -116,9 +116,10 @@ The fit is a constrained smoothing, the same for every class (`world/pipeline/al
      below its floor within 6 m of the node (a turnout whose OSM arm leaves at another angle,
      buildings either side), the end tangent is first **eased**: turned towards the end's own
      direction by at most 0.8 of the angle the `align:kinked` check allows, so the node keeps a
-     joint within the limit and the curve has that much more room (`align:endsEased`). Only if
-     that still bends the line below its floor does the end leave on its own direction, trading
-     a curve below the floor for an angle at the node (`align:endsReleased`, `align:kinked`).
+     joint within the limit and the curve has that much more room (`align:endsEased`). If that
+     still bends the line below its floor, and leaving on its own direction would not be worse,
+     the end leaves on its own direction, trading a curve below the floor for an angle at the
+     node (`align:endsReleased`, `align:kinked`).
    - **Short pieces (roads).** A through piece shorter than 6 m between two fixed nodes (a pair
      of junctions) has no room to turn: the through tangents at both its ends take its chord
      (when within 30° of it), and the turn moves to the longer pieces beyond.

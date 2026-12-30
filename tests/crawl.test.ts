@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blobs, camOf, cluster, dense, diffMask, kinks, minRadiusOf, rideable, samplesOf, severity, viewsOf, type Hit, type V2, type Way } from '../scripts/crawl/core.ts';
+import { blobs, camOf, cluster, dense, diffMask, FLOOR_TOLERANCE, kinks, minRadiusOf, rideable, samplesOf, severity, viewsOf, type Hit, type V2, type Way } from '../scripts/crawl/core.ts';
 
 test('crawl: rideable ways are roads, tracks, cycleways and paths that allow bicycles; no tunnels', () => {
   assert.ok(rideable({ highway: 'residential' }));
@@ -64,6 +64,15 @@ test('crawl: a curve at or above the class radius is no kink; a corner is one ki
   // Two corners far apart: two kinks.
   const two: V2[] = [...corner, ...Array.from({ length: 15 }, (_, i): V2 => [2 + 2 * i, 30])];
   assert.equal(kinks(two, 18).length, 2);
+});
+
+test('crawl: like the audit, a turn fails only below the floor over its measuring tolerance', () => {
+  // A tram curve at 12.5 m: under the 14 m floor, within the audit's tolerance (14 / 1.25 = 11.2 m).
+  assert.equal(FLOOR_TOLERANCE, 1.25);
+  const r = minRadiusOf({ railway: 'tram' })!.r;
+  assert.ok(kinks(bend(12.5, 90), r).length > 0);
+  assert.equal(kinks(bend(12.5, 90), r / FLOOR_TOLERANCE).length, 0);
+  assert.ok(kinks(bend(9, 90), r / FLOOR_TOLERANCE).length > 0);
 });
 
 const way: Way = { fid: 'w:1', highway: 'residential', widthM: 4, points: [[0, 10, 0], [0, 10, 100], [0, 20, 200]] };

@@ -168,6 +168,24 @@ class Alignment(unittest.TestCase):
         free, _ = alignment.fit_segment(q, None, None, r_min, tol, room=room, r_floor=floor)
         self.assertEqual(alignment.sharp_ends(free, "rail-service", floor), (False, False))
 
+    def test_an_end_eased_but_still_below_the_floor_is_released(self):
+        # A tram turning loop leaves a straight through track at a switch 12 degrees off its
+        # tangent, turns 150 degrees at 11.5 m and joins another through track at a switch. Eased
+        # by a joint's worth, the first end would still bend below the floor after its switch;
+        # released, neither end does.
+        a0, R = math.radians(-12), 11.5
+        cx, cy = R * math.sin(a0), -R * math.cos(a0)  # the centre, right of the start heading
+        loop = [(cx + R * math.cos(a0 + math.pi / 2 - t / R), cy + R * math.sin(a0 + math.pi / 2 - t / R)) for t in np.arange(0, 34.1, 1.0)]
+        e, d = np.array(loop[-1]), np.array(loop[-1]) - np.array(loop[-2])
+        d /= np.linalg.norm(d)
+        c, s_ = math.cos(-a0), math.sin(-a0)
+        dd = np.array([d[0] * c - d[1] * s_, d[0] * s_ + d[1] * c])
+        lines = [way(1, TRAM, [(-40, 0), (-20, 0), (0, 0)]), way(2, TRAM, [(0, 0), (20, 0), (40, 0)]), way(3, TRAM, loop),
+                 way(4, TRAM, [e - dd * 40, e - dd * 20, e]), way(5, TRAM, [e, e + dd * 20, e + dd * 40])]
+        out = alignment.Aligner(lines).run()
+        _, floor, _ = alignment.LIMITS["tram"]
+        self.assertEqual(alignment.sharp_ends(np.asarray(out[2]["line"]), "tram", floor), (False, False))
+
     def test_two_pins_on_one_chord_make_no_zig_zag(self):
         # A tram through the nodes of its street: two nodes 0.5 m apart, mapped 4 cm across.
         q = np.array([(0, 0), (30, 0), (30.5, 0.04), (60, 0)], float)

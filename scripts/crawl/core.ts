@@ -88,8 +88,12 @@ export function alignClassOf(tags: Record<string, unknown>, region?: string): st
 
 /**
  * Smallest radius (m) a line may turn at: its alignment class's floor (R_floor), the same limit
- * the pipeline fits to and its audit checks, so the crawl reports what the audit would fail.
+ * the pipeline fits to and its audit checks. Like the audit, the crawl fails a turn only below
+ * R_floor / FLOOR_TOLERANCE (a drawn polyline read over a few metres), so it reports what the
+ * audit would fail.
  */
+export const FLOOR_TOLERANCE = 1.25;
+
 export function minRadiusOf(tags: Record<string, unknown>, region?: string): { cls: string; r: number } | undefined {
   const cls = alignClassOf(tags, region);
   return cls === undefined ? undefined : { cls, r: LIMITS[cls]![1] };
