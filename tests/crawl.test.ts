@@ -89,6 +89,12 @@ test('crawl: samples every spacing along the way, the road ahead every step, dir
   assert.deepEqual(samplesOf({ ...way, points: [[0, 0, 0], [10, 0, 0]] }, 50).map((q) => q.s), [5]);
 });
 
+test('crawl: a sample takes the drawn width at its place where the width varies', () => {
+  const narrow = samplesOf({ ...way, widthsM: [4, 4, 2.5] }, 50, 2);
+  assert.deepEqual(narrow.map((q) => q.widthM), [4, 4, 4, 2.5]);
+  assert.deepEqual(samplesOf(way, 50, 2).map((q) => q.widthM), [4, 4, 4, 4]);
+});
+
 test('crawl: the rider at eye height along the way, the chase view behind and above', () => {
   const [rider, chase] = viewsOf(samplesOf(way, 50)[0]!);
   assert.deepEqual(rider!.eye, [0, 11.6, 25]);

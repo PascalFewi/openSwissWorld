@@ -66,7 +66,8 @@ export function ways(): Way[] {
     const points: V3[] = p.anchor.points.map(([x, z]: [number, number], i: number) => [x + p.at[0], p.at[1] + (hs[i] ?? 0), z + p.at[2]]);
     if (points.length < 2) continue;
     const w = Number(p.inputs?.widthM);
-    out.push({ fid: p.fid, highway: hw, widthM: Number.isFinite(w) && w > 0 ? w : DEFAULT_WIDTH[hw] ?? 3, points });
+    const ws = Array.isArray(p.inputs?.widthsM) ? (p.inputs.widthsM as unknown[]).map(Number) : undefined;
+    out.push({ fid: p.fid, highway: hw, widthM: Number.isFinite(w) && w > 0 ? w : DEFAULT_WIDTH[hw] ?? 3, widthsM: ws?.every((x) => Number.isFinite(x) && x > 0) ? ws : undefined, points });
   }
   return out;
 }

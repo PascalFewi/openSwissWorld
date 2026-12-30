@@ -46,7 +46,7 @@ Speed: about 1–2.5 s per sample. A full run over all 25 areas with `--limit 60
 | terrain-through-road | The terrain lies more than a few cm above the drawn road surface, across the width the rider uses. |
 | hole | The sky and background are hidden and the background is painted magenta. A magenta blob where the terrain says there is ground is a hole. Blobs are dropped when they lie near the world's edge or when water lies under them (water mirrors the background). |
 | inside-building | The road ahead, or the rider's eye, is inside a building's volume. The chase camera does not count. |
-| wall-in-road | A building wall reaches into the drawn width of the road. |
+| wall-in-road | A building wall reaches into the drawn width of the road (at the sample: `inputs.widthsM` where the width follows the facades). |
 | floating | An object stands clearly above the ground under its footprint (it gets more reach for canopies and mounted parts). |
 | buried | More than half of an object's height is under the ground. |
 | rope-through-mesh, pole-through-mesh | A lift rope, or a pole or lamp, passes through a building or a structure. |

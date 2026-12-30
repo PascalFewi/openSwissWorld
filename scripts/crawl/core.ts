@@ -147,6 +147,8 @@ export interface Way {
   fid: string;
   highway: string;
   widthM: number;
+  /** The drawn width at each point, where it follows the gap between facades (`inputs.widthsM`). */
+  widthsM?: number[];
   /** The way's line, world x z, with its surface height y (the road profile). */
   points: V3[];
 }
@@ -193,6 +195,18 @@ export function along(points: V3[], s: number): { p: V3; dir: V2; grade: number 
   return { p: [...p] as V3, dir: [1, 0], grade: 0 };
 }
 
+/** Drawn width of a way at distance s along it: its width at the nearest point where it varies, else its one width. */
+export function widthAt(way: Way, s: number): number {
+  const ws = way.widthsM;
+  if (!ws || ws.length !== way.points.length) return way.widthM;
+  let acc = 0, best = 0, bestD = Infinity;
+  for (let i = 0; i < way.points.length; i++) {
+    if (i > 0) acc += Math.hypot(way.points[i]![0] - way.points[i - 1]![0], way.points[i]![2] - way.points[i - 1]![2]);
+    if (Math.abs(acc - s) < bestD) { bestD = Math.abs(acc - s); best = i; }
+  }
+  return ws[best]!;
+}
+
 /** Samples every `spacingM` along a way (the first at half the spacing), each with the road ahead every `stepM`. */
 export function samplesOf(way: Way, spacingM: number, stepM = 2): Sample[] {
   const L = lengthOf(way.points);
@@ -201,7 +215,7 @@ export function samplesOf(way: Way, spacingM: number, stepM = 2): Sample[] {
     const { p, dir, grade } = along(way.points, s);
     const ahead: V3[] = [];
     for (let t = 0; t <= Math.min(spacingM, L - s) + 1e-6; t += stepM) ahead.push(along(way.points, s + t).p);
-    out.push({ fid: way.fid, k, highway: way.highway, widthM: way.widthM, at: p, dir, grade, s, ahead });
+    out.push({ fid: way.fid, k, highway: way.highway, widthM: widthAt(way, s), at: p, dir, grade, s, ahead });
   }
   return out;
 }
