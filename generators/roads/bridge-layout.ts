@@ -46,6 +46,12 @@ export interface Layout {
    * portal frame over the ways below (world/pipeline/bridges.py `pier_legs`).
    */
   legs: Array<Array<[number, number]> | null>;
+  /**
+   * Per end, an abutment moved out along the axis past a way below the deck end: [metres beyond
+   * the end, depth of the ground below the deck there] (bridges.py `_seat`); null where it stands
+   * at the end.
+   */
+  seats: [[number, number] | null, [number, number] | null];
 }
 
 /** Depth below the deck of a crown of masonry (parapet, fill and ring) over an arch. */
@@ -103,7 +109,9 @@ export function bridgeLayout(inputs: Record<string, unknown>, length: number, fo
     const out = l.filter((x): x is [number, number] => numbers(x)?.length === 2).map(([a, b]) => [Math.min(a, b) - centre, Math.max(a, b) - centre] as [number, number]);
     return out.length ? out : null;
   });
-  return { supports, abutments: [ab[0] !== false, ab[1] !== false], openings, spans, depth, legs };
+  const rawSeats = Array.isArray(inputs.seatM) ? (inputs.seatM as unknown[]) : [];
+  const seat = (v: unknown): [number, number] | null => (numbers(v)?.length === 2 ? [(v as number[])[0]!, (v as number[])[1]!] : null);
+  return { supports, abutments: [ab[0] !== false, ab[1] !== false], openings, spans, depth, legs, seats: [seat(rawSeats[0]), seat(rawSeats[1])] };
 }
 
 /** Depth below the deck of a segmental arch's intrados at s (Infinity outside the span). */

@@ -13,7 +13,7 @@
  * Only general rules: nothing here knows a place.
  */
 import * as THREE from 'three';
-import { blobs, dense, diffMask, DEFAULT_WIDTH, kinks, minRadiusOf, rideable, samplesOf, viewsOf, type BugClass, type Hit, type Sample, type V2, type V3, type Way } from './core.ts';
+import { blobs, dense, diffMask, DEFAULT_WIDTH, FLOOR_TOLERANCE, kinks, minRadiusOf, rideable, samplesOf, viewsOf, type BugClass, type Hit, type Sample, type V2, type V3, type Way } from './core.ts';
 
 type App = any;
 
@@ -645,7 +645,7 @@ export function sharpKinks(): Array<Found & { cam: string }> {
   for (const l of linesOf(new Set(['roads', 'rail', 'bridges']))) {
     const min = minRadiusOf(l.tags, typeof l.p.inputs?.region === 'string' ? l.p.inputs.region : undefined);
     if (!min) continue;
-    for (const k of kinks(l.pts.map((q) => [q[0], q[2]] as V2), min.r)) {
+    for (const k of kinks(l.pts.map((q) => [q[0], q[2]] as V2), min.r / FLOOR_TOLERANCE)) {
       // Height and direction at the kink: from the nearest vertex.
       let best = 0, bd = Infinity;
       l.pts.forEach((q, i) => {

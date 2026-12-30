@@ -44,6 +44,7 @@ const POLICY: Record<string, Policy> = {
   junctions: { lod: [60, 220, 500], hide: Infinity, instanced: false, shadow: false, merge: true },
   rail: { lod: [60, 220, 500], hide: Infinity, instanced: false, shadow: true, merge: true },
   bridges: { lod: [80, 300, 900], hide: Infinity, instanced: false, shadow: true, merge: true },
+  portals: { lod: [80, 300, 900], hide: Infinity, instanced: false, shadow: true, merge: true },
   waterways: { lod: [80, 300, 900], hide: Infinity, instanced: false, shadow: false, merge: false },
   water: { lod: [300, 900, 2000], hide: Infinity, instanced: false, shadow: false, merge: false },
   hedges: { lod: [50, 180, 400], hide: 1200, instanced: false, shadow: true, merge: true },

@@ -702,10 +702,13 @@ class Aligner:
                 t0e = rotate_towards(t0, d0, ease) if d0 is not None else t0
                 t1e = rotate_towards(t1, d1, ease) if d1 is not None else t1
                 pts_e, info_e = fit_segment(q, t0e, t1e, r_min, tol, room=room, r_floor=r_floor, pins=pins)
-                if sum(sharp_ends(pts_e, cls, r_floor)) < sum(near):
+                # Eased only where that is enough: an end still below the floor eased, but not
+                # released, is released.
+                n_e, n_b = sum(sharp_ends(pts_e, cls, r_floor)), sum(sharp_ends(pts_b, cls, r_floor))
+                if n_e < sum(near) and n_e <= n_b:
                     pts, info = pts_e, info_e
                     self.stats["align:endsEased"] += 1
-                elif sum(sharp_ends(pts_b, cls, r_floor)) < sum(near):
+                elif n_b < sum(near):
                     pts, info = pts_b, info_b
                     self.stats["align:endsReleased"] += 1
             infos[ci] = {**info, "cls": cls, "length": float(_arc(q)[-1]), "q": q}

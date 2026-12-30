@@ -91,7 +91,10 @@ so the stone runs along the kerb on every face instead of being projected from a
 top is at the line's height (y = 0), so the road surface continues; piers, arches and abutments
 go down to `heightM` (default from the entry, or `inputs.heightM` from the data). Arches, truss
 panels, hangers and gallery pillars are placed by distance along the (possibly curved) line.
-Portals use a `point` anchor whose heading points into the mountain. Walls, nets and dams use a
+Portals use a `point` anchor whose heading points into the mountain. A portal measured at a
+tunnel mouth (`inputs.portal`, world/pipeline/portals.py, infrastructure.md part 3) is drawn from
+its inputs instead: a face wall with the opening, its top along the hillside, a cap of ground,
+the first 8 m of a lined bore, and wing walls along the approach. Walls, nets and dams use a
 `line` anchor at their foot, the retained earth or the slope on the left unless `side: right`.
 
 **Showroom geometry** stays out of the game: the GPT route (148 m, straight or curving by class),
@@ -171,7 +174,8 @@ Pedestrian ways are not aligned; they follow a moved vertex. Rules, limits and a
   arches. Profiles give a typical `clearance.deckThicknessM`; bridges `deck.thicknessM`.
 - **Bridge type and span** from `rules/road-structures.yaml`; `maxSpanM` on each bridge is a hint
   for a rule on span length (needs a `lengthM` input).
-- **Tunnels.** Only portals and the first metres of hood; no tunnel interior or lighting run.
+- **Tunnels.** Only portals (one at every mapped tunnel mouth) and the first metres of bore; no
+  tunnel interior or lighting run.
 - **Point features** (crossings, give-way and stop lines, humps, islands, bus bays, level
   crossings, cattle grids) need a point-rule table; rule tables cannot yet say "nothing" as a
   default, so it is not written (see report).

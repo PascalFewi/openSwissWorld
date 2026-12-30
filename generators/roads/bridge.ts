@@ -224,11 +224,18 @@ function mappedStructure(kit: Kit, mats: Materials, b: Bridge, path: Path, half:
   for (const end of [0, 1] as const) {
     if (!layout.abutments[end]) continue;
     const s = end ? L : 0;
-    const d = layout.depth(s);
-    const c = beyond(path, end, 0.9);
+    // Moved out past a way below the deck end (`seats`): the deck runs on to it.
+    const seat = layout.seats[end];
+    const out = seat ? seat[0] : 0;
+    const d = seat ? seat[1] : layout.depth(s);
+    const c = beyond(path, end, out + 0.9);
     const y = path.at(s)[1];
     const yaw = Math.atan2(-c.dir[1], c.dir[0]);
     abut.box(c.x, y - d - 1, c.z, 1.8, Math.max(0.2, d + 1 - thick), 2 * half + 0.5, yaw);
+    if (out > 0) {
+      const m = beyond(path, end, out / 2);
+      deckMat.box(m.x, y - thick, m.z, out + 0.05, thick, 2 * half + 0.5, yaw);
+    }
     // A footbridge without its path: a ramp down to the ground beyond a raised end.
     if (footbridge && d > 0.5) {
       const run = Math.min(25, d / 0.12);

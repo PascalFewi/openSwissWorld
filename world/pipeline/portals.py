@@ -1,0 +1,397 @@
+"""Tunnel portals (docs/domains/infrastructure.md part 3).
+
+A way tagged tunnel=yes is not drawn (ways.py); where it meets the open, a railway or road comes
+out of the hillside. Without a structure that is a slot cut into the terrain. Every tunnel mouth
+gets a portal, the same way everywhere:
+
+1. Mouths: an end of a tunnel=yes way (a railway, or a road that is not a path) that is a node of a
+   drawn way of the same family, inside the area. Mouths of tunnel ways side by side (two tracks,
+   two carriageways of one bore: within GROUP_M, facing the same way) are one portal.
+2. The approach's terrain carve (ways.Carver.road `stop`) ends PORTAL_CARVE_M behind the mouth on
+   a plane square to the line: the portal face stands at the mouth, its cap covers the strip
+   behind it, so the terrain meets the structure instead of falling into a pit.
+3. The portal: a face wall square to the axis with the opening (clear width and height per
+   class, OPENING), as wide as the carve; its top follows the hillside behind it (the terrain
+   PORTAL_CARVE_M + 1 m in, never below the opening plus ROOF_M). Wing walls on both sides retain
+   the cut: they leave the face inside the edge of the approach's flat carve (WING_OFFSET_M beyond
+   the carved half width), flare out by WING_FLARE_DEG along the approach, and their top follows
+   the ground just outside them, until it is less than WING_MIN_M above the way (at most
+   WING_MAX_M long; a wall still tall there steps down to the ground beyond its end). They are
+   two terrain cells thick. Neither the face nor a wing stands in another drawn way (its width
+   plus WALL_CLEAR_M): the face leaves a gap there, a wing ends before it.
+4. The terrain: in front of a wing wall and under its first cell, the ground is lowered to the
+   way (no hillside pokes through the wall); behind it, the ground the approach's carve took away is put
+   back, so the wall holds the hillside. Neither touches ground within OTHER_WAY_M of another
+   drawn way.
+
+The feature (domain `portals`, a point at the mouth on the formation, yaw into the tunnel)
+carries the measured layout; rules/road-structures.yaml chooses the portal type and the
+tunnel-portal generator (generators/roads/tunnel.ts) draws it.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+
+import numpy as np
+from shapely import contains_xy
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+
+from .buildings import seed_of
+
+#: The approach's carve runs this far behind the mouth, under the portal's cap (m).
+PORTAL_CARVE_M = 2.5
+#: Mouths of tunnel ways this close and facing the same way are one portal (m).
+GROUP_M = 9.0
+#: Clear opening per way: width (m) and height above the formation (m).
+OPENING = {
+    "rail": (4.8, 6.0), "metre": (4.2, 5.0), "tram": (4.0, 4.8), "subway": (4.4, 4.6),
+    "road": (1.0, 4.8),  # roads: the carriageway plus 1 m each side
+}
+#: Over the opening, the face wall rises at least this much (m).
+ROOF_M = 1.0
+#: Face wall: lateral step of the measured top (m).
+FACE_STEP_M = 1.0
+#: Half width the approach's carve keeps flat: ways.Carver.road shoulder = half + step + 0.3; the
+#: wing walls stand this much inside it, beyond the way's carved half width (m).
+WING_OFFSET_M = 2.0
+#: Rail ways are carved this half width (ways.py).
+RAIL_CARVE_HALF_M = 2.2
+#: Wing walls: flare away from the axis, step, shortest top above the way, longest wall (m). They
+#: are two terrain cells thick: the ground is lowered under the first, so the ramp from the cut up
+#: to the retained ground lies under the wall.
+WING_FLARE_DEG = 10.0
+WING_STEP_M = 1.0
+WING_MIN_M = 0.6
+WING_MAX_M = 20.0
+#: A wing wall that is still tall at its longest steps down to the ground beyond its end this
+#: steeply (rise per metre along it).
+WING_END_SLOPE = 2.0
+#: Ground the portal puts back stays this far from any other drawn way (m).
+OTHER_WAY_M = 8.0
+#: Walls (face, wings) keep this clear of the drawn width of any other way (m).
+WALL_CLEAR_M = 0.3
+#: Highest face top drawn above the formation (m).
+FACE_MAX_M = 30.0
+#: Tunnel kinds that get a portal (avalanche galleries, culverts and passages under buildings do not).
+TUNNELS = {"yes"}
+PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
+RAILWAYS = {"rail", "narrow_gauge", "light_rail", "tram", "funicular", "monorail", "subway"}
+
+
+def family(tags: dict) -> str | None:
+    """'rail' or 'road' for a way that can have a portal, else None."""
+    if tags.get("railway") in RAILWAYS and tags.get("service") != "yard":
+        return "rail"
+    hw = tags.get("highway")
+    if hw and hw not in PATHS and tags.get("area") != "yes":
+        return "road"
+    return None
+
+
+def _is_tunnel(tags: dict) -> bool:
+    return tags.get("tunnel") in TUNNELS
+
+
+def mouth_points(osm_data: dict) -> list[tuple[np.ndarray, np.ndarray, dict, int, int]]:
+    """Tunnel mouths in LV95: (point, unit direction into the tunnel, tunnel tags, way id, end
+    index), where an end of a tunnel way is a node of a way of its family that is not a tunnel."""
+    open_nodes: dict[str, set] = {"rail": set(), "road": set()}
+    for item in osm_data["lines"]:
+        fam = family(item["tags"])
+        if fam and not _is_tunnel(item["tags"]) and item["tags"].get("covered") != "yes":
+            open_nodes[fam].update((round(p[0], 2), round(p[1], 2)) for p in item["line"])
+    out = []
+    for item in osm_data["lines"]:
+        t, line = item["tags"], np.asarray(item["line"], float)[:, :2] if len(item["line"]) > 1 else None
+        fam = family(t)
+        if line is None or not fam or not _is_tunnel(t):
+            continue
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        for e in (0, -1):
+            p = line[e]
+            if (round(p[0], 2), round(p[1], 2)) not in open_nodes[fam]:
+                continue
+            # Direction into the tunnel: towards the line 5 m in (or its other end).
+            reach = min(5.0, float(s[-1]))
+            if reach < 0.5:
+                continue
+            q = np.array([np.interp(reach if e == 0 else s[-1] - reach, s, line[:, 0]), np.interp(reach if e == 0 else s[-1] - reach, s, line[:, 1])])
+            d = q - p
+            out.append((p, d / max(float(np.linalg.norm(d)), 1e-9), t, int(item["id"]), e))
+    return out
+
+
+def carve_stops(mouths: list, pts: np.ndarray, tol: float = 0.5) -> tuple[float | None, float | None]:
+    """For ways.Carver.road: PORTAL_CARVE_M at an end of `pts` (LV95) that is a tunnel mouth."""
+    def at_mouth(p) -> bool:
+        return any(abs(m[0][0] - p[0]) < tol and abs(m[0][1] - p[1]) < tol for m in mouths)
+    return (PORTAL_CARVE_M if at_mouth(pts[0]) else None, PORTAL_CARVE_M if at_mouth(pts[-1]) else None)
+
+
+def opening_of(tags: dict, region: str | None = None) -> tuple[float, float]:
+    """Clear width and height (m) of the opening one way needs."""
+    rw = tags.get("railway")
+    if rw:
+        if rw == "tram":
+            return OPENING["tram"]
+        if rw in ("subway", "light_rail", "monorail"):
+            return OPENING["subway"]
+        try:
+            gauge = float(str(tags.get("gauge", "")).split(";")[0])
+        except ValueError:
+            gauge = None
+        narrow = rw == "narrow_gauge" or (gauge is not None and gauge < 1435) or (gauge is None and region in ("grisons", "engadin", "val-muestair"))
+        return OPENING["metre"] if narrow else OPENING["rail"]
+    from .ways import DEFAULT_WIDTH, num
+
+    w = num(tags.get("width")) or DEFAULT_WIDTH.get(tags.get("highway"), 4.0)
+    if (lanes := num(tags.get("lanes"))) and not num(tags.get("width")):
+        w = max(w, lanes * 3.1)
+    return w + 2 * OPENING["road"][0], OPENING["road"][1]
+
+
+def group(mouths: list) -> list[list]:
+    """Mouths of one bore: within GROUP_M of each other and facing the same way (greedy)."""
+    groups: list[list] = []
+    for m in mouths:
+        for g in groups:
+            if any(float(np.linalg.norm(m[0] - o[0])) < GROUP_M and float(m[1] @ o[1]) > 0.94 for o in g):
+                g.append(m)
+                break
+        else:
+            groups.append([m])
+    return groups
+
+
+def extract(area, osm_data: dict, dtm, base_m: float, way_feats: list[dict], clip, original: np.ndarray) -> tuple[list[dict], list[dict], Counter]:
+    """Portal features at every tunnel mouth (module docstring). `dtm`: the terrain after carving
+    (the ground outside the wing walls is put back to `original`, the terrain before carving);
+    `way_feats`: the drawn roads and railways (their end heights are the formation)."""
+    stats: Counter = Counter()
+    unplaced: list[dict] = []
+    e_0, n_0 = area.origin
+    ends = []  # drawn way ends: (LV95 point, height)
+    for f in way_feats:
+        if f["domain"] not in ("roads", "rail") or len(f.get("line") or []) < 2:
+            continue
+        ax, ay, az = f["at"]
+        for p in (f["line"][0], f["line"][-1]):
+            ends.append((np.array([e_0 + ax + p[0], n_0 - (az + p[2])]), base_m + ay + p[1]))
+    inner = clip.buffer(-5.0)
+    from .ways import DEFAULT_WIDTH
+
+    lines = []  # drawn ways: (LV95 line, heights, domain, half width)
+    for f in way_feats:
+        if f["domain"] not in ("roads", "rail") or len(f.get("line") or []) < 2:
+            continue
+        ax, ay, az = f["at"]
+        lines.append((np.array([[e_0 + ax + p[0], n_0 - (az + p[2])] for p in f["line"]]), np.array([base_m + ay + p[1] for p in f["line"]]), f["domain"],
+                      RAIL_CARVE_HALF_M if f["domain"] == "rail" else (f["inputs"].get("widthM") or DEFAULT_WIDTH.get((f["inputs"].get("osm") or {}).get("highway"), 4.0)) / 2))
+    feats = []
+    for g in group([m for m in mouth_points(osm_data) if inner.contains(Point(*m[0]))]):
+        heights = [h for m in g for q, h in ends if float(np.linalg.norm(q - m[0])) < 0.6]
+        fid = "pt:" + "+".join(f"{m[3]}:{0 if m[4] == 0 else 1}" for m in g)
+        if not heights:
+            stats["portals:noWay"] += 1
+            unplaced.append({"fid": fid, "domain": "portals", "reason": "no drawn way ends at the tunnel mouth"})
+            continue
+        d = np.mean([m[1] for m in g], axis=0)
+        d /= max(float(np.linalg.norm(d)), 1e-9)
+        left = np.array([-d[1], d[0]])
+        centre = np.mean([m[0] for m in g], axis=0)
+        offs = [float((m[0] - centre) @ left) for m in g]
+        widths = [opening_of(m[2], area.region) for m in g]
+        lo = min(o - w / 2 for o, (w, _) in zip(offs, widths))
+        hi = max(o + w / 2 for o, (w, _) in zip(offs, widths))
+        half_open, mid = (hi - lo) / 2, (hi + lo) / 2
+        # The approach's carved half width (ways.py), beyond the outermost way.
+        carve = [RAIL_CARVE_HALF_M if family(m[2]) == "rail" else w / 2 - OPENING["road"][0] for m, (w, _) in zip(g, widths)]
+        reach = max(max(o + c for o, c in zip(offs, carve)) - mid, mid - min(o - c for o, c in zip(offs, carve)))
+        centre = centre + left * mid
+        clear_h = max(h for _, h in widths)
+        z0 = float(np.min(heights))
+        # Ground near other drawn ways (not the approach) is left as their carve made it.
+        near = [x for x in lines if float(np.min(np.linalg.norm(x[0] - centre, axis=1))) < 80.0]
+        chain = _approach(near, [m[0] for m in g])
+        others = [x for i, x in enumerate(near) if i not in chain]
+        keep = unary_union([LineString(x[0]).buffer(OTHER_WAY_M) for x in others]) if others else None
+        # No wall stands in another drawn way.
+        blocked = unary_union([LineString(x[0]).buffer(x[3] + WALL_CLEAR_M) for x in others]) if others else None
+        # The approach's formation along the axis (station out of the tunnel): the floor of the cut.
+        prof = sorted((float((centre - q) @ d), float(h)) for i in chain for q, h in zip(near[i][0], near[i][1]))
+        floor = (np.array([p[0] for p in prof]), np.array([p[1] for p in prof])) if prof else None
+        feats.append(_portal(fid, g, centre, d, left, half_open, reach + WING_OFFSET_M, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats))
+        stats["portals"] += 1
+        stats[f"portals:{family(g[0][2])}"] += 1
+    return feats, unplaced, stats
+
+
+def _approach(lines: list, mouths: list[np.ndarray], tol: float = 0.6) -> set[int]:
+    """Indices of `lines` ((LV95 line, heights, domain, ...)) that carry the way out of the mouths: those
+    ending at a mouth, and their continuations (a line of the same domain that alone meets the
+    chain's far end)."""
+    def touches(ln, p) -> list[int]:
+        return [k for k in (0, -1) if float(np.linalg.norm(ln[k] - p)) < tol]
+
+    chain: set[int] = set()
+    todo = []
+    for i, (ln, _, dom, *_) in enumerate(lines):
+        for p in mouths:
+            for k in touches(ln, p):
+                chain.add(i)
+                todo.append((ln[-1] if k == 0 else ln[0], dom))
+    while todo:
+        p, dom = todo.pop()
+        hits = [(i, touches(ln, p)) for i, (ln, _, d, *_) in enumerate(lines) if i not in chain and touches(ln, p)]
+        if len(hits) == 1 and lines[hits[0][0]][2] == dom:
+            i, (k, *_) = hits[0]
+            chain.add(i)
+            todo.append((lines[i][0][-1] if k == 0 else lines[i][0][0], dom))
+    return chain
+
+
+def _cells(dtm, ring: list[np.ndarray], keep=None):
+    """Row and column slices of the terrain grid around `ring` (LV95) and the mask of its cells
+    inside the ring and outside `keep` (a shapely geometry, or None); None when nothing is inside."""
+    from shapely import contains_xy
+    from shapely.geometry import Polygon
+
+    poly = Polygon([tuple(p) for p in ring])
+    if not poly.is_valid or poly.area < 1.0:
+        return None
+    e0, n0, e1, n1 = poly.bounds
+    c0 = max(0, int((e0 - dtm.e0) / dtm.step)); c1 = min(dtm.h.shape[1] - 1, int(math.ceil((e1 - dtm.e0) / dtm.step)))
+    r0 = max(0, int((dtm.n1 - n1) / dtm.step)); r1 = min(dtm.h.shape[0] - 1, int(math.ceil((dtm.n1 - n0) / dtm.step)))
+    if c1 < c0 or r1 < r0:
+        return None
+    ee, nn = np.meshgrid(dtm.e0 + np.arange(c0, c1 + 1) * dtm.step, dtm.n1 - np.arange(r0, r1 + 1) * dtm.step)
+    inside = contains_xy(poly, ee, nn)
+    if keep is not None:
+        inside &= ~contains_xy(keep, ee, nn)
+    return (slice(r0, r1 + 1), slice(c0, c1 + 1)), inside
+
+
+def _restore(dtm, original: np.ndarray, ring: list[np.ndarray], keep=None) -> int:
+    """Puts the terrain inside `ring` (LV95) back to `original` where that is higher: the hillside
+    a wing wall retains. Returns the cells changed."""
+    got = _cells(dtm, ring, keep)
+    if got is None:
+        return 0
+    win, inside = got
+    sub, org = dtm.h[win], original[win]
+    up = inside & (org > sub)
+    sub[up] = org[up]
+    return int(up.sum())
+
+
+def _lower(dtm, ring: list[np.ndarray], floor, keep=None) -> int:
+    """Lowers the terrain inside `ring` (LV95) to `floor(e, n)` (heights for arrays of cell
+    centres) where it is higher: the cut in front of a wing wall and the ground under it. Returns
+    the cells changed."""
+    got = _cells(dtm, ring, keep)
+    if got is None:
+        return 0
+    win, inside = got
+    sub = dtm.h[win]
+    ee, nn = np.meshgrid(dtm.e0 + np.arange(win[1].start, win[1].stop) * dtm.step, dtm.n1 - np.arange(win[0].start, win[0].stop) * dtm.step)
+    fl = floor(ee, nn)
+    down = inside & (sub > fl)
+    sub[down] = fl[down]
+    return int(down.sum())
+
+
+def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats) -> dict:
+    # Face: out to the back of the wing walls; top from the hillside behind.
+    cell = float(dtm.step)
+    half_face = wing_off + 2 * cell
+    n_face = int(math.ceil(2 * half_face / FACE_STEP_M))
+    half_face = n_face * FACE_STEP_M / 2
+    offs = np.linspace(-half_face, half_face, n_face + 1)
+    back = centre + d * (PORTAL_CARVE_M + 1.0)
+    pts = back[None, :] + left[None, :] * offs[:, None]
+    top = dtm.sample(pts[:, 0], pts[:, 1]) - z0
+    need = np.where(np.abs(offs) <= half_open + 1.0, clear_h + ROOF_M, WING_MIN_M)
+    top = np.clip(np.maximum(top, need), 0.0, FACE_MAX_M)
+    if blocked is not None:
+        # The face stops short of another way: no wall there (-1).
+        front = centre[None, :] + left[None, :] * offs[:, None]
+        hit = contains_xy(blocked, front[:, 0], front[:, 1]) & (np.abs(offs) > half_open + 0.5)
+        top = np.where(hit, -1.0, top)
+    wings = []
+    flare = math.radians(WING_FLARE_DEG)
+
+    def floor_at(ee, nn):
+        # The approach's formation at the cell's station; never above the mouth's.
+        if floor is None:
+            return np.full(ee.shape, z0)
+        st = (centre[0] - ee) * d[0] + (centre[1] - nn) * d[1]
+        return np.minimum(np.interp(st, floor[0], floor[1]), z0 + np.maximum(st, 0) * 0.12)
+
+    orig = type(dtm)(dtm.e0, dtm.n1, dtm.step, original) if hasattr(dtm, "n1") else dtm
+    for side in (1, -1):
+        # From the face inside the approach's flat carve, out along the approach, turning away from
+        # the axis; the top along the hillside just outside it (the terrain before the carve).
+        start = centre + left * side * wing_off
+        w_dir = -d * math.cos(flare) + left * side * math.sin(flare)
+        out_n = left * side * math.cos(flare) + d * math.sin(flare)  # away from the way
+        tops = []
+        for s in np.arange(0.0, WING_MAX_M + 1e-6, WING_STEP_M):
+            q = start + w_dir * s + out_n * (2 * cell + 0.5)
+            t = float(orig.sample(np.array([q[0]]), np.array([q[1]]))[0]) - z0
+            if s > 0 and t < WING_MIN_M:
+                break
+            if blocked is not None:
+                a0 = start + w_dir * s
+                foot = Polygon([a0, a0 + w_dir * WING_STEP_M, a0 + w_dir * WING_STEP_M + out_n * 2 * cell, a0 + out_n * 2 * cell])
+                if foot.intersects(blocked):
+                    break
+            tops.append(round(min(max(t, WING_MIN_M), FACE_MAX_M), 2))
+        if len(tops) == round(WING_MAX_M / WING_STEP_M) + 1:
+            # Still tall at its longest: the top steps down to the ground beyond the end (as the
+            # approach's carve left it), so the wall does not end in a cliff.
+            q = start + w_dir * (WING_MAX_M + 1.0)
+            low = max(float(dtm.sample(np.array([q[0]]), np.array([q[1]]))[0]) - z0, WING_MIN_M)
+            tops = [round(min(t, low + WING_END_SLOPE * (WING_MAX_M - i * WING_STEP_M)), 2) for i, t in enumerate(tops)]
+        wings.append(tops)
+        if len(tops) > 1:
+            end = start + w_dir * (len(tops) - 1) * WING_STEP_M
+            # The cut in front of the wall and the ground under it, down to the way; behind it, the
+            # hillside the approach's carve took away. Both from the face's back.
+            foot = centre - d * (len(tops) - 1) * WING_STEP_M * math.cos(flare) + left * side * (wing_off - WING_OFFSET_M)
+            behind = d * cell
+            stats["portals:cellsLowered"] += _lower(dtm, [centre + left * side * (wing_off - WING_OFFSET_M) + behind, foot, end + out_n * cell, start + out_n * cell + behind], floor_at, keep)
+            stats["portals:cellsRetained"] += _restore(dtm, original, [start + out_n * cell + behind, end + out_n * cell, end + out_n * (cell + 6.0), start + out_n * (cell + 6.0) + behind], keep)
+    at = [round(float(centre[0] - e_0), 2), round(float(z0 - base_m), 2), round(float(-(centre[1] - n_0)), 2)]
+    # Yaw: the local frame has x east and z south; +x of the portal points into the tunnel.
+    yaw = math.atan2(d[1], d[0])
+    tags = dict(g[0][2])
+    return {
+        "fid": fid,
+        "domain": "portals",
+        "source": {"osm": "+".join(f"way/{m[3]}" for m in g)},
+        "seed": seed_of(fid),
+        "at": at,
+        "yaw": round(yaw, 4),
+        "anchor": {"type": "point", "at": [0, 0], "heading": 0},
+        "inputs": {
+            "region": area.region,
+            "canton": area.canton,
+            "elevationM": round(z0, 1),
+            "osm": {k: tags[k] for k in ("tunnel", "railway", "highway", "name", "gauge", "layer") if k in tags},
+            "portal": True,
+            "ways": len(g),
+            "openingM": round(2 * half_open, 2),
+            "clearM": round(clear_h, 2),
+            "faceStepM": FACE_STEP_M,
+            "faceTopM": [round(float(x), 2) for x in top],
+            "capM": PORTAL_CARVE_M,
+            "wingOffsetM": round(wing_off, 2),
+            "wingThickM": round(2 * cell, 2),
+            "wingFlareDeg": WING_FLARE_DEG,
+            "wingStepM": WING_STEP_M,
+            "wingTopM": wings,
+        },
+    }

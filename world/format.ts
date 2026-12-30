@@ -11,7 +11,7 @@ import { decide, type Rule, type RuleTable } from '../core/rules.ts';
 export type Vec3 = [number, number, number];
 
 /** What the Python pipeline writes per real object (features.json). */
-export type FeatureDomain = 'buildings' | 'roads' | 'rail' | 'waterways' | 'water' | 'ground' | 'trees' | 'hedges' | 'points' | 'junctions' | 'lifts' | 'bridges';
+export type FeatureDomain = 'buildings' | 'roads' | 'rail' | 'waterways' | 'water' | 'ground' | 'trees' | 'hedges' | 'points' | 'junctions' | 'lifts' | 'bridges' | 'portals';
 
 export interface Feature {
   fid: string;
@@ -163,6 +163,8 @@ export const DOMAIN_TABLES: Record<FeatureDomain, string> = {
   // One structure per bridge (deck, piers, abutments, railing), which may carry several ways
   // (world/pipeline/bridges.py); the ways are drawn on top of it.
   bridges: 'road-structures',
+  // A portal at every tunnel mouth (world/pipeline/portals.py): face, opening, wing walls.
+  portals: 'road-structures',
 };
 
 /** The ID to build from a rule's `then` (a string, or the main entry of a map). */

@@ -51,7 +51,7 @@ Speed: about 1–2.5 s per sample. A full run over all 25 areas with `--limit 60
 | buried | More than half of an object's height is under the ground. |
 | rope-through-mesh, pole-through-mesh | A lift rope, or a pole or lamp, passes through a building or a structure. |
 | lod-pop | The view changes visibly when the rider moves a few metres and the objects change level of detail. |
-| sharp-kink | A line turns tighter than the floor radius of its alignment class (`R_floor` in world/alignment-limits.json, the limits the pipeline fits to and audits: tram 14 m, siding 100 m, rail 150 m, motorway 120 m, …): the heading change over 6 m. |
+| sharp-kink | A line turns tighter than the floor radius of its alignment class (`R_floor` in world/alignment-limits.json, the limits the pipeline fits to and audits: tram 14 m, siding 100 m, rail 150 m, motorway 120 m, …) by more than the audit's measuring tolerance (below `R_floor` / 1.25): the heading change over 6 m. |
 | pier-in-way | A bridge support stands in the drawn width of a way under the bridge (5 rays across the way). |
 | closed-under-bridge | All 5 rays across a way or a river under the deck are blocked: nothing could pass. |
 | bridge-part-outside | Parts of a bridge stand more than 3 m beside its deck, or 8 m past its ends. |

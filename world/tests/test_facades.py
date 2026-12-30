@@ -66,8 +66,9 @@ class Fit(unittest.TestCase):
         self.assertTrue(np.all(narrow <= 3.2 - 2 * facades.MARGIN_M + 1e-6) or np.all(narrow >= 3.0 - 1e-6))
         self.assertTrue(np.all(ws >= 3.0 - 1e-6))
         self.assertGreater(float(wide.max()), float(narrow.max()) + 0.5)
-        # Towards the ends: the piece's width, which its junctions draw.
-        self.assertAlmostEqual(float(ws[0]), w, places=1)
+        # Right to the ends: no facade near the open end, the class width (its junction draws the
+        # arm at that width).
+        self.assertAlmostEqual(float(ws[0]), 5.0, places=1)
         # The facades stay clear at each station.
         for (px, py), wi in zip(pts, ws):
             if 18 < px < 26:
@@ -112,6 +113,35 @@ class Fit(unittest.TestCase):
         out, _ = facades.Facades([house]).fit(street(), 4.0, 3.0)
         self.assertLess(float(out[7][1]), -0.1)
         self.assertGreaterEqual(house.distance(LineString(out[5:11])), 2.0 - 0.05)
+
+
+class Ends(unittest.TestCase):
+    def test_the_width_follows_the_gap_at_a_junction(self):
+        # Facades 3.2 m apart right up to the junction at x = 0: the end is as narrow as the gap.
+        rows = [box(-5, 1.6, 30, 12), box(-5, -12, 30, -1.6)]
+        pts, w, ws = facades.Facades(rows).fit(street(), 5.0, 2.5, widths=True)
+        self.assertLessEqual(float(ws[0]), 3.2 - 2 * facades.MARGIN_M + 1e-6)
+        self.assertAlmostEqual(float(ws[-1]), 5.0, places=1)
+
+    def test_the_move_fades_out_at_both_ends(self):
+        # A house along the last metres of a lane: the line moves off it, but its end stays where
+        # it is (a short dead end pushed at its tip would turn tighter than its class allows).
+        house = [box(50, 1.0, 70, 8)]
+        out, _ = facades.Facades(house).fit(street(), 3.0, 2.5)
+        self.assertAlmostEqual(float(out[-1][1]), 0.0)
+        self.assertLess(float(out[26][1]), -0.1)  # x = 52, 8 m from the end
+
+    def test_a_street_ending_inside_a_building_is_cut_there(self):
+        # A residential street (cut only through PASSAGE_MIN_M of a building) whose end is 1 m
+        # inside one: that end goes, and the street stops END_CLEAR_M in front of the wall.
+        f = facades.Facades([box(40, -5, 50, 5)])
+        line = LineString([(0, 0), (41, 0)])
+        cut = f.outside(line, facades.PASSAGE_MIN_M)
+        self.assertLess(cut.length, 41 - 0.5)
+        clear = f.clear_ends(cut)
+        self.assertAlmostEqual(clear.length, 40 - facades.END_CLEAR_M, delta=0.3)
+        # The same end where other roads meet stays.
+        self.assertAlmostEqual(f.clear_ends(LineString([(0, 0), (39.8, 0)]), [(39.8, 0)]).length, 39.8, places=3)
 
 
 class StreetSpace(unittest.TestCase):

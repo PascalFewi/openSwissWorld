@@ -389,6 +389,16 @@ every bridge in every area:
   concrete beam bridges, longer ones in Graubünden stone arch viaducts, elsewhere steel trusses;
   tram tracks never make a railway truss.
 
+### Tunnel portals
+
+Every tunnel mouth (an end of a `tunnel=yes` railway or road where a drawn way of the same family
+continues) gets a portal, `portals` feature `pt:<way>:<end>` (world/pipeline/portals.py; rules in
+[infrastructure](domains/infrastructure.md#3-tunnel-portals)): the approach's carve stops 2.5 m
+behind the mouth, a face wall with the opening stands at the mouth with its top along the
+hillside, and wing walls retain the cut along the approach; the ground in front of them is lowered
+to the way and the hillside behind them kept. Build stats: `portals`, `portals:rail`,
+`portals:road`, `portals:noWay`, `portals:cellsLowered`, `portals:cellsRetained`.
+
 ### Profiles
 
 Railways and roads change grade along vertical curves; heights read from the terrain alone are
@@ -475,21 +485,24 @@ footprints instead, the same rule everywhere:
   Where the gap varies along a street, its width follows it (`inputs.widthsM`, one width per
   point of the line): at each point the gap there (never below the class minimum, never above
   the class width), the narrowest within two points either side, averaged over the same window,
-  so it is never wider than the gap at any point; within 6 m of the ends it becomes the piece's
-  width, which the junctions draw. The generator draws it in stretches over which it varies by
+  so it is never wider than the gap at any point, right to the ends: a junction draws each arm
+  at its end's width (world/junctions.ts). The generator draws it in stretches over which it varies by
   less than 0.2 m, each at its narrowest (generators/roads/profile.ts `widthStretches`); the
   audit's `buildings` check measures each segment at its own width.
 - **Line**: where a facade is nearer than half the width (on one side, or both), the line moves
-  away from it by what it needs, tapered over 6 m at the ends; where both are near, it runs in
+  away from it by what it needs, tapered over 6 m at the ends (a dead end is not bent at its tip:
+  where it ends at a building it is cut instead, below); where both are near, it runs in
   the middle. Moved only, a street keeps its own profile. Besides the rays, the nearest building
   in any direction counts on its side (a corner passed diagonally, a narrow building between two
   rays), and a building only a few metres long gets the full move, not a smoothed fraction.
 - **Passages**: a path through a building (an arcade, a covered passage) is not drawn inside it:
   the part within a footprint (shrunk 0.3 m) is cut (`roads:passageM`). Minor streets (service,
   pedestrian, living street, track) likewise: their part inside a building is a drive-in, an
-  underground car park or an arcade (`roads:driveInM`). Residential and unclassified streets and
-  sidings are cut only where they pass at least 3 m through a building (an arcade, a goods shed;
-  `rail:driveInM`), not across a corner, which the line moves off instead. Main roads are never
+  underground car park or an arcade (`roads:driveInM`), however short. Residential and
+  unclassified streets and sidings are cut only where they pass at least 3 m through a building
+  (an arcade, a goods shed; `rail:driveInM`), not across a corner, which the line moves off
+  instead, or where they end inside one. A minor street whose free end (no other road there) is
+  in a building or within 0.5 m of one stops 0.5 m in front of its wall. Main roads are never
   cut. A cut end (at a building or at the area's edge) keeps no vertex within 0.25 m of it: a
   stub of a few centimetres, rounded when written, would turn the line by degrees.
 - **Roofs over ways**: footprints mapped `building=roof`, or covering a railway by more than 60 %
@@ -639,7 +652,7 @@ Written by `world/place.ts` with `placeFeatures()` from `world/format.ts`:
 Decision order per feature domain: buildings → `buildings`; roads → `roads` then `road-surface`;
 rail → `transit`; waterways and lakes → `water-body`; ground → `ground` (and `vegetation` for
 forest, orchard, heath, scrub); trees and hedges → `vegetation`; points → `pois`, then `props`
-when the POI table says `assets/props/none`. A decision that names an id missing from the
+when the POI table says `assets/props/none`; bridges and tunnel portals → `road-structures`. A decision that names an id missing from the
 catalogue, or "none", goes to `unplaced`. `checkPlacements()` checks a document (used by the tests
 and on load).
 
