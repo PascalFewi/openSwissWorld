@@ -95,6 +95,13 @@ export interface GroundLayers {
    * detail is normalised to it, so it never shifts the aerial brightness), 1 if vegetation, 0.
    */
   info: Float32Array;
+  /**
+   * Per library layer, 4 floats: the typical colour of the photo where the land cover gives that
+   * layer (linear red and green divided by its luminance; blue follows from them), how far a
+   * typical pixel's colour lies from it (the 75th percentile) and the typical lit luminance (the
+   * 60th percentile); zeros where the area has too few such pixels. See `classColours`.
+   */
+  classes?: Float32Array;
   /** Layer of the vegetation grain (grass) and of the hard-surface grain (asphalt), or -1. */
   grass: number;
   grain: number;
@@ -135,7 +142,7 @@ vec2 oswGroundRelief = vec2(0.);
 uniform sampler2D uLc, uInfo, uOverlay;
 uniform float uLayers, uHalf, uDetail, uTexel, uGrass, uGrain, uOverlayOn, uBloom;
 uniform vec4 uOpen[${OPEN_SLOTS * 5}];
-uniform sampler2D uOpenMask, uWayMask;
+uniform sampler2D uOpenMask, uWayMask, uClass;
 uniform vec2 uPhotoSun;
 varying vec3 vGroundWorld;
 float oswHash(vec2 p) {
@@ -169,6 +176,31 @@ float oswTriGrain(vec3 w, vec3 dx, vec3 dy, vec3 n, float l) {
   if (b.z > 0.) g += b.z * oswGroundGrain(w.xy, dx.xy, dy.xy, l);
   if (b.x > 0.) g += b.x * oswGroundGrain(w.zy, dx.zy, dy.zy, l);
   return g;
+}
+// The land cover's class (a general rule, every class): cc is the typical photo colour of the
+// class in this area (classColours: chroma cc.rg, spread cc.b, lit luminance cc.a).
+// Colour that contradicts the class: cars, roofs, awnings and the smears they leave where the
+// photo was cleared of the ways are strongly coloured pixels far from the class colour (a red
+// patch on a lawn, a green or red one on a paved square). Such a pixel takes the class colour
+// at its own brightness. Grey pixels are left (shade, gravel or an unmapped path are plausible
+// on any class), and so are colours within the class's usual spread.
+// Deep shade the scene does not cast (a slope or building shadow in the photo, dense canopy
+// with no 3D trees on it): a pixel under half its class's lit luminance is lifted towards
+// 70 % of it, its colour towards the class colour (shade in the photo is blue).
+// Applied to the pixel and to the delight's neighbourhood samples alike, so the delight
+// does not bring the smear or the shade back from the coarser photo.
+vec3 oswClassFix(vec3 c, vec4 cc) {
+  const vec3 Yc = vec3(.2126, .7152, .0722);
+  vec3 typ = vec3(cc.r, cc.g, (1. - Yc.r * cc.r - Yc.g * cc.g) / Yc.b);
+  float lk = max(dot(c, Yc), .002);
+  vec3 cp = c / lk;
+  float sat = length(cp - 1.), off = length(cp - typ);
+  float kc = smoothstep(1.1 * cc.b + .04, 2. * cc.b + .12, off) * smoothstep(.08, .2, sat);
+  cp = mix(cp, typ, kc);
+  float ks = smoothstep(.5, .25, lk / cc.a);
+  float lt = mix(lk, max(lk, .7 * cc.a), ks);
+  cp = mix(cp, typ, .6 * ks);
+  return cp * lt;
 }
 vec3 oswTriColour(vec3 w, vec3 dx, vec3 dy, vec3 n, float l, float r) {
   vec3 b = pow(abs(n), vec3(4.));
@@ -227,6 +259,12 @@ const GROUND_FRAGMENT = /* glsl */ `
       vec3 lifted = mix(diffuseColor.rgb * k, typ * (lp * k / max(dot(typ, vec3(.2126, .7152, .0722)), .002)), .5);
       diffuseColor.rgb = mix(diffuseColor.rgb, lifted, .85 * sh);
     }
+    vec4 cc = vec4(0.);
+    if (uDetail > .5 && way < .99) {
+      float Lc = floor(lcv.r * 255. + .5) - 1.;
+      if (Lc >= 0.) cc = texture(uClass, vec2((Lc + .5) / uLayers, .5));
+      if (cc.a > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, oswClassFix(diffuseColor.rgb, cc), 1. - way);
+    }
     if (uDetail > .5) {
       // Delight (every ground but paved ways): SWISSIMAGE has the sun's shading, the shadows of
       // trees, buildings and slopes and dark crowns baked in, which fight the scene's own light.
@@ -236,6 +274,10 @@ const GROUND_FRAGMENT = /* glsl */ `
       // Near the camera the material grain and the real light carry the detail instead.
       const vec3 Y = vec3(.2126, .7152, .0722);
       vec3 c0 = diffuseColor.rgb, lo = texture(map, vMapUv, 6.).rgb * photoK, wide = texture(map, vMapUv, 8.).rgb * photoK;
+      if (cc.a > 0.) {
+        lo = oswClassFix(lo, cc);
+        wide = oswClassFix(wide, cc);
+      }
       float lp = max(dot(c0, Y), .002), ll = max(dot(lo, Y), .002);
       float lref = max(ll, .8 * dot(wide, Y));
       if (op.g > .5) lref = max(lref, .85 * op.b * openW);
@@ -485,7 +527,9 @@ export function buildTerrain(
     wayMask.needsUpdate = true;
     const layers = ground.info.length / 4;
     const info = new THREE.DataTexture(ground.info, layers, 1, THREE.RGBAFormat, THREE.FloatType);
-    info.magFilter = info.minFilter = THREE.NearestFilter;
+    const classTex = new THREE.DataTexture(ground.classes ?? new Float32Array(ground.info.length), layers, 1, THREE.RGBAFormat, THREE.FloatType);
+    classTex.magFilter = classTex.minFilter = THREE.NearestFilter;
+    classTex.needsUpdate = true;    info.magFilter = info.minFilter = THREE.NearestFilter;
     info.needsUpdate = true;
     // Debug view (key B): flat false colours per land-cover pixel, same grid as the layers.
     const over = new THREE.DataTexture(new Uint8Array(ground.size * ground.size * 4), ground.size, ground.size, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -519,6 +563,7 @@ export function buildTerrain(
         uOpen: { value: ground.open },
         uOpenMask: { value: openMask },
         uWayMask: { value: wayMask },
+        uClass: { value: classTex },
         uPhotoSun: { value: new THREE.Vector2(...photoSun(field, ortho.image as CanvasImageSource | undefined)) },
       });
       shader.vertexShader = 'varying vec3 vGroundWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
@@ -532,7 +577,7 @@ export function buildTerrain(
             '#include <normal_fragment_maps>\nif (dot(oswGroundRelief, oswGroundRelief) > 1e-6) normal = normalize(normal + .9 * (mat3(viewMatrix) * vec3(oswGroundRelief.x, 0., oswGroundRelief.y)));',
           );
     };
-    material.customProgramCacheKey = () => 'osw-explorer-ground-8';
+    material.customProgramCacheKey = () => 'osw-explorer-ground-10';
     // The drape: the same shading, the photo looked up by world position instead of the uv.
     const terrainCompile = material.onBeforeCompile;
     drape.onBeforeCompile = (shader, renderer) => {

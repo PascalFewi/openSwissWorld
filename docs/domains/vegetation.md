@@ -124,6 +124,10 @@ Levels 0–1 match GPT's geometry.csv. GPT's ceilings were 1500 / 300 / 50 at ne
     the billboard not from nearly straight above (over about 64°).
   - The silhouette's leaf puffs stay under the top of the plane (a clipped puff left a
     straight top edge).
+- **Leafy crown cores.** The core inside each leaf puff (levels 0 and 1) is drawn with the
+  leaf mask's dense centre instead of a plain solid colour (`leafyCore`: icosahedron faces
+  mapped into the inner 28 % of the mask, same triangles and draw calls). Seen from 30-45°
+  above, the plain cores showed between the cards as stacked flat plates (Wengen).
 - **Broadleaf colours** are about a quarter less saturated and 15 % darker than GPT's (beech
   `#5a7d47`, lime `#708a49`, sycamore `#6d8b4e`): closer to Swiss summer foliage under the
   Explorer's light. Each tree varies in brightness (0.82–1.16), warmth and greenness.

@@ -430,9 +430,24 @@ export function farPlant(entry: Entry, ctx: BuildContext, cards: Cards, input: C
 // ---------------------------------------------------------------------------------------------
 // Geometry (GPT `add`, `stick`, `card`, `puff`)
 
+/**
+ * A crown core's faces each show the dense middle of the leaf mask (a triangle inside its inner
+ * 30 %, turned per face): drawn with the mask, a core reads as more leaves, not as a plain
+ * polygon (from above, plain cores looked like stacked plates).
+ */
+function leafyCore(): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1);
+  const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) {
+    const a = (i % 3) * 2.094 + Math.floor(i / 3) * 0.9;
+    uv.setXY(i, 0.5 + 0.28 * Math.cos(a), 0.5 + 0.28 * Math.sin(a));
+  }
+  return g;
+}
+
 const GEO = {
   stick: new THREE.CylinderGeometry(0.58, 1, 1, 5, 1, true),
-  core: new THREE.IcosahedronGeometry(1),
+  core: leafyCore(),
   card: new THREE.PlaneGeometry(),
   cone: new THREE.ConeGeometry(1, 1, 5),
   log: new THREE.CylinderGeometry(0.92, 1, 1, 10),
@@ -636,7 +651,7 @@ function grow(out: Collector, cards: Cards, input: CardPlantInput): void {
   const puff = (p: THREE.Vector3, rr: number, h: number) => {
     const col = color.clone().multiplyScalar(0.69 + 0.42 * R() + (p.y / H) * 0.22);
     out.lump(p, Math.max(rr * 0.6, h * 0.6));
-    out.add('core', p, q.setFromAxisAngle(UP, R() * 6), rr * 0.54, h * 0.61, rr * 0.56, col.clone().multiplyScalar(0.72), 'solid', true);
+    out.add('core', p, q.setFromAxisAngle(UP, R() * 6), rr * 0.54, h * 0.61, rr * 0.56, col.clone().multiplyScalar(0.72), 'leaves', true);
     // Middle distance: seven smaller cards instead of GPT's three large ones (no paper sheets).
     // The leaf mask keeps inside a ragged circle (no square outline), so cards are a little
     // larger near. Every other card lies nearly flat: seen from above (a hillside, a plane),

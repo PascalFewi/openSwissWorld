@@ -183,6 +183,17 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
   - open ground (ground surfaces of grass in the catalogue groups Grassland, Slope studies, Crops,
     Cultivation, Recreation) gets a shadow lift: pixels far darker than their 12 m neighbourhood or
     than the slot's typical lit luminance in this area are lifted (the photo's baked tree shadows);
+  - every land-cover class is checked against its own photo colour in the area (`classColours`,
+    at load, no data change: per library layer the median chroma of its lit pixels, the 75th
+    percentile of the chroma distance as its spread, the 60th percentile luminance as its lit
+    level). A strongly coloured pixel far outside the class's spread (cars, roofs, awnings and
+    the red or green smears they leave where the photo was cleared of the ways, e.g. on unmapped
+    paving in Basel) takes the class colour at its own brightness; grey pixels are kept. A pixel
+    under half its class's lit level (slope and building shadows in the photo, dense canopy with
+    no 3D trees: beside the Bellinzona track, under the Lausanne steps) is lifted towards 70 % of
+    it. The same rule is applied to the coarse photo samples the delight below uses, so the
+    delight does not bring the smear or the shade back. Backlit walls (Brusio) stay dark: that
+    is the scene's own light, the albedo is already at the class level;
   - every ground but paved ways is delit (ground detail on): the photo keeps its colour at about
     25 m and its brightness at about 100 m (or the slot's typical lit level on open ground, if
     brighter); finer contrast is compressed, darks much more than lights. Shade wider than 25 m

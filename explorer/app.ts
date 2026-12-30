@@ -204,6 +204,54 @@ function openGroundLuminance(ground: GroundLayers, photo: HTMLCanvasElement): vo
   c.width = 0;
 }
 
+/**
+ * The typical photo colour of each library layer in this area (GroundLayers.classes): over the
+ * land-cover pixels of the layer (paved ways excepted: they are drawn), the colour divided by its
+ * luminance, the median per channel of the lit ones (between the 30th and 90th percentile of
+ * luminance), the 75th percentile of the distance of a pixel's colour from it, and the 60th
+ * percentile of luminance (the typical lit level).
+ */
+function classColours(ground: GroundLayers, photo: HTMLCanvasElement): Float32Array {
+  const out = new Float32Array(ground.info.length);
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(photo, 0, 0, S, S);
+  const px = ctx.getImageData(0, 0, S, S).data;
+  c.width = 0;
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const byLayer = new Map<number, number[][]>();
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const g = Math.floor((y * ground.size) / S) * ground.size + Math.floor((x * ground.size) / S);
+      const layer = ground.layers[g]! - 1;
+      if (layer < 0 || ground.ways[g]) continue;
+      const i = (y * S + x) * 4;
+      const r = lin(px[i]!), gr = lin(px[i + 1]!), b = lin(px[i + 2]!);
+      const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+      if (l < 0.004) continue;
+      let list = byLayer.get(layer);
+      if (!list) byLayer.set(layer, (list = []));
+      list.push([l, r / l, gr / l, b / l]);
+    }
+  }
+  const median = (v: number[]) => v.sort((a, b) => a - b)[Math.floor(v.length / 2)]!;
+  for (const [layer, list] of byLayer) {
+    if (list.length < 200 || layer * 4 + 3 >= out.length) continue;
+    list.sort((a, b) => a[0]! - b[0]!);
+    const lit = list.slice(Math.floor(list.length * 0.3), Math.floor(list.length * 0.9));
+    const typ = [1, 2, 3].map((k) => median(lit.map((e) => e[k]!)));
+    const spread = list.map((e) => Math.hypot(e[1]! - typ[0]!, e[2]! - typ[1]!, e[3]! - typ[2]!));
+    spread.sort((a, b) => a - b);
+    out.set([typ[0]!, typ[1]!, Math.max(0.05, spread[Math.floor(spread.length * 0.75)]!), list[Math.floor(list.length * 0.6)]![0]!], layer * 4);
+  }
+  return out;
+}
+
 async function imagePixels(url: string): Promise<{ data: Uint8ClampedArray; width: number; height: number }> {
   const blob = await (await fetch(url)).blob();
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -416,6 +464,7 @@ class Explorer {
       });
       const ground = this.groundLayers(doc, lc, groundByFid, manifest.sizeM);
       openGroundLuminance(ground, photo);
+      ground.classes = classColours(ground, photo);
       this.landcoverRaw = new Uint32Array(lc.width * lc.height);
       for (let p = 0; p < this.landcoverRaw.length; p++) this.landcoverRaw[p] = lc.data[p * 4]! + 256 * lc.data[p * 4 + 1]! + 65536 * lc.data[p * 4 + 2]!;
       const t = buildTerrain(field, ortho, this.kit, ground);
