@@ -238,6 +238,24 @@ class Structure(unittest.TestCase):
         self.assertGreater(g["openings"][0][1], 40.0 - 0.5)
         self.assertEqual(bridges.piece_inputs(g, g["axis"])["abutments"], [True, False])
 
+    def test_an_abutment_moves_out_past_a_path_below_the_deck_end(self):
+        # A footway passes 1.5 m beyond the east end, well below the deck there (a bridge mapped
+        # too short): the abutment moves out past it and the deck runs on to it.
+        path = {"id": 4, "tags": {"highway": "footway"}, "line": [[121.5, 60.0], [121.5, 140.0]]}
+        surface = Stub(lambda e, n: np.where((np.abs(n - 100) < 3) & (e > 79) & (e < 121), GROUND + 5.5, GROUND))
+        stats = Counter()
+        d = bridges.Decks([RAIL, STREET, APPROACH, path], kind_of, flat(), CLIP, surface, stats)
+        g = d.groups[0]
+        inputs = bridges.piece_inputs(g, g["axis"])
+        self.assertEqual(inputs["abutments"], [True, True])
+        self.assertIsNone(inputs["seatM"][0])
+        out, depth = inputs["seatM"][1]
+        # Clear of the footway (half width and margin) and no further than needed.
+        self.assertGreaterEqual(out, 1.5 + 0.5 + bridges.PIER_WAY_MARGIN_M - bridges.SEAT_STEP_M)
+        self.assertLessEqual(out, 1.5 + 2.5 + bridges.PIER_WAY_MARGIN_M + bridges.SEAT_STEP_M)
+        self.assertGreater(depth, 2.0)
+        self.assertEqual(stats["bridges:seatsMoved"], 1)
+
     def test_pier_legs_keep_off_the_ways_below(self):
         # Nothing under the deck: the full width.
         self.assertIsNone(bridges.pier_legs(5.0, 5.0, [(6.0, 9.0)]))

@@ -287,6 +287,32 @@ test('roads: a pier keeps off the ways below a deck: shifted, or a portal frame 
   disposeGeometries(built.object);
 });
 
+test('roads: an abutment moved out past a way below the deck end stands beyond it (infrastructure.md 2.2)', () => {
+  const depth = Array.from({ length: 31 }, () => 5);
+  const base = { lengthM: 60, supportsM: [0, 60], openings: [], depthM: depth, depthStepM: 2, abutments: [true, true] };
+  assert.deepEqual(bridgeLayout({ ...base, seatM: [null, [3, 4.5]] }, 60, 'beam')!.seats, [null, [3, 4.5]]);
+  assert.deepEqual(bridgeLayout(base, 60, 'beam')!.seats, [null, null]);
+  const solid = (inputs: Record<string, unknown>): number => {
+    // Vertices of the structure more than 1 m below the deck between 1 and 2.8 m past the east end.
+    const built = builder.build('assets/structures/concrete-beam-bridge', { seed: 1, lod: 0, anchor: { type: 'line', points: [[0, 0], [60, 0]] }, inputs });
+    built.object.updateMatrixWorld(true);
+    let n = 0;
+    const v = new THREE.Vector3();
+    built.object.traverse((o) => {
+      const pos = ((o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined)?.getAttribute('position');
+      if (!pos) return;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.x > 61 && v.x < 62.8 && v.y < -1) n++;
+      }
+    });
+    disposeGeometries(built.object);
+    return n;
+  };
+  assert.ok(solid(base) > 0, 'the abutment stands just past the end');
+  assert.equal(solid({ ...base, seatM: [null, [3, 4.5]] }), 0, 'moved out: nothing stands where the way passes');
+});
+
 test('roads: a street whose width follows the facades is drawn stretch by stretch, never wider', async () => {
   const { widthStretches } = await import('../generators/roads/profile.ts');
   const pts: Vec2[] = Array.from({ length: 11 }, (_, i) => [i * 2, 0]);

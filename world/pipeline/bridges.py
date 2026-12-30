@@ -49,7 +49,7 @@ from typing import Callable
 
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 from .area import Area
 from .fetch import download_all, mosaic, stac_assets
@@ -85,6 +85,15 @@ PIER_MIN_W_M = 1.0
 PORTAL_LEG_M = 0.8
 #: How far beyond the deck edges the cross-section of a pier is measured for ways below (m).
 PORTAL_REACH_M = 25.0
+#: Abutments (bank seats): ABUT_M deep behind the deck end, ABUT_SIDE_M wider than the deck each
+#: side. A drawn way at least SEAT_UNDER_M below the deck end in that footprint (a path passing
+#: under a bridge mapped too short) moves the seat out along the axis, in SEAT_STEP_M steps, to
+#: at most SEAT_MAX_M beyond the end (the deck reaches it); further, the end has no seat (m).
+ABUT_M = 1.8
+ABUT_SIDE_M = 0.25
+SEAT_UNDER_M = 2.0
+SEAT_STEP_M = 0.5
+SEAT_MAX_M = 8.0
 #: Pedestrian ways: a bridge carrying only these is a footbridge (docs/domains/infrastructure.md
 #: 2.6); one that crosses nothing found is kept (the way on it is drawn) and counted.
 PEDESTRIAN = {"footway", "path", "steps", "pedestrian", "bridleway"}
@@ -343,11 +352,12 @@ def piece_inputs(g: dict, piece: np.ndarray) -> dict:
     def end_open(at: float) -> bool:
         return any(a - 0.5 <= at <= b + 0.5 and not (a <= 0.5 and b >= total - 0.5) and not water
                    for a, b, _, _, water in g.get("openings", []))
+    seats = g.get("seats") or [(0.0, 0.0), (0.0, 0.0)]
     out: dict = {
         "supportsM": [0.0] + sup + [round(length, 2)],
         # No abutment at an end inside an opening (a bridge mapped too short: the bank seat would
         # stand in the way below); an opening it runs along does not count.
-        "abutments": [s0 < 0.5 and not end_open(0.0), s1 > total - 0.5 and not end_open(total)],
+        "abutments": [s0 < 0.5 and not end_open(0.0) and seats[0] is not None, s1 > total - 0.5 and not end_open(total) and seats[1] is not None],
         "openings": [[round(max(a, s0) - s0, 2), round(min(b, s1) - s0, 2), d, k] + (["data-limited"] if (a, b) in g.get("limited", ()) else [])
                      for a, b, d, k, _ in g.get("openings", []) if b > s0 and a < s1],
         "depthStepM": 2.0,
@@ -359,6 +369,10 @@ def piece_inputs(g: dict, piece: np.ndarray) -> dict:
     if any(s0 + 0.01 < x < s1 - 0.01 and legs.get(round(x, 2)) for x in g.get("supports", [])):
         # Per inner support: where the pier stands across the deck (None: the full width).
         out["pierLegsM"] = [legs.get(round(x, 2)) for x in g.get("supports", []) if s0 + 0.01 < x < s1 - 0.01]
+    moved = [seats[0] if s0 < 0.5 else None, seats[1] if s1 > total - 0.5 else None]
+    if any(m is not None and m[0] > 0 for m in moved):
+        # An abutment moved out past a way below the deck end: how far, and the depth there.
+        out["seatM"] = [[round(m[0], 2), round(m[1], 2)] if m is not None and m[0] > 0 else None for m in moved]
     out["spanM"] = round(float(np.max(np.diff(supports))) if len(supports) > 1 else total, 1)
     out["clearSpanM"] = round(g.get("clearSpan", max((b - a for a, b, *_ in g.get("openings", [])), default=0.0)), 1)
     if g.get("foot"):
@@ -735,6 +749,7 @@ class Decks:
             g["openings"] = openings
             g["supports"] = supports
             g["legs"] = self._legs(g, supports[1:-1], tree, stats)
+            g["seats"] = [self._seat(g, end, tree, stats) for end in (0, 1)]
             g["depth"] = np.maximum(g["heights"] - ground, 0.0)
             g["family"] = family
             g["foot"] = foot
@@ -790,6 +805,48 @@ class Decks:
                 out[round(x, 2)] = legs
                 stats["bridges:piersShifted" if len(legs) == 1 else "bridges:portals"] += 1
         return out
+
+    def _seat(self, g: dict, end: int, tree, stats: Counter) -> tuple[float, float] | None:
+        """Where the abutment at an end stands: (metres beyond the deck end, depth of the ground
+        below the deck there); (0, 0) where it stands at the end as drawn; None where every seat
+        within SEAT_MAX_M would stand on a drawn way below (no abutment)."""
+        if tree is None:
+            return 0.0, 0.0
+        axis, deck = g["axis"], g["heights"]
+        p, q = (axis[0], axis[1]) if end == 0 else (axis[-1], axis[-2])
+        out = p - q
+        out = out / max(float(np.linalg.norm(out)), 1e-9)
+        nl = np.array([-out[1], out[0]])
+        # Left and right of the axis's own direction (out of end 1, into end 0).
+        a, b = (g["rightM"], g["leftM"]) if end == 0 else (g["leftM"], g["rightM"])
+        top = float(deck[0] if end == 0 else deck[-1])
+        mine = set().union(*(self.member_keys.get(m, set()) for m in g["members"]))
+
+        def blocked(x: float) -> bool:
+            c0, c1 = p + out * x, p + out * (x + ABUT_M)
+            foot = Polygon([c0 + nl * (a + ABUT_SIDE_M), c1 + nl * (a + ABUT_SIDE_M), c1 - nl * (b + ABUT_SIDE_M), c0 - nl * (b + ABUT_SIDE_M)])
+            for j in tree.query(foot):
+                u, cls, uhalf, keys, wid = self.under[int(j)]
+                if keys & mine or cls in ("river", "stream"):
+                    continue
+                hit = foot.intersection(u.buffer(uhalf + PIER_WAY_MARGIN_M))
+                if hit.is_empty:
+                    continue
+                c = hit.representative_point()
+                on = u.interpolate(u.project(c))
+                if top - float(self._level_below(wid, np.array([[on.x, on.y]]))[0]) >= SEAT_UNDER_M:
+                    return True
+            return False
+
+        for x in np.arange(0.0, SEAT_MAX_M + 1e-6, SEAT_STEP_M):
+            if not blocked(float(x)):
+                if x == 0:
+                    return 0.0, 0.0
+                c = p + out * (x + ABUT_M / 2)
+                stats["bridges:seatsMoved"] += 1
+                return float(x), max(0.0, top - float(self.dtm.sample(np.array([c[0]]), np.array([c[1]]))[0]))
+        stats["bridges:seatsDropped"] += 1
+        return None
 
     def _openings(self, g: dict, tree) -> list[tuple[float, float, float, str, bool]]:
         """Intervals along the axis that stay free (point 5): (from, to, the deepest the structure

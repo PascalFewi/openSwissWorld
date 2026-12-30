@@ -263,6 +263,13 @@ The terrain counts only where a way is not drawn.
   under the very end), there is **no abutment** at that end: behind the end is the way below,
   not an embankment. The build counts such an end (`bridges:endInOpening`; the audit
   `bridges:end-in-opening`), because it is a data error, not a pier site.
+- **An abutment never stands on a drawn way below** (`Decks._seat`). Its footprint is 1.8 m deep
+  behind the deck end and 0.25 m wider than the deck each side. Where a way (plus 0.5 m) at least
+  2 m below the deck end crosses it (a path passing just beyond a bridge mapped too short), the
+  abutment moves out along the axis in 0.5 m steps until it is clear, at most 8 m; the deck runs
+  on to it. The feature carries the move and the depth of the ground there per end (`seatM`;
+  `bridges:seatsMoved`). Where no seat within 8 m is clear, that end has no abutment
+  (`bridges:seatsDropped`).
 - **Piers never stand on a drawn way below** (`bridges.pier_legs`). Where a way runs along under
   the deck (an opening under the whole structure) or passes close to a support, the drawn ways
   its cross-section meets (carriageway or track plus 0.5 m, measured out to 25 m beyond the deck
