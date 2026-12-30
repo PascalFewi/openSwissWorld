@@ -26,7 +26,9 @@ gets a portal, the same way everywhere:
    back, so the wall holds the hillside. Behind and above every wall the ground is then cut down
    to the wall's top, rising from it at CUT_SLOPE (within CUT_REACH_M): the hillside meets the
    coping instead of the wall reaching up to the hillside, and beyond a wing's end it slopes up
-   from the wall's last top. None of this touches ground within OTHER_WAY_M of another drawn
+   from the wall's last top. In the lined bore (BORE_M, and a cell beyond) the ground goes under
+   the floor, so none shows inside the opening; the generator's cap covers it up to the coping.
+   Beside it the ground stands at least at the coping, falling away beyond the bore at CUT_SLOPE. None of this touches ground within OTHER_WAY_M of another drawn
    way.
 
 The feature (domain `portals`, a point at the mouth on the formation, yaw into the tunnel)
@@ -77,6 +79,9 @@ WING_THICK_M = 0.8
 #: metre), within this distance of the mouth (m).
 CUT_SLOPE = 1.5
 CUT_REACH_M = 40.0
+#: The generator lines the bore this far in and closes it there with a dark plane; its cap covers it
+#: two terrain cells further (m).
+BORE_M = 6.0
 #: Ground the portal puts back stays this far from any other drawn way (m).
 OTHER_WAY_M = 8.0
 #: Walls (face, wings) keep this clear of the drawn width of any other way (m).
@@ -309,7 +314,7 @@ def _lower(dtm, ring: list[np.ndarray], floor, keep=None) -> int:
     return int(down.sum())
 
 
-def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None) -> int:
+def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None, half_open=0.0, clear_h=0.0) -> int:
     """Cuts the ground behind and above the walls down to their tops, rising from them at
     CUT_SLOPE (point 4). `wings`: (start, direction along, outward normal, length, top at start,
     top at end, foot thickness) per wing. Returns the cells changed."""
@@ -340,7 +345,17 @@ def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None) -> int
     sub = dtm.h[win]
     down = inside & (sub > z0 + limit)
     sub[down] = (z0 + limit)[down]
-    return int(down.sum())
+    # The lined bore, out to a cell beyond its dark end: no ground in it (it would show inside the
+    # opening); it goes under the floor, and the generator's cap covers the bore and that cell up to
+    # the coping. Beside it the ground stands at least at the coping, falling away beyond the bore at
+    # CUT_SLOPE.
+    bore = behind & (back <= BORE_M + dtm.step) & (lat <= half_open + dtm.step)
+    under = inside & bore & (sub > z0 - 0.3)
+    sub[under] = z0 - 0.3
+    fill = head_top - CUT_SLOPE * (np.maximum(back - BORE_M, 0) + np.maximum(lat - half_face, 0))
+    up = inside & behind & ~bore & (sub < z0 + fill)
+    sub[up] = (z0 + fill)[up]
+    return int(down.sum() + up.sum() + under.sum())
 
 
 def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats) -> dict:
@@ -412,7 +427,7 @@ def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, orig
             # No wing on this side (the ground falls away, or another way): the headwall ends 1 m
             # beyond the opening instead of standing out over the slope.
             top = np.where(side * offs > half_open + 1.0, -1.0, top)
-    stats["portals:cellsCut"] += _cut(dtm, centre, d, left, z0, head_top, half_face, cut_wings, keep)
+    stats["portals:cellsCut"] += _cut(dtm, centre, d, left, z0, head_top, half_face, cut_wings, keep, half_open, clear_h)
     at = [round(float(centre[0] - e_0), 2), round(float(z0 - base_m), 2), round(float(-(centre[1] - n_0)), 2)]
     # Yaw: the local frame has x east and z south; +x of the portal points into the tunnel.
     yaw = math.atan2(d[1], d[0])
@@ -437,6 +452,7 @@ def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, orig
             "faceStepM": FACE_STEP_M,
             "faceTopM": [round(float(x), 2) for x in top],
             "capM": PORTAL_CARVE_M,
+            "boreM": BORE_M,
             "wingOffsetM": round(wing_off, 2),
             "wingThickM": WING_THICK_M,
             "wingFootM": round(foot_w, 2),

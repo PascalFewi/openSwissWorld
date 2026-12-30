@@ -403,7 +403,7 @@ portal at every tunnel mouth instead:
   one straight coping over the whole wall, 2 to 4 m above the crown (as much as the hillside
   behind it over the opening stands, within those). A cap of ground covers the strip behind it
   where the carve stopped. On a side without a wing wall it ends 1 m beyond the opening. The bore
-  is lined for 8 m and closed by a dark plane.
+  is lined for 6 m and closed by a dark plane.
 - **Wing walls.** On both sides from the headwall, inside the edge of the approach's flat carve
   (2 m beyond the carved half width), angled back into the slope by 30° along the approach, as
   long as the ground outside them stands at least 0.6 m above the way, at most 20 m. Their top
@@ -415,7 +415,10 @@ portal at every tunnel mouth instead:
   the ground behind and above every wall is cut down to the wall's top and rises from it at
   1.5 m per metre (`CUT_SLOPE`; `portals:cellsCut`): the hillside meets the coping cleanly
   instead of the wall reaching up the hillside, and beyond a wing's end it rises from the wall's
-  last top. None of this touches ground within 8 m of another drawn way (the approach and its
+  last top. In the bore (lined for 6 m and closed by a dark plane there) and a terrain cell
+  beyond, the ground goes under the floor, so none shows inside the opening; the portal's cap
+  covers it up to the coping. Beside it the ground stands at least at the coping, falling away
+  beyond the bore at the same slope. None of this touches ground within 8 m of another drawn way (the approach and its
   simple continuations excepted).
 
 The feature (domain `portals`, `pt:<way>:<end>`) is a point on the formation at the mouth, its yaw

@@ -157,6 +157,7 @@ function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext
   const face = (entry.face as Spec | undefined) ?? {};
   const ground = kit.sheet(mats.part(face, 'materials/ground/rock', '#948e80'));
   const half = width / 2;
+  const bore = num(inputs.boreM, 8);
   const topAt = (o: number): number => {
     if (!tops.length) return clear + 1;
     const x = (o + halfFace) / step;
@@ -183,10 +184,11 @@ function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext
     const bot: [number, number] = Math.abs(o) < half ? [Math.max(0, soffit(a)), Math.max(0, soffit(b))] : [-1, -1];
     const top: [number, number] = [topAt(a) + 0.3, topAt(b) + 0.3];
     if (Math.max(top[0] - bot[0], top[1] - bot[1]) > 0.05) slab(wall, axis, [S - T, a], [S - T, b], [T, 0], bot, top);
-    // The cap: ground over the strip behind the face, up to the hillside.
+    // The cap: ground over the bore behind the face, up to the coping (the pipeline keeps the
+    // terrain out of the bore and at the coping beside it).
     const capBot = (x: number): number => (Math.abs(x) < half + 0.6 ? archAt(Math.min(Math.abs(x), half), width, clear) + 0.6 : -1);
     const cb: [number, number] = [capBot(a), capBot(b)], ct: [number, number] = [topAt(a) + 0.05, topAt(b) + 0.05];
-    if (lod <= 2 && Math.max(ct[0] - cb[0], ct[1] - cb[1]) > 0.05) slab(ground, axis, [S, a], [S, b], [cap + 1, 0], cb, ct);
+    if (lod <= 2 && Math.max(ct[0] - cb[0], ct[1] - cb[1]) > 0.05) slab(ground, axis, [S, a], [S, b], [Math.max(cap + 1, bore + 4), 0], cb, ct);
   }
   // A band round the opening (voussoirs or a concrete frame).
   if (lod <= 1) {
@@ -200,7 +202,6 @@ function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext
     for (const k of [-1, 1]) band.block(axis, S - T - 0.06, k * (half + 0.2), 0, 0.12, 0.4, archAt(half * 0.999, width, clear));
   }
   // The bore: lined walls and arch a few metres in, the floor, and a dark plane.
-  const bore = 8;
   const spring = archAt(half, width, clear);
   for (const k of [-1, 1]) wall.sweep(axis, rect(k * half, k * (half + 0.4), -0.2, spring), S, S + bore, bore);
   const n = lod <= 1 ? 10 : 4;

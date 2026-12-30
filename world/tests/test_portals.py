@@ -187,6 +187,21 @@ class Layout(unittest.TestCase):
         self.assertAlmostEqual(at(self.dtm, 100, 130), at(Grid(0, 200, 2, self.original), 100, 130), places=3)
         self.assertGreater(self.stats["portals:cellsCut"], 0)
 
+    def test_a_low_hill_is_filled_over_the_bore(self):
+        # A hillside only 3 m above the way behind the mouth: in the lined bore the ground goes
+        # under the floor, beside it it is brought up to the coping (it cannot show inside the
+        # opening; the generator's cap covers the bore).
+        low = np.minimum(hill(), FORMATION + 3.0)
+        dtm = Grid(0.0, 200.0, 2.0, low.copy())
+        feats, _, _ = portals.extract(AreaStub(), OSM, dtm, 0.0, [way_feature(APPROACH, "rail"), way_feature(ROAD, "roads")], box(0, 0, 200, 200), low)
+        coping = feats[0]["inputs"]["faceTopM"][len(feats[0]["inputs"]["faceTopM"]) // 2]
+        self.assertEqual(coping, portals.OPENING["metre"][1] + portals.COVER_MIN_M)
+        self.assertAlmostEqual(at(dtm, 100, 106), FORMATION - 0.3, places=2)
+        half_face = len(feats[0]["inputs"]["faceTopM"]) // 2 * portals.FACE_STEP_M
+        self.assertAlmostEqual(at(dtm, 106, 106), FORMATION + coping - portals.CUT_SLOPE * (6 - half_face), places=2)
+        # Beyond the bore it falls away again to the hillside.
+        self.assertAlmostEqual(at(dtm, 100, 130), FORMATION + 3.0, places=3)
+
 
 class OtherWays(unittest.TestCase):
     def test_no_wall_in_another_way(self):
