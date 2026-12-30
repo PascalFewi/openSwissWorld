@@ -148,7 +148,7 @@ class Facades:
         With `widths`, also the width at each point (`station_widths`), None where it would not
         vary; the line then moves by what that width needs at each point, and the width follows
         the gap right to the ends (the junctions draw each arm at its end's width). The move fades
-        out over TAPER_M towards both ends."""
+        out over TAPER_M towards both ends; there the street narrows by what it did not move."""
         if self.tree is None or len(pts) < 3:
             return (pts, None, None) if widths else (pts, None)
         d = np.gradient(pts, axis=0)
@@ -200,6 +200,10 @@ class Facades:
             push = spread(np.maximum(push, 0)) - spread(np.maximum(-push, 0))
             push = np.convolve(np.concatenate([[push[0]] * 2, push, [push[-1]] * 2]), np.ones(5) / 5, "valid")
         moved = pts + left * (push * taper)[:, None]
+        if ws is not None:
+            # Where the move fades out towards an end, the street narrows by what it did not move
+            # (down to the class's least width), so the facade stays out of it there too.
+            ws = np.round(np.maximum(np.minimum(ws, ws - 2 * np.abs(push) * (1 - taper)), min_width), 2)
         # Only moved (a facade on one side, room on the other): the street keeps its own profile.
         w_out = round(new_w, 1) if new_w < width - 0.05 else None
         if not widths:

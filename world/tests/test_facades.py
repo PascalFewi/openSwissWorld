@@ -131,6 +131,11 @@ class Ends(unittest.TestCase):
         out, _ = facades.Facades(house).fit(street(), 3.0, 2.5)
         self.assertAlmostEqual(float(out[-1][1]), 0.0)
         self.assertLess(float(out[26][1]), -0.1)  # x = 52, 8 m from the end
+        # With widths, the end narrows by what it did not move: the house stays out of it.
+        held, _, ws = facades.Facades([box(50, 1.5, 70, 8)]).fit(street(), 3.0, 2.5, widths=True)
+        self.assertAlmostEqual(float(held[-1][1]), 0.0)
+        self.assertLessEqual(float(ws[-1]) / 2, 1.5 - facades.MARGIN_M + 0.01)
+        self.assertGreaterEqual(float(ws[-1]), 2.5 - 1e-6)
 
     def test_a_street_ending_inside_a_building_is_cut_there(self):
         # A residential street (cut only through PASSAGE_MIN_M of a building) whose end is 1 m

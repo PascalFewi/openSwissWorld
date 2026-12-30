@@ -494,7 +494,8 @@ footprints instead, the same rule everywhere:
   audit's `buildings` check measures each segment at its own width.
 - **Line**: where a facade is nearer than half the width (on one side, or both), the line moves
   away from it by what it needs, tapered over 6 m at the ends (a dead end is not bent at its tip:
-  where it ends at a building it is cut instead, below); where both are near, it runs in
+  where it ends at a building it is cut instead, below); where the move fades out, the street
+  narrows by what it did not move, down to its class's least width; where both are near, it runs in
   the middle. Moved only, a street keeps its own profile. Besides the rays, the nearest building
   in any direction counts on its side (a corner passed diagonally, a narrow building between two
   rays), and a building only a few metres long gets the full move, not a smoothed fraction.
