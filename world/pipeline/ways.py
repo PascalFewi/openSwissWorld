@@ -20,6 +20,7 @@ from . import aerial as aerial_
 from . import bridges as bridges_
 from . import facades as facades_
 from . import junctions as junctions_
+from . import portals as portals_
 from . import profiles as profiles_
 from . import rivers as rivers_
 from .area import Area
@@ -135,7 +136,8 @@ class Carver:
         return (slice(r0, r1 + 1), slice(c0, c1 + 1)), t, dist
 
     def road(self, pts: np.ndarray, h: np.ndarray, half: float, fade: float = 2.5,
-             space: np.ndarray | None = None, floor: np.ndarray | None = None, filler: bool = False) -> None:
+             space: np.ndarray | None = None, floor: np.ndarray | None = None, filler: bool = False,
+             stop: tuple[float | None, float | None] = (None, None)) -> None:
         """The terrain under the road at its height, a flat shoulder one cell wide, fading out.
 
         `filler` (the ground between the arms of a junction): never takes a node that lies fully
@@ -145,9 +147,20 @@ class Carver:
         `space` (n × 2, left and right of the direction of travel): where facades line the
         street, the distance from the centre line to them (the street space, street_space()); the
         terrain is flat out to it, at the road's height but not below `floor` (n × 2: the base of
-        the facing building, so no wall is left standing on air)."""
+        the facing building, so no wall is left standing on air).
+
+        `stop` (start, end): at an end that is a tunnel portal, the carve ends this far beyond the
+        end on a plane square to the line (portals.py: the portal face stands there and its cap
+        covers the rest), not with a rounded pit into the hillside."""
         shoulder = half + self.dtm.step + 0.3
         far = shoulder if space is None else max(shoulder, float(np.max(space)))
+        planes = []
+        for at, nb, beyond in ((pts[0], pts[min(1, len(pts) - 1)], stop[0]), (pts[-1], pts[max(len(pts) - 2, 0)], stop[1])):
+            if beyond is not None:
+                d = np.asarray(at, float) - np.asarray(nb, float)
+                n = float(np.linalg.norm(d))
+                if n > 1e-6:
+                    planes.append((np.asarray(at, float), d / n, float(beyond)))
         for i in range(len(pts) - 1):
             got = self._cells(pts[i], pts[i + 1], far + fade)
             if got is None:
@@ -169,6 +182,11 @@ class Carver:
             reach = flat + fade
             x = np.clip((reach - dist) / fade, 0, 1)
             w = x * x * (3 - 2 * x)
+            if planes:
+                ee = self.dtm.e0 + np.arange(sl[1].start, sl[1].stop)[None, :] * self.dtm.step
+                nn = self.dtm.n1 - np.arange(sl[0].start, sl[0].stop)[:, None] * self.dtm.step
+                for at, out, beyond in planes:
+                    w = np.where((ee - at[0]) * out[0] + (nn - at[1]) * out[1] > beyond, 0.0, w)
             sb, st, sc, tk = self.best[sl], self.target[sl], self.closest[sl], self.taken[sl]
             better = (w > sb) | ((w >= 1) & (sb >= 1) & (dist < sc))
             if filler:
@@ -315,6 +333,8 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
         for item in osm_data["lines"] if len(item["line"]) > 1 and (cls := profile_class(item["tags"]))
         for piece in _clip_lines(np.array(item["line"], float), clip)
     ]
+    # Tunnel mouths (portals.py): the carve of a way ends at the portal face.
+    mouths = portals_.mouth_points(osm_data)
     portals = {
         junctions_.key(item["line"][e]) for item in osm_data["lines"] if len(item["line"]) > 1
         and (item["tags"].get("tunnel") not in (None, "no") or item["tags"].get("covered") == "yes") for e in (0, -1)
@@ -492,7 +512,8 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                         if hw not in PATHS and not bridge:
                             # Pavements and forecourts up to the facades at the road's height.
                             street = street_space(facades, dtm, pts, width / 2)
-                            carver.road(pts, h, width / 2, space=street[0] if street else None, floor=street[1] if street else None)
+                            carver.road(pts, h, width / 2, space=street[0] if street else None, floor=street[1] if street else None,
+                                        stop=portals_.carve_stops(mouths, pts))
                         if bridge:
                             decks.append((pts, h, width / 2))
                         clear.append((pts, width))
@@ -506,7 +527,7 @@ def extract(area: Area, osm_data: dict, dtm: Grid, base_m: float, air: aerial_.A
                         if g is not None:
                             inputs["gaugeMm"] = g
                         if not bridge:
-                            carver.road(pts, h, 2.2)
+                            carver.road(pts, h, 2.2, stop=portals_.carve_stops(mouths, pts))
                         else:
                             decks.append((pts, h, 2.2))
                         clear.append((pts, 4.4))

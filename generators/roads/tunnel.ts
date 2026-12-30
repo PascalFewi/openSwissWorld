@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import type { Entry } from '../../core/catalogue.ts';
 import type { BuildContext, Generator, Lod, Vec2 } from '../../core/generator.ts';
-import { Kit, lineOf, Materials, num, Path, pointOf, rect, sizeOf, STEP } from './common.ts';
+import { Kit, lineOf, Materials, num, Path, pointOf, rect, type Sheet, sizeOf, STEP, type Vec3 } from './common.ts';
 import { showroomRoad } from './structure-study.ts';
 import { GPT, plot05b, Study } from './study.ts';
 
@@ -88,12 +88,164 @@ function drawHood(kit: Kit, mats: Materials, ctx: BuildContext, hood: Hood, path
   }
 }
 
+/** Numbers of an input list, or []. */
+function list(v: unknown): number[] {
+  return Array.isArray(v) ? v.map(Number).filter((x) => Number.isFinite(x)) : [];
+}
+
+/** Height of the opening's soffit at lateral offset o (segmental arch on straight walls). */
+export function archAt(o: number, width: number, clear: number): number {
+  const half = width / 2;
+  const rise = Math.min(half, clear * 0.45);
+  const spring = clear - rise;
+  const u = Math.min(1, Math.abs(o) / half);
+  return spring + rise * Math.sqrt(1 - u * u);
+}
+
+/**
+ * A wall piece on a path between stations/offsets a and b (its front edge), `back` = the (along,
+ * across) step to its back face, with bottoms and tops (above the path) at a and at b: a solid
+ * whose top slopes from a to b, so a row of pieces gives a wall with a smooth top. Faces are wound
+ * outwards.
+ */
+export function slab(sheet: Sheet, path: Path, a: Vec2, b: Vec2, back: Vec2, bottom: [number, number], top: [number, number]): void {
+  const at = (p: Vec2, k: number, y: number): Vec3 => path.at(p[0] + back[0] * k, p[1] + back[1] * k, y);
+  const v: Vec3[] = [at(a, 0, bottom[0]), at(b, 0, bottom[1]), at(b, 1, bottom[1]), at(a, 1, bottom[0])];
+  v.push(at(a, 0, top[0]), at(b, 0, top[1]), at(b, 1, top[1]), at(a, 1, top[0]));
+  const c = v.reduce((m, p) => [m[0] + p[0] / 8, m[1] + p[1] / 8, m[2] + p[2] / 8] as Vec3, [0, 0, 0] as Vec3);
+  const face = (i: number, j: number, k: number, l: number): void => {
+    const [p, q, r, w] = [v[i]!, v[j]!, v[k]!, v[l]!];
+    const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], t = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    const n = [u[1]! * t[2]! - u[2]! * t[1]!, u[2]! * t[0]! - u[0]! * t[2]!, u[0]! * t[1]! - u[1]! * t[0]!];
+    const out = n[0]! * (p[0] - c[0]) + n[1]! * (p[1] - c[1]) + n[2]! * (p[2] - c[2]);
+    if (out >= 0) sheet.quad(p, q, r, w);
+    else sheet.quad(p, w, r, q);
+  };
+  face(0, 1, 5, 4); // front
+  face(2, 3, 7, 6); // back
+  face(4, 5, 6, 7); // top
+  face(0, 3, 2, 1); // bottom
+  face(3, 0, 4, 7); // end a
+  face(1, 2, 6, 5); // end b
+}
+
+/**
+ * A portal measured at a tunnel mouth (world/pipeline/portals.py; docs/domains/infrastructure.md
+ * part 3). Local frame: the mouth on the formation at the origin, +x into the tunnel, offsets to
+ * the left of that direction. A face wall square to the axis with the opening, its top along the
+ * hillside behind it (`faceTopM` every `faceStepM` from right to left; negative where another way
+ * passes: no wall there); a cap of ground over the
+ * strip behind the face (`capM`); a lined bore a few metres in, closed by a dark plane; wing walls
+ * flaring out along the approach on both sides from `wingOffsetM`, `wingThickM` thick (`wingTopM`:
+ * left, right; their tops along the ground outside them every `wingStepM`).
+ */
+function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext): void {
+  const inputs = ctx.inputs;
+  const hood = (entry.hood as Hood | undefined) ?? {};
+  const lod = ctx.lod;
+  const width = num(inputs.openingM, hood.clearWidthM ?? 7.96);
+  const clear = num(inputs.clearM, hood.clearHeightM ?? 5.53);
+  const step = num(inputs.faceStepM, 1);
+  const tops = list(inputs.faceTopM);
+  const halfFace = ((tops.length - 1) * step) / 2;
+  const cap = num(inputs.capM, 2.5);
+  const T = 0.8; // face wall thickness, standing in front of the mouth
+  const axis = new Path([[-30, 0], [40, 0]]);
+  const S = 30; // station of the mouth on the axis path
+  const wall = kit.sheet(mats.part(hood, 'materials/wall/plaster', '#ada899'));
+  const face = (entry.face as Spec | undefined) ?? {};
+  const ground = kit.sheet(mats.part(face, 'materials/ground/rock', '#948e80'));
+  const half = width / 2;
+  const topAt = (o: number): number => {
+    if (!tops.length) return clear + 1;
+    const x = (o + halfFace) / step;
+    const i = Math.max(0, Math.min(tops.length - 1, Math.floor(x)));
+    const j = Math.min(tops.length - 1, i + 1);
+    const a = Math.max(0, tops[i]!), b = Math.max(0, tops[j]!);
+    return a + (b - a) * Math.max(0, Math.min(1, x - i));
+  };
+  // A negative top: another way passes there, no wall.
+  const open = (o: number): boolean => tops.length > 0 && tops[Math.max(0, Math.min(tops.length - 1, Math.round((o + halfFace) / step)))]! < 0;
+  // Face wall, in vertical strips with sloping tops: finer over the opening, whose soffit is the arch.
+  const strips: Array<[number, number]> = [];
+  for (let o = -halfFace; o < halfFace - 1e-6; ) {
+    const fine = Math.abs(o) < half + 0.5 && lod <= 1;
+    const w = Math.min(fine ? 0.25 : 0.5, halfFace - o);
+    strips.push([o, o + w]);
+    o += w;
+  }
+  const soffit = (o: number): number => (Math.abs(o) < half - 1e-6 ? archAt(o, width, clear) : -1);
+  for (const [a, b] of strips) {
+    const o = (a + b) / 2;
+    if (open(o)) continue;
+    // A strip that straddles the opening's edge keeps the wall's foot.
+    const bot: [number, number] = Math.abs(o) < half ? [Math.max(0, soffit(a)), Math.max(0, soffit(b))] : [-1, -1];
+    const top: [number, number] = [topAt(a) + 0.3, topAt(b) + 0.3];
+    if (Math.max(top[0] - bot[0], top[1] - bot[1]) > 0.05) slab(wall, axis, [S - T, a], [S - T, b], [T, 0], bot, top);
+    // The cap: ground over the strip behind the face, up to the hillside.
+    const capBot = (x: number): number => (Math.abs(x) < half + 0.6 ? archAt(Math.min(Math.abs(x), half), width, clear) + 0.6 : -1);
+    const cb: [number, number] = [capBot(a), capBot(b)], ct: [number, number] = [topAt(a) + 0.05, topAt(b) + 0.05];
+    if (lod <= 2 && Math.max(ct[0] - cb[0], ct[1] - cb[1]) > 0.05) slab(ground, axis, [S, a], [S, b], [cap + 1, 0], cb, ct);
+  }
+  // A band round the opening (voussoirs or a concrete frame).
+  if (lod <= 1) {
+    const band = kit.sheet(mats.lib('materials/stone/masonry', '#8f8a7f'));
+    const n = 16;
+    for (let j = 0; j < n; j++) {
+      const o0 = -half + (width * j) / n, o1 = -half + (width * (j + 1)) / n;
+      const y0 = archAt(o0, width, clear), y1 = archAt(o1, width, clear);
+      band.block(axis, S - T - 0.06, (o0 + o1) / 2, Math.min(y0, y1), 0.12, o1 - o0 + 0.01, Math.abs(y1 - y0) + 0.45);
+    }
+    for (const k of [-1, 1]) band.block(axis, S - T - 0.06, k * (half + 0.2), 0, 0.12, 0.4, archAt(half * 0.999, width, clear));
+  }
+  // The bore: lined walls and arch a few metres in, the floor, and a dark plane.
+  const bore = 8;
+  const spring = archAt(half, width, clear);
+  for (const k of [-1, 1]) wall.sweep(axis, rect(k * half, k * (half + 0.4), -0.2, spring), S, S + bore, bore);
+  const n = lod <= 1 ? 10 : 4;
+  for (let j = 0; j < n; j++) {
+    const o0 = -half + (width * j) / n, o1 = -half + (width * (j + 1)) / n;
+    const y0 = archAt(o0, width, clear), y1 = archAt(o1, width, clear);
+    const q: Array<[number, number]> = [[o0, y0 + 0.4], [o0, y0], [o1, y1], [o1, y1 + 0.4]];
+    wall.sweep(axis, q, S, S + bore, bore);
+  }
+  kit.sheet(mats.surface(hood.floor?.surface, 'materials/road/asphalt', '#595e64')).band(axis, -half, half, 0.005, S - T, S + bore, 2);
+  const dark = axis.at(S + bore - 0.1);
+  kit.sheet(mats.plain('#11161a', 1)).box(dark[0], -0.2, dark[2], 0.1, clear + 0.3, width + 0.1, 0);
+  // Wing walls along the approach from inside the carve's edge (`wingOffsetM`), flaring out, one
+  // terrain cell thick (`wingThickM`), tops along the ground outside them.
+  const wings = Array.isArray(inputs.wingTopM) ? (inputs.wingTopM as unknown[]) : [];
+  const flare = (num(inputs.wingFlareDeg, 10) * Math.PI) / 180;
+  const wstep = num(inputs.wingStepM, 1);
+  const off = num(inputs.wingOffsetM, half + 0.3);
+  const thick = num(inputs.wingThickM, 0.5);
+  [1, -1].forEach((side, w) => {
+    const wt = list(wings[w]);
+    if (wt.length < 2) return;
+    const L = (wt.length - 1) * wstep;
+    // Offsets to the left are towards −z in the local frame; the wall runs from the face outwards.
+    const z0 = -side * off;
+    const start: Vec2 = [S - 30, z0];
+    const end: Vec2 = [start[0] - L * Math.cos(flare), z0 - side * L * Math.sin(flare)];
+    const path = new Path([start, end]);
+    // Front face on the line, the wall away from the way; a sloping top 0.2 m over the ground.
+    for (let i = 0; i + 1 < wt.length; i++)
+      slab(wall, path, [i * wstep, 0], [(i + 1) * wstep + 0.02, 0], [0, -side * thick], [-1, -1], [wt[i]! + 0.2, wt[i + 1]! + 0.2]);
+  });
+}
+
 export const tunnelPortal: Generator = {
   kind: 'tunnel-portal',
   anchor: 'point',
   build(entry, ctx) {
     const mats = new Materials(ctx);
     const kit = new Kit();
+    if (ctx.inputs.portal === true && ctx.anchor?.type === 'point') {
+      mappedPortal(kit, mats, entry, ctx);
+      const group = new THREE.Group();
+      group.add(kit.build(entry.id));
+      return { object: group, size: sizeOf(group) };
+    }
     const hood = (entry.hood as Hood | undefined) ?? {};
     // Showroom: GPT's portal at the origin with the tunnel running towards +z (study.js 48–49).
     const showroom = !ctx.anchor;

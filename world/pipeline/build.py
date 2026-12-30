@@ -19,7 +19,8 @@ import numpy as np
 from PIL import Image
 from pyproj import Transformer
 
-from . import aerial, alignment, bridges, buildings, landcover, lifts, literal, osm, points, register, terrain, trees, ways
+from . import aerial, alignment, bridges, buildings, landcover, lifts, literal, osm, points, portals, register, terrain, trees, ways
+from shapely.geometry import box
 from .area import load_areas
 
 WORLD = Path(__file__).resolve().parents[1]
@@ -73,8 +74,11 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
     solid = [f for f in b_feats if not ((f.get("inputs") or {}).get("coversRail") or ((f.get("inputs") or {}).get("osm") or {}).get("building") == "roof")]
     osm_data, a_stats = alignment.align(osm_data, area.region, points.footprints_of(area, solid))
     step("alignment", json.dumps(a_stats))
+    uncarved = dtm.h.copy()  # the hillside the portals' wing walls retain (portals.py)
     w_feats, w_unplaced, w_stats, clear = ways.extract(area, osm_data, dtm, base_m, air, urban, bridges.Surface(area, cache), points.footprints_of(area, b_feats))
     step("ways", json.dumps(w_stats))
+    pt_feats, pt_unplaced, pt_stats = portals.extract(area, osm_data, dtm, base_m, w_feats, box(area.e0, area.n0, area.e1, area.n1), uncarved)
+    step("portals", json.dumps(pt_stats))
     g_feats, lc, forests, g_stats = landcover.extract(area, osm_data, dtm, base_m, slope, aspect, urban)
     step("landcover", f"{len(g_feats)} polygons")
     t_feats, t_unplaced, t_stats = trees.extract(area, cache, dtm, base_m, air, clear, lc.at, urban, forests)
@@ -108,9 +112,9 @@ def build(area_id: str, cache: Path, pbf: Path, out_root: Path, ortho_size: int 
         "version": VERSION,
         "area": area.id,
         "background": background,
-        "features": b_feats + w_feats + g_feats + t_feats + p_feats + l_feats,
-        "unplaced": b_unplaced + w_unplaced + t_unplaced + p_unplaced + l_unplaced,
-        "stats": {"alignment": a_stats, "buildings": b_stats, "ways": w_stats, "landcover": g_stats, "trees": t_stats, "points": p_stats, "lifts": l_stats},
+        "features": b_feats + w_feats + pt_feats + g_feats + t_feats + p_feats + l_feats,
+        "unplaced": b_unplaced + w_unplaced + pt_unplaced + t_unplaced + p_unplaced + l_unplaced,
+        "stats": {"alignment": a_stats, "buildings": b_stats, "ways": w_stats, "portals": pt_stats, "landcover": g_stats, "trees": t_stats, "points": p_stats, "lifts": l_stats},
     }
     (out / "features.json").write_text(json.dumps(features, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     to_wgs = Transformer.from_crs(2056, 4326, always_xy=True)

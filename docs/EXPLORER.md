@@ -365,6 +365,16 @@ every bridge in every area:
   concrete beam bridges, longer ones in Graubünden stone arch viaducts, elsewhere steel trusses;
   tram tracks never make a railway truss.
 
+### Tunnel portals
+
+Every tunnel mouth (an end of a `tunnel=yes` railway or road where a drawn way of the same family
+continues) gets a portal, `portals` feature `pt:<way>:<end>` (world/pipeline/portals.py; rules in
+[infrastructure](domains/infrastructure.md#3-tunnel-portals)): the approach's carve stops 2.5 m
+behind the mouth, a face wall with the opening stands at the mouth with its top along the
+hillside, and wing walls retain the cut along the approach; the ground in front of them is lowered
+to the way and the hillside behind them kept. Build stats: `portals`, `portals:rail`,
+`portals:road`, `portals:noWay`, `portals:cellsLowered`, `portals:cellsRetained`.
+
 ### Profiles
 
 Railways and roads change grade along vertical curves; heights read from the terrain alone are
@@ -615,7 +625,7 @@ Written by `world/place.ts` with `placeFeatures()` from `world/format.ts`:
 Decision order per feature domain: buildings → `buildings`; roads → `roads` then `road-surface`;
 rail → `transit`; waterways and lakes → `water-body`; ground → `ground` (and `vegetation` for
 forest, orchard, heath, scrub); trees and hedges → `vegetation`; points → `pois`, then `props`
-when the POI table says `assets/props/none`. A decision that names an id missing from the
+when the POI table says `assets/props/none`; bridges and tunnel portals → `road-structures`. A decision that names an id missing from the
 catalogue, or "none", goes to `unplaced`. `checkPlacements()` checks a document (used by the tests
 and on load).
 

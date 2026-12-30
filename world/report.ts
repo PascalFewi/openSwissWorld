@@ -42,7 +42,7 @@ export function areaReport(area: string): string {
   out.push(`Ground without a polygon: \`${doc.background.id}\`${doc.background.rule.default ? ' (default)' : ''}\n`);
   out.push('**Placements per domain**\n');
   out.push(table(Object.entries(s.byDomain).sort((a, b) => b[1] - a[1]), ['domain', 'count']));
-  const domains = ['buildings', 'trees', 'roads', 'rail', 'waterways', 'water', 'ground', 'vegetation-area', 'hedges', 'points', 'lifts', 'bridges'];
+  const domains = ['buildings', 'trees', 'roads', 'rail', 'waterways', 'water', 'ground', 'vegetation-area', 'hedges', 'points', 'lifts', 'bridges', 'portals'];
   for (const d of domains) {
     const ids: Record<string, number> = {};
     for (const p of doc.placements) if (p.domain === d) ids[p.id] = (ids[p.id] ?? 0) + 1;

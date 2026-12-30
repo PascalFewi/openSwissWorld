@@ -1,4 +1,4 @@
-# Infrastructure: alignment and bridges
+# Infrastructure: alignment, bridges and tunnel portals
 
 These are the engineering rules for roads, railways and trams, and for the structures that carry
 them. The pipeline applies them the same way everywhere. Every rule here has an automatic check
@@ -375,7 +375,43 @@ node of the bridge way or mapped with `layer` ≥ 1. Where the deck is less than
 ground (its ends), the prop stays on the ground. Before, every prop took the terrain height, so
 props on decks were sunk under them or poked through them.
 
-## 3. Validation
+## 3. Tunnel portals
+
+A way tagged `tunnel=yes` is not drawn. Where a railway or a road leaves it, the approach's terrain
+carve used to run on into the hillside and leave a bare slot. `world/pipeline/portals.py` puts a
+portal at every tunnel mouth instead:
+
+- **Mouths.** An end of a `tunnel=yes` way (a railway, or a road that is not a path) that is a node
+  of a drawn way of the same family, at least 5 m inside the area. Galleries
+  (`tunnel=avalanche_protector`), culverts and building passages get none. Mouths within 9 m of
+  each other that face the same way (two tracks, two carriageways in one bore) are one portal.
+  A mouth where no drawn way ends is `unplaced` ("no drawn way ends at the tunnel mouth").
+- **The carve stops.** At an end that is a mouth, the approach's carve (`ways.Carver.road`,
+  `stop`) ends on a plane square to the line, `PORTAL_CARVE_M` = 2.5 m behind the mouth, without
+  the round cap that dug into the hill.
+- **Face.** A wall square to the axis at the mouth, with the opening: per way 4.8 × 6.0 m (standard
+  gauge), 4.2 × 5.0 m (metre gauge), 4.0 × 4.8 m (tram), 4.4 × 4.6 m (metro), or the carriageway
+  plus 1 m each side × 4.8 m (roads); a segmental arch on straight walls. Its top follows the
+  hillside 3.5 m behind the mouth (every metre across), at least 1 m over the opening and at most
+  30 m. A cap of ground covers the strip behind the face where the carve stopped. The bore is lined
+  for 8 m and closed by a dark plane.
+- **Wing walls.** On both sides from the face, inside the edge of the approach's flat carve
+  (2 m beyond the carved half width), flaring out by 10° along the approach. Their top follows the
+  ground just behind them (the terrain before the carve), every metre, until it is less than
+  0.6 m above the way, at most 20 m. A wall still tall at 20 m steps down (2 m per metre) to the
+  ground beyond its end. They are two terrain cells (4 m) thick.
+- **Terrain.** In front of a wing wall and under its first cell, the ground is lowered to the
+  approach's formation, so the hillside cannot poke through the wall; behind it, ground that the
+  approach's carve took away is put back, so the wall holds the hillside. Neither touches ground
+  within 8 m of another drawn way (the approach and its simple continuations excepted).
+
+The feature (domain `portals`, `pt:<way>:<end>`) is a point on the formation at the mouth, its yaw
+into the tunnel. rules/road-structures.yaml chooses `rail-portal` or `road-portal`, and the
+`tunnel-portal` generator (generators/roads/tunnel.ts) draws the measured layout. Tests:
+`world/tests/test_portals.py` (mouths, grouping, openings, the carve stop, the layout, the ground
+around the wings) and `tests/roads.test.ts` (the opening stays clear, the wings are drawn).
+
+## 4. Validation
 
 `python -m pipeline.audit` checks each rule over all areas:
 

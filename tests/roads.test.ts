@@ -312,3 +312,39 @@ test('roads: bridge types follow their spans', () => {
   assert.equal(pick(t, { osm: { highway: 'tertiary', bridge: 'yes' }, urban: 'town-centre', spanM: 20 }), 'assets/structures/stone-arch-bridge');
   assert.equal(pick(t, { osm: { highway: 'footway', bridge: 'yes' }, footbridge: true, clearSpanM: 80, elevationM: 400 }), 'assets/structures/suspension-footbridge');
 });
+
+test('roads: a mapped tunnel portal keeps its opening clear and retains the cut with wing walls', async () => {
+  const { archAt } = await import('../generators/roads/tunnel.ts');
+  const width = 4.2, clear = 5;
+  assert.ok(Math.abs(archAt(0, width, clear) - clear) < 1e-9, 'the crown is at the clear height');
+  assert.ok(archAt(width / 2, width, clear) < clear && archAt(width / 2, width, clear) > clear / 2, 'springing line below the crown');
+  const tops = Array.from({ length: 15 }, (_, i) => 8 + Math.abs(i - 7) * 0.5);
+  const inputs = {
+    portal: true, openingM: width, clearM: clear, faceStepM: 1, faceTopM: tops, capM: 2.5,
+    wingOffsetM: 4.2, wingThickM: 4, wingFlareDeg: 10, wingStepM: 1, wingTopM: [[9, 8, 7, 6, 5], [3, 1]],
+  };
+  const built = builder.build('assets/structures/rail-portal', { seed: 1, lod: 1, anchor: { type: 'point', at: [0, 0], heading: 0 }, inputs });
+  built.object.updateMatrixWorld(true);
+  let inOpening = 0, wing = 0, minX = Infinity;
+  const v = new THREE.Vector3();
+  built.object.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const pos = m.geometry.getAttribute('position');
+    for (let i = 0; i + 2 < pos.count; i += 3) {
+      // Triangle centroids in the portal's frame: +x into the tunnel, the face just in front of x = 0.
+      const c = [0, 0, 0];
+      for (let k = 0; k < 3; k++) {
+        v.fromBufferAttribute(pos, i + k).applyMatrix4(m.matrixWorld);
+        c[0] += v.x / 3; c[1] += v.y / 3; c[2] += v.z / 3;
+      }
+      minX = Math.min(minX, c[0]!);
+      if (c[0]! > -0.7 && c[0]! < -0.1 && Math.abs(c[2]!) < width / 2 - 0.3 && c[1]! > 0.3 && c[1]! < archAt(c[2]!, width, clear) - 0.3) inOpening++;
+      if (c[0]! < -2 && Math.abs(c[2]!) > 4) wing++;
+    }
+  });
+  assert.equal(inOpening, 0, 'nothing closes the opening');
+  assert.ok(wing > 0, 'wing walls along the approach');
+  assert.ok(minX < -3.5 && minX > -6, `the longer wing reaches 4 m out (${minX})`);
+  disposeGeometries(built.object);
+});
