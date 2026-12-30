@@ -55,6 +55,8 @@ vOswWorld = transpose( mat3( viewMatrix ) ) * ( mvPosition.xyz - viewMatrix[ 3 ]
 
 const FRAGMENT_PARS = /* glsl */ `
 #define OSW_LIGHT
+// Strength of the backlit slopes' bounce (SKY_VIEW).
+#define OSW_AWAY 2.5
 varying vec3 vOswWorld;
 uniform float oswLightOn;
 uniform highp sampler2D oswTerrainLight;
@@ -108,6 +110,13 @@ if ( oswLightOn > .5 ) {
   vec3 oswFill = oswBounce * ( 1. - .3 * oswDepth );
   irradiance *= oswSee;
   iblIrradiance = iblIrradiance * oswSee + oswFill * ( 1. - oswSee );
+  // Ground facing away from the sun (a backlit slope) looks across at ground that faces the sun,
+  // lit brighter than the mean ground below the sky dome's horizon: the lower part of its view
+  // gets the bounce of sunlit surroundings. Walls (normal near horizontal) are left as they are.
+  vec3 oswNw = normalize( ( vec4( normal, 0. ) * viewMatrix ).xyz );
+  vec2 oswSh = oswSunDir.xz / max( 1e-4, length( oswSunDir.xz ) );
+  float oswAway = max( 0., - dot( oswNw.xz, oswSh ) ) * smoothstep( .15, .35, oswNw.y ) * ( 1. - oswNw.y );
+  iblIrradiance += OSW_AWAY * oswBounce * oswAway;
   #if defined( RE_IndirectSpecular )
   // Reflections see more open sky than the diffuse light does (along a street, the sky at its end).
   float oswSeeR = mix( 1., oswSee, .6 );

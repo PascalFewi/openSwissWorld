@@ -14,6 +14,10 @@
  *   wind);
  * - where: open ground, wild cover (a land cover whose ground layer is vegetation) and built
  *   ground (villages: the lawns between the houses), wherever the photo is green (`at`);
+ * - green means vegetation (`green`): green over red and blue together and over blue alone, with
+ *   some colour at all (a grey pixel with a faint green cast is paving: chroma under about 10 %
+ *   of its brightness gets nothing; grey-cyan paving, shade and the smears left where the photo
+ *   was cleared of the ways are not grass);
  * - height: open ground whose catalogue surface flowers (meadows, pastures) and wild cover grow
  *   0.2–0.55 m tall grass, other open ground and built ground (lawns, parks) 0.08–0.26 m;
  * - beyond 10 m the tufts thin out to half towards the radius and grow a little wider instead;
@@ -188,6 +192,15 @@ export class Meadow {
     return { slot, grass, r: this.photo[i]! / 255, g: this.photo[i + 1]! / 255, b: this.photo[i + 2]! / 255 };
   }
 
+  /**
+   * Greenness of the photo (sRGB 0-1) as vegetation: 2g - r - b, but at most twice g - b, so a
+   * grey-cyan pixel (paving, shade) is not green, and none on a nearly grey pixel.
+   */
+  private green(a: { r: number; g: number; b: number }): number {
+    const hi = Math.max(a.r, a.g, a.b), lo = Math.min(a.r, a.g, a.b);
+    return Math.min(2 * a.g - a.r - a.b, 2 * (a.g - a.b)) * THREE.MathUtils.smoothstep((hi - lo) / Math.max(hi, 0.01), 0.06, 0.14);
+  }
+
   update(eye: THREE.Vector3, enabled: boolean): void {
     const ground = this.field.at(eye.x, eye.z);
     const show = enabled && eye.y - ground < MAX_EYE_M;
@@ -203,7 +216,7 @@ export class Meadow {
         if (d > TUFT_R) continue;
         const a = this.at(x, z);
         if (!a.grass) continue;
-        const green = 2 * a.g - a.r - a.b;
+        const green = this.green(a);
         const lum = 0.3 * a.r + 0.59 * a.g + 0.11 * a.b;
         const keep = THREE.MathUtils.smoothstep(green, 0.02, 0.12) * THREE.MathUtils.smoothstep(lum, 0.08, 0.18);
         // Thinner beyond 10 m (half at the radius), the remaining tufts a little wider.
@@ -235,7 +248,7 @@ export class Meadow {
         const rate = this.ground.open[a.slot * OPEN_STRIDE]!;
         if (!a.slot || !rate) continue;
         // Only on lit, green photo: a dark photo is the shade of a forest edge or its floor.
-        if (2 * a.g - a.r - a.b < 0.03 || 0.3 * a.r + 0.59 * a.g + 0.11 * a.b < 0.14) continue;
+        if (this.green(a) < 0.03 || 0.3 * a.r + 0.59 * a.g + 0.11 * a.b < 0.14) continue;
         const kind = Math.floor(hash(gx, gz, 13) * 3);
         const patchy = 0.65 * noise(x / 6.5, z / 6.5, 21) + 0.55 * noise(x / 23, z / 23, 22);
         const own = noise(x / 4, z / 4, 30 + kind);

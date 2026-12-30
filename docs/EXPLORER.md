@@ -188,12 +188,17 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     percentile of the chroma distance as its spread, the 60th percentile luminance as its lit
     level). A strongly coloured pixel far outside the class's spread (cars, roofs, awnings and
     the red or green smears they leave where the photo was cleared of the ways, e.g. on unmapped
-    paving in Basel) takes the class colour at its own brightness; grey pixels are kept. A pixel
+    paving in Basel) takes the class colour at its own brightness; grey pixels are kept, and so
+    are leaf-green pixels on a class whose ground is not vegetation (lawns between houses). A pixel
     under half its class's lit level (slope and building shadows in the photo, dense canopy with
     no 3D trees: beside the Bellinzona track, under the Lausanne steps) is lifted towards 70 % of
     it. The same rule is applied to the coarse photo samples the delight below uses, so the
-    delight does not bring the smear or the shade back. Backlit walls (Brusio) stay dark: that
-    is the scene's own light, the albedo is already at the class level;
+    delight does not bring the smear or the shade back. The class colours are looked up from a
+    map per land-cover cell, blurred over about 8 m and filtered (`classColourMap`): with the
+    class looked up per cell, the land-cover grid's staircase showed on steep banks, where the
+    photo is stretched down the slope, as large teeth of light and dark (Bellinzona's rail
+    cutting). The check costs no measurable frame time (A/B in one session, zurich-park and
+    bergun-street: within ±1 ms noise both ways);
   - every ground but paved ways is delit (ground detail on): the photo keeps its colour at about
     25 m and its brightness at about 100 m (or the slot's typical lit level on open ground, if
     brighter); finer contrast is compressed, darks much more than lights. Shade wider than 25 m
@@ -220,6 +225,10 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     patches, each colour in its own patches): 3D tufts and flowers within 24/34 m of the camera
     (instanced, world-anchored, only where the photo is green and not on paved ways; tufts take
     the photo's colour), procedural dots on the terrain beyond, fading to their mean colour.
+    Green means vegetation: green over red and blue together and over blue alone, with chroma
+    of at least about 10 % of the brightness, so grey and grey-cyan paving with a faint green
+    cast (unmapped squares, the smears of the cleared ways) grows nothing; meadows keep their
+    density (Wengen within 2 %).
 - **Objects**: every placement is built through the registry with its seed, LOD, anchor and inputs.
   - Unique objects (buildings on their measured meshes or shells, roads, rail, rivers, lakes, hedges) are
     built once per LOD when first needed, nearest first, within a time budget per frame.
@@ -250,6 +259,10 @@ Lifts ending at a measured station end their ropes on its rope deck (stage 3 onl
     roofs around (the surface model averaged over about 22 m), and the hidden part of the sky is
     replaced by the bounce of the lit surroundings (façades, slopes: a light, slightly warm
     albedo under part sun, part sky). Shade in a street is then a neutral, slightly warm grey;
+  - ground facing away from the sun (a backlit slope, normal not near horizontal) gets more of
+    that bounce in the lower part of its view, in proportion to how far it faces away: it looks
+    across at ground that faces the sun (Brusio's valley wall against the light). Walls and
+    sunlit ground are unchanged;
   - tone curve: Neutral's shoulder with a smaller toe (0.01 instead of 0.04 subtracted, quadratic
     below 0.02). Neutral's own toe crushed shade (outdoors 0.01–0.08 linear) and, subtracting the
     same amount from every channel, turned a cool dark grey navy;
