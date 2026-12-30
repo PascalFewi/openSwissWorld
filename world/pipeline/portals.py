@@ -10,19 +10,24 @@ gets a portal, the same way everywhere:
 2. The approach's terrain carve (ways.Carver.road `stop`) ends PORTAL_CARVE_M behind the mouth on
    a plane square to the line: the portal face stands at the mouth, its cap covers the strip
    behind it, so the terrain meets the structure instead of falling into a pit.
-3. The portal: a face wall square to the axis with the opening (clear width and height per
-   class, OPENING), as wide as the carve; its top follows the hillside behind it (the terrain
-   PORTAL_CARVE_M + 1 m in, never below the opening plus ROOF_M). Wing walls on both sides retain
-   the cut: they leave the face inside the edge of the approach's flat carve (WING_OFFSET_M beyond
-   the carved half width), flare out by WING_FLARE_DEG along the approach, and their top follows
-   the ground just outside them, until it is less than WING_MIN_M above the way (at most
-   WING_MAX_M long; a wall still tall there steps down to the ground beyond its end). They are
-   two terrain cells thick. Neither the face nor a wing stands in another drawn way (its width
-   plus WALL_CLEAR_M): the face leaves a gap there, a wing ends before it.
-4. The terrain: in front of a wing wall and under its first cell, the ground is lowered to the
-   way (no hillside pokes through the wall); behind it, the ground the approach's carve took away is put
-   back, so the wall holds the hillside. Neither touches ground within OTHER_WAY_M of another
-   drawn way.
+3. The portal: a headwall square to the axis with the opening (clear width and height per
+   class, OPENING), out to the wing walls; its top is one straight coping COVER_M above the
+   opening (the hillside behind it over the opening, between COVER_MIN_M and COVER_MAX_M). Wing
+   walls on both sides retain the cut: they leave the headwall inside the edge of the approach's
+   flat carve (WING_OFFSET_M beyond the carved half width) and angle back into the slope by
+   WING_FLARE_DEG along the approach, until the ground outside them is less than WING_MIN_M above
+   the way (at most WING_MAX_M); their top slopes from the coping down to WING_MIN_M at their end.
+   They are WING_THICK_M thick at the top, battered out to two terrain cells at the foot (hidden
+   in the ground behind). Neither the headwall nor a wing stands in another drawn way (its width
+   plus WALL_CLEAR_M): the headwall leaves a gap there, a wing ends before it. On a side without a
+   wing the headwall ends 1 m beyond the opening.
+4. The terrain: in front of a wing wall and under its foot, the ground is lowered to the way (no
+   hillside pokes through the wall); behind it, the ground the approach's carve took away is put
+   back, so the wall holds the hillside. Behind and above every wall the ground is then cut down
+   to the wall's top, rising from it at CUT_SLOPE (within CUT_REACH_M): the hillside meets the
+   coping instead of the wall reaching up to the hillside, and beyond a wing's end it slopes up
+   from the wall's last top. None of this touches ground within OTHER_WAY_M of another drawn
+   way.
 
 The feature (domain `portals`, a point at the mouth on the formation, yaw into the tunnel)
 carries the measured layout; rules/road-structures.yaml chooses the portal type and the
@@ -50,31 +55,32 @@ OPENING = {
     "rail": (4.8, 6.0), "metre": (4.2, 5.0), "tram": (4.0, 4.8), "subway": (4.4, 4.6),
     "road": (1.0, 4.8),  # roads: the carriageway plus 1 m each side
 }
-#: Over the opening, the face wall rises at least this much (m).
-ROOF_M = 1.0
-#: Face wall: lateral step of the measured top (m).
+#: Cover of the headwall's coping over the opening's crown: the hillside behind it, within these (m).
+COVER_MIN_M = 2.0
+COVER_MAX_M = 4.0
+#: Headwall: lateral step of the listed top (m).
 FACE_STEP_M = 1.0
 #: Half width the approach's carve keeps flat: ways.Carver.road shoulder = half + step + 0.3; the
 #: wing walls stand this much inside it, beyond the way's carved half width (m).
 WING_OFFSET_M = 2.0
 #: Rail ways are carved this half width (ways.py).
 RAIL_CARVE_HALF_M = 2.2
-#: Wing walls: flare away from the axis, step, shortest top above the way, longest wall (m). They
-#: are two terrain cells thick: the ground is lowered under the first, so the ramp from the cut up
-#: to the retained ground lies under the wall.
-WING_FLARE_DEG = 10.0
+#: Wing walls: angle away from the axis, step, top at their end above the way, longest wall (m).
+WING_FLARE_DEG = 30.0
 WING_STEP_M = 1.0
 WING_MIN_M = 0.6
 WING_MAX_M = 20.0
-#: A wing wall that is still tall at its longest steps down to the ground beyond its end this
-#: steeply (rise per metre along it).
-WING_END_SLOPE = 2.0
+#: Thickness of the walls at the top (m); a wing is battered out to two terrain cells at its foot, so
+#: the ramp from the lowered ground up to the retained ground lies inside it.
+WING_THICK_M = 0.8
+#: The ground behind and above a wall is cut down to its top, rising from it this steeply (rise per
+#: metre), within this distance of the mouth (m).
+CUT_SLOPE = 1.5
+CUT_REACH_M = 40.0
 #: Ground the portal puts back stays this far from any other drawn way (m).
 OTHER_WAY_M = 8.0
 #: Walls (face, wings) keep this clear of the drawn width of any other way (m).
 WALL_CLEAR_M = 0.3
-#: Highest face top drawn above the formation (m).
-FACE_MAX_M = 30.0
 #: Tunnel kinds that get a portal (avalanche galleries, culverts and passages under buildings do not).
 TUNNELS = {"yes"}
 PATHS = {"path", "footway", "steps", "bridleway", "cycleway"}
@@ -303,25 +309,61 @@ def _lower(dtm, ring: list[np.ndarray], floor, keep=None) -> int:
     return int(down.sum())
 
 
+def _cut(dtm, centre, d, left, z0, head_top, half_face, wings, keep=None) -> int:
+    """Cuts the ground behind and above the walls down to their tops, rising from them at
+    CUT_SLOPE (point 4). `wings`: (start, direction along, outward normal, length, top at start,
+    top at end, foot thickness) per wing. Returns the cells changed."""
+    r = CUT_REACH_M
+    ring = [centre + d * r + left * r, centre + d * r - left * r, centre - d * r - left * r, centre - d * r + left * r]
+    got = _cells(dtm, ring, keep)
+    if got is None:
+        return 0
+    win, inside = got
+    ee, nn = np.meshgrid(dtm.e0 + np.arange(win[1].start, win[1].stop) * dtm.step, dtm.n1 - np.arange(win[0].start, win[0].stop) * dtm.step)
+    px, py = ee - centre[0], nn - centre[1]
+    limit = np.full(ee.shape, np.inf)
+    # Behind the headwall (into the hill): its coping, then up at CUT_SLOPE behind the cap and
+    # beyond its ends.
+    back = px * d[0] + py * d[1]
+    lat = np.abs(px * left[0] + py * left[1])
+    behind = back >= 0
+    lim = head_top + CUT_SLOPE * (np.maximum(back - PORTAL_CARVE_M - 1.0, 0) + np.maximum(lat - half_face, 0))
+    limit = np.where(behind, np.minimum(limit, lim), limit)
+    for start, along, out_n, length, t0, t1, foot in wings:
+        qx, qy = ee - start[0], nn - start[1]
+        a = qx * along[0] + qy * along[1]
+        o = qx * out_n[0] + qy * out_n[1]
+        ac = np.clip(a, 0, length)
+        top = t0 + (t1 - t0) * (ac / max(length, 1e-9))
+        lim = top + CUT_SLOPE * (np.maximum(o - foot, 0) + np.abs(a - ac))
+        limit = np.where(o > 0, np.minimum(limit, lim), limit)
+    sub = dtm.h[win]
+    down = inside & (sub > z0 + limit)
+    sub[down] = (z0 + limit)[down]
+    return int(down.sum())
+
+
 def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, original, keep, blocked, floor, e_0, n_0, base_m, area, stats) -> dict:
-    # Face: out to the back of the wing walls; top from the hillside behind.
     cell = float(dtm.step)
-    half_face = wing_off + 2 * cell
+    # Headwall: out to the back of the wing walls' tops; one straight coping over the opening by the
+    # hillside behind it, within COVER_MIN_M..COVER_MAX_M.
+    half_face = wing_off + WING_THICK_M
     n_face = int(math.ceil(2 * half_face / FACE_STEP_M))
     half_face = n_face * FACE_STEP_M / 2
     offs = np.linspace(-half_face, half_face, n_face + 1)
     back = centre + d * (PORTAL_CARVE_M + 1.0)
-    pts = back[None, :] + left[None, :] * offs[:, None]
-    top = dtm.sample(pts[:, 0], pts[:, 1]) - z0
-    need = np.where(np.abs(offs) <= half_open + 1.0, clear_h + ROOF_M, WING_MIN_M)
-    top = np.clip(np.maximum(top, need), 0.0, FACE_MAX_M)
+    over = np.linspace(-half_open, half_open, 5)
+    hill = float(np.median(dtm.sample(back[0] + left[0] * over, back[1] + left[1] * over))) - z0
+    head_top = clear_h + float(np.clip(hill - clear_h, COVER_MIN_M, COVER_MAX_M))
+    top = np.full(len(offs), round(head_top, 2))
     if blocked is not None:
-        # The face stops short of another way: no wall there (-1).
+        # The headwall stops short of another way: no wall there (-1).
         front = centre[None, :] + left[None, :] * offs[:, None]
         hit = contains_xy(blocked, front[:, 0], front[:, 1]) & (np.abs(offs) > half_open + 0.5)
         top = np.where(hit, -1.0, top)
-    wings = []
+    wings, cut_wings = [], []
     flare = math.radians(WING_FLARE_DEG)
+    foot_w = 2 * cell
 
     def floor_at(ee, nn):
         # The approach's formation at the cell's station; never above the mouth's.
@@ -332,38 +374,45 @@ def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, orig
 
     orig = type(dtm)(dtm.e0, dtm.n1, dtm.step, original) if hasattr(dtm, "n1") else dtm
     for side in (1, -1):
-        # From the face inside the approach's flat carve, out along the approach, turning away from
-        # the axis; the top along the hillside just outside it (the terrain before the carve).
+        # From the headwall inside the approach's flat carve, out along the approach, angled back
+        # into the slope, as long as the ground outside it (before the carve) stands above the way.
         start = centre + left * side * wing_off
         w_dir = -d * math.cos(flare) + left * side * math.sin(flare)
         out_n = left * side * math.cos(flare) + d * math.sin(flare)  # away from the way
-        tops = []
-        for s in np.arange(0.0, WING_MAX_M + 1e-6, WING_STEP_M):
-            q = start + w_dir * s + out_n * (2 * cell + 0.5)
-            t = float(orig.sample(np.array([q[0]]), np.array([q[1]]))[0]) - z0
-            if s > 0 and t < WING_MIN_M:
+        n = 1
+        for s in np.arange(WING_STEP_M, WING_MAX_M + 1e-6, WING_STEP_M):
+            q = start + w_dir * s + out_n * (foot_w + 0.5)
+            if float(orig.sample(np.array([q[0]]), np.array([q[1]]))[0]) - z0 < WING_MIN_M:
                 break
             if blocked is not None:
-                a0 = start + w_dir * s
-                foot = Polygon([a0, a0 + w_dir * WING_STEP_M, a0 + w_dir * WING_STEP_M + out_n * 2 * cell, a0 + out_n * 2 * cell])
+                a0 = start + w_dir * (s - WING_STEP_M)
+                foot = Polygon([a0, a0 + w_dir * WING_STEP_M, a0 + w_dir * WING_STEP_M + out_n * foot_w, a0 + out_n * foot_w])
                 if foot.intersects(blocked):
                     break
-            tops.append(round(min(max(t, WING_MIN_M), FACE_MAX_M), 2))
-        if len(tops) == round(WING_MAX_M / WING_STEP_M) + 1:
-            # Still tall at its longest: the top steps down to the ground beyond the end (as the
-            # approach's carve left it), so the wall does not end in a cliff.
-            q = start + w_dir * (WING_MAX_M + 1.0)
-            low = max(float(dtm.sample(np.array([q[0]]), np.array([q[1]]))[0]) - z0, WING_MIN_M)
-            tops = [round(min(t, low + WING_END_SLOPE * (WING_MAX_M - i * WING_STEP_M)), 2) for i, t in enumerate(tops)]
+            n += 1
+        t0 = head_top if top[0 if side == -1 else -1] >= 0 else WING_MIN_M
+        if blocked is not None and n == 1:
+            tops = []
+        else:
+            length = (n - 1) * WING_STEP_M
+            tops = [round(t0 + (WING_MIN_M - t0) * (i * WING_STEP_M / max(length, 1e-9)), 2) for i in range(n)] if n > 1 else []
         wings.append(tops)
         if len(tops) > 1:
-            end = start + w_dir * (len(tops) - 1) * WING_STEP_M
-            # The cut in front of the wall and the ground under it, down to the way; behind it, the
-            # hillside the approach's carve took away. Both from the face's back.
-            foot = centre - d * (len(tops) - 1) * WING_STEP_M * math.cos(flare) + left * side * (wing_off - WING_OFFSET_M)
+            length = (len(tops) - 1) * WING_STEP_M
+            end = start + w_dir * length
+            cut_wings.append((start, w_dir, out_n, length, tops[0], tops[-1], foot_w))
+            # The cut in front of the wall and the ground under its foot, down to the way; behind
+            # it, the hillside the approach's carve took away. Both from the headwall's back.
+            foot = centre - d * length * math.cos(flare) + left * side * (wing_off - WING_OFFSET_M)
             behind = d * cell
             stats["portals:cellsLowered"] += _lower(dtm, [centre + left * side * (wing_off - WING_OFFSET_M) + behind, foot, end + out_n * cell, start + out_n * cell + behind], floor_at, keep)
             stats["portals:cellsRetained"] += _restore(dtm, original, [start + out_n * cell + behind, end + out_n * cell, end + out_n * (cell + 6.0), start + out_n * (cell + 6.0) + behind], keep)
+    for side, tops in zip((1, -1), wings):
+        if not tops:
+            # No wing on this side (the ground falls away, or another way): the headwall ends 1 m
+            # beyond the opening instead of standing out over the slope.
+            top = np.where(side * offs > half_open + 1.0, -1.0, top)
+    stats["portals:cellsCut"] += _cut(dtm, centre, d, left, z0, head_top, half_face, cut_wings, keep)
     at = [round(float(centre[0] - e_0), 2), round(float(z0 - base_m), 2), round(float(-(centre[1] - n_0)), 2)]
     # Yaw: the local frame has x east and z south; +x of the portal points into the tunnel.
     yaw = math.atan2(d[1], d[0])
@@ -389,7 +438,8 @@ def _portal(fid, g, centre, d, left, half_open, wing_off, clear_h, z0, dtm, orig
             "faceTopM": [round(float(x), 2) for x in top],
             "capM": PORTAL_CARVE_M,
             "wingOffsetM": round(wing_off, 2),
-            "wingThickM": round(2 * cell, 2),
+            "wingThickM": WING_THICK_M,
+            "wingFootM": round(foot_w, 2),
             "wingFlareDeg": WING_FLARE_DEG,
             "wingStepM": WING_STEP_M,
             "wingTopM": wings,

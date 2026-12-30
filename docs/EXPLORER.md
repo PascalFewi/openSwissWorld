@@ -394,10 +394,12 @@ every bridge in every area:
 Every tunnel mouth (an end of a `tunnel=yes` railway or road where a drawn way of the same family
 continues) gets a portal, `portals` feature `pt:<way>:<end>` (world/pipeline/portals.py; rules in
 [infrastructure](domains/infrastructure.md#3-tunnel-portals)): the approach's carve stops 2.5 m
-behind the mouth, a face wall with the opening stands at the mouth with its top along the
-hillside, and wing walls retain the cut along the approach; the ground in front of them is lowered
-to the way and the hillside behind them kept. Build stats: `portals`, `portals:rail`,
-`portals:road`, `portals:noWay`, `portals:cellsLowered`, `portals:cellsRetained`.
+behind the mouth, a headwall with the opening stands at the mouth under one straight coping 2 to
+4 m above the crown, and thin wing walls angled back into the slope retain the cut along the
+approach, their tops sloping down to the ground; the ground in front of them is lowered to the
+way, the hillside behind them kept, and behind and above every wall cut down to its top, rising
+from it at 1.5 m per metre. Build stats: `portals`, `portals:rail`, `portals:road`,
+`portals:noWay`, `portals:cellsLowered`, `portals:cellsRetained`, `portals:cellsCut`.
 
 ### Profiles
 

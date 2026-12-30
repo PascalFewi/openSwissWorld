@@ -105,13 +105,14 @@ export function archAt(o: number, width: number, clear: number): number {
 /**
  * A wall piece on a path between stations/offsets a and b (its front edge), `back` = the (along,
  * across) step to its back face, with bottoms and tops (above the path) at a and at b: a solid
- * whose top slopes from a to b, so a row of pieces gives a wall with a smooth top. Faces are wound
- * outwards.
+ * whose top slopes from a to b, so a row of pieces gives a wall with a smooth top. With `backTop`,
+ * the back face at the top is that step instead (a battered wall: thin at the top, thick at the
+ * foot). Faces are wound outwards.
  */
-export function slab(sheet: Sheet, path: Path, a: Vec2, b: Vec2, back: Vec2, bottom: [number, number], top: [number, number]): void {
-  const at = (p: Vec2, k: number, y: number): Vec3 => path.at(p[0] + back[0] * k, p[1] + back[1] * k, y);
+export function slab(sheet: Sheet, path: Path, a: Vec2, b: Vec2, back: Vec2, bottom: [number, number], top: [number, number], backTop: Vec2 = back): void {
+  const at = (p: Vec2, k: number, y: number, s: Vec2 = back): Vec3 => path.at(p[0] + s[0] * k, p[1] + s[1] * k, y);
   const v: Vec3[] = [at(a, 0, bottom[0]), at(b, 0, bottom[1]), at(b, 1, bottom[1]), at(a, 1, bottom[0])];
-  v.push(at(a, 0, top[0]), at(b, 0, top[1]), at(b, 1, top[1]), at(a, 1, top[0]));
+  v.push(at(a, 0, top[0]), at(b, 0, top[1]), at(b, 1, top[1], backTop), at(a, 1, top[0], backTop));
   const c = v.reduce((m, p) => [m[0] + p[0] / 8, m[1] + p[1] / 8, m[2] + p[2] / 8] as Vec3, [0, 0, 0] as Vec3);
   const face = (i: number, j: number, k: number, l: number): void => {
     const [p, q, r, w] = [v[i]!, v[j]!, v[k]!, v[l]!];
@@ -132,12 +133,12 @@ export function slab(sheet: Sheet, path: Path, a: Vec2, b: Vec2, back: Vec2, bot
 /**
  * A portal measured at a tunnel mouth (world/pipeline/portals.py; docs/domains/infrastructure.md
  * part 3). Local frame: the mouth on the formation at the origin, +x into the tunnel, offsets to
- * the left of that direction. A face wall square to the axis with the opening, its top along the
- * hillside behind it (`faceTopM` every `faceStepM` from right to left; negative where another way
- * passes: no wall there); a cap of ground over the
- * strip behind the face (`capM`); a lined bore a few metres in, closed by a dark plane; wing walls
- * flaring out along the approach on both sides from `wingOffsetM`, `wingThickM` thick (`wingTopM`:
- * left, right; their tops along the ground outside them every `wingStepM`).
+ * the left of that direction. A headwall square to the axis with the opening, its coping at
+ * `faceTopM` (every `faceStepM` from right to left; negative where another way passes: no wall
+ * there); a cap of ground over the strip behind it (`capM`); a lined bore a few metres in, closed
+ * by a dark plane; wing walls angled back along the approach on both sides from `wingOffsetM`,
+ * `wingThickM` thick at the top and battered to `wingFootM` at the foot (`wingTopM`: left, right;
+ * their tops every `wingStepM`, sloping down to the ground).
  */
 function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext): void {
   const inputs = ctx.inputs;
@@ -212,13 +213,14 @@ function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext
   kit.sheet(mats.surface(hood.floor?.surface, 'materials/road/asphalt', '#595e64')).band(axis, -half, half, 0.005, S - T, S + bore, 2);
   const dark = axis.at(S + bore - 0.1);
   kit.sheet(mats.plain('#11161a', 1)).box(dark[0], -0.2, dark[2], 0.1, clear + 0.3, width + 0.1, 0);
-  // Wing walls along the approach from inside the carve's edge (`wingOffsetM`), flaring out, one
-  // terrain cell thick (`wingThickM`), tops along the ground outside them.
+  // Wing walls along the approach from inside the carve's edge (`wingOffsetM`), angled back, thin at
+  // the top (`wingThickM`) and battered to `wingFootM` at the foot, inside the ground behind.
   const wings = Array.isArray(inputs.wingTopM) ? (inputs.wingTopM as unknown[]) : [];
   const flare = (num(inputs.wingFlareDeg, 10) * Math.PI) / 180;
   const wstep = num(inputs.wingStepM, 1);
   const off = num(inputs.wingOffsetM, half + 0.3);
-  const thick = num(inputs.wingThickM, 0.5);
+  const thick = num(inputs.wingThickM, 0.8);
+  const footT = Math.max(thick, num(inputs.wingFootM, thick));
   [1, -1].forEach((side, w) => {
     const wt = list(wings[w]);
     if (wt.length < 2) return;
@@ -228,9 +230,9 @@ function mappedPortal(kit: Kit, mats: Materials, entry: Entry, ctx: BuildContext
     const start: Vec2 = [S - 30, z0];
     const end: Vec2 = [start[0] - L * Math.cos(flare), z0 - side * L * Math.sin(flare)];
     const path = new Path([start, end]);
-    // Front face on the line, the wall away from the way; a sloping top 0.2 m over the ground.
+    // Front face on the line, the wall away from the way; a sloping coping.
     for (let i = 0; i + 1 < wt.length; i++)
-      slab(wall, path, [i * wstep, 0], [(i + 1) * wstep + 0.02, 0], [0, -side * thick], [-1, -1], [wt[i]! + 0.2, wt[i + 1]! + 0.2]);
+      slab(wall, path, [i * wstep, 0], [(i + 1) * wstep + 0.02, 0], [0, -side * footT], [-1, -1], [wt[i]!, wt[i + 1]!], [0, -side * thick]);
   });
 }
 

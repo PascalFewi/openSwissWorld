@@ -397,21 +397,26 @@ portal at every tunnel mouth instead:
 - **The carve stops.** At an end that is a mouth, the approach's carve (`ways.Carver.road`,
   `stop`) ends on a plane square to the line, `PORTAL_CARVE_M` = 2.5 m behind the mouth, without
   the round cap that dug into the hill.
-- **Face.** A wall square to the axis at the mouth, with the opening: per way 4.8 × 6.0 m (standard
-  gauge), 4.2 × 5.0 m (metre gauge), 4.0 × 4.8 m (tram), 4.4 × 4.6 m (metro), or the carriageway
-  plus 1 m each side × 4.8 m (roads); a segmental arch on straight walls. Its top follows the
-  hillside 3.5 m behind the mouth (every metre across), at least 1 m over the opening and at most
-  30 m. A cap of ground covers the strip behind the face where the carve stopped. The bore is lined
-  for 8 m and closed by a dark plane.
-- **Wing walls.** On both sides from the face, inside the edge of the approach's flat carve
-  (2 m beyond the carved half width), flaring out by 10° along the approach. Their top follows the
-  ground just behind them (the terrain before the carve), every metre, until it is less than
-  0.6 m above the way, at most 20 m. A wall still tall at 20 m steps down (2 m per metre) to the
-  ground beyond its end. They are two terrain cells (4 m) thick.
-- **Terrain.** In front of a wing wall and under its first cell, the ground is lowered to the
+- **Headwall.** A wall square to the axis at the mouth, with the opening: per way 4.8 × 6.0 m
+  (standard gauge), 4.2 × 5.0 m (metre gauge), 4.0 × 4.8 m (tram), 4.4 × 4.6 m (metro), or the
+  carriageway plus 1 m each side × 4.8 m (roads); a segmental arch on straight walls. Its top is
+  one straight coping over the whole wall, 2 to 4 m above the crown (as much as the hillside
+  behind it over the opening stands, within those). A cap of ground covers the strip behind it
+  where the carve stopped. On a side without a wing wall it ends 1 m beyond the opening. The bore
+  is lined for 8 m and closed by a dark plane.
+- **Wing walls.** On both sides from the headwall, inside the edge of the approach's flat carve
+  (2 m beyond the carved half width), angled back into the slope by 30° along the approach, as
+  long as the ground outside them stands at least 0.6 m above the way, at most 20 m. Their top
+  slopes straight down from the coping to 0.6 m at their end. They are 0.8 m thick at the top and
+  battered out to two terrain cells (4 m) at the foot, which lies in the ground behind them.
+- **Terrain.** In front of a wing wall and under its foot, the ground is lowered to the
   approach's formation, so the hillside cannot poke through the wall; behind it, ground that the
-  approach's carve took away is put back, so the wall holds the hillside. Neither touches ground
-  within 8 m of another drawn way (the approach and its simple continuations excepted).
+  approach's carve took away is put back, so the wall holds the hillside. Then, within 40 m,
+  the ground behind and above every wall is cut down to the wall's top and rises from it at
+  1.5 m per metre (`CUT_SLOPE`; `portals:cellsCut`): the hillside meets the coping cleanly
+  instead of the wall reaching up the hillside, and beyond a wing's end it rises from the wall's
+  last top. None of this touches ground within 8 m of another drawn way (the approach and its
+  simple continuations excepted).
 
 The feature (domain `portals`, `pt:<way>:<end>`) is a point on the formation at the mouth, its yaw
 into the tunnel. rules/road-structures.yaml chooses `rail-portal` or `road-portal`, and the

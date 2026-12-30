@@ -141,37 +141,58 @@ class Layout(unittest.TestCase):
         self.assertAlmostEqual(f["yaw"], math.pi / 2, places=3)
         i = f["inputs"]
         self.assertEqual((i["openingM"], i["clearM"]), portals.OPENING["metre"])
-        # The face reaches the hillside behind it (3.5 m in, the hill is about 21 m above the formation).
-        self.assertGreater(max(i["faceTopM"]), 20)
-        self.assertGreaterEqual(min(i["faceTopM"]), portals.WING_MIN_M)
+        # One straight coping, COVER_MAX_M over the crown (the hill behind is far higher).
+        self.assertEqual(set(i["faceTopM"]), {portals.OPENING["metre"][1] + portals.COVER_MAX_M})
         self.assertAlmostEqual(i["wingOffsetM"], 2.2 + portals.WING_OFFSET_M)
+        self.assertEqual(i["wingThickM"], portals.WING_THICK_M)
 
-    def test_wings_follow_the_hillside_and_step_down_at_their_end(self):
-        left, right = self.feats[0]["inputs"]["wingTopM"]
+    def test_wings_slope_from_the_coping_down_to_the_ground(self):
+        i = self.feats[0]["inputs"]
+        left, right = i["wingTopM"]
         self.assertEqual(len(left), round(portals.WING_MAX_M / portals.WING_STEP_M) + 1)
-        self.assertEqual(len(right), len(left))
-        self.assertGreater(left[0], 15)
-        # Down towards the end, no steeper than WING_END_SLOPE.
-        self.assertTrue(all(a >= b for a, b in zip(left, left[1:])))
-        self.assertLess(left[-1], left[0] - 5)
-        self.assertTrue(all(a - b <= portals.WING_END_SLOPE * portals.WING_STEP_M + 0.6 for a, b in zip(left, left[1:])))
+        # The east wing ends before the road beside the cut.
+        self.assertLess(len(right), len(left))
+        self.assertEqual(left[0], i["faceTopM"][-1])
+        self.assertEqual(left[-1], portals.WING_MIN_M)
+        steps = np.diff(left)
+        self.assertTrue(np.all(steps < 0) and np.ptp(steps) < 0.02, "one straight slope")
 
-    def test_ground_lowered_in_front_of_the_wings_and_kept_behind(self):
+    def test_ground_lowered_in_front_of_the_wings_and_held_behind(self):
         # The hillside in front of the west wing (inside the cut) is down at the formation ...
         self.assertAlmostEqual(at(self.dtm, 95, 92), FORMATION, places=3)
         self.assertGreater(self.stats["portals:cellsLowered"], 0)
-        # ... and behind it the carve is undone: the hill is back.
-        self.assertAlmostEqual(at(self.dtm, 90, 92), at(Grid(0, 200, 2, self.original), 90, 92), places=3)
+        # ... behind it the hill stands above the way, but no higher than the wall's top rising at
+        # CUT_SLOPE from the wall's foot.
+        i = self.feats[0]["inputs"]
+        # A cell behind the west wing: its station along the wall and its distance out from it.
+        flare = math.radians(portals.WING_FLARE_DEG)
+        q = np.array([86.0, 96.0]) - np.array([100.0 - i["wingOffsetM"], 100.0])
+        a = float(q @ [-math.sin(flare), -math.cos(flare)])
+        o = float(q @ [-math.cos(flare), math.sin(flare)])
+        tops = i["wingTopM"][0]
+        top = np.interp(a, np.arange(len(tops)) * portals.WING_STEP_M, tops)
+        behind = at(self.dtm, 86, 96)
+        self.assertGreater(behind, FORMATION + 3)
+        self.assertLessEqual(behind, FORMATION + top + portals.CUT_SLOPE * (o - i["wingFootM"]) + 1e-3)
         self.assertGreater(self.stats["portals:cellsRetained"], 0)
         # The ground beside the other road keeps that road's carve.
         self.assertAlmostEqual(at(self.dtm, 112, 80), FORMATION, places=3)
+
+    def test_the_hillside_meets_the_coping(self):
+        # Above the headwall the ground is cut to the coping, then rises at CUT_SLOPE into the hill.
+        coping = self.feats[0]["inputs"]["faceTopM"][0]
+        self.assertLessEqual(at(self.dtm, 100, 104), FORMATION + coping + portals.CUT_SLOPE * 0.5 + 1e-3)
+        self.assertAlmostEqual(at(self.dtm, 100, 110), FORMATION + coping + portals.CUT_SLOPE * (10 - portals.PORTAL_CARVE_M - 1), places=2)
+        # Far up the slope, untouched.
+        self.assertAlmostEqual(at(self.dtm, 100, 130), at(Grid(0, 200, 2, self.original), 100, 130), places=3)
+        self.assertGreater(self.stats["portals:cellsCut"], 0)
 
 
 class OtherWays(unittest.TestCase):
     def test_no_wall_in_another_way(self):
         # A street right beside the cut on the east: the east wing ends before it, the face leaves
         # a gap over it, and the west side is unchanged.
-        near = {"id": 5, "tags": {"highway": "residential"}, "line": [[109.0, 20.0], [109.0, 99.0]]}
+        near = {"id": 5, "tags": {"highway": "residential"}, "line": [[106.0, 20.0], [106.0, 99.0]]}
         dtm, original = carved()
         feats = [way_feature(APPROACH, "rail"), way_feature(near, "roads")]
         got, _, _ = portals.extract(AreaStub(), {"lines": [APPROACH, TUNNEL, near]}, dtm, 0.0, feats, box(0, 0, 200, 200), original)
